@@ -83,7 +83,6 @@ NOT_PORTED = {
     "scripts/audit-register.py": "audit",
     "scripts/check-decision-records.py": "review, finalize",
     "scripts/check-task-evidence.py": "review, finalize",
-    "scripts/hub-files.py": "plan",
     "scripts/nested-pending.py": "conduct",
     "hooks/conductor-start.py": "conduct",
     "hooks/push-guard.py": "conduct",
