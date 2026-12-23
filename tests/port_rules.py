@@ -55,8 +55,8 @@ SKILL_LINE = ("`<PLUGIN>` in the step files, the checklists and the further part
               "the project, a commit message or a report, write neither, only the file's name.")
 AGENT_LINE = "`<PLUGIN>` in a file of this plugin is `${CLAUDE_PLUGIN_ROOT}`."
 
-# P11: a target the ported files name -> the skill, or the block of the brief, that brings it. A file is named by its
-# path in the plugin, a section of Forge's CLAUDE.md as the texts name it.
+# P11: a target the ported files name -> the skill, or the block of the brief, that brings it, by its path in the plugin.
+# Sections of the general rules and of the project's CLAUDE.md: `general_sections` in tests/test_repo.py.
 NOT_PORTED = {
     "skills/audit/SKILL.md": "audit",
     "skills/breakdown/SKILL.md": "breakdown",
@@ -75,7 +75,6 @@ NOT_PORTED = {
     "skills/setup-wizard/SKILL.md": "setup-wizard",
     "skills/specify/SKILL.md": "specify",
     "skills/verify/SKILL.md": "verify",
-    "agents/explorer.md": "block 6",
     "agents/independent-reviewer.md": "specify",
     "agents/independent-reviewer-opus.md": "specify",
     "agents/qa-engineer.md": "fix",
@@ -83,13 +82,11 @@ NOT_PORTED = {
     "lib/_autonomous-mode.md": "conduct",
     "scripts/audit-register.py": "audit",
     "scripts/check-decision-records.py": "review, finalize",
-    "scripts/check-enforcement-map.py": "constitute",
     "scripts/check-task-evidence.py": "review, finalize",
     "scripts/hub-files.py": "plan",
     "scripts/nested-pending.py": "conduct",
     "hooks/conductor-start.py": "conduct",
     "hooks/push-guard.py": "conduct",
-    'CLAUDE.md → "Talking to the User"': "block 6",
 }
 
 # P11: the targets that the plan in work brings itself -> the item. 003-7 emptied it.

@@ -24,7 +24,7 @@ At setup, Soliton detects the stack and, for each layer the project needs, eithe
 7. Development runs in Orca IDE: a coordinator dispatches work items to workers in their own worktrees (`docs/orca.md`).
 8. The plugin's files, skills and agents are immutable and general. What belongs to one project stays in that project.
 9. New development covers only the plugin form and the union (the plugin's general part and the project's own part working as one). Everything else is ported from Forge as it is.
-10. The union also covers `CLAUDE.md` and the checklists: a base in the plugin, the project's own part in the project, nothing merged. The mechanism is decided in block 6 (section 5, "The same pattern elsewhere").
+10. The union also covers `CLAUDE.md` and the checklists: a base in the plugin, the project's own part in the project, nothing merged. How, `plans/004-general-part.md` decided: hooks give the general rules to every session and nearly every subagent, and a gate reads both parts of a checklist (section 5, "The same pattern elsewhere").
 11. A repository uses Soliton when it has the folder `.claude/soliton/` (`plans/002-union.md`, section 11).
 12. The remote is https://github.com/webmint/soliton, a public repository. Changes reach `main` only through a pull request, and only the maintainer has write access.
 13. The plugin is not tied to Orca: people use it without Orca. Orca is only how Soliton is developed (item 7). Nothing under `plugin/` may need or name Orca or another tool of the development setup, such as `claude-budget`.
@@ -95,10 +95,10 @@ Instead of 16 templates, about 5–6 bases by role family: engineer, architect, 
 
 ### The same pattern elsewhere
 
-The union also covers `CLAUDE.md` and the checklists: a base in the plugin, the project's own part in the project, nothing merged. **How the two parts come together is open and is decided in block 6.**
+The union also covers `CLAUDE.md` and the checklists: a base in the plugin, the project's own part in the project, nothing merged. How the two parts come together, `plans/004-general-part.md` decided on 2026-12-23:
 
-- **CLAUDE.md**: the first idea was a generated `.claude/soliton/harness.md` that the project's `CLAUDE.md` imports with `@`. This is open again, because harness files are immutable. The rest of `CLAUDE.md` is the project's. Whatever is chosen, check that the base also reaches subagents.
-- **Checklists**: the base checklist in the plugin, the project's items in a `.local.md` file in the project. The first idea is that gates read both. Removes `merge_checklists.py` and its `.delivered` record. Item ids need separate ranges.
+- **CLAUDE.md**: the general rules are two files of the plugin, `lib/_session-rules.md` and `lib/_session-flow.md`. A hook on `SessionStart` and `SubagentStart` gives them to every session and subagent of a project with `.claude/soliton/`; Explore, Plan, web-fetch and `soliton:explorer` get none, as they get no `CLAUDE.md`, and a fork inherits them. `docs/spike/S7.md`: they arrive whole and are followed as well as from `CLAUDE.md` (measured on seven rules of part 1). The project's `CLAUDE.md` holds only its own part and goes first where both speak about the same thing. The first idea, a generated file that `CLAUDE.md` imports, is dropped, because harness files are immutable.
+- **Checklists**: the general checklist is in the plugin, the project's part in `.claude/soliton/checklists/<gate>.local.md`: its own items with ids from 501, general items it takes out, the switch of the gate. A gate reads both (for the review checklists from 004-6 on, for the other gates with their skills). Nothing is merged, so `merge_checklists.py` and its `.delivered` record are gone.
 
 ## 6. Work blocks
 
@@ -124,7 +124,7 @@ Estimate: 8–10 plans when ported item by item; more where the plugin form or t
 Measured on Claude Code 2.1.356, 2026-12-23; S5 is answered from the documentation. Each result file also says what was not tested.
 
 1. **S1**: when a skill launches a general agent of the plugin, can the project's layer be mixed in at that moment, and does the agent follow it? **Yes**, with mechanism B (`docs/spike/S1.md`). Block 5 builds on it; S4 saw the mixing work for an installed plugin too.
-2. **S2**: do invoked skills come back after `/compact` the way commands did (Forge 1.66.0 measurement on Claude Code 2.1.352)? **Yes**, whole; but not when the session was resumed before compacting (one session), as with Forge's commands (`docs/spike/S2.md`). Forge's rule "After a Compaction" keeps its content and is not measured again. How it names the file to re-read is open for the plan that ports it.
+2. **S2**: do invoked skills come back after `/compact` the way commands did (Forge 1.66.0 measurement on Claude Code 2.1.352)? **Yes**, whole; but not when the session was resumed before compacting (one session), as with Forge's commands (`docs/spike/S2.md`). Forge's rule "After a Compaction" keeps its content and is not measured again. It names no file any more: the skill is loaded again with the Skill tool (`plans/004-general-part.md`, G9).
 3. **S3**: do plugin hooks stay silent in repositories that do not use Soliton, and does enabling at project scope keep them there? **Yes**, both (`docs/spike/S3.md`). Setup enables the plugin at project scope, and the check in each hook is the second barrier.
 4. **S4**: can a project's `settings.json` declare the marketplace and the enabled plugin so a team gets it without manual install? **Partly** (`docs/spike/S4.md`): after the trust dialog the marketplace is there, but new sessions load the plugin only after `claude plugin install <plugin>@<marketplace> --scope project`, once per clone on each machine and not again for its worktrees. (For one session, `/reload-plugins` loads it too, or `CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1` with `-p`.) Setup writes both keys, and setup and the README give the command. To repeat with the GitHub remote.
 5. **S5**: is `claude plugin eval` usable for the before/after runs? **No** (`plans/001-spike.md`, section 9), and there is no field-compare harness either. `implement` is accepted provisionally on a small frozen feature, and a trial on a real project follows after setup is ported (`plans/003-first-skills.md`, sections 4 and 9).

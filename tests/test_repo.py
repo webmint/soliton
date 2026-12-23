@@ -40,6 +40,7 @@ BARE_VARIABLE = {
     "scripts/ratchet.py": "sets it for the project's commands",
     "scripts/count-tools.py": "its usage lines are copied into the project's binding",
     "scripts/quality_profile.py": "its description says how a ratchet command names a script",
+    "scripts/check-enforcement-map.py": "its example shows how the binding names a checklist of the plugin",
 }
 NAMES_A_STEP_FILE_OR_SCRIPT = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/(?:lib|scripts|checklists|skills)/|"
                                          r"(?<![\w-])_[a-z][a-z-]*\.md")
@@ -53,6 +54,10 @@ PLUGIN_PATH = re.compile(r"(?:\$\{CLAUDE_PLUGIN_ROOT\}|\$CLAUDE_PLUGIN_ROOT|<PLU
                          r"\.(?:md|py|sh|json))\b")
 STEP_FILE = re.compile(r"(?<![\w-])(_[a-z][a-z-]*\.md)")
 CALLED = re.compile(r"(/?)\bsoliton:([a-z][a-z-]*)")
+# The general rules are the plugin's, the rest of CLAUDE.md the project's (plans/004-general-part.md, section 4).
+GENERAL_RULES = ("lib/_session-rules.md", "lib/_session-flow.md")
+PROJECTS_CLAUDE_MD = "templates/CLAUDE.project.md"
+GENERAL_SECTION = re.compile(r'(?<![\w-])(_session-(?:rules|flow)\.md)`? → "([^"]+)"')
 CLAUDE_SECTION = re.compile(r"CLAUDE\.md`? → \"([^\"]+)\"|\*\*([^*\n]+)\*\*(?: section)? in `?CLAUDE\.md")
 
 
@@ -127,11 +132,25 @@ def plugin_folder(path, text):
 
 
 def exists(target):
-    """A path in the plugin, or a section that some text of the plugin has by now."""
-    if target.startswith("CLAUDE.md → "):
-        heading = re.compile(rf"^#+ {re.escape(target.split(chr(34))[1])}$", re.M)
-        return any(path.endswith(".md") and heading.search(text) for path, text in plugin_files())
+    """A path in the plugin."""
     return os.path.exists(os.path.join(PLUGIN, target))
+
+
+def sections(path):
+    return re.findall(r"^#+ (.+)$", read(os.path.join(PLUGIN, path)), re.M)
+
+
+def general_sections(_path, text):
+    """A section of the general rules is named with the file that has it, and never as one of CLAUDE.md."""
+    for match in GENERAL_SECTION.finditer(text):
+        if match.group(2) not in sections(f"lib/{match.group(1)}"):
+            yield match.start(), f"{match.group(1)} has no section {match.group(2)}"
+    # Of the headings that both have, only the list of the project's own agents is asked for in CLAUDE.md.
+    general = {name for path in GENERAL_RULES for name in sections(path)} - {"Available Agents"}
+    for match in CLAUDE_SECTION.finditer(text):
+        name = match.group(1) or match.group(2)
+        if name in general or name not in sections(PROJECTS_CLAUDE_MD):
+            yield match.start(), f"{name} is no section of the project's CLAUDE.md"
 
 
 def spelled_out(path):
@@ -148,8 +167,6 @@ def references(_path, text):
     named += [(match.start(), [f"lib/{match.group(1)}"]) for match in STEP_FILE.finditer(text)]
     named += [(match.start(), [f"skills/{match.group(2)}/SKILL.md"] +
                ([] if match.group(1) else [f"agents/{match.group(2)}.md"])) for match in CALLED.finditer(text)]
-    named += [(match.start(), [f'CLAUDE.md → "{match.group(1) or match.group(2)}"'])
-              for match in CLAUDE_SECTION.finditer(text)]
     for place, targets in named:
         if not any(target in NOT_PORTED or target in THIS_PLAN or exists(target) for target in targets):
             yield place, f"{' or '.join(targets)} does not exist and is not on the list of P11"
@@ -201,6 +218,9 @@ class PluginFilesTest(unittest.TestCase):
 
     def test_every_reference_leads_somewhere_or_is_on_the_list(self):
         self.assert_kept(references)
+
+    def test_a_section_of_the_general_rules_is_named_with_its_file(self):
+        self.assert_kept(general_sections)
 
     def test_no_target_on_the_list_exists(self):
         self.assertEqual([target for target in NOT_PORTED if exists(target)], [], "ported by now: remove the entry")
@@ -260,13 +280,19 @@ class RulesTest(unittest.TestCase):
     def test_references(self):
         self.assert_found(references, "lib/_a.md", "/soliton:nothing", "soliton:nothing", "`_nothing.md`",
                           "<PLUGIN>/scripts/nothing.py", "`scripts/nothing.py`", "<PLUGIN>/nothing/",
-                          "<PLUGIN>/lib/{_test-rules,_nothing}.md",
-                          '`CLAUDE.md` → "Nothing"', "the **Nothing** section in CLAUDE.md")
+                          "<PLUGIN>/lib/{_test-rules,_nothing}.md")
         self.assert_found(references, "skills/a/SKILL.md", "${CLAUDE_PLUGIN_ROOT}/scripts/nothing.py")
         # An agent is no skill.
         self.assert_found(references, "lib/_a.md", "/soliton:engineer")
         self.assert_clean(references, "lib/_a.md", "soliton:engineer", "`_test-rules.md`",
                           "<PLUGIN>/lib/_test-rules.md", "<PLUGIN>", "src/scripts/nothing.py", "/soliton:<name>", *(f"`{t}`" for t in NOT_PORTED))
+
+    def test_general_sections(self):
+        self.assert_found(general_sections, "lib/_a.md", '`CLAUDE.md` → "Nothing"', 'CLAUDE.md → "After a Compaction"',
+                          "the **Key Rules** section in CLAUDE.md", "the **Commit Convention** in CLAUDE.md",
+                          '`_session-rules.md` → "After a Compaction"', '`<PLUGIN>/lib/_session-flow.md` → "Key Rules"')
+        self.assert_clean(general_sections, "lib/_a.md", '`CLAUDE.md` → "Attribution"',
+                          '`CLAUDE.md` → "Available Agents"', '`_session-rules.md` → "Commit Convention"', '`_session-flow.md` → "After a Compaction"')
 
 
 if __name__ == "__main__":
