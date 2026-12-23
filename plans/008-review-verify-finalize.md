@@ -31,12 +31,12 @@ Nothing here is an invention unless it is called **new wording**, or question 1 
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 008-1 | The three scripts and their tests (section 7) | mechanical | — | claude-opus-5-6 / medium | draft |
-| 008-2 | The test of `finalize` and the git history, with real repositories and without a paid run (section 6) | mechanical | — | claude-opus-5-6 / medium | draft |
-| 008-3 | The frozen starts, the answers, the checkers, the Forge runs; first part of `docs/measurements/008-review-verify-finalize.md` (section 8) | mechanical | — | claude-opus-5-6 / high | draft |
-| 008-4 | The skills `review` and `security`, the agent `performance-analyst`, what they change in texts that are there, the documentation; then the cell and the comparison (sections 5, 7 and 8) | behaviour | 004-5, 004-6, 005-4, 008-1, 008-2, 008-3, and of plan 007 `hub-files.py` (007-1) and `soliton:security-reviewer` (007-3) | claude-opus-5-6 / high | draft |
-| 008-5 | The skill `verify`, the agent `ac-verifier`, the documentation; then the comparison | behaviour | 004-5, 005-4, 006-5, 008-2, 008-3, and of plan 007 `hub-files.py` (007-1) | claude-opus-5-6 / high | draft |
-| 008-6 | The skill `finalize`, the documentation; then the comparison | behaviour | 004-5, 004-6, 005-4, 008-1, 008-2, 008-3 | claude-opus-5-6 / high | draft |
+| 008-1 | The three scripts and their tests (section 7) | mechanical | — | claude-opus-5-6 / medium | ready |
+| 008-2 | The test of `finalize` and the git history, with real repositories and without a paid run (section 6) | mechanical | — | claude-opus-5-6 / medium | ready |
+| 008-3 | The frozen starts, the answers, the checkers, the Forge runs; first part of `docs/measurements/008-review-verify-finalize.md` (section 8) | mechanical | — | claude-opus-5-6 / high | ready |
+| 008-4 | The skills `review` and `security`, the agent `performance-analyst`, what they change in texts that are there, the documentation; then the cell and the comparison (sections 5, 7 and 8) | behaviour | 004-5, 004-6, 005-4, 008-1, 008-2, 008-3, and of plan 007 `hub-files.py` (007-1) and `soliton:security-reviewer` (007-3) | claude-opus-5-6 / high | ready |
+| 008-5 | The skill `verify`, the agent `ac-verifier`, the documentation; then the comparison | behaviour | 004-5, 005-4, 006-5, 008-2, 008-3, and of plan 007 `hub-files.py` (007-1) | claude-opus-5-6 / high | ready |
+| 008-6 | The skill `finalize`, the documentation; then the comparison | behaviour | 004-5, 004-6, 005-4, 008-1, 008-2, 008-3 | claude-opus-5-6 / high | ready |
 
 - **What can start before the skills of plans 005 to 007 are merged**: 008-1, 008-2 and 008-3, as soon as this plan is approved. What they need is on `main`: 003-3 and 003-5 to 003-7, 006-3. They are `mechanical`, because nothing in the plugin reads or runs what they add. All three may run side by side and beside every row of plans 004 to 007. The paid runs of 008-3 wait for the lock like all others.
 - **The three behaviour rows go one after the other**, and none beside a behaviour row of another plan. The order 008-4, 008-5, 008-6 is a recommendation, because it is the user's order. None needs the skill of another: each comparison has a frozen start of its own. So 008-6 can go first when plan 007 is late, and 008-5 before 008-4.
@@ -376,7 +376,9 @@ Basis: no run of these commands has been measured, so the forecast is an inferen
 - **block 7 (setup)**: the keys that section 5 names for the README; which projects get `soliton:performance-analyst` under "Available Agents", by Forge's table; the lines of `.gitignore`; whether setup still writes the token `<!-- default, update after scaffolding -->` that Phase 2.5 of `finalize` looks for. Without it the phase is skipped.
 - **the trial**: a browser, a wrapper project, the good end of `verify`.
 
-## 11. Open questions for the maintainer
+## 11. Questions for the maintainer
+
+**Answered on 2026-12-23: 1 (b).** So FN10 to FN13 below are departures of 008-6 like the ones in section 5, and check h has the addition named under the table. The points settled below stand.
 
 1. **What should `finalize` do with commits that you made yourself on the feature's branch, and with files you have open?** Needed before 008-6 becomes `ready`; no other row waits for it. Today, in Forge as here, your commits go into the one commit of the feature. Nothing of what you committed is lost, but their messages and your name on them are, nobody tells you, and the old state can only be found in git's own log, for a limited time. Unfinished edits of yours under `docs/` are committed too. And in a project that wraps a client's repository, all your open and new files there can land in the client's commit, when the documentation writer corrected a comment in the code. In any project: when the writer corrected a comment in a code file and the checks then fail, the file is set back, and an unfinished edit of yours in the same file is gone for good (section 6).
    - (a) As in Forge. The README says it. No new text; all these risks stay, the last one too.
@@ -404,4 +406,4 @@ Basis: no run of these commands has been measured, so the forecast is an inferen
 
 ## 12. Status
 
-`draft`, 2026-12-23.
+`approved`, 2026-12-23, with answer (b) to question 1. The maintainer's word to the coordinator's recommendations on plans 007, 008 and 009 was "так на все" (yes to all). Every row starts when what it depends on is merged; the behaviour rows of plan 009 come before those of this plan.
