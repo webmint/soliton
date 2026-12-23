@@ -65,7 +65,6 @@ NOT_PORTED = {
     "skills/audit/SKILL.md": "audit",
     "skills/breakdown/SKILL.md": "breakdown",
     "skills/conduct/SKILL.md": "conduct",
-    "skills/constitute/SKILL.md": "constitute",
     "skills/decompose/SKILL.md": "decompose",
     "skills/finalize/SKILL.md": "finalize",
     "skills/onboard/SKILL.md": "onboard",

@@ -2,9 +2,9 @@
 
 A spec-driven development harness for Claude Code. It takes a request from research through specification, plan, task breakdown, implementation, review and verification to a pull request, with independent gates between the steps. It composes each project's agents from Soliton's base for the role and the project's own stack layer, which the project writes or generates at setup.
 
-Status: early, version 0.1.0. **What works**: setting a project up (`/soliton:setup`), finding what exists for a request (`/soliton:research`), filing a bug (`/soliton:report-bug`), fixing a small bug or making a small change (`/soliton:fix`), and building the tasks of an approved breakdown (`/soliton:implement`); with them six agents, `soliton:engineer`, `soliton:code-reviewer`, `soliton:qa-engineer`, `soliton:tech-writer`, `soliton:runtime-debugger` and `soliton:explorer`, eight layer presets in `layers/`, and the general rules for every session.
+Status: early, version 0.1.0. **What works**: setting a project up (`/soliton:setup`), writing its rules (`/soliton:constitute`), finding what exists for a request (`/soliton:research`), filing a bug (`/soliton:report-bug`), fixing a small bug or making a small change (`/soliton:fix`), and building the tasks of an approved breakdown (`/soliton:implement`); with them six agents, `soliton:engineer`, `soliton:code-reviewer`, `soliton:qa-engineer`, `soliton:tech-writer`, `soliton:runtime-debugger` and `soliton:explorer`, eight layer presets in `layers/`, and the general rules for every session. `/soliton:constitute` was added after 0.1.0 came out: an installation from before that gets it with version 0.2.0.
 
-**What does not exist yet**, although texts of the plugin name it: `/soliton:constitute`, `/soliton:onboard` and `/soliton:refresh-docs` (the project's rules and documents), `/soliton:specify`, `/soliton:plan` and `/soliton:breakdown` (from a request to tasks), `/soliton:review`, `/soliton:security`, `/soliton:verify` and `/soliton:finalize` (the end of a feature), `/soliton:audit`, `/soliton:decompose`, `/soliton:review-pr` and `/soliton:conduct`, and with the last one autonomous mode. So a small change goes all the way with this version; a whole feature needs its spec, plan and tasks written by hand, see "Building an approved breakdown".
+**What does not exist yet**, although texts of the plugin name it: `/soliton:onboard` and `/soliton:refresh-docs` (the project's documents), `/soliton:specify`, `/soliton:plan` and `/soliton:breakdown` (from a request to tasks), `/soliton:review`, `/soliton:security`, `/soliton:verify` and `/soliton:finalize` (the end of a feature), `/soliton:audit`, `/soliton:decompose`, `/soliton:review-pr` and `/soliton:conduct`, and with the last one autonomous mode. So a small change goes all the way with this version; a whole feature needs its spec, plan and tasks written by hand, see "Building an approved breakdown".
 
 ## Installing and updating
 
@@ -34,17 +34,17 @@ You need Claude Code, `python3` 3.9 or newer, and on Windows also Git Bash. The 
 |---|---|
 | `CLAUDE.md` | facts of the project: stack, commands, structure, architecture, its layers and agents. No general rules: those come from the plugin |
 | `.claude/soliton/agents/<name>.local.md` | the layers, see below |
-| `.claude/soliton/setup-complete` | when setup ran, with which version, and the layers. The folder `.claude/soliton/` says that the repository uses Soliton: without it `/soliton:research`, `/soliton:fix` and `/soliton:implement` stop and most hooks do nothing |
+| `.claude/soliton/setup-complete` | when setup ran, with which version, and the layers. The folder `.claude/soliton/` says that the repository uses Soliton: without it `/soliton:constitute`, `/soliton:research`, `/soliton:fix` and `/soliton:implement` stop and most hooks do nothing |
 | `.claude/settings.json` | permissions, so that the skills do not ask at every step; the marketplace and the plugin, for everyone who works in the repository; that the servers of `.mcp.json` start without a question; the context window; no AI attribution, unless you want it |
 | `.claude/project-config.json` | the source root, the default branch, the issue tracker |
-| `.claude/quality-profile.json` | the branch that work is merged into; the other keys are empty and optional |
+| `.claude/quality-profile.json` | the branch that work is merged into; the other keys are optional and still empty, `/soliton:constitute` fills some |
 | `constitution.md`, `.claude/memory/MEMORY.md`, `docs/` | a constitution with general rules and empty sections for the project's own, first notes, two stubs |
 | `.gitignore`, `.mcp.json` | three lines for files of a run; the documentation server `context7` |
 
 - **It adds and never replaces.** A file that is there keeps every line; what is missing is added. An existing `constitution.md`, `MEMORY.md`, `docs/` and `quality-profile.json` stay exactly as they are. It writes no agent file and copies nothing of the plugin, so an update of the plugin never meets a file of the project.
 - **Claude Code may ask about, or refuse, the write of `.claude/settings.json`**, because it widens permissions. Then setup shows you the text, and you save the file yourself.
-- **Fill `constitution.md` by hand**, because `/soliton:constitute` does not exist yet: put the project's rules in place of each line in italics that names `/soliton:constitute`, or delete the line. **As long as the text `to populate_` is left in the file, `/soliton:fix` and `/soliton:implement` stop at the start.** `/soliton:research` and `/soliton:report-bug` work at once.
 - **Commit the files yourself**, then start a new session: the general rules reach a session at its start.
+- **Then run `/soliton:constitute`** (next section): until `constitution.md` is filled in, `/soliton:fix` and `/soliton:implement` stop at the start. `/soliton:research` and `/soliton:report-bug` work at once.
 - **A project that runs Forge** (AIDevTeamForge) is not converted: setup stops, changes nothing and says what to remove by hand.
 - **The code in a repository of its own inside this one** (a wrapper workspace) is supported: setup asks for it and writes nothing into the inner repository.
 
@@ -55,6 +55,17 @@ You need Claude Code, `python3` 3.9 or newer, and on Windows also Git Bash. The 
 - **To change a layer**, edit its file and commit it. The next launch of the agent has the new text.
 - **To add one**, run setup again, or make the file yourself: a copy of a preset from `layers/` of this plugin with its `{{…}}` replaced, or any text of your own. A placeholder that is left reaches the agent as it stands, and an empty file is refused. Add a line for the layer under "Available Agents" in `CLAUDE.md`. In a project that had no layer, add `code-review` and `testing` too, and remove the line `soliton:engineer` — all code.
 - **To remove one**, delete the file and its line.
+
+## Writing the project's rules
+
+`/soliton:constitute` fills `constitution.md`, the rules that Soliton's skills and agents work by in this project. In a project with code it reads the code, the lint and type settings and the CI, and writes down the rules it finds: architecture, where files go and how they are named, types, errors, tests, what always and what never to do, the business rules. Each rule says where it comes from: `[extracted]` from the code, `[enforced]` by a tool, or `[recommended]`, which the code does not do yet. In a new project it asks you a few questions, looks up the framework's own advice on the web, proposes folders, and marks the rules `[convention]`.
+
+It writes the file and then asks for your approval. **Read it**, above all sections 2 and 4.2.1, **and answer**: every later change is reviewed against these rules, and the other skills take the file as it stands, also when the question was left open. After your yes it adds a link to the memory file, fills in `.claude/quality-profile.json` what the rules and the code answer, such as the folders to search, and checks that file. Where it can, it also adds a table to the end of `constitution.md`, the "Enforcement Map": which check enforces which rule. It commits nothing: commit the files yourself.
+
+- **The general sections**, marked `[universal]`, are the same in every project. They belong to your file like the rest, so an update of the plugin does not change them.
+- **Run it again** when the code has grown or a decision has changed. It asks first, keeps your own rules word for word, shows what it would add, change and remove, and changes the constitution only after your approval. In a new project that has grown to 20 source files it sets `PROJECT_MODE` in `.claude/project-config.json` to `existing` before it shows the changes, tells you, and works from the code. Where a general section differs from the plugin's, it shows the difference and asks.
+- **By hand** works too: put the project's rules in place of each line in italics that names `/soliton:constitute`, or delete the line. What counts is that the text `to populate_` is nowhere left in the file.
+- **The closing lines** name, in a project with code, `/soliton:onboard` or `/soliton:refresh-docs`, which write the documents, and in a new one `/soliton:research` or `/soliton:specify`. Of these only `/soliton:research` exists yet.
 
 ## The general rules, the checklists and the project's `CLAUDE.md`
 
@@ -130,7 +141,7 @@ The skills around it do not exist yet, so two things are done by hand:
 - The spec, the plan and the breakdown have to be there, approved, as `spec.md`, `plan.md` and `tasks/` in `specs/<number>-<name>/`. The form of `tasks/` and of the status lines is in `lib/storage-rules.md`; how to write a spec and a plan is in `lib/_writing.md`. The full templates come with the skills that write them.
 - The report at the end names `/soliton:review`, `/soliton:verify` and `/soliton:finalize`. Until they exist, squash the `[WIP]` and `[checkpoint]` commits yourself.
 
-What the project needs: `/soliton:setup` has run, `constitution.md` is filled in, and each task names its agent. The task's Agent field is `soliton:engineer (Layer: frontend)`, `soliton:qa-engineer (Layer: testing)` for a task that only writes end-to-end tests, `soliton:runtime-debugger`, or the name of an agent file of the project's own in `.claude/agents/`; the last two have no layer. In a project without any layer the bracket is left out.
+What the project needs: `/soliton:setup` has run, `/soliton:constitute` has filled `constitution.md`, and each task names its agent. The task's Agent field is `soliton:engineer (Layer: frontend)`, `soliton:qa-engineer (Layer: testing)` for a task that only writes end-to-end tests, `soliton:runtime-debugger`, or the name of an agent file of the project's own in `.claude/agents/`; the last two have no layer. In a project without any layer the bracket is left out.
 
 **The context window.** For a model with a window of 1M tokens setup writes `"SOLITON_CONTEXT_WINDOW": "400000"` into the settings, because Claude Code compacts such a session by itself near 400K: the plugin then asks for a pause at 300K and stops at 340K. Without it the plugin assumes a window of 200,000 tokens and pauses much earlier. Only after `/autocompact 1M` is `1000000` right.
 
