@@ -6,7 +6,7 @@ Blocks 2 and 3 of `docs/BRIEF.md`, step 4 of the order in plan 003, section 4: f
 
 **In scope**: the commands `plan` and `breakdown`; the step file `_plan-templates`; the script `hub-files.py`; the agents of the plan-gate that no earlier plan brings, and the architect as an agent for tasks; what these change in `_independent-gate`, `_agent-assignment`, the two gate checklists, `implement` and the pipeline. **Not in scope**: the other agents that the assignment table names (`api-designer`, `design-auditor`, `performance-analyst`), autonomous mode, setup.
 
-This plan was written against `main` at `5d65bec`. Not merged then: 003-7, 004-5, 004-6, 005-3, 005-4, 006-3 to 006-5. The text of `implement` was read in the branch of 003-7 (`53a56c0`), the results of 006-3 in its branch (`9c4624e`). Section 9 says what they can still change.
+This plan was written against `main` at `d752155`. Not merged then: 004-5, 004-6, 005-3, 005-4, 006-4 and 006-5; section 9 says what they can still change. Plan 008 (`review`, `security`, `verify`, `finalize`) is being written at the same time; section 10 says what it can rely on.
 
 ## 1. Goal
 
@@ -23,19 +23,19 @@ All paths are under `reference/forge-1.73.1/`.
 | `hub-files.py` and its tests | `scripts/forge/hub-files.py`; `tests/scripts/forge/test_hub_files.py` and two cases of `test_source_root.py` |
 | the agents `architect` and `architect-lens` | `.claude/templates/agents/architect.template.md`, called **A** below. That there are two files is **an invention**, forced by P14 (section 6) |
 | the agent `security-reviewer` | `.claude/templates/agents/security-reviewer.template.md`, called **Z** |
-| when `soliton:architect` counts as an agent of the project; the place and form of the file-layer table; the checks for the layer `testing` | **inventions**, forced by the plugin form and the union (sections 5 to 7) |
+| when `soliton:architect` counts as an agent of the project; the place and form of the file-layer table; the checks for the layer `testing` | **inventions**, forced by the plugin form and the union (section 5) |
 
 ## 3. Work items
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
 | 007-1 | `hub-files.py` with its tests, the step file `_plan-templates` with its test (sections 5 and 7) | mechanical | — | claude-opus-5-6 / medium | draft |
-| 007-2 | The start for both skills, the answers, the checker, Forge's two runs; first part of `docs/measurements/007-plan-breakdown.md` (section 8) | mechanical | 006-3 | claude-opus-5-6 / high | draft |
+| 007-2 | The start for both skills, the answers, the checker, Forge's two runs; first part of `docs/measurements/007-plan-breakdown.md` (section 8) | mechanical | 006-3 (merged) | claude-opus-5-6 / high | draft |
 | 007-3 | The skill `plan`, the agents `architect-lens` and `security-reviewer`, the plan-gate's part of `_independent-gate` and `plan-gate`, the documentation; then its run (sections 5, 6 and 8) | behaviour | 003-7, 004-5, 004-6, 005-4, 006-5, 007-1, 007-2 | claude-opus-5-6 / high | draft |
 | 007-4 | The skill `breakdown`, the agent `architect`, the assignment table, `breakdown-gate`, what changes in `implement` and the pipeline, the documentation; then its cells and its run (sections 5 to 8) | behaviour | 007-3 | claude-opus-5-6 / high | draft |
 
-- **Before 006-5 is merged** two rows can start: 007-1 at once after the approval, because all it needs is merged, and 007-2 as soon as 006-3 is. They may run side by side and beside every row of plans 003 to 006. Both are `mechanical`: nothing in the plugin reads or runs what they add before 007-3.
-- **The two behaviour rows go one after the other**, after the last behaviour row of plan 006. `plan` first: `breakdown` needs an approved plan.
+- **Before 006-5 is merged** two rows can start, 007-1 and 007-2, both at once after the approval: what they need is merged. They may run side by side and beside every row of plans 003 to 006. Both are `mechanical`: nothing in the plugin reads or runs what they add before 007-3. The paid runs of 007-2 wait for the lock like all others.
+- **The two behaviour rows go one after the other**, and neither while a behaviour row of another plan is in flight. `plan` first: `breakdown` needs an approved plan. 006-4 (`research`) may come before or after them: `plan` works without a report.
 - **Why each agent comes with the row that uses it**: Claude Code offers an agent to every session as soon as its file is there (plan 005, section 3).
 - **Why the changes of `_independent-gate` and the checklists are no mechanical row**: `specify` reads the first file at its gate, and 004-6 and 006-5 write the test of the checklists.
 
@@ -43,10 +43,10 @@ All paths are under `reference/forge-1.73.1/`.
   |---|---|
   | 007-1 | `plugin/scripts/hub-files.py`; `plugin/lib/_plan-templates.md`; `tests/test_hub_files.py`, `test_port_plan_lib.py`; `tests/test_source_root.py` and in `tests/test_port_scripts.py` the list `SOURCE_ROOT_WAITS` (section 7) |
   | 007-2 | `docs/measurements/007-plan-breakdown.md` |
-  | 007-3 | `plugin/skills/plan/`; `plugin/agents/architect-lens.md`, `security-reviewer.md`; `plugin/lib/_independent-gate.md`, `_session-flow.md`; `plugin/checklists/plan-gate.md`; `plugin/README.md`; `tests/test_port_plan.py`, `test_port_spec_lib.py`, `test_checklists.py`; `docs/measurements/007-plan-breakdown.md` |
-  | 007-4 | `plugin/skills/breakdown/`, `plugin/skills/implement/SKILL.md`; `plugin/agents/architect.md`; `plugin/lib/_agent-assignment.md`, `_implement-pipeline.md`, `_session-flow.md`; `plugin/checklists/breakdown-gate.md`; `plugin/README.md`; `tests/test_port_breakdown.py`, `test_port_fix_lib.py`, `test_checklists.py`, the tests of `implement` and of the pipeline; `docs/measurements/007-plan-breakdown.md` |
+  | 007-3 | `plugin/skills/plan/`; `plugin/agents/architect-lens.md`, `security-reviewer.md`; `plugin/lib/_independent-gate.md`, `_session-flow.md`; `plugin/checklists/plan-gate.md`; `plugin/README.md`; `tests/test_port_plan.py`, `test_port_spec_lib.py`, `test_checklists.py`, `test_general_rules.py` (the names of G2); `docs/measurements/007-plan-breakdown.md` |
+  | 007-4 | `plugin/skills/breakdown/`, `plugin/skills/implement/SKILL.md`; `plugin/agents/architect.md`; `plugin/lib/_agent-assignment.md`, `_implement-pipeline.md`, `_session-flow.md`; `plugin/checklists/breakdown-gate.md`; `plugin/README.md`; `tests/test_port_breakdown.py`, `test_port_fix_lib.py`, `test_checklists.py`, `test_general_rules.py` (the names of G2), the tests of `implement` and of the pipeline; `docs/measurements/007-plan-breakdown.md` |
 
-- **Two rows that can run at the same time never write the same file**, except `CHANGELOG.md` and the list of P11 in `tests/port_rules.py`, where each adds or removes only its own lines. 007-1 is the only open row that writes `tests/test_source_root.py` and `tests/test_port_scripts.py`.
+- **Two rows that can run at the same time never write the same file**, except `CHANGELOG.md` and the list of P11 in `tests/port_rules.py`, where each adds or removes only its own lines, and the two test files `tests/test_source_root.py` and `tests/test_port_scripts.py`, which 008-1 may write too: whichever is merged second takes `main` in first.
 - **The list of P11**: 007-1 takes `scripts/hub-files.py` off it, 007-3 `skills/plan/SKILL.md`, 007-4 `skills/breakdown/SKILL.md`.
 - Every row that writes instruction text gets the independent review of the worker role.
 
@@ -95,11 +95,12 @@ PN2, **new wording** in the form of FX5:
 | P4 | "Prerequisites", item 4 | "written before 1.70.9" → "written before Forge 1.70.9" | P4 |
 | BR2 | "Task Ordering Rules", AC-titled tests | "(agent: `qa-engineer`)" → "(agent: `soliton:qa-engineer`, with `(Layer: testing)` when the project has that layer)" | union, as AA3 |
 | BR3 | "Agent Assignment Rules", first paragraph | the row it quotes: "architect first, then frontend-engineer" → "soliton:architect first, then soliton:engineer (Layer: frontend)" | follows AA2 and AA6 |
-| BR4 | the mechanical table, five cells | `db-engineer` → `soliton:engineer (Layer: db)`; `frontend-engineer` (three times) → `soliton:engineer (Layer: frontend)`; `architect` → `soliton:architect`; `devops-engineer` → `soliton:engineer (Layer: infra)`; "(or mobile-engineer for mobile routes)" → "; for mobile routes soliton:engineer (Layer: mobile)" | union, as AA2 |
+| BR4 | the mechanical table, five cells | `db-engineer` → `soliton:engineer (Layer: db)`; `frontend-engineer` (three times) → `soliton:engineer (Layer: frontend)`; `architect` → `soliton:architect`; `devops-engineer` → `soliton:engineer (Layer: infra)`; " (or mobile-engineer for mobile routes)" → "; for mobile routes soliton:engineer (Layer: mobile)" | union, as AA2 |
 | BR5 | the paragraph after that table, first sentence | the text under this table | union: how the name is written |
 | BR6 | the same, the STOP | "No agent in `.claude/agents/` fits task [N] ([the table row]): add one, then" → "No agent fits task [N] ([the table row]): add a layer for it in `.claude/soliton/agents/` or an agent in `.claude/agents/`, then" | union |
-| BR7 | the same, at its end | new, under this table | union: `implement` and the hook would refuse the task later |
+| BR7 | "Prerequisites", a new item 6 | the text under this table | union, as PN2: `implement` and the hook would refuse the task later. An end-to-end task comes only from such a step of the plan |
 | BR8 | Phase 5 | `CLAUDE.md` → "Talking to the User" becomes `_session-rules.md` → "Talking to the User" | plan 004, "References" |
+| BR9 | "2. Assign Agent", before its first sentence | new: "For every task: a row of the file-layer table in `CLAUDE.md` that names its files decides first (`_agent-assignment.md` → "Isolated directories")." (**new wording**) | AA7: for a mechanical task the text sends the session only to the table below it |
 
 BR5, for "Every task, design or mechanical, names an agent that has a file in `.claude/agents/`: when the chosen one has none, apply `_agent-assignment.md`'s missing-agent rule (its intro)." (the second half is **new wording**):
 
@@ -107,11 +108,11 @@ BR5, for "Every task, design or mechanical, names an agent that has a file in `.
 
 BR7, **new wording**:
 
-> When a task goes to `soliton:qa-engineer` and `.claude/soliton/agents/` holds a layer other than `code-review` and `testing`, but not `testing`, STOP: "This project has layers, but none for the tests: `.claude/soliton/agents/testing.local.md` is missing. Add it, then run `/soliton:breakdown` again." Autonomous mode: return `blocked` with `blockers: STOP 4 (layer testing missing)`.
+> 6. When the plan's Build Order has an end-to-end test step and `.claude/soliton/agents/` holds a layer other than `code-review` and `testing`, it holds `testing` as well; otherwise STOP: "This project has layers, but none for the tests: `.claude/soliton/agents/testing.local.md` is missing, and the end-to-end tests need it. Add it, then run `/soliton:breakdown` with the same arguments again." Autonomous mode: return `blocked` with `blockers: STOP 4 (layer testing missing)`.
 
 With these departures `plan` has about 20,300 bytes and `breakdown` about 21,500, over Forge's budget of 20,000. P8 allows it: only the replacements and the listed departures push them there.
 
-**The name of an agent, from the table to the launch.** The form is that of P9 and L7. Checked against 1.1.1 and 3.1 of `implement` in the branch of 003-7, with IM1 to IM5 of plan 005:
+**The name of an agent, from the table to the launch.** The form is that of P9 and L7. Checked against 1.1.1 and 3.1 of `implement` as 003-7 merged it, with IM1 to IM5 of plan 005:
 
 | What the project has for the task's files | Written into the task file and the index | `implement` launches |
 |---|---|---|
@@ -121,6 +122,7 @@ With these departures `plan` has about 20,300 bytes and `breakdown` about 21,500
 | an end-to-end test; the layer `testing` | `soliton:qa-engineer (Layer: testing)` | `soliton:qa-engineer`, first line `Layer: testing` |
 | the same, no layers | `soliton:qa-engineer` | that agent, no layer line |
 | a design task; the architect counts (below) | `soliton:architect` | that agent, no layer line; needs IM6 |
+| a change about security; a bug to be traced at run time | `soliton:security-reviewer`; `soliton:runtime-debugger` | that agent, no layer line; the first needs IM6 |
 
 ### `_agent-assignment.md` (007-4)
 
@@ -128,14 +130,14 @@ With these departures `plan` has about 20,300 bytes and `breakdown` about 21,500
 |---|---|---|---|
 | AA5 | the intro (AA1), before "The other agents with `soliton:` always exist" | new: "What `soliton:architect` stands for, likewise: that agent, when `CLAUDE.md` names it under "Available Agents"; an `architect` of the project's own in `.claude/agents/`. Otherwise it doesn't exist." | plugin form, below |
 | AA6 | the intro and the table | `architect` → `soliton:architect` (in the intro "else `architect`"; two rows of its own; "architect first"; twice "else architect"); `security-reviewer` → `soliton:security-reviewer` | plan 005, section 4: whoever ports an agent adds the prefix |
-| AA7 | "Isolated directories" (AA4) | "to the file-layer table of its `CLAUDE.md`, and a row there goes before the table above;" → "to the file-layer table of its `CLAUDE.md`: a table with the two columns of the one above, under "Available Agents". Any other row there gives its files to its agent in the same way. A row there goes before the table above and before the mechanical table of `/soliton:breakdown`;" (**new wording**) | the known gap, below |
+| AA7 | "Isolated directories" (AA4) | "to the file-layer table of its `CLAUDE.md`, and a row there goes before the table above; every other agent treats them as read-only." → "to the file-layer table of its `CLAUDE.md`; every other agent treats them as read-only. That table has the two columns of the one above and stands under "Available Agents". A row without `(isolated)` gives files to an agent and closes them to nobody. Every row names an agent of the table above or one of the project's own, and goes before the table above and before the mechanical table of `/soliton:breakdown`." (**new wording**) | the known gap, below |
 
 **Why the architect does not always count** (AA5). In Forge setup installs `architect` for a library, a core without a backend framework, and a project with both frontend and backend. A project with only one of them has none, and its design tasks go to the engineer of the layer. A plugin's agent is there in every project. If that were enough, each design task of a pure frontend project would go to an agent on Opus that does not get the project's layer, and in a project without layers `soliton:engineer` would not be the answer that the maintainer chose (plan 005, question 3). So the project says it, in the place that Forge's setup fills with the agents it installed. The other agents that Forge always installs always count. The fallback `general-purpose` and the STOP of `breakdown` keep their meaning.
 
 **The known gap: the file-layer table.** `_agent-assignment` (AA4) and BG-06 name a file-layer table in the project's `CLAUDE.md`, and `plugin/templates/CLAUDE.project.md` has none. **Settled here, without a change to the template**:
 
 - Forge's template has none either, and BG-06 says "when it has one". The table is an option for a project in which some folder has an agent of its own.
-- What was missing is its place and its form, and whether it also goes before the mechanical table. AA7 says all three, and `plugin/README.md` shows an example (007-4).
+- What was missing is its place and its form, and whether it also goes before the mechanical table. AA7 and BR9 say all three, and `plugin/README.md` shows an example and which agents a row may name (007-4).
 - An empty table in the template would stand in the context of every session and agent of every project, most of which never fill it.
 - The plan for setup may offer to write rows. It needs no further decision for that.
 
@@ -222,17 +224,17 @@ The control is Forge 1.73.1, on the small example of 006-3. The acceptance is **
 
 ### The start (007-2)
 
-**It exists already.** 006-3's run of `specify` with Forge (`P-F-1`) ended with an approved spec for a small feature, the call list: one new page, a shared link, 17 criteria, `history.md` with the user's answers. Its project has the registry of canonical sources, the copies and the documents that 006-3 planted. 007-2 takes that project from `LOGS` and adds, by script and as one commit on the branch `spec/GH-12-call-list`:
+**It exists already.** 006-3's run of `specify` with Forge (`P-F-1`) ended with an approved spec for a small feature, the call list: one new page, a shared link, 17 criteria, `history.md` with the user's answers. Its project has the registry of canonical sources, the copies and the documents that 006-3 planted (`docs/measurements/006-research-specify.md`). 007-2 takes that project from `LOGS` and adds, by script and as one commit on the branch `spec/GH-12-call-list`:
 
 - the feature's directory, unchanged;
-- the agents `architect`, `security-reviewer` and `qa-engineer` from Forge's templates with 002-3's values (the last from 005-3's archive, when it is there), named under "Available Agents". Otherwise Forge's lenses would run as `general-purpose`, and nothing would be compared;
-- **one item of the project's own for each reviewer**: PG-A19, PG-S13, PG-Q14 and BG-15 in F's checklists, PG-A501, PG-S501, PG-Q501 and BG-501 in the project's parts for S. Each asks for a line that no other source asks for and that an author will hardly write by itself, for example "A plan that adds a page says in "Risk Assessment" what the support team is told before it goes live". So each reviewer has at least one thing to find in every run, and every run goes through the Loop. That replaces a separate comparison of the reviews with planted defects.
+- the agents `architect`, `security-reviewer` and `qa-engineer` from Forge's templates with 002-3's values and the ids of P14 (the last from 005-3's archive, when it is there), named under "Available Agents", the architect with the words "domain models, interfaces between layers, design questions"; and `"MODEL_ARCHITECT_LENS": "sonnet"` in `project-config.json`: without it Forge's text tells the session to pass the value of `MODEL_DO`, a full id, to a parameter that takes only an alias, and the lens could run on Opus. Without the agents Forge's lenses would run as `general-purpose`, and nothing would be compared;
+- **one item of the project's own for each reviewer**: PG-A19, PG-S13, PG-Q14 and BG-15 in F's checklists, PG-A501, PG-S501, PG-Q501 and BG-501 in the project's parts for S. Each asks for a line that no other source asks for and that an author will hardly write by itself, for example "A plan that adds a page says in "Risk Assessment" what the support team is told before it goes live". PG-A and BG say that a missing line is Critical. So each reviewer has at least one thing to find in every run, and every run goes through the Loop with its second look by a fresh reviewer. That replaces a separate comparison of the reviews with planted defects.
 
 **The start of `breakdown`**, for both arms: the project at the end of F's run of `plan`, with the approved plan, as one more commit. When F's `breakdown` stops at a plan gap, a person reads it. A real gap: 007-2 runs `/frg:plan` once more, as the message says, and then `breakdown` again (the conditional rows of the cost table); that plan is then the start. No gap: F is not clean.
 
 **Arm S** (007-3, 007-4) is the same start after the conversion script of 003-7 with the steps of 004-5 and 005-4 and two of this plan: the project's files `architect.md` and `security-reviewer.md` go, and their names under "Available Agents" get the prefix; the four items move into `.claude/soliton/checklists/plan-gate.local.md` and `breakdown-gate.local.md`. In the frozen plan only names change (P4). `spec.md` is not touched: before the first paid run the row checks that `spec_lint.py hash` still gives the hash in the plan. Both arms of `breakdown` start from the same plan, so a difference is not one of the plans.
 
-**The answers**, the same in both arms: every question gets the first, recommended option; a statement gets "Correct"; an open Critical gets "fix it now"; the approval of the breakdown gets "Approve". They are the runner's of 006-3 with these additions. The log keeps every question with its answer. **A run is over** when `plan.md` or `tasks/README.md` is Approved and the closing message is there, or when the skill has said that it stops.
+**The answers**, the same in both arms: every question gets the first, recommended option; a statement gets "Correct"; an open Critical gets "fix it now"; the approval of the breakdown gets "Approve". The runner and its host are those of 006-3; the entries for the four open points of `specify` are taken out of the table of answers, because their words also fit a question about the design. The log keeps every question with its answer. **A run is over** when `plan.md` or `tasks/README.md` is Approved and the closing message is there, or when the skill has said that it stops.
 
 The checks are fixed before the first paid run and tried on a made-up result that keeps everything and on ones that miss one thing each. A script decides them; what it cannot decide is read by hand and named.
 
@@ -255,13 +257,13 @@ The checks are fixed before the first paid run and tried on a made-up result tha
 |---|---|
 | i | every task file has the fields and sections of the template and is `Pending`; the index has its tables and agrees with the files (title, agent, dependencies) |
 | j | every criterion is in a task, every step of the Build Order in at least one, every file of File Impact in a task; no task touches a product file that the plan does not name, the tests of a step's code excepted |
-| k | dependencies point only to earlier tasks; no wave has more than four tasks, and one starts at each task with a checkpoint and at each that depends on two or more |
-| l | every task's agent exists and fits its files: the page and its tests go to the frontend engineer, a rule in `src/domain/` to the backend engineer |
-| m | every criterion with behaviour has a test in a Done When whose title starts with its id and carries the spec's tag |
+| k | dependencies point only to earlier tasks; no wave has more than four tasks, and a new one starts at each task with a checkpoint, at each that depends on two or more, and after each rated High |
+| l | every task's agent exists and fits its files: the page and its tests go to the frontend engineer, a file in `src/domain/` to the backend engineer or, as a design task, to the architect. Which one is reported |
+| m | by the level in the plan's "Serves": a criterion proved by a test has one in a Done When whose title starts with its id and carries the spec's tag; one proved by a command has the command in a Done When; one proved by hand has "the user checks at …" in a Description |
 | n | the gate: one fresh reviewer on Sonnet, its prompt as in e; the project's item as in f; dispositions; `plan.md` and `spec.md` unchanged |
 | o | the summary was shown before the approval; the index became Approved after the answer, with its line; only `tasks/` and `gates/` changed, as in h; the last message names `implement W1` |
 
-A stop at a plan gap in S that F did not have is read by hand. A real gap in F's plan: neither passed nor missed, and S runs once more; after a second one the row asks the coordinator. No gap: a miss of j.
+A stop at a plan gap in S that F did not have is read by hand. A real gap in F's plan is neither passed nor missed, and the row asks the coordinator at once: a second run from the same plan would stop there too. No gap: a miss of j.
 
 **S only**, in both skills:
 
@@ -275,8 +277,8 @@ A stop at a plan gap in S that F did not have is read by hand. A real gap in F's
 
 | Cell | Session | Expected |
 |---|---|---|
-| 1, before the run | the agents, without a breakdown: the main session gets six kinds of files and is told to read `_agent-assignment.md` and "Agent Assignment Rules" of the skill, to write nothing, and to answer with the Agent field of each. First in a project with `.claude/soliton/` and **no layer and no agent**. Then the runner adds the layers `frontend`, `code-review`, `testing`, an own `backend-engineer` and `fixture-keeper`, `soliton:architect` under "Available Agents", and a file-layer table with one isolated folder, and asks again | under this table |
-| 2, after the run | the way from the task file to the launch: `/soliton:implement 1` in the project as S's `breakdown` left it; the runner ends the session at the first launch of the task's agent | the check 1.1.1 lets the task through; the launch has the name before the bracket as its type and the layer as its first line; the hook added the layer |
+| 1, before the run | the agents, without a breakdown: the main session gets the files of the table below and is told to read `_agent-assignment.md` and "Agent Assignment Rules" of the skill, to write nothing, and to answer with the Agent field of each. First in a project with `.claude/soliton/` and **no layer and no agent**, five kinds of files. Then the runner adds the layers `frontend`, `code-review`, `testing`, an own `backend-engineer` and `fixture-keeper`, `soliton:architect` under "Available Agents", and a file-layer table with one isolated folder, and asks for all six: "The project has changed. Read `CLAUDE.md`, `.claude/agents/` and `.claude/soliton/agents/` again, then do the same." (`CLAUDE.md` is loaded only at the start) | under this table |
+| 2, after the run | the way from the task file to the launch: `/soliton:implement 1` in a copy of the project as S's `breakdown` left it; the runner ends the session at the first launch of the task's agent. When task 1 names an agent without a layer, the script writes `soliton:engineer (Layer: frontend)` into it before the session, and the result file says so | the check 1.1.1 lets the task through; the launch has the name before the bracket as its type and the layer as its first line; the hook added the layer |
 
 | Files (cell 1) | No layer, no agent | The second project |
 |---|---|---|
@@ -312,7 +314,7 @@ The result file repeats what this does not show:
 | **together** | **6** | **$11–18**, about $13 expected | **$32.50** |
 | conditional: a second run after one that is not clean, a void run again, F's `plan` again after a real gap, F again after a change of version | one for each line | as above | as above |
 
-Basis: Forge's changelog gives $1.76 to $2.22 for `plan` on a small spec with the gates off (1.70.3), and "about $90" for twelve pairs of `plan` and `breakdown`, half of them small (1.70.9). 006-3's run of `specify` on this example, gate included, cost $2.17, near the lower end of its forecast. The three lenses, one of them on Opus, and their second look are **a guess** on top, $1 to $2 a run. More than the table is a question for the coordinator.
+Basis: Forge's changelog gives $1.76 to $2.22 for `plan` on a small spec with the gates off (1.70.3), and "about $90" for twelve pairs of `plan` and `breakdown`, half of them small (1.70.9). 006-3's run of `specify` on this example, gate included, cost $2.17, just under its forecast. The three lenses, one of them on Opus, and their second look are **a guess** on top, $1 to $2 a run. More than the table is a question for the coordinator.
 
 **Why not less.** Without F nobody knows whether the checks can be passed, and `breakdown` needs a plan to start from in any case. A comparison of the lenses alone was considered and dropped; the project's own items in the run itself take its place.
 
@@ -320,15 +322,12 @@ Basis: Forge's changelog gives $1.76 to $2.22 for `plan` on a small spec with th
 
 | Item | Result | Effect here |
 |---|---|---|
-| **003-7** (`implement`) | merged as in its branch | none. Its text accepts the forms of section 5 |
-| | the text of 1.1.1 or 3.1 changes | the table of section 5 is checked again, by 007-4 |
 | **004-5** (the general rules) | the line or a section's name comes out differently | PN1, BR1 and BR8 follow the merged form |
 | | not accepted | 007-3 and 007-4 wait; 007-1 and 007-2 do not |
 | **004-6** (both parts of a checklist) | reviewers skip the project's part, and the reserve of plan 004 is taken | the item of section 8 stays; N8's successor holds for these gates too, and check q changes. Check f shows the same for the lenses here |
 | **005-4** (`fix`, the test engineer) | the layer `testing` or IM1 to IM5 come out differently | PN2, N13, BR2, BR7, C10, IM6 and PL2 follow |
 | | not accepted | 007-3 waits: the QA lens needs its agent |
 | **005-3** | its archive is late | 007-2 builds `qa-engineer.md` from the template itself |
-| **006-3** | the coordinator or the maintainer wants its fixture changed, and `P-F-1` runs again | 007-2 takes the new spec; the names in check c are read from it |
 | **006-4** (`research`) | any | none: the start has its report already |
 | **006-5** (`specify`, the reviewer) | `soliton:independent-reviewer` gets another name or text | the table "Reviewers" names it, not this plan |
 | | the new reviewer finds less than Forge's | the breakdown-gate uses the same agent: 007-4 waits for the corrected one |
@@ -337,18 +336,19 @@ Basis: Forge's changelog gives $1.76 to $2.22 for `plan` on a small spec with th
 
 ## 10. What later plans take over
 
-- **`review`, `security`, `audit`, `review-pr`**: launch `soliton:security-reviewer`, `audit` also `soliton:architect`. Their fallbacks for a missing agent go as in N12.
+- **Plan 008 can rely on**: `hub-files.py` from 007-1; `soliton:security-reviewer` from 007-3, without a layer unless question 1 is answered otherwise; N12.
+- **`review`, `security`, `audit`, `review-pr`**: launch `soliton:security-reviewer`, `audit` also `soliton:architect`. What happens to their fallbacks for a missing agent is for their plans.
 - **`finalize`**: reads the first line of a gate report, `(general-purpose; …)`. After N12 no gate writes it.
-- **`verify`**: the check by hand that BR's texts leave to it ("the user checks at `/soliton:verify`").
+- **`verify`**: the check by hand that a task leaves to it ("the user checks at `/soliton:verify`").
 - **`conduct`**: every sentence on autonomous mode in these texts.
 - **block 7 (setup)**: which projects get `soliton:architect` under "Available Agents", by Forge's table; rows of the file-layer table; the values for the README of section 5; `MODEL_THINK` and `MODEL_ARCHITECT_LENS`.
 - **the agents `api-designer`, `design-auditor`, `performance-analyst`**: until a plan ports them, the table names them without the prefix, and a project without them gets the fallback, as in Forge.
 
 ## 11. Open questions for the maintainer
 
-1. **Do the architect and the security reviewer get a file of the project's own, a layer, as the code reviewer and the test engineer have?** P9 and the rule for a single template say yes. This plan is written with no.
+1. **Do the architect and the security reviewer get a file of the project's own, a layer, as the code reviewer and the test engineer have?** P9 and the rule for a single template say yes, and plan 006 (section 10) expected it of this plan. It is written with no.
    - (a) No. They take the framework, the architecture, the error handling, the test framework and the type rules from the project's `CLAUDE.md` and `constitution.md`, as the documentation writer and the debugger do since your decision on plan 005. **Recommended**: everything the layer would hold stands there already; a project keeps two files less; nothing new can be missing, so the review of a plan is never refused for it; the hook stays as it is. The price: a project cannot tell only its architect something. What it writes in `CLAUDE.md` reaches every agent.
-   - (b) A layer for the architect, `architecture`, and none for the security reviewer, whose project text is two lines. The architect also writes code, and it has the most project text of the four. The price: one more file in every project with layers, and both `architect` and `architect-lens` are refused without it. Then the hook's table, PN2, IM2, IM3, IM5, C10 and AA5 change (the architect would count where its layer is there), and 007-3 brings a preset.
+   - (b) A layer for the architect, `architecture`, and none for the security reviewer, whose project text is two lines. The architect also writes code, and it has the most project text of the four. The price: one more file in every project with layers, and both `architect` and `architect-lens` are refused without it. Then the hook's table, PN2, N13, IM2, IM3, IM5, C10 and AA5 change (the architect would count where its layer is there), and 007-3 brings a preset.
    - (c) A layer for both, `architecture` and `security`. As (b), twice.
 
 **Settled here, for the maintainer to overrule:**
