@@ -40,6 +40,7 @@ BARE_VARIABLE = {
     "scripts/ratchet.py": "sets it for the project's commands",
     "scripts/count-tools.py": "its usage lines are copied into the project's binding",
     "scripts/quality_profile.py": "its description says how a ratchet command names a script",
+    "scripts/check-enforcement-map.py": "its example shows how the binding names a checklist of the plugin",
 }
 NAMES_A_STEP_FILE_OR_SCRIPT = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/(?:lib|scripts|checklists|skills)/|"
                                          r"(?<![\w-])_[a-z][a-z-]*\.md")
