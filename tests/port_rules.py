@@ -81,7 +81,6 @@ NOT_PORTED = {
     "agents/runtime-debugger.md": "fix",
     "lib/_autonomous-mode.md": "conduct",
     "scripts/audit-register.py": "audit",
-    "scripts/hub-files.py": "plan",
     "scripts/nested-pending.py": "conduct",
     "hooks/conductor-start.py": "conduct",
     "hooks/push-guard.py": "conduct",

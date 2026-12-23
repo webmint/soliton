@@ -137,8 +137,28 @@ class SourceRootTests(WrapperCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn("sourceIntegrationRef is unset", done.stdout)
 
+    def test_a_ref_the_source_repository_lacks_is_an_error_that_names_the_key(self) -> None:
+        self.set_profile({"integrationRef": "origin/main", "newExports": {"patterns": [PATTERN]}, "baselineFile": ".claude/b.json",
+                          "ratchets": [{"name": "x", "countCommand": "echo 1"}],
+                          "hubFiles": {"commitPattern": "^base", "window": 1, "threshold": 1, "paths": ["src/"]}})
+        for args in (["comment_lint.py"], ["comment-claims.py"], ["new-exports.py"], ["ratchet.py", "rebase"]):
+            done = self.run_script(*args, "--profile", self.profile_path)
+            self.assertEqual(done.returncode, 2, args)
+            self.assertIn("origin/main does not resolve in", done.stderr, args)
+            self.assertIn("sourceIntegrationRef", done.stderr, args)
+        done = self.run_script("hub-files.py", "--profile", self.profile_path, "list")
+        self.assertEqual((done.returncode, "sourceIntegrationRef" in done.stderr), (2, True), done.stderr)
+
 
 class WrapperScriptTests(WrapperCase):
+    def test_the_default_base_is_the_ref_of_the_source_repository(self) -> None:
+        self.set_profile({"integrationRef": "no-such-ref", "sourceIntegrationRef": "main", "newExports": {"patterns": [PATTERN]},
+                          "hubFiles": {"commitPattern": "^base", "window": 1, "threshold": 1, "paths": ["src/"]}})
+        self.write("app/src/old.py", "# From AC-4.\ndef old_name():\n    pass\n\ndef new_name():\n    pass\n")
+        self.assertIn("new-exports=1", self.run_script("new-exports.py", "--profile", self.profile_path).stdout)
+        self.assertIn("on main", self.run_script("hub-files.py", "--profile", self.profile_path, "list").stdout)
+        self.assertIn("C1", self.run_script("comment_lint.py", "--profile", self.profile_path).stdout)
+
     def test_new_exports_diffs_the_source_repository(self) -> None:
         for files in (["src/**/*.py"], ["app/src/**/*.py"]):
             self.set_profile({"integrationRef": "main", "newExports": {"patterns": [dict(PATTERN, files=files)]}})
@@ -221,6 +241,15 @@ class WrapperScriptTests(WrapperCase):
         done = self.run_script("check-canonical-sources.py", "--profile", self.profile_path, "--forbidden", "--base", "HEAD")
         self.assertEqual(done.returncode, 1, done.stderr)
         self.assertIn("app/src/old.py:2 added Money", done.stdout)
+
+    def test_hub_files_reads_the_source_history(self) -> None:
+        self.set_profile({"integrationRef": "feature",
+                          "hubFiles": {"commitPattern": "^feat", "window": 2, "threshold": 1, "paths": ["src/"]}})
+        done = self.run_script("hub-files.py", "--profile", self.profile_path, "list")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("hub 1/2 src/old.py", done.stdout)
+        done = self.run_script("hub-files.py", "--profile", self.profile_path, "check", "--files", "app/src/old.py")
+        self.assertIn("hub 1/2 src/old.py", done.stdout)
 
 
 if __name__ == "__main__":
