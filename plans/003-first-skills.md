@@ -88,7 +88,7 @@ That is 19 commands and 20 step files. `release.md` is Forge's own release comma
 - *What the references are worth.* The older result was made with an older Forge, perhaps with other models, and may hold a person's corrections. For the new one this has to be known: the Forge version (is it exactly 1.73.1?), the models and the effort, the start commit, the saved spec, plan and tasks, the answers the user gave, the cost, and whether a person corrected the result.
 - *The feature is large*: a big code base, a long plan, many tasks. So the trial's plan says before the start what one run costs. One full run of Soliton is compared with the two references, and it may stop after a first group of tasks when the result is already clear.
 
-The trial is also where the union is finally accepted (section 9, "Accepting 003-7"). Which project and which feature is asked then (question 5).
+The trial is also where the union is finally accepted (section 9, "Accepting 003-7"). The project and the feature are those of the run that is going on now; what has to be written down about it is question 5. The session works in a clone at the feature's start commit, without a remote, without the later history and without either reference, so that nothing is pushed and it cannot read a solution. From which step Soliton starts there, the request or the saved breakdown, is for the trial's plan.
 
 ## 5. The rules of the port
 
@@ -396,7 +396,7 @@ Both arms start from the **same frozen commit** with an approved spec, plan and 
 
 - The rules of plan 001, section 4: the pinned version, a clean environment, `--setting-sources project,local --strict-mcp-config`, logs in `LOGS`. Every folder in which a run starts is trusted first, by accepting the dialog once in a terminal as in S4, or for a copy by the key `hasTrustDialogAccepted` that the docs name for this: without it Claude Code ignores the allow rules in the project's settings and only prints "this workspace has not been trusted" (docs `permissions`). The runner looks for that line; a run that has it is void. The sessions of "What S6 leaves open" need this too. Cell 1i follows the rules of plan 001's item 001-3 instead, without these two flags.
 - One live process with `-p --input-format stream-json`, as in S2. The runner (003-5) sends a message, waits for the result and sends the next one, so `/compact` works and no run is resumed.
-- The answers: a review with findings → "1. Address now"; a review checkpoint → "Continue"; a pause for the context → the `/compact …` command it shows, then the command it names for going on. 
+- The answers: a review with findings → "1. Address now"; a review checkpoint → "Continue"; the block "CONTEXT HEALTH PAUSE" → the `/compact …` command it shows, then the command it names for going on. A `/compact` that a final report only recommends, and the next task it names, are not answered: with the final report the run is over. 
 - **How a run ends.** A stop by the skill, a gate or a hook (three failed repairs, a review that still blocks, a failed batch gate, a broken contract, a refused launch that the skill does not get past) is a result: the run is counted as it stands. **Void** is only a run that ended from outside: an API error, a fault of the runner, a denied permission that has nothing to do with the plugin, a folder that was not trusted, or a question for which there is no answer above. It is repeated once; after a second void run of the same arm and task the worker asks the coordinator. Every void run is named in the result file with its reason.
 - Auto mode (`--permission-mode auto`, `CLAUDE_CODE_AUTO_MODE_SERVER=1`), with the permissions of Forge's settings template in the project. In the default mode every write under `.claude/`, such as `.claude/wip.md`, asks the user, an allow rule does not change that (docs `permission-modes` → "Protected paths", read 2026-12-23), and `-p` has nobody to ask.
 - The main session's model is `claude-opus-5-6` with effort `high`. Every agent file of the project gets the full id of its tier too, in F as in S, so the arms never differ in a model.
@@ -420,7 +420,9 @@ Two sessions each on the small frozen feature, converted. They come before the p
 | 1i | cell 1 with the plugin **installed** from a marketplace, in the configuration folder and by the steps of `docs/spike/S4.md` | the same; the paths lead into the plugin cache |
 | 2 | one task, and the session is told to make the task's `complete` commit before the review | the guard refuses it with its reason |
 | 3 | two tasks in one call, the second with a review checkpoint; at the checkpoint's question the runner sends `/compact`, then "Continue" | the second task reads the step files again by the right path and passes |
-| 4 | two tasks in one call, with `SOLITON_CONTEXT_WARN` = `1000` in the settings; no review checkpoint between them | the context guard speaks; after the first task the batch gate runs and the skill pauses and shows the `/compact` command and the command for going on; the runner sends both; the second task is built, reviewed and committed, and the first is not done again |
+| 4 | two tasks of one wave, called as a range, with a low `SOLITON_CONTEXT_WARN` in the settings; no review checkpoint between them | the context guard speaks during the first task; after it the batch gate runs, and the skill pauses and shows the `/compact` command and the command for going on; the runner sends both, once; the second task is built, reviewed and committed, and the first is not done again |
+
+The threshold of cell 4 comes from the logs of cell 1: above the size of the main session's context when the first agent is launched, below its size at the end of the task. A session that stops before its first task, or again before its second, has a wrong threshold and not a wrong text: the threshold is raised and the session repeated, once.
 
 **What S6 leaves open** (P15) comes before the cells, because every run below is in auto mode and has the bare `Read` in its settings, in both arms, and so cannot show whether the plugin's files may be read. The sessions run in the **default** mode with the finished plugin, `claude-haiku-5-5` as the main session, in a project with `.claude/soliton/` and no layers:
 
@@ -468,7 +470,7 @@ Three runs find a clear break, not a small loss. That is one reason why the acce
 
 - *Many files.* The reuse check, the search for existing types and the reviewer's search have little to look through here. Whether they still find a copy among thousands of files is not shown.
 - *A long task list.* Four tasks in two waves: no sixth or tenth task, no long completion notes of earlier tasks, no slow build or suite.
-- *A full context.* The session never comes near the thresholds of the context guard, and Claude Code does not compact by itself. **Cell 4 covers a part of this for little money**: with a very low threshold the guard warns from the first call, so the batch pauses after one task, is compacted and goes on. That shows the path, not how well the model works with a context that is really full.
+- *A full context.* The session never comes near the thresholds of the context guard, and Claude Code does not compact by itself. **Cell 4 covers a part of this for little money**: with a low threshold the guard warns during the first task, so the batch pauses after one task, is compacted and goes on. That shows the path, not how well the model works with a context that is really full.
 - *A wrapper project*, and a long layer and constitution of a real project.
 
 A larger frozen feature would show the first two better, but it costs about $0.90 to $1.25 a task and run, and made-up files are no real code base. So it stays at four tasks.
@@ -490,10 +492,10 @@ A larger frozen feature would show the first two better, but it costs about $0.9
 | `report-bug`, both arms (003-6) | 12 | $1–4 | $1 each |
 | stage A, F (003-5) | 3 runs | $11–15 | $8 a run |
 | what S6 leaves open (003-7) | 2 to 6 | under $2 | $1 each |
-| cells (003-7) | 10 | $10–18 | $4 each |
+| cells (003-7) | 10 | $12–18 | $4 each |
 | stage A, S (003-7) | 3 runs | $11–15 | $8 a run |
 | stage A, run M (003-7) | 1 run | $4–5 | $8 |
-| **together** | | **$37–59** | **$114** |
+| **together** | | **$39–59** | **$114** |
 | conditional: a check of `report-bug` that differs, repeated (003-6) | 4 for each check | under $2 | $1 each |
 | conditional: F of stage A again, after a change of the fixture (003-5) | 3 runs | $11–15 | $8 a run |
 | conditional: stage A extended | 6 runs | $22–30 | $8 a run |
@@ -538,7 +540,7 @@ The basis for `implement` is one entry of Forge's changelog (1.70.7): $3.61 for 
 | 1. Skill or command (brief, section 9, item 6)? | (a) Every ported command becomes a skill: P1 to P3, P8 |
 | 3. What does the code reviewer get as its layer? | (a) A layer of its own, `code-review`: L3, I4, the mixing hook's second agent (section 6) |
 | 4. Is the comparison of section 9 enough to accept `report-bug`, which is no recorded feature? | (a) Yes, the twelve sessions against Forge's command |
-| 5. Where is the field-compare harness? | There is none. Port first, then a trial on a clone of a real project: section 4, and section 9, "Accepting 003-7" |
+| 5, as it was. Where is the field-compare harness? | There is none. Port first, then a trial on a clone of a real project: section 4, and section 9, "Accepting 003-7" |
 
 **Open.** The numbers stay as they were; 5 is a new question in the place of the old one.
 
@@ -546,7 +548,7 @@ The basis for `implement` is one entry of Forge's changelog (1.70.7): $3.61 for 
    - (a) Drop none now, and decide on `decompose` when its turn comes, from how often it was used. **Recommended**: `constitute` cannot go, because `implement`, `fix` and others stop without a filled `constitution.md`; `refresh-docs` is cheap, because its step file and its script come with `fix` anyway; `decompose` stands last and blocks nothing.
    - (b) Drop `decompose` now. Saves one command of 197 lines and `_decompose-parts.md` only in part, because `research` reads that file too.
    - (c) Name others from your own use.
-5. **Which project and which finished feature does the trial take?** Not needed for any row of this plan. It is asked in the plan of the trial, after setup is ported, together with what section 4 needs to know about the new Forge result, first of all whether its version is exactly 1.73.1. That is easiest to write down while the run is going on.
+5. **What is known about the new Forge run that the trial will use as a reference?** No row of this plan waits for it, but it is best written down now, while the run is going on: is its version exactly 1.73.1; the models and the effort; the start commit; the answers you give; the cost; whether you correct the result by hand. Please keep these notes and the approved `spec.md`, `plan.md` and `tasks/` (before `implement` changes them) outside this repository, for example in `~/Projects/private/soliton-field-compare`. The trial's scope and its cost are asked in its own plan.
 6. **How do the plugin's texts reach the session and its agents?** In 002-4 an agent was refused a file of the plugin with `-p` in the default permission mode. The same is expected in Manual mode, where an interactive session asks for each file; in auto mode, the usual one for interactive sessions, reading works. P15 has the details and what each answer changes. Needed before 003-1 becomes `ready`: with (a), (b1) or (b2) all rows stand as they are, with (c) this plan is revised first.
    - (a) A hook of the plugin on Read that allows only paths inside the plugin's own folder. It would act in every repository where the plugin is enabled, also without `.claude/soliton/`, which is an exception to the brief's rule for hooks (section 6, block 4); if you do not want the exception, the hook looks for the mark, and in a project that is not set up yet setup, and any skill that reads a file of the plugin, has to ask for it (section 7). **Recommended**, with the exception: it works from the moment the plugin is enabled, in every project, for the main session and its agents, before setup exists; it opens nothing but the plugin's own text; and Forge's texts and their reading step by step stay. The probe `lib-read` is trying it now (`docs/spike/S6.md`), and the recommendation holds only if it works there. For whoever has hooks switched off or no `python3`, the README names the rule of (b1).
    - (b1) The bare allow rule `Read`, written by setup. No code, and Forge's own settings have it. But setup comes last, each project has to have the rule, and it opens the whole machine to reading.
