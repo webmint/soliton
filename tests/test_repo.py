@@ -1,4 +1,5 @@
-"""Repository invariants: the marketplace lists the plugin it ships, Orca's hook exists, ported files keep no Forge paths.
+"""Repository invariants: the marketplace lists the plugin it ships, Orca's hook exists, and every file of the plugin
+keeps the rules of the port (plans/003-first-skills.md, sections 5 and 8).
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -7,16 +8,147 @@ import os
 import re
 import unittest
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLUGIN = os.path.join(REPO, "plugin")
+from tests.port_rules import AGENT_LINE, MODELS, NOT_PORTED, PLUGIN, REPO, SKILL_LINE, THIS_PLAN, read
 
-# Paths that only exist in a Forge install or in the snapshot; a file ported into the plugin must not point to them.
-FORGE_PATHS = re.compile(r"reference/forge-|scripts/forge/|\.claude/commands/_|\.claude/commands/frg/|\.claude/templates/")
+# Names and paths that only exist in a Forge install or in the snapshot (P2, P4).
+FORGE_NAMES = re.compile(r"reference/forge-|scripts/forge/|\.claude/commands/_|\.claude/commands/frg/|"
+                         r"\.claude/templates/|frg:|frg/|\.claude/hooks/forge/|\.claude/checklists/|"
+                         r"\.claude/storage-rules\.md|FORGE_|forge/")
+# (file, what the line has to hold, reason)
+FORGE_NAMES_ALLOWED = [
+    ("scripts/check-canonical-sources.py", "plan HARD GATE,",
+     "a plan approved under Forge records its HARD GATE in Forge's form"),
+]
+
+# The development setup (P13). "worker" and "orchestrator" alone are Forge's words for other things.
+DEVELOPMENT = re.compile(r"\borca|claude-budget|coordinator|\.claude/harness|worker_done|worker\s+session|"
+                         r"worker['’]s\s+role", re.I)
+
+MODEL_ID = re.compile(r"(?<![\w-])claude-(?:[a-z0-9.]+-)*(?:opus|sonnet|haiku|fable|\d)[\w.-]*(?:\[1m\])?")
+# In lower case the bare name is an alias; "Opus" in a sentence names the family. A `model:` line chooses a model.
+MODEL_ALIAS = re.compile(r"(?<![\w-])(?:opus|sonnet|haiku|fable)\b")
+MODEL_LINE = re.compile(r"^model:[ \t]*(.*?)[ \t]*$", re.M)
+PRICES = "scripts/model-prices.json"
+MODELS_NOT_CHECKED = {PRICES: "the price table names older versions too"}
+
+# Where the name of the variable may stand without braces (P5, P6).
+BARE_VARIABLE = {
+    "scripts/ratchet.py": "sets it for the project's commands",
+    "scripts/count-tools.py": "its usage lines are copied into the project's binding",
+    "scripts/quality_profile.py": "its description says how a ratchet command names a script",
+}
+NAMES_A_STEP_FILE_OR_SCRIPT = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/(?:lib|scripts|checklists|skills)/|"
+                                         r"(?<![\w-])_[a-z][a-z-]*\.md")
+# A reviewer that opens checklists reports a failed item by its id.
+OPENS_A_CHECKLIST = re.compile(r"checklist id|checklists/")
+
+# How a text names a file of the plugin, and a section of Forge's CLAUDE.md.
+PLUGIN_PATH = re.compile(r"(?:\$\{CLAUDE_PLUGIN_ROOT\}|\$CLAUDE_PLUGIN_ROOT|<PLUGIN>)\"?/"
+                         r"([\w./-]*(?:\{[\w,-]+\}[\w.-]*)?)|"
+                         r"(?<![\w./>}-])((?:skills|agents|hooks|layers|lib|checklists|scripts)/[\w/-]+"
+                         r"\.(?:md|py|sh|json))\b")
+STEP_FILE = re.compile(r"(?<![\w-])(_[a-z][a-z-]*\.md)")
+CALLED = re.compile(r"(/?)\bsoliton:([a-z][a-z-]*)")
+CLAUDE_SECTION = re.compile(r"CLAUDE\.md`? → \"([^\"]+)\"|\*\*([^*\n]+)\*\*(?: section)? in `?CLAUDE\.md")
 
 
 def load(path):
     with open(os.path.join(REPO, path), encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def plugin_files():
+    """(path in the plugin, text) of every text file of the plugin."""
+    for root, _dirs, files in os.walk(PLUGIN):
+        for name in files:
+            path = os.path.join(root, name)
+            try:
+                yield os.path.relpath(path, PLUGIN).replace(os.sep, "/"), read(path)
+            except UnicodeDecodeError:
+                continue
+
+
+def is_skill(path):
+    return os.path.basename(path) == "SKILL.md"
+
+
+def is_agent(path):
+    return path.startswith("agents/") and path.endswith(".md")
+
+
+# Each rule takes a file's path in the plugin and its text, and gives (place in the text, what is wrong) for each
+# offence.
+
+def forge_names(path, text):
+    for match in FORGE_NAMES.finditer(text):
+        line = text[text.rfind("\n", 0, match.start()) + 1:].split("\n", 1)[0]
+        if not any(path == file and held in line for file, held, _reason in FORGE_NAMES_ALLOWED):
+            yield match.start(), f"a name of Forge, {match.group()}"
+
+
+def development_names(_path, text):
+    for match in DEVELOPMENT.finditer(text):
+        yield match.start(), f"a name of the development setup, {match.group()}"
+
+
+def model_names(path, text):
+    if path in MODELS_NOT_CHECKED:
+        return
+    for match in MODEL_ID.finditer(text):
+        if match.group().rstrip(".-") not in MODELS.values():
+            yield match.start(), f"{match.group()} is not in MODELS"
+    for match in MODEL_ALIAS.finditer(text):
+        yield match.start(), f"the alias {match.group()} instead of a full id"
+    for match in MODEL_LINE.finditer(text):
+        if match.group(1).strip("\"'") not in MODELS.values():
+            yield match.start(), f"no id of MODELS in: {match.group()}"
+
+
+def plugin_folder(path, text):
+    """`${CLAUDE_PLUGIN_ROOT}` where Claude Code replaces it, `<PLUGIN>` everywhere else (P5)."""
+    skill, agent = is_skill(path), is_agent(path)
+    if not (skill or agent or path == "hooks/hooks.json"):
+        for match in re.finditer(r"\$\{CLAUDE_PLUGIN_ROOT\}", text):
+            yield match.start(), "${CLAUDE_PLUGIN_ROOT} is not replaced in this file"
+    if path not in BARE_VARIABLE:
+        for match in re.finditer(r"(?<!\$\{)CLAUDE_PLUGIN_ROOT|\$\{CLAUDE_PLUGIN_ROOT(?!\})", text):
+            yield match.start(), "CLAUDE_PLUGIN_ROOT without braces"
+    if skill or agent:
+        line = SKILL_LINE if skill else AGENT_LINE
+        for match in re.finditer("<PLUGIN>", text.replace(line, " " * len(line))):
+            yield match.start(), "<PLUGIN> outside its line of P5"
+        needs = NAMES_A_STEP_FILE_OR_SCRIPT if skill else OPENS_A_CHECKLIST
+        if needs.search(text) and line not in text:
+            yield needs.search(text).start(), "the line of P5 on <PLUGIN> is missing"
+
+
+def exists(target):
+    """A path in the plugin, or a section that some text of the plugin has by now."""
+    if target.startswith("CLAUDE.md → "):
+        heading = re.compile(rf"^#+ {re.escape(target.split(chr(34))[1])}$", re.M)
+        return any(path.endswith(".md") and heading.search(text) for path, text in plugin_files())
+    return os.path.exists(os.path.join(PLUGIN, target))
+
+
+def spelled_out(path):
+    """`checklists/{a,b}.md` names two files."""
+    before, brace, rest = path.partition("{")
+    names, _, after = rest.partition("}")
+    return [before + name + after for name in names.split(",")] if brace else [path]
+
+
+def references(_path, text):
+    """Whatever the text names exists or is on one of the two lists (P11)."""
+    named = [(match.start(), [path.rstrip(".")])
+             for match in PLUGIN_PATH.finditer(text) for path in spelled_out(match.group(1) or match.group(2) or "")]
+    named += [(match.start(), [f"lib/{match.group(1)}"]) for match in STEP_FILE.finditer(text)]
+    named += [(match.start(), [f"skills/{match.group(2)}/SKILL.md"] +
+               ([] if match.group(1) else [f"agents/{match.group(2)}.md"])) for match in CALLED.finditer(text)]
+    named += [(match.start(), [f'CLAUDE.md → "{match.group(1) or match.group(2)}"'])
+              for match in CLAUDE_SECTION.finditer(text)]
+    for place, targets in named:
+        if not any(target in NOT_PORTED or target in THIS_PLAN or exists(target) for target in targets):
+            yield place, f"{' or '.join(targets)} does not exist and is not on the list of P11"
 
 
 class MarketplaceTest(unittest.TestCase):
@@ -40,21 +172,97 @@ class OrcaTest(unittest.TestCase):
             self.assertTrue(os.path.isfile(os.path.join(REPO, script)), script)
 
 
-class PortedFilesTest(unittest.TestCase):
-    def test_plugin_files_keep_no_forge_paths(self):
-        offenders = []
-        for root, _dirs, files in os.walk(PLUGIN):
-            for name in files:
-                path = os.path.join(root, name)
-                try:
-                    with open(path, encoding="utf-8") as handle:
-                        text = handle.read()
-                except UnicodeDecodeError:
-                    continue
-                for number, line in enumerate(text.splitlines(), 1):
-                    if FORGE_PATHS.search(line):
-                        offenders.append(f"{os.path.relpath(path, REPO)}:{number}: {line.strip()}")
-        self.assertEqual(offenders, [], "\n".join(offenders))
+class PluginFilesTest(unittest.TestCase):
+    def assert_kept(self, rule):
+        offences = [f"plugin/{path}:{text.count(chr(10), 0, place) + 1}: {wrong}"
+                    for path, text in plugin_files() for place, wrong in rule(path, text)]
+        self.assertEqual(offences, [], "\n" + "\n".join(offences))
+
+    def test_no_name_or_path_of_forge_is_left(self):
+        self.assert_kept(forge_names)
+
+    def test_no_name_of_the_development_setup(self):
+        self.assert_kept(development_names)
+
+    def test_every_model_is_a_full_id_of_the_list(self):
+        self.assert_kept(model_names)
+
+    def test_every_model_of_the_list_has_a_price(self):
+        if exists(PRICES):
+            for model in MODELS.values():
+                self.assertIn(f'"{model}"', read(os.path.join(PLUGIN, PRICES)))
+
+    def test_the_plugin_folder_is_named_in_the_form_of_the_file(self):
+        self.assert_kept(plugin_folder)
+
+    def test_every_reference_leads_somewhere_or_is_on_the_list(self):
+        self.assert_kept(references)
+
+    def test_no_target_on_the_list_exists(self):
+        self.assertEqual([target for target in NOT_PORTED if exists(target)], [], "ported by now: remove the entry")
+
+
+class RulesTest(unittest.TestCase):
+    """The rules above on made-up texts: most files they are for do not exist yet."""
+
+    def assert_found(self, rule, path, *texts):
+        for text in texts:
+            with self.subTest(path=path, text=text):
+                self.assertEqual(len(list(rule(path, text))), 1)
+
+    def assert_clean(self, rule, path, *texts):
+        for text in texts:
+            with self.subTest(path=path, text=text):
+                self.assertEqual(list(rule(path, text)), [])
+
+    def test_forge_names(self):
+        self.assert_found(forge_names, "lib/_a.md", "run /frg:fix", "see frg/fix.md", ".claude/hooks/forge/",
+                          "$FORGE_X", ".claude/checklists/", ".claude/storage-rules.md", "refs/forge/squash",
+                          ".claude/commands/_a.md")
+        self.assert_clean(forge_names, "lib/_a.md", "before Forge 1.70.8", "`.claude/commands/**/*.md`")
+        gate = 'r"\\(/(?:frg:|soliton:)?plan HARD GATE,"'
+        self.assert_clean(forge_names, "scripts/check-canonical-sources.py", gate)
+        self.assert_found(forge_names, "scripts/check-canonical-sources.py", "run /frg:plan")
+        self.assert_found(forge_names, "scripts/ratchet.py", gate)
+
+    def test_development_names(self):
+        self.assert_found(development_names, "lib/_a.md", "Orca", "ORCA_X", "claude-budget status", "a Coordinator",
+                          ".claude/harness/x", "worker_done", "a worker\nsession", "the worker's role file")
+        self.assert_clean(development_names, "lib/_a.md", "a web worker", "You are the orchestrator")
+
+    def test_model_names(self):
+        self.assert_found(model_names, "lib/_a.md", "claude-opus-5-5", "claude-opus-5-6[1m]",
+                          "claude-3-5-haiku-20241022", "on `sonnet`", '"model": "opus"')
+        self.assert_found(model_names, "agents/a.md", "model: {{MODEL_DO}}", "model: inherit")
+        self.assert_clean(model_names, "agents/a.md", *(f"model: {model}\n" for model in MODELS.values()))
+        self.assert_clean(model_names, "lib/_a.md", "It runs claude-opus-5-6.", "when this session runs Opus",
+                          "`claude -p`", "claude-code")
+        self.assert_clean(model_names, PRICES, "claude-opus-4-6")
+
+    def test_plugin_folder(self):
+        root = "${CLAUDE_PLUGIN_ROOT}"
+        for path in ("lib/_a.md", "checklists/a.md", "scripts/a.py", "skills/a/part.md"):
+            self.assert_found(plugin_folder, path, f"{root}/lib/_a.md", "$CLAUDE_PLUGIN_ROOT/lib")
+            self.assert_clean(plugin_folder, path, "<PLUGIN>/lib/_a.md")
+        self.assert_clean(plugin_folder, "scripts/ratchet.py", 'env["CLAUDE_PLUGIN_ROOT"]')
+        self.assert_clean(plugin_folder, "hooks/hooks.json", f"{root}/hooks/a.py")
+        skill, agent = "skills/a/SKILL.md", "agents/a.md"
+        self.assert_found(plugin_folder, skill, f"{root}/lib/_a.md", f"{root}/scripts/a.py", "`_a.md` → B",
+                          f"{SKILL_LINE}\n{root}/lib/_a.md\n<PLUGIN>/lib/_a.md")
+        self.assert_clean(plugin_folder, skill, "no file", f"{SKILL_LINE}\n{root}/lib/_a.md")
+        self.assert_found(plugin_folder, agent, "[checklist id or rule name]", "<PLUGIN>")
+        self.assert_clean(plugin_folder, agent, f"{root}/lib/_a.md", f"{AGENT_LINE}\n[checklist id or rule name]")
+
+    def test_references(self):
+        self.assert_found(references, "lib/_a.md", "/soliton:nothing", "soliton:nothing", "`_nothing.md`",
+                          "<PLUGIN>/scripts/nothing.py", "`scripts/nothing.py`", "<PLUGIN>/nothing/",
+                          "<PLUGIN>/lib/{_test-rules,_nothing}.md",
+                          '`CLAUDE.md` → "Nothing"', "the **Nothing** section in CLAUDE.md")
+        self.assert_found(references, "skills/a/SKILL.md", "${CLAUDE_PLUGIN_ROOT}/scripts/nothing.py")
+        # An agent is no skill.
+        self.assert_found(references, "lib/_a.md", "/soliton:engineer")
+        self.assert_clean(references, "lib/_a.md", "soliton:engineer", "`_test-rules.md`",
+                          "<PLUGIN>/lib/_test-rules.md", "<PLUGIN>", "src/scripts/nothing.py", "/soliton:<name>", *(f"`{t}`" for t in NOT_PORTED))
 
 
 if __name__ == "__main__":
