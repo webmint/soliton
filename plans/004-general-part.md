@@ -33,7 +33,7 @@ All paths are under `reference/forge-1.73.1/`.
 | 004-3 | The hook script (not registered), `_session-flow.md`, `CLAUDE.project.md`, their tests (sections 4 and 5) | mechanical | 003-1, 004-1 | claude-opus-5-6 / high | draft |
 | 004-4 | The checkers for both comparisons, the fixture for the review, its Forge runs; first part of `docs/measurements/004-general-part.md` (section 9) | mechanical | 003-5 | claude-opus-5-6 / high | draft |
 | 004-5 | The general rules become effective: `_session-rules.md` complete, the hook registered, the agent `soliton:explorer`, the references in ported texts, the documentation; then cells and comparison (sections 4, 5 and 9) | behaviour | 003-7, 004-3, 004-4 | claude-opus-5-6 / high | draft |
-| 004-6 | The checklists' two parts become effective: the two review checklists, the pipeline, `storage-rules.md`, the documentation; then cells and comparison (sections 6 and 9) | behaviour | 004-2, 004-5 | claude-opus-5-6 / high | draft |
+| 004-6 | The checklists' two parts become effective: the two review checklists, the pipeline, `storage-rules.md`, the documentation; then cells and comparison (sections 6 and 9) | behaviour | 003-7, 004-2, 004-4, 004-5 | claude-opus-5-6 / high | draft |
 
 - **What can start before plan 003 is `done`** (plan 002 is). It needs the maintainer's word, as plan 002 got it. As soon as 003-1 is merged: 004-1 and 004-2. After 004-1: 004-3. After 003-5: 004-4. Only 004-5 and 004-6 wait for 003-7. Nothing starts before 003-1, because it brings P2 to P5 as code (`tests/port_rules.py`), and the texts here are built with them, those of the probe too. 004-1 to 004-4 are `mechanical`: nothing in the plugin reads or runs what they add.
 - **Side by side.** 004-1, 004-2 and 004-4 may run at the same time, 004-3 beside 004-2 and 004-4, and all four beside any row of plan 003 that is not named under "Depends on". The two exceptions are those of plan 003: in `CHANGELOG.md` and in the list of P11 in `tests/port_rules.py` each row adds or removes only its own lines.
@@ -47,7 +47,7 @@ All paths are under `reference/forge-1.73.1/`.
   | 004-5 | `plugin/lib/_session-rules.md`, `_implement-pipeline.md`, `_multi-task-continuation.md`, `_writing.md`; `plugin/skills/implement/SKILL.md`; `plugin/checklists/task-review.md` (C5); `plugin/agents/explorer.md`; `plugin/hooks/hooks.json`; `plugin/README.md`; the layout table of `CLAUDE.md`; the tests of all these; `docs/measurements/004-general-part.md` |
   | 004-6 | `plugin/checklists/task-review.md`, `test-lens.md`; `plugin/lib/_implement-pipeline.md`, `storage-rules.md`; `plugin/README.md`; the tests of all these; `docs/measurements/004-general-part.md` |
 
-- **One exception to the table**: if 004-1 ends with "not followed" (section 7), 004-6 may go before 004-5, without C5 in `task-review.md`.
+- **One exception to the table**: if 004-1 ends with "not followed" (section 7), 004-6 may go before 004-5, without C5 in `task-review.md`. It needs the other three in any case.
 - **Why the two behaviour rows are apart**: the rules change every session, the checklists only a review. Each has its own comparison. Both come before the next skill is ported, because every later skill names a section of the general rules or a checklist.
 - Every row that writes instruction text gets the independent review of the worker role.
 
@@ -134,7 +134,7 @@ A heading goes where its content goes, and to both when the content is divided. 
 <T:151-155>
 ~~~~
 
-`<T:a-b>` stands for those lines, word for word; in the two general files after P2 to P5 and the departures below, in the template with its 19 placeholders. Two files, because one string of a hook holds at most 10,000 characters (section 5). A trial on 2026-12-23 gave about 8,000 and 8,500 characters. Why these two halves: part 1 is what plan 003 and most references name, part 2 is the rest.
+`<T:a-b>` stands for those lines, word for word; in the two general files after P2 to P5 and the departures below, in the template with its 19 placeholders. Two files, because one string of a hook holds at most 10,000 characters (section 5). A trial on 2026-12-23 gave about 8,000 and 8,600 characters. Why these two halves: part 1 is what plan 003 and most references name, part 2 is the rest.
 
 ### Every departure from Forge's wording
 
@@ -143,7 +143,7 @@ P2 to P5 and P4's names apply first ("Forge" → "Soliton", `/frg:` → `/solito
 | # | Line | Departure | Why |
 |---|---|---|---|
 | G1 | W | a line of its own under the heading "Wrapper Mode": "This section holds only when the project's `CLAUDE.md` names a Source Root other than `.`. When it is `.` or not given, skip the section, its rules included." (**new**: Forge writes the section only into wrapper projects, and in another one its rule 1 would forbid `specs/` and `docs/`). `` `{{SOURCE_ROOT}}/` `` → "the Source Root", in the example path `<Source Root>/src/components/Button.tsx` | union, rule 2 |
-| G2 | 38 | the last sentence, "Each command is described in its own file under `.claude/commands/`." → "Each is a skill of this plugin. Not in this version yet: <names>. When one of them is needed, say so, and do not act it out." (**new**; `<names>` are the skills of this line that stand on the list of P11, for example `/soliton:fix`; each port takes its own out, and a test holds the two lists together) | plugin form. The line names 19 commands, and the user would be sent to ones that are not ported. A look at the session's list of skills would not do: `conduct` and `decompose` keep `disable-model-invocation` and never stand in it |
+| G2 | 38 | the last sentence, "Each command is described in its own file under `.claude/commands/`." → "Each is a skill of this plugin. Not in this version yet: <names>. When one of them is needed, say so, and do not act it out." (**new**; `<names>` are the 17 skills of this line that are missing once 003-7 is merged, all but `report-bug` and `implement`, without the prefix `/soliton:`. 004-3 writes them so at once, because nobody reads the file before 004-5. From then on each port takes its own name out, X14) | plugin form. The line names 19 commands, and the user would be sent to ones that are not ported. A look at the session's list of skills would not do: `conduct` and `decompose` keep `disable-model-invocation` and never stand in it |
 | G10 | 59, 65 | under the heading "Delivery Mode", a line of its own: "This version has only the manual mode: the conductor, the push guard and the hand-back guard that this text names are not in it yet." (**new**; the plan that brings `conduct` with its guards takes it out) | plugin form. Lines 61 and 65 describe guards as present, and a session must not count on a guard that is not there |
 | G3 | 55, 57 | 55: "to `.claude/checklists/<gate>.md`" → "to `<PLUGIN>/checklists/<gate>.md` and the project's part of it, `.claude/soliton/checklists/<gate>.local.md`". 57: "to that gate's checklist" → "to the project's part of that gate's checklist"; "the project adjusts its checklist, or switches it off on the `**Gate**:` line" → "the project adjusts its part, or switches the gate off on the `**Gate**:` line there" | union, section 6 |
 | G4 | 72 | "This file reaches" → "This text reaches" | plugin form |
@@ -228,7 +228,7 @@ Cases, in this order. "Silent": no output, exit code 0.
 | 5 | otherwise | `hookSpecificOutput` with the event's name and `additionalContext`: the paragraph, an empty line, the part |
 | 6 | an error after case 2 | exit code 0. For `SessionStart` it returns `systemMessage`: "Soliton: part <n> of the general rules could not be loaded (<error class>: <message>). This session works without it." For a subagent: silent. As in Forge's start hook, no session is stopped |
 
-For the search upwards the script loads `find_project` from `mix-layer.py` beside it (with `importlib`, because of the hyphen in the name). So the rules and the layers always come from the same project, and there is no second copy of the search. The output is ASCII-only JSON, as there.
+For the search upwards the script loads `find_project` from `mix-layer.py` beside it (with `importlib`, because of the hyphen in the name, and with `sys.dont_write_bytecode` set first, so that nothing is written into the plugin's folder). So the rules and the layers always come from the same project, and there is no second copy of the search. The output is ASCII-only JSON, as there.
 
 **Everything goes to every subagent**, as in Forge, where the whole file does. Leaving out the parts that speak to the main session would save about half of the 4,000 tokens for each agent. It would also be a second change in the same comparison, and a phase runner (`conduct`) is a subagent that needs them. An idea for later, not for this plan.
 
@@ -292,7 +292,7 @@ You search a codebase and answer the one question you were given.
 
 The general items are in the checklist of the same name in the Soliton plugin. This file belongs to the project, and no update touches it. `off` in the line above skips the whole gate. Three kinds of lines, each on one line:
 
-- an item of the project, with an id from 501 that is never reused: `- **TR-501** <check, worded as a check> — <origin>`. The letters are those of the general items: SG, PG-A, PG-S, PG-Q, BG, TR, TL;
+- an item of the project, with an id from 501 that is never reused: `- **TR-501** <check, worded as a check> — <origin>`. The letters are those of the general items: SG, PG-A, PG-S, PG-Q (`PG-A501`, without a second hyphen), BG, TR, TL;
 - a general item that does not hold in this project: `- **TR-NN** off: <reason>`;
 - a general item that a defect has shown to be needed again: `- **TR-NN** — <origin>`. It changes nothing in the item.
 
@@ -361,7 +361,7 @@ Departures from Forge besides P2 to P5, in all five files unless one is named:
 
 ## 7. The probe (004-1)
 
-The docs settle that the text arrives and that the hook runs after a compaction. They do not settle whether it arrives whole and once in every kind of agent, and whether it is followed as well as `CLAUDE.md`. The rules are those of plan 001, section 4; the result file is `docs/spike/S6.md`, in the same parts.
+The docs settle that the text arrives and that the hook runs after a compaction. They do not settle whether it arrives whole and once in every kind of agent, and whether it is followed as well as `CLAUDE.md`. The rules are those of plan 001, section 4; the result file is `docs/spike/S6.md`, in the same parts. All sessions run with `--permission-mode default`: stage 1 with `--allowedTools Agent,SendMessage`, cell 6 also with Read; stage 2 with `Agent,Read,Edit,Write,Bash`, as the arms of plan 002, the same in C, H and N. The interactive session of cell 7 gets the same rules through the fixture's settings.
 
 **Question.** Do two strings from `SessionStart` and `SubagentStart` hooks reach the main session and its subagents whole, also after a compaction and a resume, and are the general rules followed as well from there as from the project's `CLAUDE.md`?
 
@@ -428,7 +428,7 @@ In the repository's own setup, with the helper of 003-1 (`tests/port_rules.py`):
 - every line of T and of W is in part 1, part 2 or the project's template, or in the list of departures G1 to G10; every line of the three files is in T, in W or in that list;
 - the two general files hold no `{{`; the template holds exactly the 19 placeholders of T without `WRAPPER_MODE_SECTION`;
 - each part with its paragraph and a plugin path of 150 characters is at most 9,500 characters long;
-- the names in G2's sentence are exactly the skills of that line that stand on the list of P11;
+- from 004-5 on (not in 004-3: plan 003's rows may not touch this file): the names in G2's sentence are exactly the skills of that line that have no folder in `plugin/skills/`;
 - the sentence held back by G6 is missing as long as `plugin/scripts/project-docs.py` is, and not longer;
 - the hook, started as a process as in plan 002, section 8: every case of section 5 with the exact output; the search upwards and its limits; a transcript with the part before and after a compaction; both events; no file written.
 
@@ -557,13 +557,15 @@ Plan 003 is still a draft. These are the conflicts and shared places seen on 202
 | X11 | run M shows a project without the general rules | needs no repetition: arm G is that project with this plan |
 | X12 | question 6 (P15): how a file of the plugin may be read | the general rules do not depend on it, because the hook reads them. Their second barrier, the re-read after a resume and the general checklists do. With answer (c) the checklists would stand in the reviewer's own text, and section 6, "How a gate reads both", C2 and the row for the pipeline are written again before 004-2 starts |
 | X13 | 003-6 and 003-7 write `plugin/README.md`; 003-7 writes `hooks.json`, the layout table and `tests/port_rules.py` | 004-5 and 004-6 come after 003-7, 004-2 and 004-3 touch only their own lines of the list |
+| X14 | a row that ports a skill takes it off the list of P11 | from 004-5 on it also takes the name out of G2's sentence in `_session-flow.md`; the test says so when it is forgotten. This is a rule for every later plan |
 
 Other results this plan waits for:
 
 | Item | Result | Effect here |
 |---|---|---|
 | plan 003, question 6, and the probe of 003-7 for it | answered (a), (b1) or (b2), and the probe passes | none. 004-5 and 004-6 come after 003-7 and find it settled |
-| | answered (c), or the probe fails | X12 |
+| | answered (c), which is known before 003-1 starts | X12 |
+| | the probe fails | 003-7 stops, so 004-5 and 004-6 wait. The maintainer chooses again; with (c) a new row here reworks the three gate checklists, which 004-2 may have merged by then |
 | plan 003, question 5 | (b): stage B waits until the pipeline is ported | there are no runs of F on recorded features, so question 1 (a) cannot be carried out for 004-5: the two arms would have to be paid together ($58–120), or 004-5 is accepted on (b) |
 | 003-5 | the kept logs lack what j to m need, or the version is gone | F runs again (cost table) |
 | 003-7 | not merged | 004-5 and 004-6 wait |
