@@ -133,8 +133,9 @@ def message_for(tokens: int) -> Optional[dict]:
         return None
     k = round(tokens / 1000)
     assumed = "" if _env_int("SOLITON_CONTEXT_WINDOW") or _env_int("SOLITON_CONTEXT_STOP") else (
-        " (Window assumed 200k. If this session's window is larger, this threshold is too low: tell the user"
-        " to set SOLITON_CONTEXT_WINDOW in the env block of .claude/settings.json and ask whether to continue.)")
+        " (Window assumed 200k. If this session's window is 1M, this threshold is too low: tell the user"
+        " to set SOLITON_CONTEXT_WARN to 200000 and SOLITON_CONTEXT_STOP to 250000 in the env block of"
+        " .claude/settings.json and ask whether to continue.)")
     if tokens >= stop:
         text = ("CONTEXT GUARD: main-session context ~%dk tokens (stop at %dk). "
                 "STOP at the nearest safe point: finish only the current atomic step, leave the tree "

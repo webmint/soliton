@@ -197,7 +197,7 @@ When `.claude/soliton/` exists, setup ran before, was cut off, or the folder was
 A layer is never compared with its preset and never brought up to date: it belongs to the project. When there is nothing to offer, say so and change nothing.
 ~~~~
 
-SW7, for Question 7. The conditions are those of Forge's 3.2, without the agents that are no layer. The question on the context window is Forge's, with its default, and one answer more, because Claude Code compacts a 1M session by itself near 400K (plan 003, section 6):
+SW7, for Question 7. The conditions are those of Forge's 3.2, without the agents that are no layer. The question on the context window is Forge's, with its default, and one answer more, because Claude Code compacts a 1M session by itself near 400K (plan 003, section 6). **Changed on 2026-12-24 by the maintainer's order, in 011-1**: for 1M setup writes the two limits 200,000 and 250,000 instead of a window, and the third answer goes, because in a comparison of two runs of a large real task about half of the saving came from smaller contexts. The new wording of the question, of the window in SW18 and of the bracket in SW2 is in `plans/011-agent-models.md`, section 6, MT6 to MT8; the blocks here stay as 009-6 built them:
 
 ~~~~markdown
 ### Question 7: Layers

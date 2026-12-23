@@ -190,6 +190,30 @@ class ContextGuardTest(unittest.TestCase):
         self.assertIn("size not known yet", proc.stdout)
         self.assertNotIn("113", proc.stdout)
 
+    # The limits for a 1M window (011-1)
+    def test_the_two_limits_that_setup_writes_for_a_1m_window(self):
+        """MT8 of plans/011-agent-models.md: without a window its messages stay true."""
+        env = dict(CLEAN, SOLITON_CONTEXT_WARN=200_000, SOLITON_CONTEXT_STOP=250_000)
+        for tokens, said in ((199_999, None), (200_000, "Wind down"), (249_999, "Wind down"), (250_000, "STOP"), (600_000, "STOP")):
+            with self.subTest(tokens):
+                out = self.run_hook(self.transcript([assistant(tokens)]), **env)[1]
+                if said is None:
+                    self.assertEqual(out, "")
+                    continue
+                text = json.loads(out)["hookSpecificOutput"]["additionalContext"]
+                self.assertIn(said, text)
+                self.assertIn("(stop at 250k)", text)
+                self.assertNotIn("Window assumed", text)
+
+    def test_without_limits_the_message_names_those_for_a_1m_window(self):
+        """MT10. SOLITON_CONTEXT_WINDOW at 1000000 would mean limits of 750k and 850k."""
+        advice = "set SOLITON_CONTEXT_WARN to 200000 and SOLITON_CONTEXT_STOP to 250000 in the env block"
+        for tokens in (160_000, 180_000):
+            text = json.loads(self.run_hook(self.transcript([assistant(tokens)]))[1])["hookSpecificOutput"]["additionalContext"]
+            self.assertIn("Window assumed 200k", text)
+            self.assertIn(advice, text)
+            self.assertNotIn("SOLITON_CONTEXT_WINDOW", text)
+
 
 if __name__ == "__main__":
     unittest.main()

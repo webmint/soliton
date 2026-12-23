@@ -26,7 +26,7 @@ You need Claude Code, `python3` 3.9 or newer, and on Windows also Git Bash. The 
 
 **Removing it for yourself**: `claude plugin uninstall soliton@soliton --scope project` together with `claude plugin marketplace remove soliton` changes `.claude/settings.json`, a file that the team shares. Look at `git status` afterwards, and do not commit that change unless the whole project is to stop using Soliton.
 
-**On Amazon Bedrock**: the plugin's agents name full model ids, `claude-opus-5-6`, `claude-sonnet-5-6` and `claude-haiku-5-5`. When your account lacks one of these models, the launch of such an agent is refused with a 403. `ANTHROPIC_DEFAULT_*_MODEL` does not help, because it only moves the short names such as "Opus". `modelOverrides` in your own settings, `~/.claude/settings.json`, does: `{"modelOverrides": {"claude-sonnet-5-6": "<the id of a model that your account has>"}}`, one entry for each missing model, with the id as Bedrock writes it (`us.anthropic.…`). Tried with Claude Code 2.1.356: all agents then started.
+**On Amazon Bedrock**: the plugin's agents name full model ids, `claude-opus-5-6`, `claude-sonnet-5-6` and `claude-haiku-5-5`. When your account lacks one of these models, the launch of such an agent is refused with a 403. `ANTHROPIC_DEFAULT_*_MODEL` does not help, because it only moves the short names such as "Opus". `modelOverrides` in your own settings, `~/.claude/settings.json`, does: `{"modelOverrides": {"claude-sonnet-5-6": "<the id of a model that your account has>"}}`, one entry for each missing model, with the id as Bedrock writes it (`us.anthropic.…`). Tried with Claude Code 2.1.356: all agents then started. A tier for which the project chose a model, see "Models and effort of the agents", runs on the session's own model when that is of the same family (for `opus` also when Claude Code cannot tell its family), else on the profile that your settings name for that alias (`ANTHROPIC_DEFAULT_SONNET_MODEL` and its siblings); the agents that follow no tier still need `modelOverrides`.
 
 ## Setting up a project
 
@@ -38,7 +38,7 @@ You need Claude Code, `python3` 3.9 or newer, and on Windows also Git Bash. The 
 | `.claude/soliton/agents/<name>.local.md` | the layers, see below |
 | `.claude/soliton/setup-complete` | when setup ran, with which version, and the layers. The folder `.claude/soliton/` says that the repository uses Soliton: without it `/soliton:constitute`, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:fix` and `/soliton:implement` stop and most hooks do nothing |
 | `.claude/settings.json` | permissions, so that the skills do not ask at every step; the marketplace and the plugin, for everyone who works in the repository; that the servers of `.mcp.json` start without a question; the context window; no AI attribution, unless you want it |
-| `.claude/project-config.json` | the source root, the default branch, the issue tracker |
+| `.claude/project-config.json` | the source root, the default branch, the issue tracker; the model and the effort of the agents, `MODEL_THINK`, `MODEL_DO`, `MODEL_VERIFY`, `EFFORT_THINK`, `EFFORT_DO` and `EFFORT_VERIFY`, empty unless you chose some |
 | `.claude/quality-profile.json` | the branch that work is merged into; the other keys are optional and still empty, `/soliton:constitute` and `/soliton:onboard` fill some |
 | `constitution.md`, `.claude/memory/MEMORY.md`, `docs/` | a constitution with general rules and empty sections for the project's own, first notes, two stubs |
 | `.gitignore`, `.mcp.json` | three lines for files of a run; the documentation server `context7` |
@@ -57,6 +57,23 @@ You need Claude Code, `python3` 3.9 or newer, and on Windows also Git Bash. The 
 - **To change a layer**, edit its file and commit it. The next launch of the agent has the new text.
 - **To add one**, run setup again, or make the file yourself: a copy of a preset from `layers/` of this plugin with its `{{…}}` replaced, or any text of your own. A placeholder that is left reaches the agent as it stands, and an empty file is refused. Add a line for the layer under "Available Agents" in `CLAUDE.md`. In a project that had no layer, add `code-review` and `testing` too, and remove the line `soliton:engineer` — all code.
 - **To remove one**, delete the file and its line.
+
+**Models and effort of the agents.** Each agent of Soliton comes with an exact model version, and all but the search agent with an effort. A project can choose others, for three tiers:
+
+| Tier | Soliton's own | Agents |
+|---|---|---|
+| **Think** | Opus, `high` | architect, security reviewer |
+| **Do** | Sonnet, `medium` | engineer, runtime debugger, performance analyst |
+| **Verify** | Sonnet, `medium` | code reviewer, test engineer, acceptance-criteria verifier |
+
+Setup asks for it and writes six keys into `.claude/project-config.json`: `MODEL_THINK`, `MODEL_DO`, `MODEL_VERIFY` with `opus`, `sonnet`, `haiku` or `fable`, and `EFFORT_THINK`, `EFFORT_DO`, `EFFORT_VERIFY` with `low`, `medium`, `high`, `xhigh` or `max`. A key that is empty or missing means Soliton's own. You can edit them by hand; they hold for everyone who works in the repository and count from the next launch of an agent. Some agents of the table come with skills that do not exist yet.
+
+- **Who follows a tier in part**: the writer of `/soliton:onboard` follows the model of Think; the runners of `/soliton:conduct`, except the one for a wave, the model of Think or Do; the architect as a reviewer of plans the model of Do and the effort of Think.
+- **Who follows none**: the writer of all other documents, the independent reviewers and the search agent keep Soliton's own. So does an agent of the project's own: its file names its model.
+- **A model of your choice is an alias.** When your session runs on a model of the same family, the agent takes the session's version. Otherwise Claude Code decides which version the alias stands for, and that can be an older one than Soliton's own; `ANTHROPIC_DEFAULT_SONNET_MODEL` and its siblings fix it.
+- **What goes before the choice**: a model or an effort that the launch itself names, for example because you asked for it, or because a repair runs one level higher; and your own `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` and `CLAUDE_CODE_EFFORT_LEVEL`.
+- **A wrong value**, such as a full model id or a misspelt level, stops nothing: the agent starts with its own, and you are told at every such launch.
+- **With a choice the plugin approves the launch** of every agent that follows it, see "Trust" below.
 
 ## Writing the project's rules
 
@@ -161,7 +178,7 @@ The skills around it do not exist yet, so two things are done by hand:
 
 What the project needs: `/soliton:setup` has run, `/soliton:constitute` has filled `constitution.md`, and each task names its agent. The task's Agent field is `soliton:engineer (Layer: frontend)`, `soliton:qa-engineer (Layer: testing)` for a task that only writes end-to-end tests, `soliton:runtime-debugger`, or the name of an agent file of the project's own in `.claude/agents/`; the last two have no layer. In a project without any layer the bracket is left out.
 
-**The context window.** For a model with a window of 1M tokens setup writes `"SOLITON_CONTEXT_WINDOW": "400000"` into the settings, because Claude Code compacts such a session by itself near 400K: the plugin then asks for a pause at 300K and stops at 340K. Without it the plugin assumes a window of 200,000 tokens and pauses much earlier. Only after `/autocompact 1M` is `1000000` right.
+**The context window.** For a model with a window of 1M tokens setup writes `"SOLITON_CONTEXT_WARN": "200000"` and `"SOLITON_CONTEXT_STOP": "250000"` into the settings: the plugin then asks for a pause at 200K tokens and for a stop at 250K. That is far below the window on purpose, because every turn reads the whole context again, and a smaller one costs less. Raise both by hand if you want fewer pauses; near 400K Claude Code compacts such a session by itself, unless you set `/autocompact 1M`. Without the two keys the plugin assumes a window of 200,000 tokens and asks at 75 % and 85 % of it, 150K and 170K. A project that was set up earlier for 1M has `SOLITON_CONTEXT_WINDOW` instead, the window that these shares are taken of. It keeps working, and setup leaves it as it is; for the new limits put the two keys in its place.
 
 In the default permission mode Claude Code still asks for each write under `.claude/`; auto mode does not.
 
@@ -175,18 +192,18 @@ A project may have any number of layers. A layer's name has only lower-case lett
 
 `/soliton:fix` and `/soliton:implement` name the layers by themselves. You can also ask for each agent directly, for example the test engineer to write tests for a part of the code, `soliton:tech-writer` to bring a document up to date, or `soliton:runtime-debugger` to find the cause of an error. The debugger also repairs the error, unless you ask for the diagnosis only. The writer and the debugger have no layer. When an agent has layers in the project, every launch of it names one; a launch without a name is refused, and the refusal lists the agent's layers. When the engineer has layers and `code-review` or `testing` is missing, the reviewer or the test engineer is refused too. A project without layers gets the general agents.
 
-- **Trust.** The hook approves the launch of `soliton:engineer`, `soliton:code-reviewer` and `soliton:qa-engineer` when it adds a layer. In auto mode nothing then checks the agent's task. Whoever can change a layer steers the agent, as with the project's `CLAUDE.md`.
+- **Trust.** The hook approves the launch of `soliton:engineer`, `soliton:code-reviewer` and `soliton:qa-engineer` when it adds a layer, and the launch of every agent of Soliton for which it sets a model or an effort of the project's choice. In auto mode nothing then checks the agent's task. Whoever can change a layer steers the agent, as with the project's `CLAUDE.md`.
 - **Checks.** The engineer, the reviewer, the test engineer and the debugger run type checks, lint, builds and tests through a script of the plugin, which keeps the full output in `.claude/.gate-logs/`. A repository in which you ask for one of them without having set it up for Soliton gets this folder too; add it to `.gitignore`.
-- **Requirements.** The hook needs `python3` (3.9 or newer), and on Windows also Git Bash. Where it cannot run, the layer is not added: an agent launched with `Layer: <name>` stops and says so, and one launched without that line works without the project's conventions.
+- **Requirements.** The hook needs `python3` (3.9 or newer), and on Windows also Git Bash. Where it cannot run, the layer is not added: an agent launched with `Layer: <name>` stops and says so, and one launched without that line works without the project's conventions. The project's choice of model and effort does not count there either, and nothing says so.
 
 ## The hooks
 
 | Hook | When | What it does |
 |---|---|---|
 | `general-rules.py` | a session or an agent starts, is resumed, or was compacted | gives it the general rules, see above |
-| `mix-layer.py` | an agent is launched | adds the project's layer to `soliton:engineer`, `soliton:code-reviewer` and `soliton:qa-engineer`, see above |
+| `mix-layer.py` | an agent is launched | adds the project's layer to `soliton:engineer`, `soliton:code-reviewer` and `soliton:qa-engineer`, and the project's choice of model and effort to the agents that follow a tier, see above |
 | `task-review-guard.py` | a Bash command | refuses the commit that completes a task when no code review covers its code. `SOLITON_REVIEW_GUARD=0` in the settings' `env` switches it off |
-| `context-guard.py` | after every tool call | asks for a pause, and later for a stop, when the session's context is nearly full |
+| `context-guard.py` | after every tool call | asks for a pause, and later for a stop, when the session's context has grown to the limits of "The context window" above |
 | `allow-plugin-read.py` | a file is read | allows reading the plugin's own files without a question |
 
 The first four do nothing in a repository without `.claude/soliton/`. The last one acts in every repository where the plugin is enabled, because the plugin's files lie outside the project and Claude Code would otherwise ask for each, or refuse them in a session that cannot ask. It opens nothing but the plugin's own folder. Claude Code may warn about it at the install.
