@@ -56,6 +56,9 @@ SKILL_LINE = ("`<PLUGIN>` in the step files, the checklists and the further part
               "the project, a commit message or a report, write neither, only the file's name.")
 AGENT_LINE = "`<PLUGIN>` in a file of this plugin is `${CLAUDE_PLUGIN_ROOT}`."
 
+# GA1 to GA4 (plans/005-fix.md, section 7): how an agent that runs checks calls them, named where it reads what to run.
+GATE = '`"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" <name> -- <command>`'
+
 # P11: a target the ported files name -> the skill, or the block of the brief, that brings it, by its path in the plugin.
 # Sections of the general rules and of the project's CLAUDE.md: `general_sections` in tests/test_repo.py.
 NOT_PORTED = {

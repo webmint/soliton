@@ -10,7 +10,7 @@ import os
 import re
 import unittest
 
-from tests.port_rules import AGENT_LINE, FORGE, MODELS, PLUGIN, SKILL_LINE, Departure, check, port, read
+from tests.port_rules import AGENT_LINE, FORGE, GATE, MODELS, PLUGIN, SKILL_LINE, Departure, check, port, read
 
 AGAIN = "then run `/soliton:implement` with the same arguments again."
 NOT_SET_UP = ("First of all: when the project has no folder `.claude/soliton/`, STOP: \"This project is not set up for "
@@ -110,6 +110,8 @@ class ReviewerTest(unittest.TestCase):
             Departure("line 39", TYPES + "{{TYPE_SAFETY_RULES}}\n",
                       TYPES + "- The type rules of the project layer, when there is one; else those of "
                               "`constitution.md`\n"),
+            Departure("GA2", "before giving any feedback\n",
+                      f"before giving any feedback; a check you run (type check, lint, tests) goes through {GATE}\n"),
         ])
 
     def test_the_preset_holds_the_stack(self):

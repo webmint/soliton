@@ -88,7 +88,7 @@ An untested criterion is at least a Warning, unless the prompt rates it. GAPS FO
 1. Reuse existing test helpers, fixtures and page objects; existing test patterns guide structure and naming, never copy setup logic — search first. Before you copy a neighbour test's setup, fake or framework check, if your setup would be its second copy, extract the shared helper instead, unless the task or plan keeps it by the user's answer
 2. Besides the constitution sections your prompt names, its rules on code (the type rules included) apply to test files; its testing rules add to them
 3. Type mocks and fixtures as `${CLAUDE_PLUGIN_ROOT}/lib/_test-rules.md` "Types from the source" says; when writing tests, follow that whole file
-4. Run tests after writing — unrun tests don't count
+4. Run tests after writing — unrun tests don't count; every test run and type check goes through `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" <name> -- <command>`
 5. Minimal test files — only write what's needed for the current task
 6. **Test strength**: prefer an assertion that a wrong value would fail over a copy of the expected data. Never compare a module, catalog or table with a literal copy of itself, and pick the proof of an AC that kills a plausible mutant (a flipped comparison, a dropped branch, a wrong constant). Assert exact values (text, count, state), not mere presence, and scope assertions to the element or record the AC is about
 7. **AC-titled tests**: a test that proves an acceptance criterion starts its title with the AC id and the spec tag, e.g. `AC-3 [spec-007]: shows the total after a discount`, so `ac-verifier` and `/soliton:verify` can find and run it by name

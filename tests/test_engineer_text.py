@@ -10,7 +10,7 @@ import os
 import re
 import unittest
 
-from tests.port_rules import MODELS
+from tests.port_rules import GATE, MODELS
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(REPO, "reference", "forge-1.73.1", ".claude", "templates", "agents",
@@ -41,7 +41,7 @@ NEW_IN_BASE = {
     "nothing: stop and report that the project's layer did not reach you.": "D4",
     "**Analyze**: Read existing code to understand patterns": "D5",
     "**Implement**: After the reuse check, write the change; project patterns guide structure and naming": "D6",
-    "**Verify**: Run the type check, the lint and the tests you wrote": "D7",
+    f"**Verify**: Run the type check, the lint and the tests you wrote, each through {GATE}": "D7, GA1",
     "**Tests**: follow `${CLAUDE_PLUGIN_ROOT}/lib/_test-rules.md`": "D9",
 }
 NEW_IN_PRESET = {

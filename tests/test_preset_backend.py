@@ -6,7 +6,7 @@ Run: python3 -m unittest discover -s tests -t .
 import os
 import unittest
 
-from tests.port_rules import FORGE, PLUGIN, Departure, check, port, read
+from tests.port_rules import FORGE, GATE, PLUGIN, Departure, check, port, read
 
 SOURCE = ".claude/templates/agents/backend-engineer.template.md"
 PRESET = "layers/backend.md"
@@ -22,7 +22,7 @@ COVERED = {
     "3. Implement, after the reuse check; existing patterns guide structure and naming":
         "2. **Implement**: After the reuse check, write the change; project patterns guide structure and naming",
     "4. Run the type check, the lint and the tests you wrote":
-        "3. **Verify**: Run the type check, the lint and the tests you wrote",
+        f"3. **Verify**: Run the type check, the lint and the tests you wrote, each through {GATE}",
     "1. Always read files before modifying them": "1. Always read files before modifying them",
     "5. Change only what the task needs; replacing a copy your change needs with the shared definition is inside it":
         "4. Change only what the task needs, and never refactor code outside its scope; replacing a copy your change "

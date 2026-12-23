@@ -7,7 +7,7 @@ import os
 import re
 import unittest
 
-from tests.port_rules import AGENT_LINE, FORGE, MODELS, PLUGIN, SKILL_LINE, Departure, check, port, read
+from tests.port_rules import AGENT_LINE, FORGE, GATE, MODELS, PLUGIN, SKILL_LINE, Departure, check, port, read
 from tests.test_port_implement import READ_AGAIN, RULES_LINE, between
 
 AGAIN = "then run `/soliton:fix` with the same arguments again."
@@ -68,6 +68,8 @@ RUNTIME_DEBUGGER = [
               "deep expertise in the project's framework and language (`CLAUDE.md` → \"Project Overview\") and in "
               "browser/server debugging"),
     Departure("RD3", "in a running application.\n", f"in a running application.\n\n{AGENT_LINE}\n"),
+    Departure("GA4", "for server logs, linting, building, verification\n",
+              f"for server logs, linting, building, verification; type checks, lint, builds and tests through {GATE}\n"),
 ]
 
 
@@ -110,6 +112,8 @@ class QaEngineerTest(unittest.TestCase):
             Departure("QA2, QA3", "You are an expert QA engineer specializing in {{FRAMEWORK}} with {{LANGUAGE}}.\n",
                       f"You are an expert QA engineer.\n\n{section_missing}\n\n{AGENT_LINE}\n"),
             Departure("lines 11-20", self.stack, ""),
+            Departure("GA3", "unrun tests don't count\n",
+                      f"unrun tests don't count; every test run and type check goes through {GATE}\n"),
         ])
 
     def test_the_preset_holds_the_stack(self):
@@ -133,6 +137,11 @@ class AgentsTest(unittest.TestCase):
 
     def test_the_debugger_is_forges(self):
         check(template(DEBUGGER), DEBUGGER, RUNTIME_DEBUGGER)
+
+    def test_every_agent_that_runs_checks_names_the_gate(self):
+        for agent in ("agents/engineer.md", "agents/code-reviewer.md", QA, DEBUGGER):
+            with self.subTest(agent):
+                self.assertEqual(read(os.path.join(PLUGIN, agent)).count(GATE), 1)
 
     def test_no_placeholder_is_left_and_tools_and_effort_are_forges(self):
         for agent in (QA, WRITER, DEBUGGER):
