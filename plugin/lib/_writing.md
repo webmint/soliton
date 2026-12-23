@@ -28,7 +28,7 @@ The request, answers, gate findings and amendments live in `research-report.md`,
 ## Plans
 
 In a plan with the header line `**Format**: 2`:
-- **Summary**: in words, as `CLAUDE.md` → "Talking to the User" says: the approach in 1–2 sentences, how many files are new and changed, the key decisions and the high risks.
+- **Summary**: in words, as `_session-rules.md` → "Talking to the User" says: the approach in 1–2 sentences, how many files are new and changed, the key decisions and the high risks.
 - **Key Design Decisions**: each row opens with `DEC-N`, continuing the spec's Decisions (the highest `DEC` in the spec and the plan, plus one). The answer to a question `/soliton:plan` asks is a row here, never a `Q` entry.
 - **Risk Assessment**: each row opens with `RISK-N`, continuing the spec's Risks (the highest `RISK` in the spec and the plan, plus one).
 

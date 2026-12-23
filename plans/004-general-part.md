@@ -32,8 +32,8 @@ All paths are under `reference/forge-1.73.1/`.
 | 004-2 | The three gate checklists in their general form, the template for the project's part, the test of the ids (section 6) | mechanical | 003-1, `lib-read` | claude-opus-5-6 / medium | merged |
 | 004-3 | The hook script (not registered), `_session-flow.md`, `CLAUDE.project.md`, their tests (sections 4 and 5) | mechanical | 003-1, 004-1 | claude-opus-5-6 / high | merged |
 | 004-4 | The checkers for both comparisons, the fixture for the review, its Forge runs; first part of `docs/measurements/004-general-part.md` (section 9) | mechanical | 003-5 | claude-opus-5-6 / high | merged |
-| 004-5 | The general rules become effective: `_session-rules.md` complete, the hook registered, the agent `soliton:explorer`, the references in ported texts, the documentation; then cells and comparison (sections 4, 5 and 9) | behaviour | 003-7, 004-3, 004-4 | claude-opus-5-6 / high | ready |
-| 004-6 | The checklists' two parts become effective: the two review checklists, the pipeline, `storage-rules.md`, the documentation; then cells and comparison (sections 6 and 9) | behaviour | 003-7, 004-2, 004-4, 004-5 | claude-opus-5-6 / high | ready |
+| 004-5 | The general rules become effective: `_session-rules.md` complete, the hook registered, the agent `soliton:explorer`, the references in ported texts, the documentation; then cells and comparison (sections 4, 5 and 9) | behaviour | 003-7, 004-3, 004-4 | claude-opus-5-6 / high | merged |
+| 004-6 | The checklists' two parts become effective: the two review checklists, the pipeline, `storage-rules.md`, the documentation; then cells and comparison (sections 6 and 9) | behaviour | 003-7, 004-2, 004-4, 004-5 | claude-opus-5-6 / high | merged |
 
 - **004-1, stage 1, is running already** (2026-12-23), on the maintainer's word for cheap probes, in a tree of its own and before this plan is approved. It asks before stage 2.
 - **What else can start before plan 003 is `done`** (plan 002 is). It needs the maintainer's word, as plan 002 got it. As soon as 003-1 is merged: stage 2 of 004-1, and 004-2 when `lib-read` is merged too (X11). After 004-1: 004-3. After 003-5: 004-4. Only 004-5 and 004-6 wait for 003-7. Stage 2, 004-2 and 004-3 wait for 003-1 because it brings P2 to P5 as code (`tests/port_rules.py`), and their texts are built with it. 004-1 to 004-4 are `mechanical`: nothing in the plugin reads or runs what they add.
@@ -588,6 +588,6 @@ All three open questions were answered on 2026-12-23, as recommended, except tha
 
 ## 13. Status
 
-`approved`, 2026-12-23. On the maintainer's word it runs beside plan 003: every row starts when what it depends on is merged; both stages of 004-1 were started before the approval. The maintainer answered the three questions the same day (section 12). Stage 1 of 004-1 is running already, on the maintainer's word for cheap probes; it asks before stage 2.
+`done`, 2026-12-23: every row is merged, the acceptance is provisional until the trial on a real project. Before that `approved`, 2026-12-23. On the maintainer's word it runs beside plan 003: every row starts when what it depends on is merged; both stages of 004-1 were started before the approval. The maintainer answered the three questions the same day (section 12). Stage 1 of 004-1 is running already, on the maintainer's word for cheap probes; it asks before stage 2.
 
 Later the same day the maintainer cut the measurements of all plans, the approved ones included: one run for each case and arm, a second one only when something broke. Section 9 and its cost table are rewritten for 004-4, 004-5 and 004-6; what these rows build is unchanged.

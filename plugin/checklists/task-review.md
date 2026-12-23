@@ -1,20 +1,21 @@
 # Checklist: task-review
 
-**Gate**: on
+**Gate**: on. A project switches this gate off with `**Gate**: off` in its own part, `.claude/soliton/checklists/task-review.local.md`.
 **Runs**: in the code review of `/soliton:implement` (every task) and `/soliton:fix`, together with `test-lens.md`, and in `/soliton:review-pr`'s constitution and architecture review · **Reviewer**: `code-reviewer`; a fresh context.
 **Inputs**: the task file `specs/<KEY|NNN>-*/tasks/NNN-*.md` (`/soliton:fix`: the diagnosis or the change asked; `/soliton:review-pr`: the criteria list) and the diff; the spec sections, plan decisions and `contracts.md` entries it cites; `CLAUDE.md`; `constitution.md` if present; the design source when the task has UI.
 
 **How to use**:
+- **The project's part**: read `.claude/soliton/checklists/task-review.local.md` as well, when it exists. Its items count like the ones below. An item below that it marks `off:` does not apply; a line there with the id of an item below and only an origin changes nothing.
 - Check every item that applies to the diff against the artifact and its sources, on top of the reviewer's standard pass; report each failed item by id with evidence quoted from both sides.
 - An item, or a part of one, that compares with a document the prompt does not name (in `/soliton:fix` and `/soliton:review-pr` often the task, the plan or the spec) does not apply.
 - Severity follows the review scale (Critical / Warning / Suggestion / Info). An item that names its Critical or Warning case uses it; otherwise the severity follows the effect of the defect.
 - Defects outside the list are reported too, as `new`.
 
-**Origin**: `seed` = shipped with Soliton; `field` = generalized from defects that escaped earlier gates in field use; `escape <KEY|NNN>/E<n>` = added by this project's /soliton:finalize learning step; `audit <date>/<theme>` = added by /soliton:audit. New items take the next free id; ids are never reused. An escape that an existing item already covers adds its origin to that item instead of a new item.
+**Origin**: `seed` = shipped with Soliton; `field` = generalized from defects that escaped earlier gates in field use; `escape <KEY|NNN>/E<n>` = added by this project's /soliton:finalize learning step; `audit <date>/<theme>` = added by /soliton:audit. New items go into the project's part and take the next free id there, from 501 on (`plan-gate`: in their lens); ids are never reused. An escape that an existing item already covers adds its origin to that item instead of a new item; for an item of this file that is a line in the project's part.
 
 ## Items
 
-- **TR-01** Every changed file complies with `CLAUDE.md` and `constitution.md` (the reviewer's standard pass). — seed
+- **TR-01** Every changed file complies with `CLAUDE.md`, the general rules (`_session-rules.md` → "Key Rules") and `constitution.md` (the reviewer's standard pass). — seed
 - **TR-02** Both paths of every fallible operation are handled: no error is swallowed, no catch block is empty, a secondary read after a write surfaces its own failure, and every caller consumes the result it returns. A success signal (message, close, navigation, event) fires only after the state it reports has settled. — seed
 - **TR-03** Every user-visible text, message payload and ordered list matches the spec place by place: the exact text, every part of a message (title, detail, action), the form of an entity the spec names for each place (full name, short name, code), and an explicit sort by the rule the spec states rather than the order an API returned. — seed
 - **TR-04** Docs and comments state the code's actual values (defaults, limits, names, return values, the empty and zero case); every path, key or guarantee that prose names exists and holds, superseded names are searched for rather than only the new text read, and a comment copied from a sibling is corrected to what the code now does. A docs-only task gets the same review. — seed
