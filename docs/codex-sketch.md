@@ -2,6 +2,8 @@
 
 Written 2026-12-23, revised the same day to the direction the maintainer set: Codex becomes a **full second harness**, made for Codex. It is not a plan: the port of Forge comes first.
 
+**What it is for** (the maintainer, 2026-12-23): the question was whether it is possible, and the answer is kept here. The Codex version will be built by Codex itself, because it knows best how it works. When that starts, this text is completed with Soliton's architecture and rules as they are then. Until then nothing here is ordered, and the questions at the end wait.
+
 **In short.** Scripts run the flow; Codex gets one bounded job at a time. The project's files, their formats and nearly all checking scripts are shared; skills, agents and hooks are not. It grows in five stages, from the review of a finished feature to the whole flow. A question to the user goes through a file, never through a held session. The price: every kind of job needs its own runs to find out how the model fails.
 
 What has a source beside it is known; the rest says inferred, guess or proposal. The sources:
