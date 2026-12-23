@@ -1,5 +1,7 @@
 """The five step files of `specify` and `research` are Forge's, ported by the rules of plans/003-first-skills.md, section 5,
-with the departures of plans/006-research-specify.md, section 5 (N1 to N9, T1, T2 and the places of P4), listed here.
+with the departures of plans/006-research-specify.md, section 5 (N1 to N9, T1, T2 and the places of P4), listed here. A1 is
+an invention of 006-5: in two runs the user was told the result of the review only in a line of progress before the first
+question, and not completely, where Forge's run had written a message.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -9,7 +11,11 @@ from tests.port_rules import Departure, check
 
 STEP_FILES = {
     "_specify-checks": [],
-    "_approval": [],
+    "_approval": [
+        Departure("A1", "Tell the user, in words: the gate result",
+                  "Before the first question, write the user a message of its own, not a line of progress, that says in "
+                  "words: the gate result"),
+    ],
     "_independent-gate": [
         Departure("N1", "The gate runs when `<PLUGIN>/checklists/<gate>.md` exists and its `**Gate**:` line does not "
                         "say `off`.",

@@ -49,7 +49,7 @@ Run `python3 "<PLUGIN>/scripts/spec_lint.py" reader <dir> <a>` and fix the reade
 
 ## 3. Asking
 
-Tell the user, in words: the gate result (`_independent-gate.md` → "At the HARD GATE"), the reader's version's path, and the number of items. Then ask the items **one at a time**: one `AskUserQuestion` call per item, the next only after its answer, the item's `Context` and `Ask` as the question, its options in order with the default first. A statement's options are "Correct" and "Not quite"; the free-text option takes a correction. There is no "all defaults" shortcut.
+Before the first question, write the user a message of its own, not a line of progress, that says in words: the gate result (`_independent-gate.md` → "At the HARD GATE"), the reader's version's path, and the number of items. Then ask the items **one at a time**: one `AskUserQuestion` call per item, the next only after its answer, the item's `Context` and `Ask` as the question, its options in order with the default first. A statement's options are "Correct" and "Not quite"; the free-text option takes a correction. There is no "all defaults" shortcut.
 
 Record each answer verbatim in `history.md`, in the request record's form (`_intent-check.md` → "`history.md` entries"): `### Q-N <Ask> (/soliton:specify HARD GATE, <date>)` or `(/soliton:plan HARD GATE, <date>)`, then `A: <answer>`. Append entries with the Edit tool after reading the file, never with a shell command (`cat >>`, a heredoc, a script): a shell write asks for permission, and under the conductor it is denied. A confirmation, or an answer that keeps the artifact's choice, adds the id of the line it confirms (`A: Correct — AC-9`): that line is its reflection in the artifact.
 
