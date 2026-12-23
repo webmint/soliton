@@ -1,5 +1,5 @@
-"""The scripts of the plugin, and their tests, are Forge's after the rules of the port (plans/003-first-skills.md,
-sections 5 and 7): the departures of each file stand here.
+"""The scripts of the plugin, its two ported hooks, and their tests are Forge's after the rules of the port
+(plans/003-first-skills.md, sections 5 and 7): the departures of each file stand here.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -55,6 +55,142 @@ GATE = [
     Departure("P6", 'project_root="$(cd "$(dirname "$0")/../.." && pwd)"',
               'project_root="$(python3 "$(dirname "$0")/project_root.py")" || exit 2'),
     Departure("P5", 'echo "usage: "<PLUGIN>/scripts/gate.sh" <name>', 'echo "usage: \\"$(cd "$(dirname "$0")" && pwd)/gate.sh\\" <name>'),
+]
+
+# ratchet.py runs commands of the project's binding, which name a script of the plugin through this variable.
+RATCHET = [
+    Departure("P6", "import quality_profile  # noqa: E402\n",
+              "import project_root  # noqa: E402\nimport quality_profile  # noqa: E402\n"),
+    Departure("P6", """Run one of the profile's commands from the repo root; return its non-empty stdout lines.""",
+              """Run one of the profile's commands from the repo root, with the plugin's folder in `CLAUDE_PLUGIN_ROOT`; return
+    its non-empty stdout lines."""),
+    Departure("P6", 'errors="replace", timeout=COMMAND_TIMEOUT_SECONDS, check=False)',
+              'errors="replace", timeout=COMMAND_TIMEOUT_SECONDS, check=False,\n'
+              '                            env={**os.environ, "CLAUDE_PLUGIN_ROOT": os.path.dirname(project_root.SCRIPTS)})'),
+    Departure("P5", 'print(f"{name}={count} (no baseline) MISSING: run `python3 "<PLUGIN>/scripts/ratchet.py" update {name}`")',
+              "print(f'{name}={count} (no baseline) MISSING: run `python3 \"{project_root.SCRIPTS}/ratchet.py\" update {name}`')"),
+    Departure("P5", 'print(f"{name}={count} (baseline {baseline}, delta {delta}) LOWER: commit it with '
+              '`python3 "<PLUGIN>/scripts/ratchet.py" update {name}`")',
+              "print(f'{name}={count} (baseline {baseline}, delta {delta}) LOWER: commit it with "
+              "`python3 \"{project_root.SCRIPTS}/ratchet.py\" update {name}`')"),
+]
+
+# A plan that was approved under Forge keeps its record.
+CANONICAL_SOURCES = [
+    Departure("section 7", "(`(/soliton:plan HARD GATE,`, or `(/plan HARD GATE,` before 1.64.0)",
+              "(`(/soliton:plan HARD GATE,`; under Forge `(/frg:plan HARD GATE,`, or `(/plan HARD GATE,` before Forge 1.64.0)"),
+    Departure("section 7", "(?:soliton:)?plan HARD GATE,", "(?:frg:|soliton:)?plan HARD GATE,"),
+]
+
+# Its usage lines are there to be copied into the binding.
+COUNT_TOOLS = [Departure("P6", "<PLUGIN>/scripts/", "$CLAUDE_PLUGIN_ROOT/scripts/", 14)]
+
+TASK_REVIEW = [Departure("P6", "the marker of the project this script is in", "the marker of the project the command runs in")]
+
+WIP_COMMITS = [
+    Departure("P4", "nor Forge's own records", "nor Soliton's own records"),
+    Departure("P4", "one made before 1.67.0", "one made before Forge 1.67.0"),
+    Departure("P4", "a marker written before 1.73.1", "a marker written before Forge 1.73.1"),
+    Departure("P4", "that Forge itself writes", "that Soliton itself writes"),
+    Departure("P4", "FORGE_RECORDS", "SOLITON_RECORDS", 2),
+    Departure("P4", "refs/forge/squash/", "refs/soliton/squash/", 2),
+    Departure("P4", "forge rollback ", "soliton rollback ", 2),
+    Departure("P6", "(default: the one this script is in)", "(default: the one the command runs in)"),
+]
+
+# `--help` prints the description.
+NEW_EXPORTS = [
+    Departure("P5", "import quality_profile  # noqa: E402\n",
+              "import project_root  # noqa: E402\nimport quality_profile  # noqa: E402\n"),
+    Departure("P5", "argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)",
+              'argparse.ArgumentParser(description=__doc__.replace("<PLUGIN>", os.path.dirname(project_root.SCRIPTS)),\n'
+              "                                     formatter_class=argparse.RawDescriptionHelpFormatter)"),
+]
+
+COMMENT_LINT = [
+    Departure("P4", "a Forge document", "a Soliton document", 2),
+    Departure("P4", "# A Forge document", "# A Soliton document"),
+    Departure("P4", "The first Forge document", "The first Soliton document"),
+    Departure("P4", "FORGE_DOC", "SOLITON_DOC", 2),
+    Departure("P4", "forge_id(", "soliton_id(", 3),
+    Departure("P4", "forge_doc_citation(", "soliton_doc_citation(", 3),
+]
+
+WAVE_PREFLIGHT = [Departure("P4", '"forge/user-files"', '"soliton/user-files"')]
+
+# What a hook needs to find the project and Soliton's mark in it, and the plugin's scripts.
+FINDER = ('\nsys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))\n'
+          "import project_root  # noqa: E402\n")
+
+TASK_REVIEW_GUARD = [
+    Departure("P4", "matcher Bash, Forge-owned", "matcher Bash, Soliton-owned"),
+    Departure("P4", "FORGE_REVIEW_GUARD", "SOLITON_REVIEW_GUARD", 3),
+    Departure("section 7", "The marker is looked up in the git top level of the command's working directory, then in "
+              "CLAUDE_PROJECT_DIR. When neither holds",
+              "The marker is looked up in the project of the command's working directory (`project_root.py`), then in that of "
+              "CLAUDE_PROJECT_DIR. A project without `.claude/soliton/` does not count; without one that counts, the hook "
+              "allows. When none holds"),
+    Departure("section 7", "import re\nimport subprocess\nimport sys\n",
+              "import re\nimport shutil\nimport subprocess\nimport sys\n" + FINDER),
+    Departure("section 7", "\n\ndef decide(raw, env):", '\nSCRIPT = os.path.join(project_root.SCRIPTS, "task-review.py")\n\n\n'
+              "def decide(raw, env):"),
+    Departure("section 7", """\
+    top = subprocess.run(["git", "-C", cwd, "rev-parse", "--show-toplevel"], capture_output=True, text=True, timeout=5)
+    roots = [top.stdout.strip()] if top.returncode == 0 and top.stdout.strip() else []
+    roots += [env["CLAUDE_PROJECT_DIR"]] if env.get("CLAUDE_PROJECT_DIR") else []
+    roots = roots or [cwd]
+""", """\
+    starts = [cwd] + ([env["CLAUDE_PROJECT_DIR"]] if env.get("CLAUDE_PROJECT_DIR") else [])
+    roots = [r for r in map(project_root.find_project, starts) if os.path.isdir(os.path.join(r, ".claude", "soliton"))]
+    if not roots or not os.path.isfile(SCRIPT) or not shutil.which("git"):
+        return 0, ""
+"""),
+    Departure("section 7", """\
+        if any(os.path.isfile(os.path.join(r, "scripts", "forge", "task-review.py")) for r in roots):
+            return 2, "task-review-guard: commit refused, no .claude/wip.md: the task's review cannot be checked"
+        return 0, ""
+""", """\
+        return 2, "task-review-guard: commit refused, no .claude/wip.md: the task's review cannot be checked"
+"""),
+    Departure("section 7", """\
+    script = os.path.join(project, "scripts", "forge", "task-review.py")
+    if not os.path.isfile(script):
+        return 0, ""
+""", ""),
+    Departure("section 7", '[sys.executable, script, "check"', '[sys.executable, SCRIPT, "check"'),
+]
+
+CONTEXT_GUARD = [
+    Departure("P4", "PostToolUse hook, Forge-owned", "PostToolUse hook, Soliton-owned"),
+    Departure("P4", "FORGE_", "SOLITON_", 9),
+    Departure("section 7", "and Claude Code compacts a subagent by itself.\n",
+              "and Claude Code compacts a subagent by itself.\n\nSilent in a project without `.claude/soliton/`. The project is the\n"
+              "one of CLAUDE_PROJECT_DIR, else that of the call's working directory.\n"),
+    Departure("section 7", "import sys\nfrom typing import Optional, Tuple\n",
+              "import sys\nfrom typing import Optional, Tuple\n" + FINDER),
+    Departure("section 7", """\
+    project_dir = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+""", """\
+    project_dir = os.environ.get("CLAUDE_PROJECT_DIR") or project_root.find_project()
+"""),
+    Departure("P5", """\
+            "step c, \\"Context health\\" in <PLUGIN>/lib/_multi-task-continuation.md."
+            % (k, stop // 1000) + assumed)
+""", """\
+            "step c, \\"Context health\\" in %s/lib/_multi-task-continuation.md."
+            % (k, stop // 1000, os.path.dirname(project_root.SCRIPTS)) + assumed)
+"""),
+    Departure("section 7", """\
+    if payload.get("agent_id"):
+        return
+""", """\
+    if payload.get("agent_id"):
+        return
+    project = project_root.find_project(os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd"))
+    if not os.path.isdir(os.path.join(project, ".claude", "soliton")):
+        return
+"""),
 ]
 
 # In Forge a test stands in tests/scripts/forge/, four levels below the top, and the scripts in scripts/forge/.
@@ -118,6 +254,89 @@ TEST_GATE = [
     # The gate stands outside the project it works on.
     Departure("P6", 'mkdir -p scripts/forge && cp "$REPO/scripts/forge/gate.sh" <PLUGIN>/scripts/\n'
               'GATE="$WORK/scripts/forge/gate.sh"', 'GATE="$REPO/plugin/scripts/gate.sh"'),
+    # No plan row: the case looks for its command among all processes of the machine, so two runs at once (two worktrees)
+    # found each other's. Each run has a sleep time of its own.
+    Departure("several worktrees", 'SOLITON_GATE_SLOT_DIR="$stale" SOLITON_GATE_HEAVY=1 SOLITON_GATE_QOS=none "$GATE" '
+              'stopped -- bash -c "sleep 7341 & sleep 7342; wait"',
+              'nap=$((7000 + $$))\nSOLITON_GATE_SLOT_DIR="$stale" SOLITON_GATE_HEAVY=1 SOLITON_GATE_QOS=none "$GATE" '
+              'stopped -- bash -c "sleep $nap.1 & sleep $nap.2; wait"'),
+    Departure("several worktrees", 'pgrep -f "sleep 734[12]"', 'pgrep -f "sleep $nap[.][12]"'),
+]
+
+# The one line that a script prints when there is no binding, with the real path (P5).
+MISSING = Departure("P5", """run python3 "<PLUGIN>/scripts/quality_profile.py" init\\n")""",
+                    """run python3 \\"" + SCRIPTS + "/quality_profile.py\\" init\\n")""")
+
+
+def script(name):
+    """The departure of a test that names one script by its path."""
+    return Departure("P2", f'os.path.join(REPO, "scripts", "forge", "{name}")', f'os.path.join(REPO, "plugin", "scripts", "{name}")')
+
+
+TEST_CANONICAL_SOURCES = PLACE + [
+    RUN,
+    Departure("P5", """run python3 "<PLUGIN>/scripts/quality_profile.py" init"))""",
+              """run python3 \\"" + SCRIPTS + "/quality_profile.py\\" init"))"""),
+    # The case is about a plan approved under Forge; the one for this plugin's own record stands in test_plugin_form.py.
+    Departure("section 7", "(/soliton:plan HARD GATE, 2026-12-17)", "(/frg:plan HARD GATE, 2026-12-17)"),
+]
+
+TEST_NEW_EXPORTS = PLACE + [RUN, MISSING]
+
+TEST_TASK_REVIEW = [
+    PLACE[0], script("task-review.py"),
+    Departure("P2", 'os.path.join(REPO, ".claude", "hooks", "forge", "task-review-guard.py")',
+              'os.path.join(REPO, "plugin", "hooks", "task-review-guard.py")'),
+    Departure("P4", "FORGE_REVIEW_GUARD", "SOLITON_REVIEW_GUARD", 2),
+    # The guard runs the plugin's own script, and it acts in a project with Soliton's mark.
+    Departure("section 7", '        os.makedirs(os.path.join(self.repo, "scripts", "forge"))\n'
+              '        for name in ("task-review.py", "git_read.py", "quality_profile.py"):\n'
+              '            shutil.copy(os.path.join(os.path.dirname(SCRIPT), name), os.path.join(self.repo, "scripts", "forge", name))\n',
+              '        os.makedirs(os.path.join(self.repo, ".claude", "soliton"))\n'),
+    Departure("section 7", '        os.remove(os.path.join(self.repo, "scripts", "forge", "task-review.py"))\n        os.remove(self.wip)\n'
+              '        self.assertEqual(self.decide(COMPLETE), (0, ""))\n',
+              '        os.remove(self.wip)\n        with mock.patch.object(guard, "SCRIPT", os.path.join(self.repo, "gone.py")):\n'
+              '            self.assertEqual(self.decide(COMPLETE), (0, ""))\n'),
+    Departure("section 7", "from contextlib import redirect_stderr, redirect_stdout\n",
+              "from contextlib import redirect_stderr, redirect_stdout\nfrom unittest import mock\n"),
+]
+
+TEST_WIP_COMMITS = [
+    PLACE[0], RUN, script("wip-commits.py"),
+    Departure("P4", "refs/forge", "refs/soliton", 8),
+    Departure("P4", "forge rollback ", "soliton rollback "),
+]
+
+TEST_COMMENT_LINT = [
+    PLACE[0], RUN, script("comment_lint.py"),
+    Departure("P4", "test_forge_document_with", "test_soliton_document_with"),
+    Departure("P4", "cites a Forge document", "cites a Soliton document"),
+]
+
+TEST_WAVE_PREFLIGHT = PLACE + [
+    Departure("P2", "discover -s tests/scripts/forge -p 'test_wave_preflight.py' -v",
+              "discover -s tests -t . -p 'test_wave_preflight.py' -v"),
+]
+
+TEST_CONTEXT_GUARD = [
+    Departure("P2", "discover -s tests/hooks -v", "discover -s tests -t . -v"),
+    Departure("P2", "REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))",
+              "REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))"),
+    Departure("P2", 'os.path.join(REPO, ".claude", "hooks", "forge", "context-guard.py")',
+              'os.path.join(REPO, "plugin", "hooks", "context-guard.py")'),
+    Departure("P4", "FORGE_", "SOLITON_", 8),
+    # The hook acts in a project with Soliton's mark.
+    Departure("section 7", "import os\nimport subprocess\n", "import os\nimport shutil\nimport subprocess\n"),
+    Departure("section 7", "class ContextGuardTest(unittest.TestCase):\n",
+              "class ContextGuardTest(unittest.TestCase):\n"
+              "    def setUp(self):\n"
+              "        self.project = tempfile.mkdtemp()\n"
+              "        self.addCleanup(shutil.rmtree, self.project)\n"
+              '        os.makedirs(os.path.join(self.project, ".claude", "soliton"))\n\n'),
+    Departure("section 7", "        full = dict(os.environ)\n", "        full = dict(os.environ, CLAUDE_PROJECT_DIR=self.project)\n"),
+    Departure("section 7", "        proc = subprocess.run([sys.executable, HOOK], input=payload, capture_output=True, text=True)\n",
+              "        proc = subprocess.run([sys.executable, HOOK], input=payload, capture_output=True, text=True,\n"
+              "                              env=dict(os.environ, CLAUDE_PROJECT_DIR=self.project))\n"),
 ]
 
 # The cases of test_source_root.py that wait for a script (P11) -> the scripts they run.
@@ -125,12 +344,6 @@ SOURCE_ROOT_WAITS = {
     "test_a_ref_the_source_repository_lacks_is_an_error_that_names_the_key":
         ["comment_lint.py", "comment-claims.py", "new-exports.py", "ratchet.py", "hub-files.py"],
     "test_the_default_base_is_the_ref_of_the_source_repository": ["new-exports.py", "hub-files.py", "comment_lint.py"],
-    "test_new_exports_diffs_the_source_repository": ["new-exports.py"],
-    "test_new_exports_fails_loudly_on_a_revision_of_neither_repository": ["new-exports.py"],
-    "test_copies_reads_added_lines_in_the_source_repository": ["ratchet.py"],
-    "test_matches_counts_the_source_repository_and_fails_on_a_missing_path": ["count-tools.py"],
-    "test_ratchet_rebase_takes_the_integration_state_and_only_that": ["ratchet.py"],
-    "test_forbidden_forms_are_searched_in_both_repositories": ["check-canonical-sources.py"],
     "test_hub_files_reads_the_source_history": ["hub-files.py"],
 }
 
@@ -154,12 +367,46 @@ class ScriptsTest(unittest.TestCase):
     def test_gate(self):
         check("scripts/forge/gate.sh", "scripts/gate.sh", GATE)
 
+    def test_ratchet(self):
+        check("scripts/forge/ratchet.py", "scripts/ratchet.py", RATCHET)
+
+    def test_check_canonical_sources(self):
+        check("scripts/forge/check-canonical-sources.py", "scripts/check-canonical-sources.py", CANONICAL_SOURCES)
+
+    def test_count_tools(self):
+        check("scripts/forge/count-tools.py", "scripts/count-tools.py", COUNT_TOOLS)
+
+    def test_task_review(self):
+        check("scripts/forge/task-review.py", "scripts/task-review.py", TASK_REVIEW)
+
+    def test_wip_commits(self):
+        check("scripts/forge/wip-commits.py", "scripts/wip-commits.py", WIP_COMMITS)
+
+    def test_new_exports(self):
+        check("scripts/forge/new-exports.py", "scripts/new-exports.py", NEW_EXPORTS)
+
+    def test_comment_lint(self):
+        check("scripts/forge/comment_lint.py", "scripts/comment_lint.py", COMMENT_LINT)
+
+    def test_wave_preflight(self):
+        check("scripts/forge/wave-preflight.py", "scripts/wave-preflight.py", WAVE_PREFLIGHT)
+
     def test_a_script_that_forge_ships_executable_is_executable(self):
         for name in os.listdir(os.path.join(PLUGIN, "scripts")):
             forge = os.path.join(FORGE, "scripts", "forge", name)
             if os.path.isfile(forge):
                 with self.subTest(name):
                     self.assertEqual(os.access(os.path.join(PLUGIN, "scripts", name), os.X_OK), os.access(forge, os.X_OK))
+
+
+class HooksTest(unittest.TestCase):
+    maxDiff = None
+
+    def test_task_review_guard(self):
+        check(".claude/hooks/forge/task-review-guard.py", "hooks/task-review-guard.py", TASK_REVIEW_GUARD)
+
+    def test_context_guard(self):
+        check(".claude/hooks/forge/context-guard.py", "hooks/context-guard.py", CONTEXT_GUARD)
 
 
 class TestsTest(unittest.TestCase):
@@ -171,14 +418,44 @@ class TestsTest(unittest.TestCase):
     def test_quality_profile(self):
         check("tests/scripts/forge/test_quality_profile.py", "../tests/test_quality_profile.py", TEST_QUALITY_PROFILE)
 
+    def test_ratchet(self):
+        check("tests/scripts/forge/test_ratchet.py", "../tests/test_ratchet.py", PLACE + [RUN])
+
+    def test_check_canonical_sources(self):
+        check("tests/scripts/forge/test_check_canonical_sources.py", "../tests/test_check_canonical_sources.py",
+              TEST_CANONICAL_SOURCES)
+
+    def test_count_tools(self):
+        check("tests/scripts/forge/test_count_tools.py", "../tests/test_count_tools.py", PLACE + [RUN])
+
+    def test_task_review(self):
+        check("tests/scripts/forge/test_task_review.py", "../tests/test_task_review.py", TEST_TASK_REVIEW)
+
+    def test_wip_commits(self):
+        check("tests/scripts/forge/test_wip_commits.py", "../tests/test_wip_commits.py", TEST_WIP_COMMITS)
+
+    def test_new_exports(self):
+        check("tests/scripts/forge/test_new_exports.py", "../tests/test_new_exports.py", TEST_NEW_EXPORTS)
+
+    def test_comment_lint(self):
+        check("tests/scripts/forge/test_comment_lint.py", "../tests/test_comment_lint.py", TEST_COMMENT_LINT)
+
+    def test_comment_lint_languages(self):
+        check("tests/scripts/forge/test_comment_lint_languages.py", "../tests/test_comment_lint_languages.py",
+              [PLACE[0], RUN, script("comment_lint.py")])
+
+    def test_wave_preflight(self):
+        check("tests/scripts/forge/test_wave_preflight.py", "../tests/test_wave_preflight.py", TEST_WAVE_PREFLIGHT)
+
+    def test_context_guard(self):
+        check("tests/hooks/test_context_guard.py", "../tests/test_context_guard.py", TEST_CONTEXT_GUARD)
+
     def test_gate(self):
         check("tests/scripts/test_gate.sh", "../tests/test_gate.sh", TEST_GATE)
 
     def test_source_root(self):
         source, ported = "tests/scripts/forge/test_source_root.py", "../tests/test_source_root.py"
         waiting = [without(source, ported, case) for case in SOURCE_ROOT_WAITS]
-        # Every case of this class waits. It comes back with the first of them.
-        waiting.append(Departure("P11", "\n\nclass WrapperScriptTests(WrapperCase):\n", "\n"))
         check(source, ported, PLACE + [RUN] + waiting)
 
     def test_no_case_waits_for_scripts_that_are_there(self):

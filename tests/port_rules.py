@@ -70,9 +70,11 @@ NOT_PORTED = {
     "skills/research/SKILL.md": "research",
     "skills/review/SKILL.md": "review",
     "skills/review-pr/SKILL.md": "review-pr",
+    "skills/security/SKILL.md": "security",
     "skills/setup-wizard/SKILL.md": "setup-wizard",
     "skills/specify/SKILL.md": "specify",
     "skills/verify/SKILL.md": "verify",
+    "agents/explorer.md": "block 6",
     "lib/_agent-assignment.md": "fix",
     "lib/_approval.md": "specify",
     "lib/_autonomous-mode.md": "conduct",
@@ -91,8 +93,8 @@ NOT_PORTED = {
     "scripts/nested-pending.py": "conduct",
     "scripts/project-docs.py": "fix",
     "scripts/spec_lint.py": "specify",
-    'CLAUDE.md → "After a Compaction"': "block 6",
-    'CLAUDE.md → "Commit Convention"': "block 6",
+    "hooks/conductor-start.py": "conduct",
+    "hooks/push-guard.py": "conduct",
     'CLAUDE.md → "Talking to the User"': "block 6",
 }
 
