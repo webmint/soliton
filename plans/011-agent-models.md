@@ -188,4 +188,4 @@ None. **Settled here, for the maintainer to overrule:**
 
 ## 10. Status
 
-`approved`, 2026-12-23: the maintainer agreed to the shape and gave the approval in advance ("if the plan is ok, then yes"); the coordinator read it against that. Independent review: two rounds; must-fix points 6, 0, all fixed, and so are the smaller points of both rounds.
+`done`, 2026-12-24: 011-1 is merged, with the additions and corrections of that day marked in the text; accepted provisionally until the trial on a real project. Before that `approved`, 2026-12-23: the maintainer agreed to the shape and gave the approval in advance ("if the plan is ok, then yes"); the coordinator read it against that. Independent review: two rounds; must-fix points 6, 0, all fixed, and so are the smaller points of both rounds.
