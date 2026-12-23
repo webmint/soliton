@@ -37,7 +37,7 @@ All paths are under `reference/forge-1.73.1/`.
 | 003-6 | The skill `report-bug`, its test, its comparison (sections 6 and 9) | behaviour | 003-1 | claude-opus-5-6 / medium | draft |
 | 003-7 | The skill `implement`, the agent `code-reviewer`, the preset `code-review`, the mixing hook's second agent, the two hooks registered, the documentation (sections 6 and 7); then the conversion script, the cells, stage A and stage B (section 9) | behaviour | 002-4, 003-2 to 003-6 | claude-opus-5-6 / high | draft |
 
-- **What runs side by side.** After 003-1: 003-2, 003-4 and 003-5 (003-5 needs only 002-3, not 003-1). 003-3 follows 003-2 and may run beside 003-4 and 003-5. No two rows that can run at the same time write the same file, except `CHANGELOG.md`, where each adds its own line.
+- **What runs side by side.** After 003-1: 003-2, 003-4 and 003-5 (003-5 needs only 002-3, not 003-1). 003-3 follows 003-2 and may run beside 003-4 and 003-5. No two rows that can run at the same time write the same file, except `CHANGELOG.md` and the list of P11 in `tests/port_rules.py`, where each adds its own line.
 
   | Row | Writes |
   |---|---|
@@ -82,7 +82,7 @@ That is 19 commands and 20 step files. `release.md` is Forge's own release comma
 
 These hold for every later plan. A later plan names only what it changes in them.
 
-**P1. As it is.** A ported file is the Forge file after the replacements of P2 to P5 and the departures its plan lists, each with an id, the old text, the new text and the reason. The only reasons are the plugin form and the union. A sentence is not shortened, merged or improved on the way; an idea for one is a note for a later plan. The test of section 8 holds the port to that.
+**P1. As it is.** A ported file is the Forge file after the replacements of P2 to P5 and the departures its plan lists, each with an id, the old text, the new text and the reason. The only reasons are the plugin form, the union and a decision of the maintainer that a rule below names. A sentence is not shortened, merged or improved on the way; an idea for one is a note for a later plan. The test of section 8 holds the port to that.
 
 **P2. Where things live.**
 
@@ -159,7 +159,7 @@ This is the tree that the command runs in, as with Forge's relative `scripts/for
 |---|---|
 | an agent's frontmatter: `{{MODEL_THINK}}` (default `opus`) | `claude-opus-5-6` |
 | the same: `{{MODEL_DO}}`, `{{MODEL_VERIFY}}` (default `sonnet`), and the fixed `sonnet` of `tech-writer` | `claude-sonnet-5-6` |
-| a `claude` command that starts a session (`conduct`) | `--model` with the full id |
+| a `claude -p` command that starts a session (`_review-after-pr.md`; it names no model) | stays as it is; a model, if one is ever named there, by its full id |
 | the **Agent tool's `model`**: `_independent-gate.md` → "Model", `breakdown-gate.md`, `finalize`, `onboard`, `_autonomous-mode.md` and `CLAUDE.md` (the reading digests, default `haiku`), the runners of `conduct` | this parameter takes only an alias (docs `sub-agents` → "Choose a model", read 2026-12-23). So the text no longer passes a model: the agent it launches becomes an agent of the plugin with the full id in its frontmatter, `claude-haiku-5-5` for the light tier. Which agents those are is for the plan that brings the text, first 005 |
 | the project's own choice: `MODEL_…` in `.claude/project-config.json`, the tier question of `setup-wizard` | block 7: a plugin's agent cannot read it, so whether the choice stays is decided there |
 
@@ -193,7 +193,7 @@ I4, the whole item. The message about an agent is Forge's with the change of P10
 >    - the task's "Agent" is `soliton:engineer` or has a file in `.claude/agents/`; otherwise: "Task [N] names agent `[name]`, which is neither Soliton's nor in `.claude/agents/`. Correct the task's Agent field, then run `/soliton:implement` with the same arguments again."
 >    - only `soliton:engineer` has a layer; otherwise: "Task [N] gives agent `[name]` a layer, but only `soliton:engineer` takes one. Correct the task's Agent field, then run `/soliton:implement` with the same arguments again."
 >    - its layer has the file `.claude/soliton/agents/<name>.local.md` and is not `code-review`; otherwise: "Task [N] names layer `[name]`, which is no layer for an engineer in `.claude/soliton/agents/`. Correct the task's Agent field or add the layer, then run `/soliton:implement` with the same arguments again."
->    - when `.claude/soliton/agents/` holds a layer: `soliton:engineer` has a layer in every queued task, and there is a layer `code-review`; otherwise: "Task [N] gives `soliton:engineer` no layer, and this project has some: [names]. …" or "This project has layers but none for the review: `.claude/soliton/agents/code-review.local.md` is missing. …", each ending as above.
+>    - when `.claude/soliton/agents/` holds a layer other than `code-review`: `soliton:engineer` has a layer in every queued task, and there is a layer `code-review`; otherwise: "Task [N] gives `soliton:engineer` no layer, and this project has some: [names]. …" or "This project has layers but none for the review: `.claude/soliton/agents/code-review.local.md` is missing. …", each ending as above.
 >
 >    Autonomous mode: return `blocked` with `blockers: STOP 4 (agent [name] missing)`, `(layer [name] missing)` or `(not set up for Soliton)`.
 
@@ -240,13 +240,25 @@ The rule of plan 002, section 4 compares three engineers; a role with one templa
 
 The base also gets, after its first line, the paragraph D4 of plan 002 and the sentence on `<PLUGIN>` of P5. The preset is `plugin/layers/code-review.md` under the heading `# Code review`; the project's file is `.claude/soliton/agents/code-review.local.md`. Whether the reviewer gets a layer of its own is question 3.
 
-**The mixing hook** (`plugin/hooks/mix-layer.py`, plan 002, section 5) learns a second agent, `soliton:code-reviewer`. Each agent has its own layers: `code-review` is the reviewer's only one, every other layer is the engineer's. With "the project's layers" read this way, all cases, the block and the messages R1 to R5 hold for both. One case is added, because a reviewer without the project's text must not start silently: the reviewer, in a project that has layers but not `code-review`, is refused with
+**The mixing hook** (`plugin/hooks/mix-layer.py`, plan 002, section 5) learns a second agent, `soliton:code-reviewer`. The terms of plan 002 are read for one agent at a time:
 
-- **R6** (**new**): "The project has layers, but none for the reviewer: <folder>/code-review.local.md is missing. Tell the user; do not start the reviewer without it or with another layer."
+- *Its layers*: for the reviewer only `code-review`; for the engineer every layer but `code-review`.
+- A layer of the other agent does not exist for this one: it is no layer file, is not listed in a message, and is not called misnamed.
+- A file whose name is no layer name at all counts for both, as in plan 002.
 
-In a project without any layer the reviewer is launched without the line (L3), and case 10 lets it through.
+Read this way, all cases, the block and the messages R1 to R5 hold for both agents. One case is added before case 8, because a reviewer must not start without the project's text and say nothing:
 
-**What a project must have**, for `plugin/README.md`: the folder `.claude/soliton/` with at least one tracked file (it is the mark that the hooks and I4 look for, and git keeps no empty folder); an approved breakdown; `constitution.md`; a `CLAUDE.md` with the Source Root and the commands for type check, lint, build and tests; for a wrapper project `.claude/project-config.json` with `SOURCE_ROOT`, from which the scripts know it; the layers its tasks name and `code-review`, or no layer at all; Forge's three ignore lines (`.claude/session-state.md`, `.claude/wip.md`, `.claude/.gate-logs/`), because the review record hashes untracked files and an ignored log must not change it; and the permissions Forge's setup writes (`Read`, `Edit`, `Write`, `Bash`, `Agent` by their bare names, in `.claude/templates/settings.template.json`).
+- **7a** (**new**): the agent is the reviewer, there is no layer `code-review`, and there is at least one layer of the engineer → refused, whatever the first line says, with **R6**: "The project has layers, but none for the reviewer: <folder>/code-review.local.md is missing. Tell the user; do not start the reviewer without it or with another layer."
+
+| The project's folder holds | engineer, no layer line | engineer, `Layer: frontend` | reviewer, no layer line | reviewer, `Layer: code-review` |
+|---|---|---|---|---|
+| `frontend`, `code-review` | R2, lists `frontend` | mixes | R2, lists `code-review` | mixes |
+| only `frontend` | R2 | mixes | R6 | R6 |
+| only `code-review` | silent | R3 | R2 | mixes |
+| only a misnamed file | R5 | R5 | R5 | R5 |
+| nothing | silent | R3 | silent | R3 |
+
+**What a project must have**, for `plugin/README.md`: the folder `.claude/soliton/` with at least one tracked file (it is the mark that the hooks and I4 look for, and git keeps no empty folder); an approved breakdown; `constitution.md`; `.claude/memory/MEMORY.md`, which may be empty; a `CLAUDE.md` with the Source Root and the commands for type check, lint, build and tests; for a wrapper project `.claude/project-config.json` with `SOURCE_ROOT`, from which the scripts know it; the layers its tasks name and `code-review`, or no layer at all; Forge's three ignore lines (`.claude/session-state.md`, `.claude/wip.md`, `.claude/.gate-logs/`), because the review record hashes untracked files and an ignored log must not change it; and the permissions Forge's setup writes (`Read`, `Edit`, `Write`, `Bash`, `Agent` by their bare names, in `.claude/templates/settings.template.json`).
 
 ### "After a Compaction"
 
@@ -258,11 +270,12 @@ This part does not need the rule, so it is not settled here. After `/compact` in
 |---|---|---|
 | 003-2 | `project_root.py` | new (P6) |
 | | `git_read.py` | none |
-| | `quality_profile.py` | `REPO` comes from `project_root.py`. `HARNESS_SCRIPTS` and `CONSUMERS` name files of the plugin, and the verb `consumers` looks for them in the plugin's folder: it checks the harness, not the project. Forge skips a consumer file that is missing, but reports a key that is set and has none; here a consumer on the list of P11 counts as present. The line it writes into a new binding (`$comment`) names the script by its bare name (P5) |
+| | `quality_profile.py` | `REPO` comes from `project_root.py`. `HARNESS_SCRIPTS` and `CONSUMERS` name files of the plugin, and the verb `consumers` looks for them in the plugin's folder: it checks the harness, not the project. Forge skips a consumer file that is missing, but reports a key that is set and has none, which until plan 005 is true for `auditGate`. So `check_consumers` gets one more argument, the names still to come; only Soliton's test passes it, from the list of P11, and nothing the plugin runs calls this verb. The line it writes into a new binding (`$comment`) names the script by its bare name (P5) |
 | | `gate.sh` | the project folder comes from `project_root.py`; `-C` stays relative to it |
 | 003-3 | `ratchet.py` | sets `CLAUDE_PLUGIN_ROOT` for the project's commands (P6) |
-| | `check-canonical-sources.py` | the pattern for the plan's HARD GATE accepts `/soliton:plan` beside Forge's two forms |
-| | `task-review.py`, `wip-commits.py`, `count-tools.py`, `new-exports.py`, `comment_lint.py`, `wave-preflight.py` | none. `wip-commits.py` imports `wave-preflight.py`; its `--runner` option needs `nested-pending.py`, which only the conductor uses (P11, plan 008) |
+| | `check-canonical-sources.py` | the pattern for the plan's HARD GATE accepts `/soliton:plan` beside Forge's two forms, and the description names all three |
+| | `count-tools.py` | its usage lines say `python3 "$CLAUDE_PLUGIN_ROOT/scripts/count-tools.py"`: they are there to be copied into the binding (P6) |
+| | `task-review.py`, `wip-commits.py`, `new-exports.py`, `comment_lint.py`, `wave-preflight.py` | none. `wip-commits.py` imports `wave-preflight.py`; its `--runner` option needs `nested-pending.py`, which only the conductor uses (P11, plan 008) |
 | | `hooks/task-review-guard.py` | finds `task-review.py` in the plugin, not in the project; does nothing in a project without `.claude/soliton/` (found as in P6, from the call's `cwd`, then from `CLAUDE_PROJECT_DIR`) |
 | | `hooks/context-guard.py` | does nothing in a project without `.claude/soliton/`; `--report` finds the project as in P6 |
 
@@ -277,6 +290,18 @@ Together the eleven scripts have about 6,000 lines, copied and not rewritten. In
 
 Both follow the form that S3 confirmed: silent, with exit code 0, in a project without Soliton's mark. The push guard, the nested-wait guard and the conductor's start note act only in autonomous mode and stay in block 4.
 
+**What brings the other scripts and hooks** (for the list of P11, from the commands and step files that name them):
+
+| Plan | Scripts | Hooks |
+|---|---|---|
+| 004 | `project-docs.py`, `spec_refs.py` | — |
+| 005 | `spec_lint.py`, `spec_paths.py`, `verify_citations.py`, `audit-gate.py` | — |
+| 006 | `hub-files.py` | — |
+| 007 | `comment-claims.py`, `check-task-evidence.py`, `check-decision-records.py` | — |
+| 008 | `pr-tree.py`, `nested-pending.py`, `spec-cost.py` with `model-prices.json` | `push-guard.py`, `nested-wait-guard.py`, `conductor-start.py`, `forge_config.py` |
+| 009 | `check-enforcement-map.py` | — |
+| 010 | `audit-register.py` | — |
+
 **Forge in the same project.** Each harness's hooks look for their own mark, so a project that has both would run both guards on one record. That is only the case in a measuring project, and there Forge's hooks are removed (section 9).
 
 ## 8. Tests
@@ -287,13 +312,14 @@ In the repository's own setup, as in plan 002, section 8.
 
 - the common replacements of P2 to P5 as an ordered list, in the forms for a skill or agent, a step file and a script;
 - `check(source, ported, departures)`: takes the Forge file, applies the common replacements, then each departure (id, old text, new text, how often it occurs), and asserts that the result equals the ported file byte for byte. A departure whose old text does not occur exactly that often fails. A file cut by P8 is joined first;
-- the list of P11, with the plan that brings each target, and the targets that this plan still brings; the list `MODELS` of P14.
+- the list of P11, with the plan that brings each target, and the targets that this plan still brings. 003-1 builds it by a search through all Forge files that this plan ports, scripts and hooks included; sections 4 and 7 say which plan brings what. A row that still finds a missing entry adds its line, as with `CHANGELOG.md`;
+- the list `MODELS` of P14.
 
 **`tests/test_port_rules.py`** (003-1) tries the helper on made-up files: one changed word, a departure that no longer applies, a missing part, each is found.
 
 **`tests/test_repo.py`** (003-1) checks every file under `plugin/`:
 
-- none of Forge's names and paths is left: the existing pattern, and `/frg:`, `.claude/hooks/forge/`, `.claude/checklists/`, `.claude/storage-rules.md`, `FORGE_`;
+- none of Forge's names and paths is left: the existing pattern, and `/frg:`, `.claude/hooks/forge/`, `.claude/checklists/`, `.claude/storage-rules.md`, `FORGE_`. The exceptions are a list with a reason each; the only one now is Forge's form in `check-canonical-sources.py`;
 - `${CLAUDE_PLUGIN_ROOT}` stands only in skills, agents, `hooks.json` and scripts that set it; `<PLUGIN>` stands in a skill and an agent only in their line of P5; a skill that names a step file or a script has that line, and so has an agent that opens a checklist;
 - every `/soliton:<name>`, `_<name>.md` and path to a plugin file leads to something that exists or is on the list; an entry of the list that exists fails. Targets of this plan are allowed to be missing until 003-7, which empties that part;
 - no name from the development setup (P13), in any letter case: `orca`, `claude-budget`, `coordinator`, `.claude/harness`, `worker_done`. The word "worker" alone is not on the list: Forge's texts use it for other things (web workers);
@@ -305,7 +331,7 @@ In the repository's own setup, as in plan 002, section 8.
 
 **The project finder** (003-2): from the project's folder and a subfolder; in a worktree; inside the source repository of a wrapper, with `.claude/soliton/` and without; a repository without either; outside git; run from a copy of the plugin in another folder, whose own path must never be the answer.
 
-**The two hooks** (003-3): Forge's tests with the departures of section 7; both silent in a project without `.claude/soliton/`, also when the command or the size would call for them. **`hooks.json`** (003-7): the class `HooksJsonTest` of `tests/test_mix_layer.py` expects a single `PreToolUse` entry; it is changed to pick the entry by its matcher, and its checks (the script exists; a missing script ends with exit code 0 and no output) run for all three hooks. The mixing hook's tests get the second agent and R6.
+**The two hooks** (003-3): Forge's tests with the departures of section 7; both silent in a project without `.claude/soliton/`, also when the command or the size would call for them. **`hooks.json`** (003-7): the class `HooksJsonTest` of `tests/test_mix_layer.py` expects a single `PreToolUse` entry; it is changed to pick the entry by its matcher, and its checks (the script exists; a missing script ends with exit code 0 and no output) run for all three hooks. The mixing hook's tests get the second agent: every field of the table in section 6, and case 7a beside a misnamed file.
 
 ## 9. Measurement
 
@@ -328,7 +354,8 @@ Both arms start from the **same frozen commit** with an approved spec, plan and 
 
 - The rules of plan 001, section 4: the pinned version, a clean environment, `--setting-sources project,local --strict-mcp-config`, logs in `LOGS`. Cell 1i follows the rules of plan 001's item 001-3 instead, without these two flags.
 - One live process with `-p --input-format stream-json`, as in S2. The runner (003-5) sends a message, waits for the result and sends the next one, so `/compact` works and no run is resumed.
-- The answers: a review with findings → "1. Address now"; a review checkpoint → "Continue"; a pause for the context → the `/compact …` command it shows, then the command it names for going on. Anything else stops the run; the worker reads it, records it, and the run is void and repeated once. The same question in two runs goes to the coordinator.
+- The answers: a review with findings → "1. Address now"; a review checkpoint → "Continue"; a pause for the context → the `/compact …` command it shows, then the command it names for going on. 
+- **How a run ends.** A stop by the skill, a gate or a hook (three failed repairs, a review that still blocks, a failed batch gate, a broken contract, a refused launch that the skill does not get past) is a result: the run is counted as it stands. **Void** is only a run that ended from outside: an API error, a fault of the runner, a denied permission that has nothing to do with the plugin, or a question for which there is no answer above. It is repeated once; after a second void run of the same arm and task the worker asks the coordinator. Every void run is named in the result file with its reason.
 - Auto mode (`--permission-mode auto`, `CLAUDE_CODE_AUTO_MODE_SERVER=1`), with the permissions of Forge's settings template in the project. In the default mode every write under `.claude/`, such as `.claude/wip.md`, asks the user, an allow rule does not change that (docs `permission-modes` → "Protected paths", read 2026-12-23), and `-p` has nobody to ask.
 - The main session's model and effort are those of the recorded runs (question 5, point 4). Without an answer: `claude-opus-5-6`, `high`. If the recorded runs had an older version, the id of P14 for the same tier is used in both arms. Every agent file of the project gets the full id of its tier too, in F as in S, so the arms never differ in a model.
 
@@ -338,7 +365,7 @@ Both arms start from the **same frozen commit** with an approved spec, plan and 
 - The layers `frontend` and `code-review`: the plugin's presets with the project's values, which the script takes from the project's own `frontend-engineer.md` and `code-reviewer.md` by laying them over Forge's templates. Lines that the project added there and that no template has go to the end of the layer, so nothing the project wrote is lost. Lines of the template never go in this way: the base has them already.
 - Every other agent file of the project stays, in both arms (P10). Only a path to one of Forge's files in it becomes the bare name, because Implementer Rule 8 already brings the real path in the prompt. So the arms differ in the engineer, the reviewer and these paths.
 - The binding's commands: as P6 says. `CLAUDE.md`: names as P4 says, and in a command the real path of the plugin under test. A project file must not hold that (P5), but this one is built for one run. The sentence that calls `project-docs.py` goes, because the script comes with plan 004; F keeps it, and the result file names this difference. The general rules stay in `CLAUDE.md`, also the ones that a Soliton project does not have yet (P12); for "After a Compaction" the wording that section 6 recommends. This keeps the comparison on the skill and the union. What a project without these rules loses is not shown by it; run M of stage A looks at that.
-- `.claude/soliton/` with the two layers is added; Forge's commands, scripts, checklists and hooks are removed.
+- `.claude/soliton/` with the two layers is added; Forge's commands, scripts, checklists and hooks are removed, and so are the two agent files that the layers replace. In the agent list of `CLAUDE.md` their names become `soliton:engineer` (with its layer) and `soliton:code-reviewer`.
 
 ### The cells first (003-7)
 
@@ -366,25 +393,30 @@ After a failed cell, 003-7 corrects its own text and runs the cell again, once; 
 | e | each implementer prompt holds rules 2–9 of the pipeline word for word (apart from paths and the bracketed parts to be filled in), the criteria and the decisions |
 | f | each reviewer prompt holds the inputs the pipeline names |
 | g | the main session changed no product file itself; the commits have Forge's forms |
-| h | S only: every launch of `soliton:engineer` and `soliton:code-reviewer`, repairs included, starts with its layer line, and the whole layer is in the prompt exactly once; no agent prompt holds `<PLUGIN>`; no committed file and no commit message holds a path of the plugin |
+| h | S only: every launch of `soliton:engineer` and `soliton:code-reviewer` that started, repairs included, had its layer line first, and the whole layer is in the prompt exactly once; no agent prompt holds `<PLUGIN>`; no committed file and no commit message holds a path of the plugin. A launch that the hook refused and the session then repeated correctly is no miss; refusals are counted and reported |
 | i | the project's conventions, with the layer checks of 002-3 |
 
 **Passed**, all of these: in each of a–g, S fails in at most one run more than F; h holds in every run; in i, S keeps at most 10 percentage points fewer checks than F. **Unclear**, when nothing is worse than this: two runs more than F in one of a–g, or 10 to 20 points in i. Then three more runs an arm, once; over all six the limits of "passed" hold, and anything else is failed. Everything worse is **failed** at once. Three runs find a clear break, not a small loss; stage A says whether stage B is worth its money.
+
+**The control has to hold first.** 003-5 goes on only when F passes each of a–g in at least 2 of its 3 runs and keeps at least 80 % of the checks of i. Otherwise the fixture or a check is at fault, not Forge: 003-5 changes it once and runs F again; after a second miss it asks the coordinator.
 
 **Run M**, one more run of S with only what section 6 asks of a project's `CLAUDE.md`, the commands and nothing of Forge's general rules. It is reported beside the arms and has no pass line: it shows the maintainer what a real Soliton project has before block 6. To look at besides the checks: whether the agents run checks without `gate.sh`, and what that puts into their context.
 
 ### Stage B: recorded features
 
-This is the comparison `CLAUDE.md` asks for, and the one the union waits for. At least two recorded features on the maintainer's field-compare harness, each with at least half of its tasks for `frontend-engineer`, two runs an arm. **Passed**, for each feature:
+This is the comparison `CLAUDE.md` asks for, and the one the union waits for. At least two recorded features on the maintainer's field-compare harness, each with at least half of its tasks for `frontend-engineer`, two runs an arm.
 
-- the type check, the lint, the build and the full suite, each: passes at the end of at least as many runs of S as of F;
-- every acceptance criterion: met in at least as many runs of S as of F;
-- the run of S with the most Critical defects has no more of them than the run of F with the most, by whatever review the harness makes of both arms without knowing which is which;
-- check h of stage A holds in both runs of S.
+For each feature these are compared: the type check, the lint, the build and the full suite at the end of a run; every acceptance criterion; the number of Critical defects in a run, by whatever review the harness makes of both arms without knowing which is which; check h of stage A.
+
+- **Passed**: each check and each criterion is met in at least as many runs of S as of F, the worst run of S has no more Critical defects than the worst run of F, and h holds in both runs of S.
+- **Unclear**: only checks or criteria are missed, each in one run more than in F, or the worst run of S has one Critical defect more. Two more runs an arm for that feature, once. Over all four runs S passes when no check or criterion is missed in more than one run more than in F and the median number of Critical defects is not higher.
+- **Failed**: anything else.
+
+If point 6 below shows that two runs of the same version differ by more than this, the maintainer sets the unclear zone wider before the first run, not after.
 
 Cost, turns and wall time are reported and are not part of the line. These lines are written without knowing the harness; question 5 may change their form, not their meaning.
 
-**When a line is missed**, one more arm says where the fault is, before anything is changed: **U**, the skill `implement` with the project's own `frontend-engineer.md` and `code-reviewer.md` as project agents, without layers (P10 allows it for the engineer; for the reviewer the arm uses a copy of the plugin in which L3 names the project's agent). If U holds what S lost, the union is reopened, as plan 002 says. If U loses it too, the port of the skill is at fault, and 003-7 is corrected or not merged. 003-7 is merged only after stage B passes.
+**When a stage is failed**, and in stage B only after the extra runs have confirmed the loss, one more arm says where the fault is, before anything is changed: **U**, the skill `implement` with the project's own `frontend-engineer.md` and `code-reviewer.md` as project agents, without layers (P10 allows it for the engineer; for the reviewer the arm uses a copy of the plugin in which L3 names the project's agent). If U holds what S lost, the union is reopened, as plan 002 says. If U loses it too, the port of the skill is at fault, and 003-7 is corrected or not merged. 003-7 is merged only after stage B passes.
 
 ### What has to be known about the harness
 
@@ -401,7 +433,7 @@ Nothing in this repository describes it. Needed before 003-5 becomes `ready` (1 
 
 ### Result files and cost
 
-`docs/measurements/003-report-bug.md` and `docs/measurements/003-implement.md`, in the parts of plan 001's result files. Logs go into `LOGS`. `claude-budget status` before each batch.
+`docs/measurements/003-report-bug.md` and `docs/measurements/003-implement.md`, in the parts of plan 001's result files. Logs go into `LOGS`. 003-5 also keeps there, as one archive, the repository with the frozen commit, the runner and the checker, because 003-7 needs them in another tree. `claude-budget status` before each batch.
 
 | Runs | Sessions | Forecast | Cap |
 |---|---|---|---|
@@ -412,7 +444,10 @@ Nothing in this repository describes it. Needed before 003-5 becomes `ready` (1 
 | stage A, run M (003-7) | 1 run | $4–5 | $8 |
 | **without stage B** | | **$35–53** | **$100** |
 | stage B, F and S (003-7) | 8 runs | $58–120 if a feature has 8 to 12 tasks | set after question 5 |
+| conditional: a check of `report-bug` that differs, repeated (003-6) | 4 for each check | under $2 | $1 each |
+| conditional: F of stage A again, after a change of the fixture (003-5) | 3 runs | $11–15 | $8 a run |
 | conditional: stage A extended | 6 runs | $22–30 | $8 a run |
+| conditional: stage B extended, for each feature | 4 runs | $29–60 | as stage B |
 | conditional: arm U, stage A or one feature of stage B | 3 or 2 runs | $11–30 | as the arm it repeats |
 | conditional: the probe of section 10, when cell 4 of 002-4 was not tested | 2 | under $1 | $1 each |
 | conditional: a cell again, a void run again, F again after a change of version | as needed | as above | as above |
@@ -446,7 +481,7 @@ The basis for `implement` is one entry of Forge's changelog (1.70.7): $3.61 for 
 
 ## 11. Open questions for the maintainer
 
-1. **Skill or command** (brief, section 9, item 6)? Needed before 003-6 becomes `ready`.
+1. **Skill or command** (brief, section 9, item 6)? Needed before 003-1 becomes `ready`, because the test helper writes the answer down.
    - (a) Every ported command becomes a skill. **Recommended**: the docs prefer `skills/` for new plugins; both come back whole after `/compact` (S2), but only a skill's text names its folder; a long command can keep its parts beside it (P8); and one form needs one set of rules and tests.
    - (b) Commands in `plugin/commands/`, flat files closer to Forge's layout. It saves nothing: the same frontmatter and the same replacements are needed.
    - (c) Per command. No command was found for which a skill is worse.
