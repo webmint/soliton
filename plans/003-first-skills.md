@@ -561,6 +561,6 @@ A larger frozen feature would show many files and a long task list better, but i
 
 ## 12. Status
 
-`in progress`, 2026-12-23. The maintainer answered question 6 the same day: (a), a hook of the plugin that allows reading its own folder. Every row starts when what it depends on is merged.
+`done`, 2026-12-23: every row is merged, the acceptance is provisional until the trial on a real project. Before that `in progress`, 2026-12-23. The maintainer answered question 6 the same day: (a), a hook of the plugin that allows reading its own folder. Every row starts when what it depends on is merged.
 
 Also on 2026-12-23 the maintainer cut the measurements that are still to run: "давай так. більше руху вперед при мінімальних витратах. якщо щось в принципі доведено ідеи далі" (let us do it so: more movement forward at minimal cost; if something is proved in principle, go on), and to the coordinator's proposal: "так на все, скорочуй вимірювання і йдемо далі" (yes to all, cut the measurements and let us go on). Section 9 holds the shorter form for 003-7. What the rows build is unchanged.

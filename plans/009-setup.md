@@ -30,7 +30,7 @@ All paths are under `reference/forge-1.73.1/`.
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 009-1 | The presets `backend` and `mobile`, one test file each (section 4) | mechanical | — | claude-opus-5-6 / medium | ready |
+| 009-1 | The presets `backend` and `mobile`, one test file each (section 4) | mechanical | — | claude-opus-5-6 / medium | merged |
 | 009-2 | The presets `db`, `infra` and `migration`, one test file each (section 4) | mechanical | — | claude-opus-5-6 / medium | merged |
 | 009-3 | The three templates; `check-enforcement-map.py` with its test, and what it needs in `quality_profile.py` (section 7) | mechanical | — | claude-opus-5-6 / medium | merged |
 | 009-4 | Installation and update, tried once: S4's steps 2 to 4 with the GitHub marketplace, then a new version from a git marketplace. Result: `docs/spike/S8.md` (section 8) | mechanical | — | claude-opus-5-6 / high | ready |

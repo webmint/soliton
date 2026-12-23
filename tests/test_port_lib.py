@@ -1,6 +1,6 @@
-"""The step files, the storage rules and the two checklists are Forge's, ported by the rules of
-plans/003-first-skills.md, section 5, with the departures of its section 6 (L1 to L8) and the places of P4, and those of
-plans/004-general-part.md, section 4 ("References") and C5, listed here.
+"""The step files and the storage rules are Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the
+departures of its section 6 (L1 to L5, L7) and the places of P4, and those of plans/004-general-part.md, sections 4
+("References") and 6 ("Who reads the checklists", which replaces L6), listed here. The checklists: test_checklists.py.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -25,6 +25,15 @@ STEP_FILES = {
         Departure("L5", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"', 2),
         Departure("004, References", "the **Commit Convention** in CLAUDE.md",
                   '`_session-rules.md` → "Commit Convention"'),
+        Departure("004, checklists",
+                  "The checklists `<PLUGIN>/checklists/task-review.md` and `<PLUGIN>/checklists/test-lens.md`, each when "
+                  "it exists and its `**Gate**:` line does not say `off`, and, when `test-lens.md` is on, "
+                  "`<PLUGIN>/lib/_test-rules.md`.",
+                  "The checklists `<PLUGIN>/checklists/task-review.md` and `<PLUGIN>/checklists/test-lens.md`, each "
+                  "together with the project's part of it (`.claude/soliton/checklists/task-review.local.md`, "
+                  "`.claude/soliton/checklists/test-lens.local.md`) when that file exists. When a project's part says "
+                  "`**Gate**: off`, leave out both parts of that checklist. When test-lens is on, also "
+                  "`<PLUGIN>/lib/_test-rules.md`."),
     ],
     "_source-repo": [Departure("P4", "Forge ids", "Soliton ids")],
     "_recovery": [
@@ -50,32 +59,30 @@ STORAGE_RULES = [
     Departure("P4", "Forge's machine ids", "Soliton's machine ids"),
     Departure("P4", "every Forge text", "every Soliton text"),
     Departure("P4", "shipped with Forge", "shipped with Soliton"),
-    Departure("L6a", "Installed once, then project-owned: `update.sh` restores a missing one, and brings an item or "
-                     "header line up to date only when its text is still the template's; an item the project wrote or "
-                     "changed is never touched.",
-              "They belong to the plugin and are replaced by an update."),
-    Departure("L6b", "- **Switch**: the header line `**Gate**: on | off`. `off` skips that gate "
-                     "(`<PLUGIN>/lib/_independent-gate.md`) or that review input.\n", ""),
-    Departure("L6c", " and appends learned items to <PLUGIN>/checklists/;", ";"),
+    Departure("004, checklists",
+              "- **Location**: `<PLUGIN>/checklists/{spec-gate,plan-gate,breakdown-gate,task-review,test-lens}.md`. "
+              "Installed once, then project-owned: `update.sh` restores a missing one, and brings an item or header line "
+              "up to date only when its text is still the template's; an item the project wrote or changed is never "
+              "touched.",
+              "- **Location**: the general part is "
+              "`<PLUGIN>/checklists/{spec-gate,plan-gate,breakdown-gate,task-review,test-lens}.md`. It belongs to the "
+              "plugin and is replaced by an update. The project's part is `.claude/soliton/checklists/<the same "
+              "name>.local.md`. It belongs to the project, and no update touches it. When it is missing, the project has "
+              "no items of its own and the gate is on; `<PLUGIN>/templates/checklist.local.md` is the empty form."),
+    Departure("004, checklists", "the header line `**Gate**: on | off`. `off` skips",
+              "the header line `**Gate**: on | off` of the project's part. `off` skips"),
+    Departure("004, checklists", "<origin>…]`. Ids are never reused.",
+              "<origin>…]`. Ids are never reused. General items have ids up to 500, the project's from 501. In the "
+              "project's part, `- **<ID>** off: <reason>` with the id of a general item takes that item out, and "
+              "`- **<ID>** — <origin>` records that a defect has shown it to be needed again."),
+    Departure("004, checklists", "covers adds its origin to that item.",
+              "covers adds its origin to that item, for a general item as a line in the project's part."),
+    Departure("004, checklists", "appends learned items to <PLUGIN>/checklists/;",
+              "appends learned items to .claude/soliton/checklists/;"),
     Departure("L7", "**Agent**: [assigned agent name]",
               "**Agent**: [assigned agent name, with its layer: soliton:engineer (Layer: frontend)]"),
     Departure("L7a", 'as `<PLUGIN>/lib/_writing.md` → "Tasks" says', 'as `_writing.md` → "Tasks" says'),
 ]
-
-CHECKLIST = [
-    Departure("L8", "**Gate**: on — set to `off` to skip this gate (the file is project-owned; deleting it does not "
-                    "work, `update.sh` restores missing checklists).", "**Gate**: on"),
-    Departure("P4", "shipped with Forge", "shipped with Soliton"),
-]
-CHECKLISTS = {
-    "task-review": [
-        *CHECKLIST,
-        Departure("C5", "complies with `CLAUDE.md` and `constitution.md`",
-                  'complies with `CLAUDE.md`, the general rules (`_session-rules.md` → "Key Rules") and '
-                  "`constitution.md`"),
-    ],
-    "test-lens": CHECKLIST,
-}
 
 
 class PortLibTest(unittest.TestCase):
@@ -88,11 +95,6 @@ class PortLibTest(unittest.TestCase):
 
     def test_the_storage_rules_are_forges(self):
         check(".claude/storage-rules.md", "lib/storage-rules.md", STORAGE_RULES)
-
-    def test_the_checklists_are_forges(self):
-        for name, departures in CHECKLISTS.items():
-            with self.subTest(name):
-                check(f".claude/checklists/{name}.md", f"checklists/{name}.md", departures)
 
     def test_the_repair_effort_starts_from_the_engineers_own(self):
         named = re.findall(r"`soliton:engineer`: `(\w+)`", read(os.path.join(PLUGIN, "lib", "_implement-pipeline.md")))
