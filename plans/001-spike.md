@@ -24,7 +24,7 @@ All probes are throwaway fixtures; nothing from them goes into `plugin/`.
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 001-1 | S1: run the mixing probe (section 5), write `docs/spike/S1.md` | mechanical | — | claude-opus-5-6 / high | ready |
+| 001-1 | S1: run the mixing probe (section 5), write `docs/spike/S1.md` | mechanical | — | claude-opus-5-6 / high | merged |
 | 001-2 | S2: run the compaction probe (section 6), write `docs/spike/S2.md` | mechanical | — | claude-opus-5-6 / high | merged |
 | 001-3 | S3 and S4: run the hook and team-install probes (sections 7 and 8), write `docs/spike/S3.md` and `docs/spike/S4.md` | mechanical | 001-1 | claude-opus-5-6 / high | draft |
 | 001-5 | Put the answers and the maintainer's direction into `docs/BRIEF.md` (section 10) | mechanical | 001-1, 001-2, 001-3 | claude-opus-5-6 / high | draft |
