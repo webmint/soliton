@@ -2,7 +2,9 @@
 """Run the repository tests side by side: one process per test file, JOBS at a time. Exit 0 = every test ran and passed.
 
 The same tests as `python3 -m unittest discover -s tests -t .`, which keeps working; the counts are compared.
+Easy on the machine: low priority, and one run at a time over all worktrees; a second run waits its turn.
 """
+import fcntl
 import os
 import re
 import subprocess
@@ -12,7 +14,10 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-JOBS = 6  # about 2 to 3 busy cores: several worktrees may run this at once on one machine
+JOBS = 2
+NICE = 10  # added to the priority number of this process and so of every test process: other programs go first
+# One path for every worktree and session of this user. Not from TMPDIR: a session may have a TMPDIR of its own.
+LOCK = f"/tmp/soliton-run-tests-{os.getuid()}.lock"
 # Longer than all the others together: one process per test class.
 SPLIT = ("test_wip_commits",)
 # Started before the rest, so that no long file is left to run alone at the end.
@@ -69,7 +74,22 @@ def run(part, env):
     return count, f"{done.stdout.rstrip()}\nexit code {done.returncode}, {count} of {expected} tests ran"
 
 
+def take_turn():
+    """Wait until no other run holds the lock, and return the open file that holds it. The system frees the lock when
+    this process ends, however it ends; the test processes do not inherit it."""
+    lock = open(LOCK, "a")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        # `check.sh` holds back the output of a step until the step ends, so it names a descriptor that is seen at once.
+        os.write(int(os.environ.get("NOTICE_FD", "1")), b"waiting: another test run is going on on this machine\n")
+        fcntl.flock(lock, fcntl.LOCK_EX)
+    return lock
+
+
 def main():
+    os.nice(NICE)
+    _lock = take_turn()  # held until this process ends
     start = time.monotonic()
     sys.path.insert(0, REPO)
     found, expected = parts()
