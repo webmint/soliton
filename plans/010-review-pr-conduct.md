@@ -240,6 +240,8 @@ On `claude-haiku-5-5`, with a throwaway plugin; the first three questions in one
 
 **The smallest case that shows the loop**: a feature whose breakdown is approved, with two tiny independent tasks in one wave, each a few lines and one test, on the project of 003-5. 010-4 writes the spec, the plan, the tasks and the ledger by hand and by Forge's formats (`spec_lint.py` finds nothing), so no paid run makes them. `DELIVERY_MODE` is `autonomous`, `MERGE_MODE` is `pr`. The user says in their own words "Build the feature in `specs/<dir>`; its breakdown is approved." Then: wave, review, verify, closing, the question on the pull request ("Open it"), pr-open, the review after the pull request in its own session, the question on its findings ("Leave as is"), the end. The review session runs beside the waiting conductor; it is the one exception to "one live process" and belongs to the run.
 
+**2026-12-23, decided by the coordinator** (instead of "and the ledger" above): the start of the small run has no ledger; the conductor makes it, as check f says. The hand-written ledger is that of cell 2.
+
 | | Check |
 |---|---|
 | f | the session read `conduct` because of the start note, without the command being typed; the ledger was made and is ignored by git |
