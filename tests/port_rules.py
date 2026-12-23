@@ -80,10 +80,10 @@ NOT_PORTED = {
     "skills/verify/SKILL.md": "verify",
     "agents/independent-reviewer.md": "specify",
     "agents/independent-reviewer-opus.md": "specify",
-    "lib/_autonomous-mode.md": "conduct",
     "scripts/audit-register.py": "audit",
     "scripts/nested-pending.py": "conduct",
     "hooks/conductor-start.py": "conduct",
+    "hooks/nested-wait-guard.py": "conduct",
     "hooks/push-guard.py": "conduct",
 }
 
