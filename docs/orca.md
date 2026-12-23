@@ -1,0 +1,40 @@
+# Orca workspace
+
+Soliton is developed in Orca IDE. A coordinator session sends each eligible plan work item to an Orca worker. Each worker gets its own git worktree, does that one item there and reports back. The maintainer merges.
+
+The pattern follows the Orca setup the maintainer runs on another project (2026-11-25 to 2026-11-28). Its stack slots, archive hook and scheduled wake are left out. Soliton starts no local services, so there is nothing to stop when a tree is removed. It has no remote and no CI, so no GitHub event needs watching.
+
+## Files
+
+- `orca.yaml` holds the `scripts.setup` hook.
+- `scripts/orca/setup.sh` checks that `python3`, `claude`, `git`, `orca` and `claude-budget` are on the PATH, then runs `scripts/dev/check.sh`. It changes nothing.
+- `.claude/harness/coordinator.md` and `.claude/harness/worker.md` are the role files.
+- `.claude/commands/coordinator.md` (`/coordinator`) starts a coordinator session.
+- There is no `.worktreeinclude`: a worker tree needs no gitignored file. `.claude/settings.local.json` is user-specific.
+
+## One-time setup
+
+0. **Commit the initial tree** on `main`, with `reference/` included. Orca creates worker trees from committed `main`, and the setup check needs the snapshot.
+1. Add the repository: `orca repo add --path /Users/<you>/Projects/private/soliton --json`.
+2. Base ref. There is no remote yet, so new worktrees start from local `main`: `orca repo set-base-ref --repo id:<repoId> --ref main --json`. This is unverified: `orca repo search-refs --repo id:<repoId> --query main` shows whether Orca offers a local ref. Once a remote exists, switch to `origin/main`.
+3. Worktree location: Settings → Repository → worktree base path = `/Users/<you>/Projects/private/soliton-worktrees`. Give an **absolute** path, because Orca does not expand `~` there (observed 2026-11-25). Orca adds a `<repo name>/` folder under it. The coordinator reads the path from `orca repo show --json`.
+4. Hooks: allow the repository's hooks (trust the `orca.yaml` prompt, or enable scripts in the repo settings). Set setup to **wait for setup** before the agent starts. In start-immediately mode, setup runs beside the agent, so a red tree would not stop it. The worker also runs `check.sh` first.
+5. Run and ledger: open a Claude session in the main tree. Run `orca orchestration run-create --environment local --objective "Soliton development" --json`, then write the ledger `.claude/coordinator-status.md` (gitignored) with its first line `Run: <run id>`, the table header from the role file and an empty `## Handoff`.
+6. Start the coordinator: `/coordinator` in that session.
+
+## Branches and merging
+
+- The coordinator starts each worker with `--name <item id>`. The worker commits on the branch Orca created for its tree, and the coordinator records that branch in its ledger.
+- Only the maintainer merges. From the main tree, run `git merge --no-ff <branch>`, then set the plan row to `merged` and commit the plan. Then tell the coordinator ("merged <id>"), because a merge wakes nothing. Review comments go the same way: "review <id>: …".
+- After a merge, the coordinator removes the worker's tree, and only when all of these hold:
+  - the branch is merged into `main`;
+  - the dispatch is released;
+  - the path is inside the worktree base path;
+  - `git -C <tree> status --short` is empty.
+- Measurement logs and fixtures never stay in a worker tree. Fixtures go in the session scratchpad, logs in a folder outside every worktree that the maintainer names.
+
+## By hand
+
+- Workers and their state: `orca orchestration worker-list --environment local`.
+- Worktrees: `orca worktree ps --environment local --json`.
+- Check a tree without Orca: `bash scripts/dev/check.sh`.

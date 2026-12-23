@@ -1,0 +1,127 @@
+# AIDevTeamForge: Development Status
+
+## What this is
+
+A template for Claude Code that carries a feature from request to merged code: research, specify, plan, breakdown, implement, review, verify, finalize. You approve at each gate. Independent reviewers, agents and machine checks keep each step honest. How it works is in [`docs/`](docs/README.md); this page only lists what the template holds.
+
+## What the template holds
+
+### Commands (19 in `.claude/commands/frg/`, run as `/frg:<name>`)
+- `setup-wizard` sets up a project: detects the stack or interviews you, writes the config, agents and hooks.
+- `constitute` writes the project constitution, from the code or from an interview.
+- `onboard` scans an existing codebase and writes `docs/` through the tech-writer agent.
+- `research` finds what already exists for a request and decides nothing.
+- `specify` writes the feature spec with acceptance criteria and asks the open decisions.
+- `plan` writes the technical plan from the spec.
+- `breakdown` splits the plan into small tasks, grouped in waves.
+- `implement` builds the tasks with the assigned agents, one review per task.
+- `review` is the expert review of a finished feature.
+- `verify` checks every acceptance criterion and the integration of the tasks.
+- `finalize` closes a feature: squashes commits, writes feature docs, records what to learn.
+- `fix` handles a small bug or a small change without a plan.
+- `review-pr` reviews a pull request that has no spec.
+- `security` is a security review.
+- `audit` is the adversarial audit of the codebase and keeps a findings register.
+- `decompose` splits a large intent into tracker tickets, each ready for `research`.
+- `conduct` is autonomous delivery: one subagent per phase, run by the user.
+- `refresh-docs` updates the docs that went stale since the last change.
+- `report-bug` saves a bug for later in `bugs/`.
+
+### Shared parts (19 files `_*.md` in `.claude/commands/`, never run by hand)
+- `_agent-assignment` maps a task's files to an agent.
+- `_approval` shows the reader's version of a spec or plan and takes the answers one at a time.
+- `_autonomous-mode` holds the rules for conductor runs.
+- `_context-maintenance` writes the session state after a task.
+- `_decompose-parts` splits one intent across several repositories.
+- `_fix-change` holds the steps `fix` uses for a change instead of a bug.
+- `_implement-pipeline` holds the steps `fix` and `implement` share.
+- `_independent-gate` runs the fresh-context review before a gate.
+- `_intent-check` compares a change with the user's request.
+- `_multi-task-continuation` runs the next task of a wave.
+- `_plan-checks` and `_plan-templates` hold what a plan asks and the documents it writes.
+- `_recovery` detects an interrupted session and offers to resume or roll back.
+- `_review-pr-config` holds the pull request and issue tracker keys and presets.
+- `_review-after-pr` runs the independent `review-pr` after a pull request opens.
+- `_source-repo` holds the extra steps in wrapper mode.
+- `_specify-checks` holds what every spec asks before it is saved.
+- `_project-docs` is the one structure of every document under `docs/`, where it goes, and how to write in it.
+- `_test-rules` states what a test must prove.
+- `_writing` holds the rules for documents a person can read.
+
+`release.md` in `.claude/commands/` is for this repository only.
+
+### Agents (16 templates in `.claude/templates/agents/`; the wizard creates the ones a project needs)
+- Always: `code-reviewer`, `qa-engineer`, `runtime-debugger`, `tech-writer`, `security-reviewer`.
+- By project type: `frontend-engineer`, `backend-engineer`, `architect`, `mobile-engineer`.
+- By detected stack: `db-engineer`, `devops-engineer`, `design-auditor`, `api-designer`, `performance-analyst`, `migration-engineer`.
+- By setting: `ac-verifier`, when acceptance-criteria verification is not off.
+
+Models and effort: [docs/agents.md](docs/agents.md), section "Model tiers".
+
+### Other templates
+- `.claude/templates/CLAUDE.template.md`: the project's main config and rules.
+- `.claude/templates/constitution.template.md`: universal rules plus project placeholders.
+- `.claude/templates/memory.template.md`: the lessons file.
+- `.claude/templates/settings.template.json`: default permissions.
+- `.claude/storage-rules.md`: where every file is saved, and the memory entry rules.
+
+### Scripts (`scripts/forge/`) and the helper in `tools/`
+- `gate.sh` runs a check and keeps its output out of the agent's context.
+- `quality_profile.py` loads and validates `.claude/quality-profile.json`; `git_read.py` is the one way the scripts read git.
+- Checks of specs and plans: `spec_lint.py`, `spec_paths.py`, `spec_refs.py`, `verify_citations.py`.
+- Code quality: `ratchet.py`, `count-tools.py`, `hub-files.py`, `new-exports.py`, `check-canonical-sources.py`, `check-enforcement-map.py`, `check-decision-records.py`.
+- Comments and documents: `comment_lint.py`, `comment-claims.py`.
+- Reviews and evidence: `task-review.py`, `check-task-evidence.py`.
+- Project documents: `project-docs.py` finds the document that covers a file, says where a new one goes, and checks and stamps documents.
+- Work commits: `wip-commits.py` rolls an interrupted run back and squashes a run's or a feature's commits, in both repositories of a wrapper project.
+- Pull requests: `pr-tree.py` checks a pull request's head out into a temporary directory for its review.
+- Audit: `audit-gate.py`, `audit-register.py`.
+- Autonomous mode: `wave-preflight.py`, `nested-pending.py`.
+- Cost: `spec-cost.py`, with `model-prices.json`.
+- `tools/merge_checklists.py` is called by `update.sh` to bring gate checklists up to the template.
+
+### Hooks (`.claude/hooks/forge/`)
+- `context-guard.py` warns at 75 % and stops at 85 % of the context window.
+- `task-review-guard.py` refuses a task's completing commit without a review of its final code.
+- `push-guard.py` limits pushes in autonomous mode.
+- `nested-wait-guard.py`, the hand-back guard, refuses a runner's hand-back while work it launched is pending.
+- `conductor-start.py` tells an autonomous session to follow `/frg:conduct`.
+- `forge_config.py` reads the project config for the others; it is not a hook.
+- `settings-hooks.json` lists the hook entries merged into `settings.json`.
+
+### Checklists (`.claude/checklists/`, project-owned)
+`spec-gate`, `plan-gate`, `breakdown-gate`, `task-review`, `test-lens`. On update an item still in the template's words is updated, new items are added, and an item the project wrote or changed is never touched.
+
+## The update system
+
+`update.sh` is manifest-driven: Forge-owned files are replaced, agents and `CLAUDE.md` are merged three ways against a saved baseline, project files are never touched, and a file listed in `.claude/forge-local-edits` is merged instead of replaced. Every change is shown before it is made, and a file with local edits is backed up first. Details: [docs/install-update-files.md](docs/install-update-files.md), section "Updating with `update.sh`".
+
+Three command files are over the 20,000-byte budget and may not grow: `audit`, `setup-wizard` and `conduct`. The ceilings are in `tests/installer/test_install_update.sh`.
+
+## Design decisions that still hold
+
+1. **The user's workflow is primary.** Hard gates and agents come first; borrowed ideas serve them.
+2. **Every phase transition needs approval.** Spec, plan and breakdown are approved by the user.
+3. **One folder per feature.** Everything lives in `specs/<KEY|NNN>-name/`, tasks as numbered files.
+4. **Agents are templates and the wizard picks them.** A project gets only the agents its stack needs.
+5. **Universal rules are built in.** `/frg:constitute` keeps the universal sections verbatim and fills only the project-specific ones.
+6. **Check before build.** Search for an existing definition before writing a new one; a copy is never the minimal change.
+7. **Tasks declare contracts.** Each task states what it expects and produces, so drift is caught early.
+8. **Independent gates before approval.** A fresh agent reviews each artifact against a project-owned checklist; checklists learn from escapes and audit findings.
+9. **One project binding.** Every project-specific value of the structural checks lives in `.claude/quality-profile.json`; an empty key means the step runs by hand.
+10. **Wrapper mode keeps the client's repository clean.** Forge lives around the project; no AI files reach it.
+11. **AI attribution is opt-in.** Commits carry none unless the wizard turned it on.
+12. **Three model tiers.** Think, Do and Verify are set in the wizard.
+13. **Merges, not overwrites.** Updates apply only the template's changes to a project's edited files.
+14. **Per-task review, integration check at the end.** The code reviewer runs after each task; `verify` checks the whole.
+15. **Waves and a batch gate.** The full build and tests run once per wave, not once per task.
+16. **Hosts and trackers are configuration.** Commands name no host or tracker; an unset key stops the step and says so.
+17. **Autonomy is earned per gate.** `conduct` self-approves a breakdown only after its independent gate ran clean; spec, plan and pull request stay with the user.
+18. **A thin conductor.** The main session reads no sources; one subagent per phase, result blocks only, a local ledger that is never committed.
+19. **A rule that fails as text becomes a hook.** The guards check from the transcript or the tree what an instruction could not make certain.
+20. **Pipeline commands defer, standalone commands finish.** `implement` leaves squash and feature docs to `finalize`; `fix` does its own.
+
+## Open list
+
+- The latest releases are not yet compared with the earlier 1.59 on real features (recorded answers replayed through both).
+- No end-to-end run of the whole flow is recorded for each project type.

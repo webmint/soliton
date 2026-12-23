@@ -1,0 +1,292 @@
+# Other commands
+
+The main feature flow (`/frg:research` → `/frg:specify` → `/frg:plan` → `/frg:breakdown` → `/frg:implement` → `/frg:review` → `/frg:verify` → `/frg:finalize`) is for work the size of a feature. Everything on this page runs on its own, outside that chain. One of these commands changes code (`/frg:fix`), some only read and report (`/frg:security`, `/frg:audit`, `/frg:review-pr`), and some only write a file for later (`/frg:report-bug`, `/frg:decompose`, `/frg:refresh-docs`).
+
+## Which command for which situation
+
+| Situation | Command |
+|---|---|
+| A small, local bug: one wrong value, a missing check, a null reference (up to 5 files) | `/frg:fix "what is wrong"` |
+| A small change of behaviour: at most 5 files and two layers, no new module, table, endpoint or dependency | `/frg:fix "the change"` |
+| A change spec that `/frg:specify` wrote and you approved | `/frg:fix specs/<KEY or NNN>-<name>` |
+| A bug you noticed but do not want to fix right now | `/frg:report-bug "what is wrong"`, later `/frg:fix bugs/NNN-....md` |
+| Code that works but is badly structured (long function, deep nesting, copies), behaviour stays the same | `/frg:research` or `/frg:specify` (`/refactor` was removed) |
+| A bug or change larger than 5 files, or one that needs a product or architecture decision | `/frg:specify` (the full flow) |
+| "Is this file / folder / my uncommitted work safe?" | `/frg:security` |
+| A periodic second opinion on the whole codebase, or the audit gate says an audit is due | `/frg:audit` or `/frg:audit --since-last` |
+| A pull request that was written without Forge (no spec) | `/frg:review-pr <number>` |
+| A request too large for one feature, to be split into tracker tickets | `/frg:decompose "the intent"` |
+| `docs/` has fallen behind the code | `/frg:refresh-docs` |
+
+`/frg:fix` diagnoses first, waits for your approval, hands the code change to an agent, verifies, runs a separate code review and a separate test assessment, asks the tech-writer about docs, and squashes everything into one commit.
+
+---
+
+## /frg:fix: small bugs and small changes
+
+### When to use it, and when not
+
+`/frg:fix` is the lightweight path: no spec, plan or task breakdown, but the same agents and the same constitution rules. It fits a bug that is small and local (1 to 5 files, a single mistake, no architecture change) or a small change of behaviour (at most 5 files and two layers, nothing new like a module, a database table, an endpoint or a dependency).
+
+The 5-file limit is checked twice. Early on, `/frg:fix` estimates how many files the work will touch. When the estimate is above 5, when architecture changes are needed, or (for a change) when the work adds a module, table, endpoint or dependency or touches more than two layers, it tells you so, recommends `/frg:specify` instead, and asks whether to go on anyway ("not recommended"). It is checked again at the diagnosis gate, when the copies or siblings to fix take the files past 5. A file the fix touched beyond the approved ones is reverted unless compilation needs it. In autonomous mode this question is never asked: the run stops and reports itself blocked (see [autonomous mode](autonomous-mode.md)).
+
+Before it looks for the bug, `/frg:fix` stops if `constitution.md` has not been filled in yet (run `/frg:constitute` first).
+
+### The four kinds of input
+
+`/frg:fix` first decides whether it has a **bug** (restore the behaviour that was intended) or a **change** (ask for different behaviour).
+
+| You type | What `/frg:fix` treats it as |
+|---|---|
+| `/frg:fix "the cart total is null when..."` (optionally `--file path`) | A bug described in words |
+| `/frg:fix bugs/003-null-cart-total.md` | A bug file (from `/frg:report-bug` or from `/frg:verify`). Its description, expected and actual behaviour, evidence and files are read. Its status goes from Open to In Progress when the fix starts, so a fix you stop at the diagnosis leaves it Open. If the path does not exist, `/frg:fix` stops and lists the open bugs; if the bug is already Fixed, it asks whether it came back |
+| `/frg:fix "make the default page size 50"` | A direct change, because it asks for different behaviour. A bug file that asks for different behaviour is a direct change too |
+| `/frg:fix specs/PROJ-123-page-size` | A change spec: a spec whose header says `Type: change`, written by `/frg:specify` and approved by you. Any other spec directory stops the command: its tasks belong to `/frg:implement` |
+
+### Step by step, for a bug
+
+1. **Recovery check.** If `.claude/wip.md` exists, a previous `/frg:fix` was interrupted, and you are offered recovery options first (see [build to finish](feature-flow-build-to-finish.md) for recovery).
+2. **Load context.** It reads the constitution, the project memory (`.claude/memory/MEMORY.md`) and `CLAUDE.md`. It stops at once if anything is staged in git (or, in wrapper mode, if the source repository has any uncommitted change), so your own work never ends up in the fix's commits; commit, stash or unstage it and run `/frg:fix` again.
+3. **Find the code.** Starting from `--file` or from a search on error messages and names, it reads up to 10 related files. It warns (without blocking) if a pending task of some feature targets the same files, because you may get merge conflicts later. It reads up to two matching files in `docs/`, since they describe what "correct" means.
+4. **Scope check** (the 5-file limit above). It runs again at the diagnosis gate.
+5. **Diagnose.** The root cause is found before any code is written. For a runtime error (crash, white screen, failing API call) the runtime-debugger agent investigates in diagnose-only mode. For a logic error the code path is traced by hand. For a build error the type check or build is run and each error traced to its source.
+6. **Class sweep.** The defect is named as a class ("a missing null check on API responses"), not just this instance, and the code is searched for siblings of the same class. A guard for the whole class (a constraint, a shared validator, a catalog test) is preferred over patching one call site. The siblings are shown at the diagnosis gate, where you decide which of them this fix covers; the others are named in the report, and it offers bug files for them.
+7. **Diagnosis gate.** You see the bug, root cause, files with line numbers, the proposed approach, the test decision (the regression test the fix will add, or none with a reason), which agent will make the fix (chosen by the layer of the file, falling back to `architect`), the risk, the siblings of the same class, and the other copies of the faulty logic with the ones the fix changes. **Nothing is changed until you agree.** In autonomous mode the diagnosis is self-confirmed only when there is evidence (a reproduction, a failing test, or a quoted code path), and the later prompts call it self-confirmed, not approved; a self-confirmed diagnosis decides no copies.
+8. **Pre-flight and checkpoint.** It checks the fix against the non-negotiable constitution rules and memory warnings, checks that the target files are clean in git and that nothing is staged, then makes an empty checkpoint commit and writes `.claude/wip.md` (the crash-recovery marker; it is gitignored and never committed). The marker holds the approved diagnosis and the bug file, so a session that resumes after a crash fixes what you approved and closes the right bug. It also lists the files that were already changed or untracked before the fix, so the scope check later leaves them alone.
+9. **Apply the fix.** The selected agent makes the change. `/frg:fix` itself does not write the code; it orchestrates. The agent gets the diagnosis, the approved test decision (it writes the regression test with the fix; test files do not count toward the 5-file limit), the file contents, related docs, where to search before adding anything new, the project's existing types, and the same rules `/frg:implement`'s agents get (constitution sections, type checker and linter, the comment rule, a `Reuse check:` line per new export, the test rules), plus its own: smallest possible change, no refactoring, no "while I'm here" improvements, fix every copy the approved diagnosis lists, no debug leftovers.
+10. **Verify, with self-repair.** The same checks as `/frg:implement`: the changed files against the diagnosis's files (an out-of-scope file the fix changed is reverted unless compilation needs it), type check, lint, build (when a build command is configured) and the tests next to the changed files, all through `scripts/forge/gate.sh`, which keeps only the result and the first errors in the conversation. It also checks that the root cause is really addressed and the happy path still works. If something fails, a repair agent (the same agent that made the fix) gets up to 3 attempts; after the third failure it stops and keeps the work-in-progress for you to inspect.
+11. **Code review.** The code-reviewer agent reviews every changed file, the fix's test included, with the same inputs as `/frg:implement`'s task review: the review checklists, the new exports, the existing types, copies of logic and the comment check. The verdict follows the findings: any Critical is BLOCK, any Warning is WARNINGS, otherwise APPROVE. On BLOCK or WARNINGS you choose: address now, continue (WARNINGS only; the Warnings go to the report's open findings), or stop. A Critical fix gets one more review; a Warning fix is confirmed by re-running the checks. In autonomous mode every finding is addressed, except a Warning that contradicts a decision recorded with its source (your answer, the spec, an approved diagnosis), which goes to the open findings with that source quoted. Findings whose fix would reword `CLAUDE.md`, an agent file or the project config are reported to you, not changed.
+12. **Test assessment.** The qa-engineer agent checks the fix's tests independently: would the regression test fail without the fix, does an old test still assert the changed behaviour, does a "no test" decision leave the cause unguarded. It writes a test only for a gap it names (by the project's test rules, `_test-rules.md`), and such a test gets the checks and a review of its own.
+13. **Documentation.** The tech-writer agent decides whether docs or doc comments are now wrong. Restoring behaviour that was already documented is a valid "no update needed". When it corrects a doc comment in a source file, the type check and lint run again.
+14. **Commit and clean up.** All the work-in-progress commits, and the empty checkpoint, are squashed into one commit `fix(<area>): <description>`, unless they were already pushed, in which case they are left as they are. A commit among them that the fix did not make stops the squash and is shown to you. A bug file gets status Fixed, the date and fix notes (root cause, what changed, the commit), committed on its own; a bug that belongs to a feature ends with the next step, `/frg:verify`. `wip.md` is deleted and a report is printed, with an open-findings line for Warnings you chose to continue past.
+15. **Memory and session state.** A pattern likely to recur goes into project memory; routine fixes do not. If `.claude/session-state.md` exists it is updated.
+
+The code review (step 11) and the test assessment (step 12) always run as separate agents, even when the change looks trivial.
+
+**Copied logic.** When the faulty logic is copied elsewhere in the codebase (found with `scripts/forge/ratchet.py copies` or by search), fixing only one copy leaves the bug in the others. The fix either extracts one shared definition and fixes it once, within the 5-file limit, or fixes every copy the diagnosis you approved (for a change, the spec or your answers) lists (their files count as the fix's files) and lists them in the report. A copy the diagnosis does not list is extracted or reported, never kept by the fix on its own; a self-confirmed diagnosis (autonomous mode) decides none.
+
+### What changes for a change
+
+For a change, `/frg:fix` reads an extra file (`_fix-change.md`) that replaces a few steps. Everything else above runs as written.
+
+**A direct change** (you describe it in words): instead of a diagnosis, `/frg:fix` states **Now** (the current behaviour, with the code path quoted), **After** (the behaviour you asked for) and the files. It then lists each reasonable reading of your request that would lead to different code and asks you about each one, one at a time, with a recommended answer. Anything that would delete, overwrite, untick or clear what a user entered or saved, or move money or stock, is asked explicitly, with the option that loses no data as the default. If your answers open a product decision bigger than the request, it stops and recommends `/frg:specify`. When the logic being changed exists in several copies, it asks which copies change (recommended: every copy that implements the same rule). There is no class sweep, since that is a search for defects.
+
+The gate then shows Now, After, files, approach, agent, risk and your answers; **your confirmation is the approval**. The agent is told "make the smallest change that delivers After" and "no behaviour beyond After". Verification checks that After holds. The test decision is part of the gate: tests that assert the old behaviour are updated and After gets its test, both written by the agent with the change. At the end, the commits are squashed into `feat(<area>): <After>` (a changed default or text counts as `feat` too). A bug file used as input gets Now, After, the files and the commit.
+
+**A change spec** (from `/frg:specify`): the spec must have status Approved, or `/frg:fix` stops and sends you back to `/frg:specify`; one that is already built (In Progress) asks whether to build it again. Now, After (the acceptance criteria), the files and your earlier answers all come from the spec. If the code admits a reading the spec does not settle, that is a spec gap: `/frg:fix` stops, names it and recommends revising the spec with `/frg:specify`. The gate only confirms files, approach, agent and risk, since the spec itself is already approved. At the end, the commits are **not** squashed: they stay for `/frg:finalize`, the spec's status becomes In Progress, and the report ends with the next steps: `/frg:review`, then `/frg:verify`, then `/frg:finalize`. This is the one `/frg:fix` path that joins the end of the feature flow.
+
+### What it writes and commits
+
+| Output | When |
+|---|---|
+| One commit `fix(...)` or `feat(...)` | Bug or direct change (squashed from the work-in-progress commits, unless already pushed) |
+| Work-in-progress commits left in place, spec status In Progress | Change spec |
+| Bug file updated (In Progress, then Fixed with notes) | Input was a bug file |
+| `docs/` changes, regression tests | When the tech-writer or qa-engineer decided they were needed; included in the commit |
+| Project memory entry | Only for a pattern worth remembering |
+
+In wrapper mode (Forge in its own folder next to the real repository; see [install and files](install-update-files.md)), `/frg:fix` needs the source repository clean at the start, records its current commit as the checkpoint (no extra commit), commits there with every work-in-progress commit, and at the end proposes a source commit message in the form `[PROJ-123] - Description` (the key comes from the source branch name) and asks you to confirm it. Source commits carry no AI attribution, no conventional prefixes and no Forge ids.
+
+Source: `.claude/commands/frg/fix.md`, `.claude/commands/_fix-change.md`, `.claude/commands/_implement-pipeline.md`, `.claude/commands/_source-repo.md`
+
+---
+
+## /frg:report-bug: write a bug down for later
+
+`/frg:report-bug` only records a bug; it does not diagnose or fix anything. Use it when you notice something mid-task and do not want to switch context.
+
+You give a description, and optionally `--file` (the suspected file; a missing file only produces a warning) and `--severity` (Critical, Warning or Info; default Warning, Critical only when you say so or core functionality is broken). It finds the next free number by scanning `bugs/` in this folder **and in every other git worktree** of the repository, so bugs filed in parallel worktrees do not collide on merge. It then writes `bugs/NNN-short-slug.md` with status Open, source `manual`, today's date, the description, the file table and any evidence you mentioned. Several bugs in one message become several files. When an open bug already describes the same defect, it asks whether to add your report to that one. It does not commit.
+
+It ends by printing the two ways forward: `/frg:fix bugs/NNN-....md` for a small bug, or a `/frg:specify` line that names the bug file for a large one.
+
+**The bug file.** Bug files have a status lifecycle of Open → In Progress (while `/frg:fix` works on it) → Fixed. Besides `/frg:report-bug`, `/frg:verify` can create them in a batch for problems found during verification; those files also carry the feature, the acceptance criterion, expected and actual behaviour, and links to the other bugs of the same batch. The file table should name the area or function rather than line numbers, because lines shift once other fixes land. You can also set the status by hand if you fix a bug outside the workflow.
+
+Source: `.claude/commands/frg/report-bug.md`, `.claude/storage-rules.md` (Bug Report Rules)
+
+---
+
+## /frg:security: a read-only security review
+
+`/frg:security` runs the security-reviewer agent on a target and prints a report. It never edits, fixes or commits anything.
+
+| Argument | What is reviewed |
+|---|---|
+| (empty) | Your uncommitted changes, new files included, without Forge's own files (in wrapper mode, those of the source repository); above 20 files, chosen as for a directory. If there are none, it says so and stops |
+| A file, optionally with a line range | That file, or the findings in those lines, plus up to 3 files it imports or that import it, so data flow can be traced |
+| A directory | Its source files; above 20, the ones handling user input, auth, API calls, storage and files come first |
+| `--full` | The whole codebase: one agent under 50 files, one agent per top-level module for 50 to 200, and above 200 a sample of the riskiest files (entry points, auth, API handlers, data access, configuration, input handling, file operations) per module |
+
+A full scan stays inside the project's search scopes and runs up to four agents at once. The agent gets the constitution's security-related rules (project rules override generic advice) and the security pitfalls from memory. The report groups findings as Critical (exploit risk), High, Medium and Info, each with file and line, a CWE id for Critical and High, and a concrete fix. It always ends with a **Not Checked** section (dependency vulnerabilities, runtime behaviour, infrastructure, cryptography correctness), because this is code review and not a penetration test; it also counts the files in scope that were not read and names each module whose agent gave no report. Nothing is saved: take a finding to `/frg:fix`, or keep it with `/frg:report-bug`.
+
+Note the default: empty means uncommitted changes here, while for `/frg:audit` empty means the whole codebase.
+
+Source: `.claude/commands/frg/security.md`
+
+---
+
+## /frg:audit: an adversarial second opinion on the codebase
+
+`/frg:audit` is a periodic, whole-codebase quality audit. Per-feature `/frg:review` looks at one feature; `/frg:audit` looks across features for drift, contradictions and copied logic. It never changes source code. It writes a dated report and, in broad mode, a few checklist items, and leaves both uncommitted. No other command ever runs it.
+
+### Modes
+
+| Argument | Mode |
+|---|---|
+| (empty) or `--full` | Broad: the whole codebase |
+| `--since-last` | Broad, but only over the files changed since the previous audit (the commit that added its report; without one, or in wrapper mode, the report's date), plus the files that the previous audit's open themes cite (so a theme is re-measured even where nothing changed). Falls back to `--full` when there is no previous audit |
+| A file, a directory, or `--uncommitted` (new untracked files included) | Narrow: a deep dive on one target |
+
+Narrow mode is simpler: no look at past reviews, no splitting by module, a Top 5 instead of a Top 10, and no structural lens, themes or triage (a single target cannot show cross-module structure).
+
+### Adversarial mode
+
+Up to four agents run, whichever are installed: code-reviewer, architect, qa-engineer and security-reviewer (if none is installed, the audit stops and points to `/frg:setup-wizard`). Each gets its normal instructions plus an **adversarial preamble**: argue with the code, question every assumption, treat every comment as a claim to check and every name as a contract, assume the bug the team missed exists. Each also gets a **mislogic checklist** of examples (names that lie, comments that lie, off-by-one and inverted conditions, two files encoding the same rule differently, configuration that contradicts itself, swallowed errors, validation after use, dead code, leftovers of cut features). Each agent has its own focus:
+
+- **code-reviewer**: naming-versus-behaviour mismatches, lying comments, dead branches, copy-paste bugs.
+- **architect**: cross-module contradictions and layering drift ("two files that can't both be right").
+- **qa-engineer**: untested public functions in business-logic modules, reported as logic blind spots. It writes no tests.
+- **security-reviewer**: security drift in old code that recent features did not touch.
+
+The prompt ends with a reminder that adversarial mode is in force, so the latest instruction wins over the agents' usual polite tone. The agents run in batches (code-reviewer and architect, then qa-engineer and security-reviewer, then, in broad mode, the structural lens), and, when the scan is split by module (50–200 source files; above that it samples the riskiest files), one module at a time, to avoid filling the context.
+
+### The grounding rule
+
+Adversarial mode invites invented findings, so every finding must carry a **verbatim quote** from the file plus a confidence level (Certain, Likely, Speculative). The prompt draws the line explicitly: a grounded false positive is acceptable, a fabrication is forbidden. Agents cap themselves at 30 findings and write them to temporary files in a fixed format.
+
+`/frg:audit` then checks every finding mechanically before accepting it: the file must exist, the line number must be inside the file, the quoted evidence must appear literally near that line (whitespace aside), and the evidence and pattern fields must not be empty. A failing finding is discarded and counted; a high count of quote failures in the report means the agents are hallucinating. Merging is also mechanical: two agents reporting the same file, line and pattern become one finding marked as cross-agent consensus, one severity level higher. Differently worded findings are never merged by judgement. A fixed formula (severity × confidence × a cross-agent bonus) then picks the Top 10. Constitution violations are always Critical.
+
+### The structural lens (broad mode only)
+
+The mislogic hunt reads file by file and cannot see that one rule is written in five places. The structural lens is one extra pass by the architect agent over the whole search scope (never split by module) that measures structure:
+
+1. **Measurements**: the counts of the project's ratchets (counted rules such as clone counts, run through `scripts/forge/ratchet.py`) against their baseline and the previous audit. Optionally, a semantic clone detector looks for code that does the same thing written differently; this runs locally and only when the project enabled it.
+2. **Concept inventory**: the things that must have exactly one definition, such as derived figures, business rules, closed sets (kinds, statuses, roles), cross-cutting helpers, shared exports and families of near-identical operations. The project's canonical sources registry, if it has one, is the starting point.
+3. **Derivations**: for each concept, every other place that computes it, searched by name, signature and meaning. Copies that differ are Critical, since they have already drifted.
+4. **Variation points**: concepts that will gain variants (from a planning document, a second implementation, or branching on a closed set outside one registry) and have no seam to isolate them. A missing abstraction is never reported without such a signal.
+5. **Responsibility placement**: imports against the declared layers, the largest units of each layer, hub files that register modules by string, figures computed away from the module that owns the data, and existing seams that are bypassed.
+6. **Themes**: findings grouped by root cause, one concept or one missing seam per theme.
+
+Which scopes, layers, registry and ratchets are used comes from `.claude/quality-profile.json`; when a key is unset, the lens falls back to its own searches and the constitution (see [setup and configuration](setup-and-configuration.md)).
+
+### Report, themes and learning
+
+The report goes to `audits/YYYY-MM-DD-audit.md` at the workspace root (never inside the source folder, even in wrapper mode; a second run on the same day adds `-2`). On the first run `audits/.gitignore` is created to keep the temporary agent files out of git.
+
+**The findings register.** A broad audit keeps what it finds in `audits/register/`, so the next audit, by you or a colleague, starts from it instead of re-reading old reviews. It follows the "clean as you code" practice of tools such as SonarQube: only new code may block. `scripts/forge/audit-register.py` runs `git blame` on each finding's quoted line (ignoring whitespace changes and lines moved inside the file) and compares its date with the day Forge was installed (the first commit of `.claude/template-version`). A shallow clone is refused, since it dates every old line at its boundary commit: run `git fetch --unshallow` first. A workspace that is not in git counts only uncommitted lines as new:
+
+- **New code**: one small file per Critical or High finding. Its name is a hash of the file, the rule and the quoted line (its longest evidence line). Every finding carries a rule id from a fixed list (`audit-register.py rules`: `naming-lie`, `dead-code`, `duplicate-derivation`, `security`…), so the same finding found by two people is the same file, as a SARIF fingerprint makes it in code scanning. A known finding only gets another "seen" line, and the agents get the open list with "do not report these again". At most 15 new High findings per audit and 60 open High findings in all are registered (Critical always); the rest stay in the report.
+- **Old code** is debt: one file per source file with that file's Critical and High counts and rules as of each audit, like a static analyser's baseline. It never blocks: a theme whose findings are all old code is drafted as `touch-rule` (fix it when a change touches the file) and is never escalated. When an audit reads the file and finds no old-code problem there, the debt is cleared (an audit whose agents miss a problem clears it; the next one that finds it restores it). On a legacy project the first audit therefore reports "old-code debt: N findings in M files" with the ten worst files, not hundreds of blocking items.
+
+At the start of an audit each open finding is checked mechanically: its quoted line still in the file means seen again, gone means closed (a closed finding is dropped 30 days later; found again before that, it reopens). `audit-register.py accept <id> --reason "..."` records a finding the team will not fix: it is not counted, never reopens, and closes when its line goes; `close <id> --reason` closes one whose fix left the line unchanged. Severity never rises with the number of sightings. Lines are only appended and `audits/.gitattributes` gives the folder git's built-in union merge; a finding's state comes from the dates of its lines, so either merge direction gives the same answer. Some hosts' web merge ignores merge attributes: if a pull request shows a conflict in `audits/register/`, merge the base branch locally; a record deleted on one side and appended to on the other is a modify/delete conflict: `git rm` it. A narrow audit does not touch the register.
+
+The **learning step** names, for each root cause, the earliest gate that should have caught it (spec, plan, breakdown, task review, test lens, or a machine check) and adds at most one generic item to that gate's checklist in `.claude/checklists/` (the same checklists `/frg:finalize`'s learning step writes). The item is worded as a check, never as this project's instance.
+
+### The audit gate
+
+When the project's quality profile sets `auditGate` (the setup wizard turns it on by default), audits become part of the rhythm rather than something you remember to do:
+
+- An audit is **due after every 3 merged feature specs** (the threshold is `auditGate.every`, 3 by default). A feature counts once `/frg:finalize` has written its `summary.md` and it has landed on the integration branch. Remediation specs that fix audit themes do not count.
+- An audit counts only when a commit on the integration branch adds its report, so after `/frg:audit` you **triage** the table (confirm or change dispositions, blocking flags and machine checks), file one issue per blocking theme and put its number in the row, then commit and merge the report. Without an issue tracker, the triage table itself is the record and blocking rows carry `-`.
+- While an audit is due, untriaged, or a blocking issue is still open, `/frg:specify` stops before a new feature spec, shows the reason and asks: run `/frg:audit` first, or start anyway (the spec header then records your reason). Autonomous mode always stops. A remediation spec that names the blocking issues (or theme ids) it fixes may start while the gate is closed, but never while the last audit is untriaged.
+- With `auditGate.mode` set to `advisory`, the gate never refuses a feature spec: the reasons are printed and the spec starts. The default is `blocking`. In autonomous mode an advisory gate never causes STOP 8.
+- `python3 scripts/forge/audit-gate.py status` shows whether the gate is open; `triage-check --report audits/<file>` validates your triage before you commit.
+
+`/frg:audit --since-last` is the audit for this cadence; a full audit runs whenever you ask for one. The script's verbs and exit codes are in [machine checks](machine-checks.md#audit-gatepy).
+
+Source: `.claude/commands/frg/audit.md`, `scripts/forge/audit-gate.py`
+
+---
+
+## /frg:review-pr: a strict review of a pull request without a spec
+
+`/frg:review-pr` reviews a pull request from the outside, without a spec: mostly one that never went through Forge, with no per-task reviews and no constitution checks along the way. It runs the same agents as `/frg:review` plus a constitution and architecture pass, and it is stricter, because the author's skill level is unknown and nothing gets the benefit of the doubt. To review a feature against its spec, use `/frg:review` instead. When the conductor opens a pull request it also starts this review itself, as a separate session; see [the review after the pull request](autonomous-mode.md#the-review-after-the-pull-request).
+
+You pass a PR number, a PR URL of this repository, or an issue key (which is resolved to a PR by search; with several matches you pick one, with none it stops, it never guesses).
+
+### Configuration
+
+Everything comes from `.claude/project-config.json`, set by `/frg:setup-wizard` (the pull requests and issue tracker question) or by hand:
+
+| Key | What it is |
+|---|---|
+| `PR_VIEW_COMMAND`, `PR_DIFF_COMMAND` | Required. Commands that print the PR's details and its diff (`<N>` is the PR number). The wizard has presets for GitHub (`gh`) and GitLab (`glab`); any host works with its own commands |
+| `PR_SEARCH_COMMAND` | Optional. Finds PRs that mention an issue key, so you can pass a key instead of a number |
+| `PR_HEAD_REF`, `PR_REMOTE` | Optional. Where to fetch the PR's head commit, so agents can read the changed files as they are in the PR rather than only the diff |
+| `PR_CHECK_COMMAND` | Optional, off by default. One command that runs the project's tests on the PR, in a temporary checkout. It executes code the PR's author wrote, so set it only where you trust the authors |
+| `ISSUE_TRACKER` | `jira`, `github` or `none` (default) |
+| `ISSUE_KEY_PATTERN` | The shape of an issue key; defaults depend on the tracker |
+| `JIRA_MCP_SERVER`, `JIRA_SITE` | Which MCP server and site serve Jira |
+
+Without the two required commands the command stops and says what to set. It only ever uses the configured commands and tracker; it never falls back to another host.
+
+### Where the criteria come from
+
+The review judges the code against a numbered list of criteria, and it is careful about who said what. When the linked issue can be read, the criteria are the issue's summary and description plus the **reporter's** comments that answer or settle a point. The parent, the subtasks and the linked issues are read the same way (at most five), and a decision there that settles a point of this issue counts too. Other comments are context only. A comment describing an implementation is, from the PR's author, a claim to check against the code, and from anyone else, never a requirement. Anything marked provisional ("temporary", "until ... is answered") is an open question. The PR description is the author's claim to verify, not a criterion. With no tracker, or when no issue can be found, the criteria come from the PR description. A PR that names no issue at all, in a project with a tracker, gets a traceability warning.
+
+Every agent is told that a defect against a requirement needs a criterion the code contradicts. Points the criteria do not settle, or criteria that disagree, go into a separate **Open questions** list with each side quoted (author and date) and what the code does. Open questions do not count toward the verdict.
+
+### What runs
+
+The PR head and base are fetched into temporary refs, and the head is checked out into a temporary directory outside the project (`scripts/forge/pr-tree.py`); both are removed before the command ends, and your working tree and branch are not touched. The agents search that checkout and read the parts they need. In a standalone project it holds your local `CLAUDE.md`, constitution, agents and scripts instead of the PR's, and none of the PR's `CLAUDE.md`, `AGENTS.md`, `.mcp.json` or `.claude/` in any folder, so an author cannot change the rules of the review; what the PR changes in those files is still reviewed from the diff. Each agent reads the diff from git itself, so a large pull request does not fill the session; `PR_DIFF_COMMAND` is the fallback when they cannot be fetched. When the view command cannot run (no `gh`, or a session that denies it), the review still reads the fetched commit and says what it does not know: title, author, description, issue. Forge's own records in the PR (the `.md` files under `specs/`, `bugs/`, `research/`, `audits/`, `decompositions/`) are left out and named, so the author's spec does not steer the review; code in folders with those names is reviewed. A PR with nothing else in it gets APPROVE with "no code changed". Then, in parallel and whatever the size of the diff: the code-reviewer at maximum strictness (constitution, architecture, and a search of the whole repository for existing patterns, so a new way of doing something the repository already does is at least a Warning, and a hand-written type that overlaps a generated or shared one is Critical), a check that comments and docs in the PR tell the truth (only when the PR head could be fetched), the security-reviewer, the performance-analyst (or, without one, the code-reviewer answering the scale questions), and the qa-engineer for test coverage and strength. The comment lint runs on the PR's commit, not on your working tree. A constitution violation reported by any agent is Critical. Every check that did not run (an agent that is not installed, a checklist that is off) is listed under "Not reviewed". A tracker that cannot be read is listed there too; only a PR that names no issue gets the traceability warning.
+
+The output is a report in chat only (nothing written to `specs/`, no comments posted on the PR) ending with a verdict: BLOCK for any Critical (a missing or weak test can be one) or a High security finding, REQUEST CHANGES for cheap-to-fix warnings, APPROVE WITH WARNINGS when the rest can be follow-up issues, or APPROVE. Severities are never lowered when presenting. The review holds for the head commit it names; a new push needs a new run.
+
+Source: `.claude/commands/frg/review-pr.md`
+
+---
+
+## /frg:decompose: split a large request into tickets
+
+`/frg:decompose` turns a request too big for one feature into a tree of tickets. A **leaf** is one vertical slice the size of one feature, ready to start with `/frg:research`. A **container** (an epic, or a ticket with subtasks) only groups leaves. It reads code but never changes it. A request that is already one feature should go straight to `/frg:research`.
+
+Input can be an intent in words, a Jira key (build under an existing epic or ticket), a GitHub issue (`#42`, its text becomes the intent), or the path of an earlier `decompositions/` file (to create what a stopped run left out).
+
+### Step by step, single repository
+
+1. **Context.** It reads the tracker settings (the same keys as `/frg:review-pr`). Under an existing Jira parent, it reads the parent and its children; the parent's level comes from the issue type's hierarchy level, never from its name, and it builds only under an epic or a ticket. If the intent is too vague to name an observable outcome, it asks once (at most four questions).
+2. **A shallow look.** At most 10 files, inside the source folder and the configured search scopes: what already exists, where the seams are, what depends on what. When nothing exists yet (Google sign-in in an app with no users), that absence is recorded as a finding. No deep search and no web research: each leaf's own `/frg:research` does that. If the technology is unfamiliar enough that the slices cannot be named, it stops and recommends `/frg:research` on the whole intent first.
+3. **Slice.** Each leaf must be observable end to end by a user or a consumer (a screen, an endpoint, a CLI), never cut by layer ("the backend leaf"). Work outside this workspace (another repository, provider console setup, secrets, access from another team) is named in the leaf's `Depends on:`, never made a leaf. The first leaf is the thinnest path that works end to end; when nothing exists, it carries the minimum foundation and there is no foundation-only leaf. Each leaf stays under the feature size thresholds (at most 20 acceptance criteria). Leaves name their dependencies and what they leave to other leaves; existing children are kept and not duplicated.
+4. **Shape.** Without a parent: one leaf is not a decomposition (it gives you the `/frg:research` command and stops); two or three leaves are tickets; four or more get an epic. Under an epic the leaves are tickets; under a ticket every leaf is a subtask.
+5. **Write the issues.** Each issue uses a fixed template (leaf: Context, Outcome, Out of scope, Depends on, Open questions; container: Intent, Outcome, Split into, Depends on). Texts are in English, contain no design, and carry no Forge traces (no command names, paths or `file:line`), because people outside the workspace read the tracker. Each leaf must stand on its own, since `/frg:research` reads only the leaf and the issues its `Depends on:` names.
+6. **Review.** You see the current state, the tree and the full text of every issue, then accept, change or cancel.
+7. **Save** `decompositions/YYYY-MM-DD-<slug>.md` at the workspace root, uncommitted.
+8. **Next steps.** The leaves in dependency order with their `/frg:research` commands, marking which can start in parallel and saying plainly when everything waits on one leaf.
+
+### Jira creation
+
+With `ISSUE_TRACKER` set to `jira`, the issues are created **only after your yes**. You give the project key (or it is the parent's), pick the issue type for each level from the project's own types, and the link type is the site's "blocks / is blocked by" pair. The confirmation lists the project, types, number of issues and number of links. Containers are created first, then leaves in dependency order, each with the keys of already-created issues written into its text; dependencies become "blocks" links. Each key and link state is written into the file as it happens. Nothing is ever edited or deleted in the tracker, and a failed call is not retried: the run stops, and `/frg:decompose decompositions/<file>.md` later creates only what is missing. With GitHub or no tracker, the file is the output.
+
+### Several repositories
+
+When `RELATED_WORKSPACES` in the project config lists two or more parts (for example `"backend API=.; web front end=../web-ws; mobile app="`, set by the setup wizard), the run can span repositories:
+
+- It looks into each part's workspace (up to 10 files each), reading the other parts from their integration branch rather than their working tree, without fetching or writing anything there. A part with no path (not installed yet, or not yet created) is judged from its role.
+- If the intent touches only one other part, it stops and tells you which workspace to run `/frg:decompose` in. If it touches only this workspace, the run is single-repository.
+- A leaf is one part's piece of one capability, end to end for that part's consumer; the part that provides blocks the part that consumes. Every leaf's title starts with its part's role.
+- An **agreement leaf** ("the interface between ... is agreed") comes first whenever parts pass something to each other. Its `/frg:research` in the providing workspace drafts the interface; the owners of the consuming parts amend and accept it, and the agreed text is put into the issue by hand. It goes to no `/frg:specify`.
+- A **check of the whole flow** comes last, depending on every other leaf: it confirms each capability works on the shared environment.
+- The shape is always an epic with tickets, all in one Jira project. Next steps list the leaves per part, with the workspace to run each in, and give `/frg:research "<request>"` instead of a key where a part's tracker settings cannot read the key.
+
+Under an existing ticket the list of parts is ignored (a subtask has no workspace across repositories).
+
+Source: `.claude/commands/frg/decompose.md`, `.claude/commands/_decompose-parts.md`
+
+---
+
+## /frg:refresh-docs: bring docs/ back in line with the code
+
+`/frg:refresh-docs` updates only the documentation affected by code that changed since it was last checked. It is the light alternative to re-running `/frg:onboard`, and it needs an existing `docs/` folder (otherwise it tells you to run `/frg:onboard` first). It stops when something is staged or `docs/` has uncommitted changes, so your edits never end up in its commit.
+
+| Argument | Scope |
+|---|---|
+| (empty) | The documents whose sources changed after their `Checked` line was written, and the source files changed since the last commit that touched `docs/`, plus uncommitted changes and new files. In wrapper mode the source repository is compared from its last commit before that docs commit |
+| `--since <commit>` | Source files changed since that commit |
+| `--module <name>` | Every source file in that module, regardless of history |
+| `--convert` | Documents in free form: asks which to rewrite in the [document structure](setup-and-configuration.md#the-structure-of-a-document). Statements the code bears out move to their section; passages that are not about the code stay word for word |
+| `--all` | Hands over to `/frg:onboard`, which rescans everything and keeps existing docs |
+
+It groups the changed files by the document that covers them and shows you the scope (base commit, documents with their files, code no document covers and where a document for it would go), then **waits for your confirmation**. Up to 20 files go to one tech-writer run; 21 to 50 get one run per document (up to 3 in parallel); above 50 it recommends `--all` and you decide. The tech-writer, in refresh mode, documents new public APIs, updates changed ones, removes deleted ones, may correct a doc comment only where the change made it wrong (it adds none), and updates `docs/architecture.md` if cross-module patterns moved.
+
+Afterwards the type check and lint are re-run on any touched source file to prove no logic changed (a failure reverts the file it is in). A source file that already had uncommitted changes, whatever the argument, is only read: it is never edited or reverted, and a wrong doc comment in it is reported to you. `project-docs.py` checks the documents: structure, and that the paths, symbols and links in them exist. It then commits only the documentation files and the corrected source files as `docs: refresh documentation for <modules>` (in wrapper mode the corrected source files are committed in the source repository, with its own message form), and reports what was updated, created and skipped, with reasons.
+
+Source: `.claude/commands/frg/refresh-docs.md`, `scripts/forge/project-docs.py`

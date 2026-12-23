@@ -1,0 +1,14 @@
+{
+  "name": "soliton",
+  "description": "The soliton harness for Claude Code.",
+  "owner": {
+    "name": "Webmint"
+  },
+  "plugins": [
+    {
+      "name": "soliton",
+      "source": "./plugin",
+      "description": "Spec-driven development harness for Claude Code: one set of general rules, composed with each project's own stack layer."
+    }
+  ]
+}

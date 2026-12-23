@@ -1,0 +1,523 @@
+#!/bin/bash
+# Installer contract tests: install.sh, update.sh, template checksums, Forge hook merge.
+# Run from anywhere:  bash tests/installer/test_install_update.sh
+# Needs: git, jq, perl. Works on scratch copies only; never touches a real project.
+
+set -uo pipefail
+
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+LEGACY_REF="${LEGACY_REF:-9eeff96}"   # v1.28.0 — last release without checksums
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+PASS=0
+FAIL=0
+ok()   { PASS=$((PASS + 1)); printf "  ok    %s\n" "$1"; }
+bad()  { FAIL=$((FAIL + 1)); printf "  FAIL  %s\n" "$1"; }
+check() { if eval "$2"; then ok "$1"; else bad "$1"; fi; }
+sha()  { if command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1" | cut -d' ' -f1; else sha256sum "$1" | cut -d' ' -f1; fi; }
+tree_sum() { (cd "$1" && find . -type f -not -path './.git/*' | sort | while read -r f; do printf "%s %s\n" "$(sha "$f")" "$f"; done) | sha /dev/stdin; }
+
+# Template copy = tracked + untracked-not-ignored files of the working tree
+TPL="$WORK/template"
+mkdir -p "$TPL"
+(cd "$REPO" && git ls-files -co --exclude-standard -z | xargs -0 tar cf - 2>/dev/null) | (cd "$TPL" && tar xf -)
+
+echo "== checksums file is current"
+cp "$TPL/.claude/template-checksums" "$WORK/sums.committed"
+(cd "$TPL" && ./update.sh --write-checksums >/dev/null)
+check "template-checksums matches the tree (run ./update.sh --write-checksums)" \
+  'cmp -s "$WORK/sums.committed" "$TPL/.claude/template-checksums"'
+
+echo "== command file size budget"
+# The Claude Code docs say that after a compaction only the first 5,000 tokens (about 20,000 bytes)
+# of each invoked command come back. Measured on 2.1.352 (2026-12-17), commands came back whole;
+# the budget is a margin for when the documented cap applies.
+# New files stay within CMD_BUDGET; the files already over it may not grow past their ceiling.
+# A file that shrinks gets a lower ceiling here; one back within the budget leaves the list.
+CMD_BUDGET=20000
+cmd_ceiling() {
+  case "$1" in
+    audit.md) echo 48115 ;; setup-wizard.md) echo 40218 ;;
+    conduct.md) echo 23985 ;;
+    *) echo "$CMD_BUDGET" ;;
+  esac
+}
+over=""; stale=""; measured=0
+for f in "$TPL/.claude/commands/"*.md "$TPL/.claude/commands/frg/"*.md; do
+  case "$f" in */frg/*) measured=$((measured + 1)) ;; esac
+  n="$(basename "$f")"; size="$(wc -c < "$f" | tr -d ' ')"; cap="$(cmd_ceiling "$n")"
+  [ "$size" -gt "$cap" ] && over="$over $n($size>$cap)"
+  [ "$cap" -gt "$CMD_BUDGET" ] && [ "$size" -le "$CMD_BUDGET" ] && stale="$stale $n"
+done
+check "the size check measured the 19 commands in frg/ (found $measured)" '[ "$measured" = 19 ]'
+check "no command file over its size ceiling:${over:- none}" '[ -z "$over" ]'
+check "no ceiling kept for a file back within the budget:${stale:- none}" '[ -z "$stale" ]'
+
+echo "== fresh install"
+P2="$WORK/fresh"; mkdir -p "$P2"
+"$TPL/install.sh" "$P2" >/dev/null
+check "storage-rules at .claude/storage-rules.md" '[ -f "$P2/.claude/storage-rules.md" ]'
+check "template-checksums installed" 'cmp -s "$TPL/.claude/template-checksums" "$P2/.claude/template-checksums"'
+check "forge hook fragment installed" '[ -f "$P2/.claude/hooks/forge/settings-hooks.json" ]'
+check "gate.sh installed executable" '[ -x "$P2/scripts/forge/gate.sh" ]'
+check "context guard installed" '[ -f "$P2/.claude/hooks/forge/context-guard.py" ]'
+check "tests/ not installed" '[ ! -d "$P2/tests" ]'
+check "five gate checklists installed" '[ "$(ls "$P2/.claude/checklists/"*.md | wc -l | tr -d " ")" = 5 ]'
+check "independent gate partial installed" '[ -f "$P2/.claude/commands/_independent-gate.md" ]'
+check "intent check partial installed" '[ -f "$P2/.claude/commands/_intent-check.md" ]'
+check "writing partial installed" '[ -f "$P2/.claude/commands/_writing.md" ]'
+check "plan checks partial installed" '[ -f "$P2/.claude/commands/_plan-checks.md" ]'
+check "plan templates partial installed" '[ -f "$P2/.claude/commands/_plan-templates.md" ]'
+check "specify checks partial installed" '[ -f "$P2/.claude/commands/_specify-checks.md" ]'
+check "test rules partial installed" '[ -f "$P2/.claude/commands/_test-rules.md" ]'
+check "decompose parts partial installed" '[ -f "$P2/.claude/commands/_decompose-parts.md" ]'
+check "fix change partial installed" '[ -f "$P2/.claude/commands/_fix-change.md" ]'
+check "implement pipeline partial installed" '[ -f "$P2/.claude/commands/_implement-pipeline.md" ]'
+check "source repo partial installed" '[ -f "$P2/.claude/commands/_source-repo.md" ]'
+# partials are read by path, never run as commands: hidden from the / menu and from the model's skill listing
+check "every partial is hidden from users and the model" '(for f in "$P2/.claude/commands/"_*.md; do fm="$(awk "NR==1&&!/^---\$/{exit} NR>1&&/^---\$/{exit} NR>1" "$f")"; echo "$fm" | grep -qx "disable-model-invocation: true" && echo "$fm" | grep -qx "user-invocable: false" || exit 1; done)'
+check "quality scripts installed executable" 'for f in quality_profile ratchet audit-gate hub-files new-exports count-tools check-canonical-sources check-enforcement-map check-task-evidence check-decision-records; do [ -x "$P2/scripts/forge/$f.py" ] || exit 1; done'
+check "no python caches installed" '[ -z "$(find "$P2" -name __pycache__ -o -name "*.pyc")" ]'
+# what /setup-wizard 3.9 runs, then the gate on a fresh repo
+(cd "$P2" && git init -q . && python3 scripts/forge/quality_profile.py init --integration-ref origin/main >/dev/null 2>&1)
+check "binding init + validate" '(cd "$P2" && python3 scripts/forge/quality_profile.py validate >/dev/null 2>&1)'
+check "binding consumers hold" '(cd "$P2" && python3 scripts/forge/quality_profile.py consumers >/dev/null 2>&1)'
+check "release.md not installed" '[ ! -f "$P2/.claude/commands/release.md" ]'
+check "review-pr command installed" '[ -f "$P2/.claude/commands/frg/review-pr.md" ]'
+check "decompose command installed" '[ -f "$P2/.claude/commands/frg/decompose.md" ]'
+check "19 commands installed under frg/" '[ "$(ls "$P2/.claude/commands/frg/"*.md | wc -l | tr -d " ")" = 19 ]'
+check "no file the manifest lists as removed is installed" '! jq -r ".removed.files[].path" "$TPL/.claude/template-manifest.json" | while IFS= read -r f; do [ -e "$P2/$f" ] && echo "$f"; done | grep -q .'
+check "templateOwned lists exactly the commands in frg/" '[ "$(jq -r ".templateOwned.patterns[]" "$TPL/.claude/template-manifest.json" | grep "^\.claude/commands/frg/" | sort)" = "$(cd "$TPL" && ls .claude/commands/frg/*.md | sort)" ]'
+check "every removed command with a new home names a file Forge ships" 'jq -r ".removed.files[] | .movedTo // empty" "$TPL/.claude/template-manifest.json" | while IFS= read -r f; do [ -f "$TPL/$f" ] || exit 1; done'
+check "every template .gitignore line is in the installed .gitignore" '(while IFS= read -r l; do [ -z "$l" ] || grep -qxF -- "$l" "$P2/.gitignore" || exit 1; done < "$TPL/.gitignore")'
+check "maintainer ignore lines not installed" '! grep -qxE "\.idea/|\.npm-cache/" "$P2/.gitignore"'
+check "research/ not installed" '[ ! -d "$P2/research" ]'
+GUARDED="audit breakdown conduct implement fix plan review-pr review security specify verify"
+check "constitution guards check a string the stub contains" 'grep -q "to populate_" "$TPL/.claude/templates/constitution.template.md" && for c in $GUARDED; do grep -qF "\`to populate_\`" "$P2/.claude/commands/frg/$c.md" || exit 1; done'
+check "no guard checks the old backtick-less string" '! grep -lF "contains \`_Run /constitute to populate_\`" "$P2/.claude/commands/"*.md "$P2/.claude/commands/frg/"*.md >/dev/null'
+# update.sh on settings.json shapes with no local hook paths must not stop (set -e, pipefail)
+cp "$P2/.claude/hooks/forge/settings-hooks.json" "$P2/.claude/settings.json"
+"$TPL/update.sh" --dry-run "$P2" < /dev/null > "$WORK/dup-forge-only.txt" 2>&1; rc=$?
+check "update dry run with only Forge hooks completes" '[ $rc -eq 0 ] && grep -q "Dry run complete" "$WORK/dup-forge-only.txt"'
+echo '{"permissions": {"allow": ["Read"]}}' > "$P2/.claude/settings.json"
+"$TPL/update.sh" --dry-run "$P2" < /dev/null > "$WORK/dup-no-hooks.txt" 2>&1; rc=$?
+check "update dry run with no hooks key completes" '[ $rc -eq 0 ] && grep -q "Dry run complete" "$WORK/dup-no-hooks.txt"'
+rm -f "$P2/.claude/settings.json"
+check "conduct command and autonomous partial installed" '[ -f "$P2/.claude/commands/frg/conduct.md" ] && [ -f "$P2/.claude/commands/_autonomous-mode.md" ]'
+check "push guard and wave preflight installed" '[ -f "$P2/.claude/hooks/forge/push-guard.py" ] && [ -x "$P2/scripts/forge/wave-preflight.py" ]'
+check "nested-wait guard and nested-pending installed" '[ -f "$P2/.claude/hooks/forge/nested-wait-guard.py" ] && [ -x "$P2/scripts/forge/nested-pending.py" ]'
+check "nested-wait guard registered for agent launches and hand-backs" 'jq -e "[.hooks.PreToolUse[] | select(.matcher == \"Agent|SubagentHandback\") | .hooks[].command] | any(contains(\"nested-wait-guard.py\"))" "$P2/.claude/hooks/forge/settings-hooks.json" >/dev/null'
+check "push guard registered in the hook fragment" 'jq -e "[.hooks.PreToolUse[].hooks[].command] | any(contains(\"push-guard.py\"))" "$P2/.claude/hooks/forge/settings-hooks.json" >/dev/null'
+check "conductor start note registered for SessionStart, no matcher" 'jq -e "[.hooks.SessionStart[] | select(has(\"matcher\") | not) | .hooks[].command] | any(contains(\"conductor-start.py\"))" "$P2/.claude/hooks/forge/settings-hooks.json" >/dev/null'
+FORCE='{"tool_name":"Bash","tool_input":{"command":"git push --force origin spec/001-x"}}'
+check "push guard inactive in interactive mode" '(printf %s "$FORCE" | CLAUDE_PROJECT_DIR="$P2" python3 "$P2/.claude/hooks/forge/push-guard.py" >/dev/null 2>&1)'
+echo '{"DELIVERY_MODE": "autonomous", "DEFAULT_BRANCH": "main"}' > "$P2/.claude/project-config.json"
+check "push guard denies a force push in autonomous mode" '! (printf %s "$FORCE" | CLAUDE_PROJECT_DIR="$P2" python3 "$P2/.claude/hooks/forge/push-guard.py" >/dev/null 2>&1)'
+rm -f "$P2/.claude/project-config.json"
+
+echo "== update from a legacy (pre-checksum) install"
+LEG="$WORK/legacy"; mkdir -p "$LEG"
+(cd "$REPO" && git archive "$LEGACY_REF") | (cd "$LEG" && tar xf -)
+P1="$WORK/project"; mkdir -p "$P1"
+"$LEG/install.sh" "$P1" >/dev/null
+# what /setup-wizard and the project would have added
+mkdir -p "$P1/.claude/hooks"
+cat > "$P1/.claude/settings.json" <<'JSON'
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [ { "type": "command", "command": "python3 .claude/hooks/project-guard.py" } ] },
+      { "matcher": "Read", "hooks": [ { "type": "command", "command": "python3 .claude/hooks/forge/retired.py" } ] },
+      { "matcher": "Edit", "hooks": [ { "type": "command", "command": "python3 .claude/hooks/forge/fake-guard.py" },
+                                      { "type": "prompt", "prompt": "project prompt hook" } ] }
+    ],
+    "PostToolUse": [
+      { "matcher": "*", "hooks": [ { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/context-guard.py\" || true" } ] },
+      { "matcher": "Edit|Write", "hooks": [ { "type": "command", "async": true, "command": "npx tsc --noEmit --pretty 2>&1 | head -20" },
+                                            { "type": "command", "async": true, "command": "npx eslint --fix src" },
+                                            { "type": "command", "async": true, "command": "python3 .claude/hooks/project-note.py" } ] }
+    ],
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "python3 .claude/hooks/project-start.py" } ] }
+    ]
+  },
+  "permissions": { "allow": ["Read"] }
+}
+JSON
+echo "print('project')" > "$P1/.claude/hooks/project-guard.py"
+cat > "$P1/.claude/project-config.json" <<'JSON'
+{"PROJECT_NAME": "demo", "PR_VIEW_COMMAND": "gh pr view <N> --json title", "PR_SEARCH_COMMAND": "gh pr list --search \"<KEY> in:title\"", "ISSUE_TRACKER": "jira"}
+JSON
+review_keys() { jq -c '[.PR_VIEW_COMMAND, .PR_SEARCH_COMMAND, .ISSUE_TRACKER]' "$1"; }
+review_keys_before="$(review_keys "$P1/.claude/project-config.json")"
+echo "echo project tool" > "$P1/scripts/my-tool.sh"
+echo "# hand-ported copy" > "$P1/scripts/gate.sh"
+echo "<!-- local edit -->" >> "$P1/.claude/commands/fix.md"
+echo "a project command" > "$P1/.claude/commands/my-cmd.md"
+# a project .gitignore without a final newline, and a template line it lacks (union_lines)
+printf 'node_modules/\nproject-local.tmp' > "$P1/.gitignore"
+printf '\n.forge-test-ignore/\n' >> "$TPL/.gitignore"
+# a template that ships one Forge hook
+cat > "$TPL/.claude/hooks/forge/settings-hooks.json" <<'JSON'
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [ { "type": "command", "command": "python3 .claude/hooks/forge/fake-guard.py" } ] }
+    ],
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "python3 .claude/hooks/forge/fake-start.py" } ] }
+    ]
+  }
+}
+JSON
+echo "print('forge')" > "$TPL/.claude/hooks/forge/fake-guard.py"
+(cd "$TPL" && ./update.sh --write-checksums >/dev/null)
+
+cfg_before="$(sha "$P1/.claude/project-config.json")"
+echo n | "$TPL/update.sh" "$P1" > "$WORK/abort.txt" 2>&1
+check "answering N leaves project-config unchanged" '[ "$cfg_before" = "$(sha "$P1/.claude/project-config.json")" ]'
+before="$(tree_sum "$P1")"
+"$TPL/update.sh" --dry-run "$P1" < /dev/null > "$WORK/dry.txt" 2>&1
+check "dry run changes nothing" '[ "$before" = "$(tree_sum "$P1")" ]'
+check "dry run flags the edited old command for backup before removal" 'grep -qF "REMOVE (local edit → backup)  .claude/commands/fix.md  (now .claude/commands/frg/fix.md)" "$WORK/dry.txt"'
+
+"$TPL/update.sh" --force "$P1" < /dev/null > "$WORK/up1.txt" 2>&1; rc=$?
+check "update 1 exits 0" '[ $rc -eq 0 ]'
+check "local hook duplicating a Forge hook is reported" 'grep -q "DUPLICATE  settings.json runs .*\.claude/hooks/context-guard.py" "$WORK/up1.txt"'
+check "a background per-edit type check is reported, once and only it" '[ "$(grep -c "IDLE HOOK  settings.json" "$WORK/up1.txt")" = 1 ] && grep -q "IDLE HOOK.*npx tsc --noEmit" "$WORK/up1.txt" && jq -e "[.hooks.PostToolUse[].hooks[].command] | any(contains(\"tsc --noEmit\"))" "$P1/.claude/settings.json" >/dev/null'
+check "local script duplicating a Forge script is reported" 'grep -q "DUPLICATE  scripts/gate.sh" "$WORK/up1.txt"'
+check "duplicates are only reported, never removed" '[ -f "$P1/scripts/gate.sh" ] && jq -e "[.hooks.PostToolUse[].hooks[].command] | any(contains(\"hooks/context-guard.py\"))" "$P1/.claude/settings.json" >/dev/null'
+check "a project hook without a Forge counterpart is not reported" '! grep -q "DUPLICATE.*project-guard" "$WORK/up1.txt" && ! grep -q "DUPLICATE  scripts/my-tool.sh" "$WORK/up1.txt"'
+check "project script untouched" 'grep -q "project tool" "$P1/scripts/my-tool.sh"'
+check "project hook untouched" '[ -f "$P1/.claude/hooks/project-guard.py" ]'
+check "old fix.md removed, frg/fix.md equals the template" '[ ! -e "$P1/.claude/commands/fix.md" ] && cmp -s "$TPL/.claude/commands/frg/fix.md" "$P1/.claude/commands/frg/fix.md"'
+B1="$(ls -d "$P1"/.claude/.update-backup/*/ 2>/dev/null | head -1)"
+check "edited fix.md backed up with the edit" '[ -n "$B1" ] && grep -q "local edit" "$B1/.claude/commands/fix.md"'
+check "no removed command left after an update from a legacy install" '! jq -r ".removed.files[].path" "$TPL/.claude/template-manifest.json" | while IFS= read -r f; do [ -e "$P1/$f" ] && echo "$f"; done | grep -q .'
+check "the project's own command kept" 'grep -q "a project command" "$P1/.claude/commands/my-cmd.md"'
+check "the report lists /execute-task → /frg:implement" 'grep -qF "/execute-task → /frg:implement" "$WORK/up1.txt"'
+check "storage-rules added" '[ -f "$P1/.claude/storage-rules.md" ]'
+check "checksums written" 'cmp -s "$TPL/.claude/template-checksums" "$P1/.claude/template-checksums"'
+check "project hook group kept" '[ "$(jq "[.hooks.PreToolUse[].hooks[] | select((.command? // \"\") | contains(\"project-guard\"))] | length" "$P1/.claude/settings.json")" = 1 ]'
+check "retired forge hook group removed" '[ "$(jq "[.hooks.PreToolUse[].hooks[] | select((.command? // \"\") | contains(\"retired.py\"))] | length" "$P1/.claude/settings.json")" = 0 ]'
+check "forge hook entry present exactly once" '[ "$(jq "[.hooks.PreToolUse[].hooks[] | select((.command? // \"\") | contains(\"fake-guard\"))] | length" "$P1/.claude/settings.json")" = 1 ]'
+check "project prompt hook in a shared group kept" '[ "$(jq "[.hooks.PreToolUse[].hooks[] | select(.type == \"prompt\")] | length" "$P1/.claude/settings.json")" = 1 ]'
+check "review keys with <N>/<KEY> kept verbatim" '[ "$(review_keys "$P1/.claude/project-config.json")" = "$review_keys_before" ]'
+check "review keys raise no placeholder warning" '! grep -q "unresolved placeholders" "$WORK/up1.txt"'
+check "DEFAULT_BRANCH added to project-config" '[ "$(jq -r .DEFAULT_BRANCH "$P1/.claude/project-config.json")" = main ]'
+check "other settings keys kept" '[ "$(jq -c .permissions.allow "$P1/.claude/settings.json")" = "[\"Read\"]" ]'
+check "checklists added on update" '[ "$(ls "$P1/.claude/checklists/"*.md | wc -l | tr -d " ")" = 5 ]'
+check "quality scripts added on update" '[ -x "$P1/scripts/forge/quality_profile.py" ] && [ -x "$P1/scripts/forge/audit-gate.py" ]'
+check ".gitignore: last project line kept whole, before the added lines" 'grep -qxF "project-local.tmp" "$P1/.gitignore"'
+check ".gitignore: new template line added as its own line" 'grep -qxF ".forge-test-ignore/" "$P1/.gitignore"'
+check ".gitignore: every template line present" '! grep -v "^$" "$TPL/.gitignore" | while IFS= read -r l; do grep -qxF -- "$l" "$P1/.gitignore" || echo "$l"; done | grep -q .'
+gi_lines="$(wc -l < "$P1/.gitignore")"
+
+echo "== second update: local edit vs template change, idempotent hooks"
+sleep 1   # distinct backup timestamp
+echo "<!-- second local edit -->" >> "$P1/.claude/commands/frg/verify.md"
+sed -i.bak 's/^\*\*Gate\*\*: on/**Gate**: off/' "$P1/.claude/checklists/breakdown-gate.md" && rm -f "$P1/.claude/checklists/breakdown-gate.md.bak"
+rm "$P1/.claude/checklists/test-lens.md"
+echo "<!-- template change -->" >> "$TPL/.claude/commands/frg/breakdown.md"
+(cd "$TPL" && ./update.sh --write-checksums >/dev/null)
+"$TPL/update.sh" --force "$P1" < /dev/null > "$WORK/up2.txt" 2>&1; rc=$?
+check "update 2 exits 0" '[ $rc -eq 0 ]'
+B2="$(ls -d "$P1"/.claude/.update-backup/*/ | sort | tail -1)"
+check "second backup dir is new" '[ "$B1" != "$B2" ]'
+check "locally edited verify.md backed up" 'grep -q "second local edit" "$B2/.claude/commands/frg/verify.md"'
+check "template-changed breakdown.md not backed up" '[ ! -f "$B2/.claude/commands/frg/breakdown.md" ]'
+check "breakdown.md updated" 'grep -q "template change" "$P1/.claude/commands/frg/breakdown.md"'
+check "unchanged fix.md not backed up again" '[ ! -f "$B2/.claude/commands/frg/fix.md" ] && [ ! -e "$P1/.claude/commands/fix.md" ]'
+check "forge hook entry still once" '[ "$(jq "[.hooks.PreToolUse[].hooks[] | select((.command? // \"\") | contains(\"fake-guard\"))] | length" "$P1/.claude/settings.json")" = 1 ]'
+check "project-edited checklist kept" 'grep -q "^\*\*Gate\*\*: off" "$P1/.claude/checklists/breakdown-gate.md"'
+check "deleted checklist restored" '[ -f "$P1/.claude/checklists/test-lens.md" ]'
+check "project hook group still once" '[ "$(jq "[.hooks.PreToolUse[].hooks[] | select((.command? // \"\") | contains(\"project-guard\"))] | length" "$P1/.claude/settings.json")" = 1 ]'
+check "forge and project SessionStart hooks each once after two updates" '[ "$(jq "[.hooks.SessionStart[].hooks[] | select(.command | contains(\"fake-start\"))] | length" "$P1/.claude/settings.json")" = 1 ] && [ "$(jq "[.hooks.SessionStart[].hooks[] | select(.command | contains(\"project-start\"))] | length" "$P1/.claude/settings.json")" = 1 ]'
+check ".gitignore unchanged by a second update" '[ "$(wc -l < "$P1/.gitignore")" = "$gi_lines" ]'
+check "update keeps an existing research/" '[ -d "$P1/research" ]'
+
+echo "== agents: project notes after the template's last line, and a real conflict"
+P5="$WORK/agents"; mkdir -p "$P5"
+"$TPL/install.sh" "$P5" >/dev/null
+AG="$P5/.claude/agents"; mkdir -p "$AG/.baseline"
+echo '{"PROJECT_PATHS": "src/", "MODEL_DO": "sonnet", "MODEL_VERIFY": "sonnet", "DEFAULT_BRANCH": "main"}' > "$P5/.claude/project-config.json"
+fill() { sed -e 's/{{PROJECT_PATHS}}/src\//g; s/{{MODEL_DO}}/sonnet/g; s/{{MODEL_VERIFY}}/sonnet/g; s/{{DEFAULT_BRANCH}}/main/g' "$1"; }
+for a in devops-engineer migration-engineer design-auditor; do
+  fill "$TPL/.claude/templates/agents/$a.template.md" > "$AG/.baseline/$a.md"
+  awk 1 "$AG/.baseline/$a.md" > "$AG/$a.md"
+done
+printf '\n## Project notes\n\n- Deploys go through the release job.\n' >> "$AG/devops-engineer.md"
+sed -i.bak 's/^tools: .*/tools: Read, ProjectTool/' "$AG/design-auditor.md" && rm -f "$AG/design-auditor.md.bak"
+for a in devops-engineer migration-engineer; do
+  t="$TPL/.claude/templates/agents/$a.template.md"
+  awk 1 "$t" | sed '$ s/$/ CHANGED-LAST-LINE/' > "$t.new" && mv "$t.new" "$t"
+done
+sed -i.bak 's/^tools: .*/tools: Read, TemplateTool/' "$TPL/.claude/templates/agents/design-auditor.template.md" && rm -f "$TPL/.claude/templates/agents/design-auditor.template.md.bak"
+(cd "$TPL" && ./update.sh --write-checksums >/dev/null)
+"$TPL/update.sh" --force "$P5" < /dev/null > "$WORK/agents.txt" 2>&1; rc=$?
+check "agents: update exits 0" '[ $rc -eq 0 ]'
+check "agents: a changed last line arrives under project notes" 'grep -q "CHANGED-LAST-LINE" "$AG/devops-engineer.md" && [ "$(tail -1 "$AG/devops-engineer.md")" = "- Deploys go through the release job." ]'
+check "agents: a changed last line arrives without notes" 'grep -q "CHANGED-LAST-LINE" "$AG/migration-engineer.md"'
+check "agents: no conflict marker in an installed agent" '! grep -lE "^(<<<<<<<|>>>>>>>)" "$AG"/*.md | grep -q .'
+C5="$(ls -d "$P5"/.claude/.update-backup/*/conflicts 2>/dev/null | tail -1)"
+check "agents: a real conflict leaves the agent alone" 'grep -q "^tools: Read, ProjectTool" "$AG/design-auditor.md" && ! grep -q TemplateTool "$AG/.baseline/design-auditor.md"'
+check "agents: the attempt is saved with both sides and the new baseline" 'grep -q "^<<<<<<< project" "$C5/.claude/agents/design-auditor.md" && grep -q TemplateTool "$C5/.claude/agents/design-auditor.md" && grep -q TemplateTool "$C5/.claude/agents/design-auditor.md.baseline"'
+check "agents: the report names it at the end" 'tail -12 "$WORK/agents.txt" | grep -q "agents/design-auditor.md"'
+sed -n '/^merge_derived() {/,/^}/p' "$TPL/update.sh" > "$WORK/merge.sh"
+merge_case() { printf "$1" > "$WORK/c"; printf "$2" > "$WORK/b"; printf "$3" > "$WORK/n"; rm -f "$WORK/x"; rc=0; (. "$WORK/merge.sh"; merge_derived "$WORK/c" "$WORK/b" "$WORK/n" "$WORK/x") || rc=$?; }
+merge_case 'a\nend\nnote\nend\nmore\n' 'a\nend\n' 'a\nEND\n'
+check "merge: notes that repeat the last line are kept in order" '[ $rc = 0 ] && [ "$(tr "\n" , < "$WORK/c")" = "a,END,note,end,more," ]'
+merge_case 'a\n```\nb\nc\nEDITED\n' 'a\n```\nb\nc\n```\n' 'a\n```\nB2\nc\n```\n'
+check "merge: an edited last line and a change elsewhere merge" '[ $rc = 0 ] && grep -qx EDITED "$WORK/c" && grep -qx B2 "$WORK/c"'
+merge_case 'a\nmine\n' 'a\nend\n' 'a\ntheirs\n'
+check "merge: a real conflict leaves the file and saves the attempt" '[ $rc = 1 ] && [ "$(tr "\n" , < "$WORK/c")" = "a,mine," ] && grep -q "^<<<<<<< project" "$WORK/x"'
+merge_case 'a\r\nend\r\nnote\r\n' 'a\r\nend\r\n' 'A\r\nEND\r\n'
+check "merge: Windows line ends stay" '[ $rc = 0 ] && [ "$(grep -c "$(printf "\r")" "$WORK/c")" = 3 ]'
+mkdir -p "$WORK/fakebin"; printf '#!/bin/sh\nexit 255\n' > "$WORK/fakebin/git"; chmod +x "$WORK/fakebin/git"
+OLDPATH="$PATH"; PATH="$WORK/fakebin:$PATH"; merge_case 'a\nmine\n' 'a\nend\n' 'a\ntheirs\n'; PATH="$OLDPATH"
+check "merge: a merge that cannot run is not called a conflict" '[ $rc = 2 ] && [ ! -e "$WORK/x" ] && grep -qx mine "$WORK/c"'
+check "tools/ not installed" '[ ! -d "$P5/tools" ]'
+
+echo "== attribution off in settings.json when CLAUDE.md forbids AI attribution"
+P3="$WORK/attribution"; mkdir -p "$P3"
+"$TPL/install.sh" "$P3" >/dev/null
+printf '# Demo\n\n### Attribution\n\nDo NOT include any AI or Claude attribution in commits. Specifically:\n- No `Co-Authored-By` trailers\n\n### Other\n\ntext\n' > "$P3/CLAUDE.md"
+echo '{"permissions": {"allow": ["Read"]}}' > "$P3/.claude/settings.json"
+before="$(tree_sum "$P3")"
+"$TPL/update.sh" --dry-run "$P3" < /dev/null > "$WORK/attr-dry.txt" 2>&1
+check "dry run previews the attribution key" 'grep -q "MERGE (attribution)  .claude/settings.json" "$WORK/attr-dry.txt"'
+check "dry run leaves the tree unchanged" '[ "$before" = "$(tree_sum "$P3")" ]'
+"$TPL/update.sh" --force "$P3" < /dev/null > "$WORK/attr-add.txt" 2>&1; rc=$?
+check "no-attribution CLAUDE.md and no key: key added" '[ $rc -eq 0 ] && [ "$(jq -c .attribution "$P3/.claude/settings.json")" = "{\"commit\":\"\",\"pr\":\"\",\"sessionUrl\":false}" ] && grep -q "Merged: attribution off in .claude/settings.json (CLAUDE.md forbids AI attribution)" "$WORK/attr-add.txt"'
+check "other settings keys kept beside the attribution key" '[ "$(jq -c .permissions.allow "$P3/.claude/settings.json")" = "[\"Read\"]" ]'
+echo '{"attribution": {"commit": "project trailer"}}' > "$P3/.claude/settings.json"
+"$TPL/update.sh" --force "$P3" < /dev/null > "$WORK/attr-kept.txt" 2>&1
+check "an existing attribution key is kept" '[ "$(jq -c .attribution "$P3/.claude/settings.json")" = "{\"commit\":\"project trailer\"}" ] && ! grep -q "attribution off" "$WORK/attr-kept.txt"'
+printf '# Demo\n\n### Attribution\n\nInclude AI attribution in every commit by appending this trailer.\n' > "$P3/CLAUDE.md"
+echo '{"permissions": {"allow": ["Read"]}}' > "$P3/.claude/settings.json"
+"$TPL/update.sh" --force "$P3" < /dev/null > "$WORK/attr-allowed.txt" 2>&1
+check "a CLAUDE.md that allows attribution: no key added" '[ "$(jq "has(\"attribution\")" "$P3/.claude/settings.json")" = false ] && ! grep -qE "MERGE \(attribution\)|attribution off" "$WORK/attr-allowed.txt"'
+
+echo "== install merges Forge's .gitignore lines"
+P4="$WORK/gi"; mkdir -p "$P4"
+printf 'node_modules/\nlocal.tmp' > "$P4/.gitignore"
+"$TPL/install.sh" "$P4" >/dev/null
+check "a project .gitignore without a final newline keeps its last line whole" 'grep -qx "local.tmp" "$P4/.gitignore" && grep -qx ".claude/wip.md" "$P4/.gitignore"'
+echo "project note" > "$P4/.claude/memory/note.md"; before4="$(tree_sum "$P4")"
+"$TPL/install.sh" "$P4" > "$WORK/again.txt" 2>&1; rc=$?
+check "a second install refuses, names update.sh and changes nothing" \
+  '[ $rc -eq 1 ] && grep -q "update.sh $P4" "$WORK/again.txt" && [ "$(tree_sum "$P4")" = "$before4" ]'
+
+echo "== install into a project that already has a .claude folder"
+P10="$WORK/own"; mkdir -p "$P10/.claude/memory" "$P10/.claude/commands" "$P10/.claude/hooks" "$P10/scripts"
+echo '{"permissions":{"allow":["Bash(npm:*)"]}}' > "$P10/.claude/settings.local.json"
+echo '{"hooks":{}}' > "$P10/.claude/settings.json"
+echo "mine" | tee "$P10/.claude/memory/note.md" "$P10/.claude/commands/release.md" "$P10/.claude/hooks/own.py" "$P10/scripts/own.sh" >/dev/null
+echo '{"mcpServers":{"tracker":{"command":"x"},"context7":{"command":"pinned"}},"other":1}' > "$P10/.mcp.json"
+own_sum() { (cd "$P10" && cat .claude/settings.local.json .claude/settings.json .claude/memory/note.md .claude/commands/release.md .claude/hooks/own.py scripts/own.sh) | sha /dev/stdin; }
+own10="$(own_sum)"
+mkdir -p "$TPL/.claude/worktrees/x" "$TPL/.claude/.gate-logs"
+echo "developer" | tee "$TPL/.claude/worktrees/x/f" "$TPL/.claude/.gate-logs/f" "$TPL/.claude/settings.local.json" "$TPL/.claude/wip.md" >/dev/null
+"$TPL/install.sh" "$P10" >/dev/null
+check "the project's settings, memory, commands, hooks and scripts stay" '[ "$(own_sum)" = "$own10" ]'
+check "the project's MCP servers stay and Forge's are added" \
+  '[ "$(jq -c "[.mcpServers.tracker.command, .mcpServers.context7.command, .other]" "$P10/.mcp.json")" = "[\"x\",\"pinned\",1]" ]'
+P11="$WORK/clean"; mkdir -p "$P11"; "$TPL/install.sh" "$P11" >/dev/null
+check "the developer's own files of the Forge checkout are not installed" \
+  '[ ! -e "$P11/.claude/worktrees" ] && [ ! -e "$P11/.claude/.gate-logs" ] && [ ! -e "$P11/.claude/settings.local.json" ] && [ ! -e "$P11/.claude/wip.md" ] && [ ! -e "$P11/.claude/commands/release.md" ]'
+rm -rf "$TPL/.claude/worktrees" "$TPL/.claude/.gate-logs" "$TPL/.claude/settings.local.json" "$TPL/.claude/wip.md"
+"$TPL/update.sh" --dry-run "$P11" > "$WORK/complete.txt" 2>&1
+check "a fresh install lacks nothing the updater would add or replace" '! grep -qE "ADD |OVERWRITE" "$WORK/complete.txt"'
+echo 'not json' > "$P11/.mcp.json"; P12="$WORK/badmcp"; mkdir -p "$P12"; cp "$P11/.mcp.json" "$P12/"
+"$TPL/install.sh" "$P12" > "$WORK/badmcp.txt" 2>&1; rc=$?
+check "an unreadable .mcp.json is left and named by install" '[ $rc -eq 0 ] && [ "$(cat "$P12/.mcp.json")" = "not json" ] && grep -q "by hand" "$WORK/badmcp.txt"'
+
+echo "== update survives an odd .mcp.json and does not go back silently"
+for body in '{}' '{"mcpServers":null}' 'not json'; do
+  echo "$body" > "$P11/.mcp.json"; echo "1.72.0" > "$P11/.claude/template-version"
+  "$TPL/update.sh" --force "$P11" < /dev/null > "$WORK/mcp.txt" 2>&1; rc=$?
+  check "update finishes with .mcp.json = $body" '[ $rc -eq 0 ] && [ "$(cat "$P11/.claude/template-version")" = "$(cat "$TPL/.claude/template-version")" ]'
+done
+check "an unreadable .mcp.json is left and named by update" '[ "$(cat "$P11/.mcp.json")" = "not json" ] && grep -q "Could not merge .mcp.json" "$WORK/mcp.txt"'
+echo "99.0.0" > "$P11/.claude/template-version"; before11="$(tree_sum "$P11")"
+"$TPL/update.sh" "$P11" < /dev/null > "$WORK/back.txt" 2>&1; rc=$?
+check "an older checkout does not take a newer project back" '[ $rc -eq 1 ] && [ "$(tree_sum "$P11")" = "$before11" ] && grep -q "git pull" "$WORK/back.txt"'
+echo "1.72.0" > "$P11/.claude/template-version"; rm -rf "$P11/.claude/templates"; echo "a file in the way" > "$P11/.claude/templates"
+"$TPL/update.sh" --force "$P11" < /dev/null > "$WORK/stopped.txt" 2>&1; rc=$?
+check "an update that stops midway says so and keeps the old version marker" \
+  '[ $rc -ne 0 ] && grep -q "stopped before it finished" "$WORK/stopped.txt" && [ "$(cat "$P11/.claude/template-version")" = "1.72.0" ]'
+
+echo "== recorded local edits, leftovers and hook hints"
+TG="$WORK/tagged"; cp -R "$TPL" "$TG"; cp "$REPO/.claude/hooks/forge/settings-hooks.json" "$TG/.claude/hooks/forge/"; G="git -C $TG -c user.name=t -c user.email=t@t"
+echo "an old command" > "$TG/.claude/commands/audit.md"
+$G init -q && $G add -A && $G commit -qm old && $G tag "v$(cat "$TG/.claude/template-version")"
+P13="$WORK/kept"; mkdir -p "$P13"; "$TG/install.sh" "$P13" >/dev/null; from="$(cat "$P13/.claude/template-version")"
+rm "$TG/.claude/commands/audit.md"
+F13=".claude/storage-rules.md"; O13=".claude/commands/_recovery.md"; X13=".claude/commands/_writing.md"
+for f in "$F13" "$O13" "$X13"; do printf '\nPROJECT LINE\n' >> "$P13/$f"; done
+sed -i.bak 's/^- \*\*A gate report\*\*/- **PROJECT TEXT**/' "$P13/$X13"; rm "$P13/$X13.bak"
+printf '# kept on purpose\n%s\n%s\n' "$F13" "$X13" > "$P13/.claude/forge-local-edits"
+bump() { sed -i.bak "s/\"version\": \"[^\"]*\"/\"version\": \"$1\"/" "$TG/.claude/template-manifest.json"; rm -f "$TG/.claude/template-manifest.json.bak"; echo "$1" > "$TG/.claude/template-version"; "$TG/update.sh" --write-checksums >/dev/null; $G add -A; $G commit -qm "$1"; $G tag "v$1"; }
+{ echo "TEMPLATE LINE"; cat "$TG/$F13"; } > "$WORK/t" && cat "$WORK/t" > "$TG/$F13"
+sed -i.bak 's/^- \*\*A gate report\*\*/- **TEMPLATE TEXT**/' "$TG/$X13"; rm "$TG/$X13.bak"; echo "TEMPLATE LINE" >> "$TG/$O13"
+bump 90.0.0
+echo "an old command" > "$P13/.claude/commands/audit.md"; echo "my own" > "$P13/.claude/commands/verify.md"
+"$TG/update.sh" --dry-run "$P13" > "$WORK/keep-dry.txt" 2>&1
+check "the dry run announces a recorded local edit and names the list for the others" \
+  'grep -q "KEEP (recorded local edit, three-way merge)  $F13" "$WORK/keep-dry.txt" && grep -q "forge-local-edits to keep it)  $O13" "$WORK/keep-dry.txt"'
+"$TG/update.sh" --force "$P13" < /dev/null > "$WORK/keep.txt" 2>&1; rc=$?
+check "a recorded edit is merged with the update" '[ $rc -eq 0 ] && grep -q "^TEMPLATE LINE" "$P13/$F13" && grep -q "^PROJECT LINE" "$P13/$F13"'
+check "an edit that is not recorded is overwritten and backed up" '! grep -q "PROJECT LINE" "$P13/$O13" && grep -q "PROJECT LINE" "$P13"/.claude/.update-backup/*/"$O13"'
+check "a recorded edit that conflicts stays, with the attempt and the new text saved" \
+  'grep -q "PROJECT TEXT" "$P13/$X13" && ! grep -q "TEMPLATE TEXT" "$P13/$X13" && grep -q "<<<<<<<" "$P13"/.claude/.update-backup/*/conflicts/"$X13" && grep -q "TEMPLATE TEXT" "$P13"/.claude/.update-backup/*/conflicts/"$X13".baseline'
+check "an unedited file of a removed command is cleared after a hand-made update" '[ ! -e "$P13/.claude/commands/audit.md" ] && grep -q "my own" "$P13/.claude/commands/verify.md"'
+{ echo "SECOND TEMPLATE LINE"; cat "$TG/$X13"; } > "$WORK/t" && cat "$WORK/t" > "$TG/$X13"
+bump 91.0.0
+rm -rf "$P13/.claude/.update-backup"; "$TG/update.sh" --force "$P13" < /dev/null > "$WORK/keep2.txt" 2>&1
+check "the next update merges a file left in conflict from its old text: the missed change is offered again" \
+  'grep -q "PROJECT TEXT" "$P13/$X13" && grep -q "TEMPLATE TEXT" "$P13"/.claude/.update-backup/*/conflicts/"$X13" && grep -q "SECOND TEMPLATE LINE" "$P13"/.claude/.update-backup/*/conflicts/"$X13"'
+check "a merged edit survives the next update" 'grep -q "^PROJECT LINE" "$P13/$F13" && grep -q "^TEMPLATE LINE" "$P13/$F13"'
+# an edit removed and added again must not be merged from the text of an old update
+top() { sed -i.bak "1s/.*/# $1/" "$TG/$F13"; rm "$TG/$F13.bak"; }
+P14="$WORK/again"; mkdir -p "$P14"; "$TG/install.sh" "$P14" >/dev/null; printf '  \n%s  \n' "$F13" > "$P14/.claude/forge-local-edits"
+printf "\nPROJECT LINE\n" >> "$P14/$F13"; top two; bump 92.0.0; "$TG/update.sh" --force "$P14" < /dev/null >/dev/null 2>&1
+cp "$TG/$F13" "$P14/$F13"; top three; bump 93.0.0; "$TG/update.sh" --force "$P14" < /dev/null >/dev/null 2>&1
+printf "\nPROJECT LINE\n" >> "$P14/$F13"; top two; bump 94.0.0; "$TG/update.sh" --force "$P14" < /dev/null >/dev/null 2>&1
+check "an edit removed and added again still gets a template line that returned" '[ "$(head -1 "$P14/$F13")" = "# two" ] && grep -q "^PROJECT LINE" "$P14/$F13"'
+# a base that is not known: the file waits, also in the update after
+rm "$P14/.claude/template-version"; rm -rf "$P14/.claude/.baseline"; top five; bump 95.0.0
+"$TG/update.sh" --force "$P14" < /dev/null > "$WORK/nobase1.txt" 2>&1; echo "TAIL" >> "$TG/$F13"; bump 96.0.0
+"$TG/update.sh" --force "$P14" < /dev/null > "$WORK/nobase2.txt" 2>&1
+check "an update missed for want of a base is not reported as merged later" \
+  'grep -q "Not merged: $F13" "$WORK/nobase1.txt" && grep -q "Not merged: $F13" "$WORK/nobase2.txt" && ! grep -q "Kept your edit" "$WORK/nobase2.txt" && grep -q "^PROJECT LINE" "$P14/$F13"'
+{ cat "$TG/$F13"; printf "\nPROJECT LINE\n"; } > "$P14/$F13"; cp "$TG/$F13" "$P14/.claude/.baseline/$F13"; top seven; bump 97.0.0
+"$TG/update.sh" --force "$P14" < /dev/null > "$WORK/nobase3.txt" 2>&1
+check "merged by hand with its baseline saved, the file follows updates again" '[ "$(head -1 "$P14/$F13")" = "# seven" ] && grep -q "^PROJECT LINE" "$P14/$F13" && [ ! -e "$P14/.claude/.baseline/$F13.unmerged" ]'
+cat > "$P13/.claude/settings.json" <<'JSON'
+{"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "python3 .claude/hooks/conductor-start.py"}]}], "PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "python3 .claude/hooks/push-guard.py"}]}],
+ "PostToolUse": [{"matcher": "Edit|Write", "hooks": [{"type": "command", "async": true, "command": "python3 .claude/hooks/web-typecheck.py"},
+  {"type": "command", "async": true, "command": "npx prettier --write x"}]}, {"matcher": "Bash", "hooks": [{"type": "command", "async": true, "command": "log.sh"}]},
+  {"matcher": "*", "hooks": [{"type": "command", "async": true, "command": "npx tsc --noEmit"}]}, {"matcher": "Edit", "hooks": [{"type": "command", "async": true, "command": "git checkout -- build/"}]}]}}
+JSON
+"$TG/update.sh" --dry-run "$P13" > "$WORK/hints.txt" 2>&1
+check "a local copy of a Forge hook: the hint names the tools its matcher misses" 'grep "DUPLICATE" "$WORK/hints.txt" | grep -q "add to its matcher: Monitor"'
+check "a silent background check behind a script of the project is found too" \
+  '[ "$(grep -c "IDLE HOOK" "$WORK/hints.txt")" = 2 ] && grep "IDLE HOOK" "$WORK/hints.txt" | grep -q "web-typecheck.py" && ! grep -q "git checkout" "$WORK/hints.txt"'
+check "a local copy of a hook without a matcher is reported" 'grep "DUPLICATE" "$WORK/hints.txt" | grep -q "conductor-start.py"'
+
+# the baseline of CLAUDE.md that an earlier update left behind
+echo "# A CLAUDE.md" > "$P14/CLAUDE.md"; mkdir -p "$P14/.claude/.baseline"; echo "# an old template" > "$P14/.claude/.baseline/CLAUDE.md"
+"$TG/update.sh" --dry-run "$P14" > "$WORK/oldbase.txt" 2>&1
+check "the dry run names a baseline that missed an update" 'grep -q "OLD BASELINE  CLAUDE.md" "$WORK/oldbase.txt"'
+cp "$TG/.claude/templates/CLAUDE.template.md" "$P14/.claude/.baseline/CLAUDE.md"
+"$TG/update.sh" --dry-run "$P14" > "$WORK/newbase.txt" 2>&1
+check "a current baseline is not named" '! grep -q "OLD BASELINE" "$WORK/newbase.txt"'
+
+echo "== wrapper install"
+P5="$WORK/wrap"; mkdir -p "$P5/inner/.git"
+"$TPL/install.sh" --wrapper "$P5" inner >/dev/null
+check "wrapper install adds Forge lines and the inner folder" 'grep -qx "inner/" "$P5/.gitignore" && grep -qx ".claude/wip.md" "$P5/.gitignore"'
+for spelling in ./apps/shop apps//shop "apps/my shop/"; do
+  P5B="$WORK/wrapper-spelling"; rm -rf "$P5B"; name="$(basename "$spelling")"; mkdir -p "$P5B/apps/$name"
+  git -C "$P5B" init -q; git -C "$P5B/apps/$name" init -q; touch "$P5B/apps/$name/f"
+  "$TPL/install.sh" --wrapper "$P5B" "$spelling" >/dev/null
+  check "the source folder written as '$spelling' is ignored" 'git -C "$P5B" check-ignore -q "apps/$name/f"'
+done
+TPL2="$WORK/template-nogi"; cp -R "$TPL" "$TPL2"; rm -f "$TPL2/.gitignore"
+P6="$WORK/nogi"; mkdir -p "$P6"
+"$TPL2/install.sh" "$P6" >/dev/null 2>&1; rc=$?
+check "an install from a template without .gitignore succeeds" '[ $rc -eq 0 ] && [ -f "$P6/.claude/storage-rules.md" ]'
+
+echo "== update migrates a Python project without a type check command"
+P7="$WORK/py"; mkdir -p "$P7"
+"$TPL/install.sh" "$P7" >/dev/null
+printf '# Demo\n\n**Name**: demo\n**Language**: Python\n' > "$P7/CLAUDE.md"
+skip_n() { sed -n "s/.*SKIP  \([0-9]*\) project-owned.*/\1/p" "$1"; }
+"$TPL/update.sh" --dry-run "$P7" < /dev/null > "$WORK/py-dry0.txt" 2>&1
+mkdir -p "$P7/audits"; echo x > "$P7/audits/2026-01-01.md"; echo '{}' > "$P7/.claude/quality-profile.json"
+"$TPL/update.sh" --dry-run "$P7" < /dev/null > "$WORK/py-dry.txt" 2>&1
+check "project-owned SKIP counts quality-profile.json and audits/" '[ "$(skip_n "$WORK/py-dry.txt")" = "$(( $(skip_n "$WORK/py-dry0.txt") + 2 ))" ]'
+"$TPL/update.sh" --force "$P7" < /dev/null > "$WORK/py-up.txt" 2>&1
+check "Python fallback type check is N/A" '[ "$(jq -r .TYPE_CHECK_COMMAND "$P7/.claude/project-config.json")" = "N/A" ]'
+check "default attribution is the wizard text" 'jq -r .COMMIT_ATTRIBUTION "$P7/.claude/project-config.json" | grep -q "Claude-Session"'
+
+echo "== update restores and refreshes .claude/templates"
+P9="$WORK/templates"; mkdir -p "$P9"
+"$TPL/install.sh" "$P9" >/dev/null
+rm -rf "$P9/.claude/templates/agents"; echo "old text" > "$P9/.claude/templates/constitution.template.md"
+echo "1.0.0" > "$P9/.claude/template-version"
+"$TPL/update.sh" --force "$P9" < /dev/null > "$WORK/templates-up.txt" 2>&1
+check "deleted agent templates come back" '[ -f "$P9/.claude/templates/agents/architect.template.md" ]'
+check "an old constitution template is refreshed" 'cmp -s "$TPL/.claude/templates/constitution.template.md" "$P9/.claude/templates/constitution.template.md"'
+
+echo "== update removes the files the manifest lists as removed, once"
+P8="$WORK/removed"; mkdir -p "$P8"
+"$TPL/install.sh" "$P8" >/dev/null
+P8_VERSION="$(cat "$P8/.claude/template-version")"
+C="$P8/.claude/commands"
+echo "old a" > "$C/old-a.md"; echo "old b" > "$C/old-b.md"; echo "old c" > "$C/old-c.md"
+echo "keep" > "$C/keep-me.md"; echo "mine" > "$C/my-cmd.md"
+printf '%s  .claude/commands/old-a.md\n%s  .claude/commands/old-b.md\n' "$(sha "$C/old-a.md")" \
+  0000000000000000000000000000000000000000000000000000000000000000 >> "$P8/.claude/template-checksums"
+cat > "$P8/.claude/quality-profile.json" <<'JSON'
+{"ratchets": [], "enforcementMap": {"doc": "docs/map.md", "lintConfigs": [".eslintrc"],
+ "gateFiles": [".claude/checklists/*.md", ".claude/commands/old-a.md", ".claude/commands/old-c.md"]}}
+JSON
+cat > "$P8/.claude/project-config.json" <<'JSON'
+{"DEFAULT_BRANCH": "main", "WRAPPER_MODE_SECTION": "Run /old-a, then /old-b; specs/x/old-a.md and /old-a.md stay."}
+JSON
+TPL3="$WORK/template-removed"; cp -R "$TPL" "$TPL3"
+mkdir -p "$TPL3/.claude/commands/frg" && echo "new a" > "$TPL3/.claude/commands/frg/a.md" && echo "new b" > "$TPL3/.claude/commands/frg/b.md"
+jq --arg v "$P8_VERSION" '.version = "9.9.9"
+  | .templateOwned.patterns += [".claude/commands/frg/a.md", ".claude/commands/frg/b.md"]
+  | .removed.files = [
+      {"path": ".claude/commands/old-a.md", "removedBy": "9.9.9", "movedTo": ".claude/commands/frg/a.md"},
+      {"path": ".claude/commands/old-b.md", "removedBy": "9.9.9", "movedTo": ".claude/commands/frg/b.md"},
+      {"path": ".claude/commands/old-c.md", "removedBy": "9.9.9"},
+      {"path": ".claude/commands/keep-me.md", "removedBy": $v}]' \
+  "$TPL3/.claude/template-manifest.json" > "$WORK/m.json" && mv "$WORK/m.json" "$TPL3/.claude/template-manifest.json"
+echo 9.9.9 > "$TPL3/.claude/template-version"
+(cd "$TPL3" && ./update.sh --write-checksums >/dev/null)
+qp_rest() { jq -c 'del(.enforcementMap.gateFiles)' "$1"; }
+qp_rest_before="$(qp_rest "$P8/.claude/quality-profile.json")"
+before8="$(tree_sum "$P8")"
+echo n | "$TPL3/update.sh" "$P8" > "$WORK/rm-abort.txt" 2>&1
+check "answering N removes nothing and migrates nothing" '[ "$before8" = "$(tree_sum "$P8")" ]'
+"$TPL3/update.sh" --dry-run "$P8" < /dev/null > "$WORK/rm-dry.txt" 2>&1
+check "dry run removes nothing" '[ "$before8" = "$(tree_sum "$P8")" ]'
+check "dry run lists an unedited removed file" 'grep -qF "REMOVE  .claude/commands/old-a.md  (now .claude/commands/frg/a.md)" "$WORK/rm-dry.txt"'
+check "dry run lists an edited removed file for backup" 'grep -qF "REMOVE (local edit → backup)  .claude/commands/old-b.md" "$WORK/rm-dry.txt"'
+check "dry run lists a removed file with no recorded checksum for backup" 'grep -qF "REMOVE (local edit → backup)  .claude/commands/old-c.md" "$WORK/rm-dry.txt"'
+check "dry run never lists a file the project is new enough to keep, or an unlisted one" '! grep -qE "REMOVE.*(keep-me|my-cmd)" "$WORK/rm-dry.txt"'
+check "dry run lists the quality-profile migration" 'grep -qF "MIGRATE (moved command paths → backup)  .claude/quality-profile.json" "$WORK/rm-dry.txt"'
+"$TPL3/update.sh" --force "$P8" < /dev/null > "$WORK/rm-up.txt" 2>&1; rc=$?
+check "update with removals exits 0" '[ $rc -eq 0 ]'
+check "listed files removed" '[ ! -e "$C/old-a.md" ] && [ ! -e "$C/old-b.md" ] && [ ! -e "$C/old-c.md" ]'
+check "moved files in place" '[ -f "$C/frg/a.md" ] && [ -f "$C/frg/b.md" ]'
+check "a project command and a file the project is new enough to keep stay" '[ -f "$C/my-cmd.md" ] && [ -f "$C/keep-me.md" ]'
+B8="$(ls -d "$P8"/.claude/.update-backup/*/ 2>/dev/null | head -1)"
+check "edited and unrecorded removed files backed up, the unedited one not" '[ -n "$B8" ] && grep -q "old b" "$B8/.claude/commands/old-b.md" && grep -q "old c" "$B8/.claude/commands/old-c.md" && [ ! -e "$B8/.claude/commands/old-a.md" ]'
+check "the backup notice names the new home" 'grep -qF "Forge moved it to .claude/commands/frg/b.md" "$WORK/rm-up.txt"'
+check "quality-profile: a moved gate path gets its new path, an unmoved one stays" '[ "$(jq -c .enforcementMap.gateFiles "$P8/.claude/quality-profile.json")" = "[\".claude/checklists/*.md\",\".claude/commands/frg/a.md\",\".claude/commands/old-c.md\"]" ]'
+check "quality-profile: every other value unchanged" '[ "$(qp_rest "$P8/.claude/quality-profile.json")" = "$qp_rest_before" ]'
+check "quality-profile: original backed up" 'grep -qF ".claude/commands/old-a.md" "$B8/.claude/quality-profile.json"'
+check "WRAPPER_MODE_SECTION: slash names renamed, paths kept" '[ "$(jq -r .WRAPPER_MODE_SECTION "$P8/.claude/project-config.json")" = "Run /frg:a, then /frg:b; specs/x/old-a.md and /old-a.md stay." ]'
+check "the report lists the renamed commands" 'grep -qF "/old-a → /frg:a" "$WORK/rm-up.txt"'
+echo "my own old-a" > "$C/old-a.md"
+"$TPL3/update.sh" --force "$P8" < /dev/null > "$WORK/rm-up2.txt" 2>&1; rc=$?
+check "a second update keeps a file of a removed name the project added later" '[ $rc -eq 0 ] && grep -q "my own old-a" "$C/old-a.md" && ! grep -q "REMOVE" "$WORK/rm-up2.txt"'
+bad_manifest() {   # $1 a removed path; prints update.sh's exit code
+  local t="$WORK/template-bad"; rm -rf "$t"; cp -R "$TPL3" "$t"
+  jq --arg p "$1" '.removed.files = [{"path": $p, "removedBy": "9.9.9"}]' "$t/.claude/template-manifest.json" > "$WORK/m.json" \
+    && mv "$WORK/m.json" "$t/.claude/template-manifest.json"
+  "$t/update.sh" --dry-run "$P8" < /dev/null > "$WORK/bad.txt" 2>&1; echo $?
+}
+check "a removed path that Forge still ships stops update" '[ "$(bad_manifest .claude/commands/frg/a.md)" != 0 ] && grep -q "also listed as a file Forge keeps" "$WORK/bad.txt"'
+check "a removed path that is project-owned stops update" '[ "$(bad_manifest specs/x.md)" != 0 ]'
+check "a removed path with .. stops update" '[ "$(bad_manifest ../outside.md)" != 0 ] && grep -q "plain relative file path" "$WORK/bad.txt"'
+check "a removed glob stops update" '[ "$(bad_manifest ".claude/commands/*.md")" != 0 ]'
+
+echo ""
+echo "passed: $PASS  failed: $FAIL"
+[ "$FAIL" -eq 0 ]

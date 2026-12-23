@@ -1,0 +1,7 @@
+.DS_Store
+.idea/
+__pycache__/
+.pytest_cache/
+.claude/settings.local.json
+.claude/coordinator-status.md
+.claude/orca/

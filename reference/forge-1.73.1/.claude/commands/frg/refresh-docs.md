@@ -1,0 +1,219 @@
+# /frg:refresh-docs — Refresh Stale Documentation
+
+Finds the documents whose source files changed after they were last checked, and new code no document covers, and has the tech-writer bring only those in line. Lightweight alternative to `/frg:onboard` — targets the delta, not the full codebase. The structure of a document is defined in `.claude/commands/_project-docs.md`.
+
+## Usage
+```
+/frg:refresh-docs                  # auto-detect changes since last docs update
+/frg:refresh-docs --since abc1234  # diff from a specific commit
+/frg:refresh-docs --module auth    # refresh docs for a specific module only
+/frg:refresh-docs --convert        # rewrite free-form docs in the document structure
+/frg:refresh-docs --all            # full rescan (equivalent to re-running /frg:onboard)
+```
+
+## Arguments
+- `$ARGUMENTS` — Controls scope of the refresh:
+  - **Empty**: Auto-detect. The stale documents, plus the source files changed since the last commit that touched `docs/`.
+  - **`--since <commit>`**: Manual override. Diff source files from the given commit to HEAD.
+  - **`--module <name>`**: Refresh docs for a specific module/directory only. Scans all source files in that module regardless of git history.
+  - **`--convert`**: Convert documents in free form (written by hand or by an older Forge) to the document structure, after asking which.
+  - **`--all`**: Full rescan of the entire codebase. Delegates to `/frg:onboard` (which updates existing documents in place). Use when docs are severely out of date.
+
+## When to Use
+
+| Situation | Command |
+|-----------|---------|
+| First time documenting a codebase | `/frg:onboard` |
+| Docs from before the document structure | `/frg:refresh-docs --convert` |
+| Docs are slightly stale (a few tasks ran without doc updates) | **`/frg:refresh-docs`** |
+| Docs are severely out of date (many features behind) | `/frg:refresh-docs --all` |
+| Just completed a single task | Nothing: `/frg:finalize` documents the feature |
+
+## Prerequisites
+
+1. `docs/` folder must exist (created by `/frg:setup-wizard` or `/frg:onboard`)
+2. Project must be a git repository
+3. `CLAUDE.md` must exist (for Source Root and project context)
+4. Except with `--all`: nothing staged and nothing uncommitted under `docs/` (`git diff --cached --quiet`, `git status --porcelain -- docs/`; wrapper mode: nothing staged in the source repository either). Otherwise stop: "Commit, unstage or move these first: [files]": Phase 4 commits `docs/` and could take your edits along
+
+If `docs/` does not exist, inform the user: "No docs/ folder found. Run `/frg:onboard` first to generate initial documentation, then use `/frg:refresh-docs` for incremental updates."
+
+## PHASE 1: Detect Changes
+
+### 1.1: Load Context
+
+Read:
+1. `CLAUDE.md` — project name, Source Root, framework, dev commands
+2. `constitution.md` — if it exists, for architecture rules context
+3. `.claude/memory/MEMORY.md` — for any relevant notes
+
+Determine the **Source Root** from `CLAUDE.md`. If Source Root is `.`, source files are at the project root. Otherwise, all source scanning targets the Source Root path.
+
+### 1.2: Find the Delta
+
+**If `--all` flag**: Skip delta detection. Delegate to `/frg:onboard` — it already handles full rescans and preserves existing docs. Stop execution of `/frg:refresh-docs` after delegating.
+
+**The baseline** (every form below): the source files with uncommitted changes, new ones included, each with its hash: `git diff HEAD --name-only` and `git ls-files --others --exclude-standard`, then `git hash-object <path>` for each (wrapper mode: all with `git -C [SOURCE_ROOT]`). Every file of the scope that is in the baseline is marked "uncommitted, do not edit" (3.1): the user's unfinished work is read, never edited, staged or reverted. A deleted file has no hash and is not recreated.
+
+**If `--module <name>` flag**: Skip delta detection. Set the changed files list to all source files in the specified module directory.
+
+**If `--convert` flag**: Skip delta detection. The scope is the documents `python3 scripts/forge/project-docs.py check` prints as `free form`; none: say so and stop. The source files are those each one describes.
+
+**If `--since <commit>` flag**: Use the provided commit as the base; steps 2–5 below apply.
+
+**If no arguments** (auto-detect):
+
+1. Find the last commit that touched `docs/`:
+   ```
+   git log -1 --format=%H -- docs/
+   ```
+   If no commit found (docs/ has never been committed), use the initial commit: `git rev-list --max-parents=0 HEAD`
+
+   **Wrapper mode** (Source Root not `.`): the source is its own repository, which the workspace repository ignores, so steps 2 and 3 run there. Its base is the last source commit before the step 1 commit: `git -C [SOURCE_ROOT] rev-list -1 --before=<date> HEAD`, `<date>` from `git log -1 --format=%cI -- docs/` (no docs commit, or no earlier source commit: the source's first commit). Run `git -C [SOURCE_ROOT] diff <base>..HEAD --name-only`, add the baseline, and prefix each path with `[SOURCE_ROOT]/`. A `--since` commit is a source-repository commit.
+
+2. Get source files changed since that commit (committed changes):
+   ```
+   git diff [base-commit]..HEAD --name-only -- [SOURCE_ROOT]
+   ```
+
+3. Add the baseline's files to the list (deduplicate). With no arguments, also the files on the `stale:` lines of `python3 scripts/forge/project-docs.py check`: a commit that touched `docs/` for another area hides them from step 1. A line that says the changed files are unknown: every source of that document. Then drop, with no arguments, every file whose covering documents `check` does not call stale: `/frg:finalize` or `/frg:fix` has already checked them against it.
+
+4. Filter out non-source files from the combined list: remove `node_modules/`, `dist/`, `build/`, `.git/`, lock files, binary files, `.claude/`, `specs/`, `docs/`.
+
+5. If no changed files found, inform the user: "Documentation is up to date — no source files changed since the last docs update ([commit hash], [date])." and stop. A problem `check` printed (a path or symbol that is gone, a missing section) is a change to make too: its document joins the scope.
+
+### 1.3: Map to Documents
+
+`python3 scripts/forge/project-docs.py index --for <changed files>` prints the documents that cover them, then one `no document:` line per file none covers. Group the files by document, and the uncovered ones by module or area; `python3 scripts/forge/project-docs.py place <its files>` prints where each one's new document would go (a part in `<>`: name it).
+
+### 1.4: Assess Scale
+
+Count the changed files and affected modules:
+
+| Changed Files | Strategy |
+|---|---|
+| **1–20** | Single tech-writer invocation with all files |
+| **21–50** | Batched — one tech-writer invocation per affected document or uncovered module |
+| **51+** | Recommend `/frg:refresh-docs --all` instead (too many changes for a delta); the user decides; going on anyway: as 21–50 |
+
+## PHASE 2: Scope Review
+
+Present the detected scope to the user:
+
+```
+## Documentation Refresh Scope
+
+**Base**: [commit hash] ([date] — last commit that touched docs/)
+**Changed source files**: [count]
+
+### Documents:
+- docs/features/auth.md — will be updated ([count] files: auth.service.ts, auth.guard.ts, ...)
+- docs/api/users.md — will be repaired ([the problem `check` printed])
+- docs/billing.md — new, if the module needs one ([count] files no document covers)
+- docs/guides/deploy.md — in free form, stays so (`--convert` rewrites such documents in the structure)
+
+### Uncommitted (read only, never edited):
+- [files of the scope in the baseline, or "none"]
+
+Proceed with refresh?
+```
+
+Wait for user confirmation before proceeding. With `--convert`, list the free-form documents with what the tech-writer will do instead (every statement the code bears out moves to its section, passages that are not about the code stay word for word) and ask which to convert: only those are touched. Recommend it for those the script prints as `by an older Forge`, not for the others, which were written by hand.
+
+## PHASE 3: Refresh Documentation
+
+Take the baseline again now: the user may have edited files since 1.2. Copy each of its files to a new temporary directory outside the repository (`mktemp -d`), deleted at the end of Phase 4.
+
+### 3.1: Single Invocation (1–20 files)
+
+Launch the **tech-writer** agent, with only facts in the prompt (`CLAUDE.md` → "Prompts for Agents"). Not installed: a `general-purpose` agent with the same prompt. "REFRESH MODE" selects the agent's mode:
+
+```
+You are operating in **REFRESH MODE**. Update documentation for source files that changed since docs were last updated.
+
+## Project Context
+[Project name, framework, Source Root from CLAUDE.md]
+
+## Changed Files (grouped by document)
+### [document, or "no document: <module>, new at <place>"]
+- [file1]: [brief — new/modified/deleted since the document was last checked; "uncommitted, do not edit" when it is]
+- [file2]: [brief]
+
+## Documents
+[The `index --for` lines and the `check` lines of the documents in scope. With `--convert`: "Convert to the structure, the user agreed:" and the documents chosen]
+
+## Instructions
+1. Read `.claude/commands/_project-docs.md` whole, each document in scope and each changed file listed above
+2. Correct what the changes made false in the document, add what they brought (public APIs, rules, flows, pitfalls), and remove what is gone; what is still accurate stays as it is
+3. For changed files no document covers: create the area's document, at the place the scope gives or `project-docs.py place <files>` prints, when they hold a behaviour or an API that others use; a small helper goes to the "Extend and reuse" section of `docs/architecture.md`
+4. If architecture or cross-module patterns changed, update `docs/architecture.md`
+5. Correct a doc comment in a source file only when the change made it wrong (a renamed or removed parameter, a changed return); add no doc comments. Never edit a file listed as uncommitted: report its wrong doc comment instead
+6. Stamp the documents (`_project-docs.md` → "Finishing"), also one that needed no change: it is then checked against the code as it is now
+7. Report what you updated, what you created, and what you skipped (with reasons)
+```
+
+### 3.2: Batched Invocation (21–50 files)
+
+For each affected document or uncovered module, launch a separate tech-writer agent with only its files and the prompt of 3.1. Run up to 3 in parallel; `docs/architecture.md` and `docs/overview.md` get one agent together, after the others.
+
+## PHASE 4: Verify & Commit
+
+### 4.1: Verify Documentation
+
+After the tech-writer completes:
+
+1. **What the tech-writer changed**: from `git status --porcelain -uall` (wrapper mode: also `git -C [SOURCE_ROOT] status --porcelain -uall`, each path prefixed with `[SOURCE_ROOT]/`), every file under `docs/` and every source file that is not in the baseline. A baseline file whose hash changed was edited against the rule: show the user the difference to the copy and restore the copy only when they say so; never stage or revert it. Nothing changed: no updates were needed; report this and skip to Phase 5.
+
+2. **Verify no logic changes**: run the Type Check Command and the Lint Command from CLAUDE.md. An error in a source file the tech-writer changed: revert that file (wrapper mode: `git -C [SOURCE_ROOT] checkout -- <path>`, the path without its `[SOURCE_ROOT]/` prefix) and re-invoke the tech-writer for it once; failing again, leave it reverted and report it. Never revert a baseline file.
+
+3. **Verify doc comment corrections**: For each source file that was changed by the tech-writer, verify that:
+   - Every corrected doc comment matches the actual signature, and none was added
+   - Only doc comments were changed (no logic modifications)
+
+4. **Verify `docs/` updates**: `python3 scripts/forge/project-docs.py check <the documents in scope>`. Printed problems go back to the tech-writer once; what remains is reported in Phase 5. A document in free form is read for references to files or functions that do not exist.
+
+### 4.2: Commit
+
+If changes were made, stage by path the files of 4.1 step 1, never a baseline file (wrapper mode, for the source files: `git -C [SOURCE_ROOT] add`, each path without its `[SOURCE_ROOT]/` prefix, and a commit there, its message formed as `_source-repo.md` → "Squash" steps 3–5 say):
+```
+git add [each file of 4.1 step 1]
+git commit -m "docs: refresh documentation for [list affected modules]" -- [the same files]
+```
+Follow the **Commit Convention** section in CLAUDE.md (format and attribution rules). Never `git add -A`.
+
+## PHASE 5: Report
+
+```
+## Documentation Refresh Complete
+
+**Scope**: [count] source files across [count] modules
+**Base commit**: [hash] ([date])
+
+### Updated:
+- [file]: [what changed — e.g., "Corrected the doc comment of authenticate(): the token parameter was renamed"]
+- [docs/features/auth.md]: [what changed — e.g., "Added Public API section for new guard middleware"]
+
+### Created:
+- [docs/new-module.md]: [why — e.g., "New module with 3 public exports"]
+
+### Wrong doc comments in your uncommitted files (not edited):
+- [file]: [what is wrong and the right text; omit the section when there are none]
+
+### Skipped:
+- [module]: [reason — e.g., "Internal refactoring only, no public API changes"]
+
+### Still stale, broken or in free form:
+- [document]: [the `check` line; omit the section when there are none]
+
+**Commit**: `docs: refresh documentation for [modules]`
+```
+
+## PHASE 6: Memory Update
+
+If anything noteworthy was discovered during the refresh, update `.claude/memory/MEMORY.md`:
+
+- **Documentation gaps**: If certain modules consistently lack docs, note the pattern
+- **Stale areas**: If docs were severely out of date for specific areas, note why (e.g., "cart module had 5 undocumented public APIs — no `/frg:finalize` docs step ran for it")
+- **New patterns**: If the tech-writer introduced documentation for a pattern not previously documented
+
+Keep entries concise (1-2 lines each). Only update if there's something genuinely useful for future work. Follow the **Memory Entry Rules** in `.claude/storage-rules.md` and commit the entry alone: `git commit -m "docs: memory — <entry title>" -- .claude/memory/MEMORY.md` (when the file had uncommitted changes before the entry: leave it uncommitted and say so).

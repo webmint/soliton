@@ -1,0 +1,3 @@
+scripts:
+  setup: |
+    bash "$(git rev-parse --show-toplevel)/scripts/orca/setup.sh"
