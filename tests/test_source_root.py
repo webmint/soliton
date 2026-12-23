@@ -138,5 +138,90 @@ class SourceRootTests(WrapperCase):
         self.assertIn("sourceIntegrationRef is unset", done.stdout)
 
 
+class WrapperScriptTests(WrapperCase):
+    def test_new_exports_diffs_the_source_repository(self) -> None:
+        for files in (["src/**/*.py"], ["app/src/**/*.py"]):
+            self.set_profile({"integrationRef": "main", "newExports": {"patterns": [dict(PATTERN, files=files)]}})
+            for extra in (("--base", self.base), ()):
+                done = self.run_script("new-exports.py", "--profile", self.profile_path, *extra)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertIn("src/old.py:4: new_name", done.stdout)
+                self.assertIn("new-exports=1", done.stdout)
+
+    def test_new_exports_fails_loudly_on_a_revision_of_neither_repository(self) -> None:
+        self.set_profile({"newExports": {"patterns": [PATTERN]}})
+        done = self.run_script("new-exports.py", "--profile", self.profile_path, "--base", "no-such-rev")
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("bad revision", done.stderr)
+
+    def test_copies_reads_added_lines_in_the_source_repository(self) -> None:
+        group = "echo '3 2 src/dup.py:1-2 src/x.py:1-2 src/y.py:1-2'"
+        self.set_profile({"baselineFile": ".claude/b.json",
+                          "ratchets": [{"name": "dup", "countCommand": "echo 0", "groupsCommand": group}]})
+        args = ("ratchet.py", "copies", "--profile", self.profile_path, "--added-since", "HEAD", "--files")
+        # dup.py is committed in the source repository and untracked by the wrapper: nothing is added.
+        for path in ("src/dup.py", "app/src/dup.py"):
+            done = self.run_script(*args, path)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertIn("copies: 0 group(s)", done.stdout)
+        self.write("app/src/dup.py", "a = 1\nb = 3\n")
+        self.assertIn("copies: 1 group(s)", self.run_script(*args, "src/dup.py").stdout)
+        missing = self.run_script(*args, "src/x.py")
+        self.assertEqual(missing.returncode, 2)
+        self.assertIn("not in the source repository", missing.stderr)
+
+    def test_matches_counts_the_source_repository_and_fails_on_a_missing_path(self) -> None:
+        for path in ("src/", "app/src/"):
+            done = self.run_script("count-tools.py", "matches", "^def ", path)
+            self.assertEqual((done.returncode, done.stdout), (0, "2\n"), done.stderr)
+        done = self.run_script("count-tools.py", "matches", "^def ", "nowhere/")
+        self.assertEqual(done.returncode, 2)
+        self.assertTrue(done.stderr.startswith("count-tools: no such path under the source root"), done.stderr)
+
+    def test_ratchet_rebase_takes_the_integration_state_and_only_that(self) -> None:
+        baseline = os.path.join(self.wrapper, ".claude", "b.json")
+        self.write(".claude/b.json", json.dumps({"note": "kept", "baselines": {"lines": 1}}))
+        self.set_profile({"integrationRef": "origin/x", "sourceIntegrationRef": "main", "baselineFile": ".claude/b.json",
+                          "ratchets": [{"name": "lines", "countCommand": "cat app/src/*.py | wc -l"}]})
+        args = ("ratchet.py", "rebase", "--profile", self.profile_path)
+        refused = self.run_script(*args)  # `feature` holds a commit of its own
+        self.assertEqual(refused.returncode, 2)
+        self.assertIn("commits that are not on main", refused.stderr)
+        git(self.app, "checkout", "-q", "main")
+        self.write("app/src/loose.py", "x = 1\n")
+        self.assertIn("uncommitted", self.run_script(*args).stderr)
+        os.remove(os.path.join(self.app, "src", "loose.py"))
+        done = self.run_script(*args)
+        self.assertEqual((done.returncode, done.stdout.strip()), (0, "lines=4 (baseline 1) RAISED"), done.stderr)
+        with open(baseline, encoding="utf-8") as handle:
+            data = json.load(handle)
+        self.assertEqual((data["note"], data["baselines"], data["sourceSha"], data["sourceIntegrationRef"]),
+                         ("kept", {"lines": 4}, self.base, "main"))
+
+    def test_forbidden_forms_are_searched_in_both_repositories(self) -> None:
+        self.write("app/src/money.py", "def round_money():\n    pass\n")
+        self.write("app/dist/out.py", "to_fixed(2)\n")
+        self.write("docs/note.py", "to_fixed(2)\n")
+        commit(self.app, "money")
+        self.write("app/src/old.py", "to_fixed(2)\nx = to_fixed(2)\n")
+        self.write("docs/architecture.md", "## Registry\n\n| Concept | Kind | Single definition | Status | Forbidden form |\n"
+                   "|---|---|---|---|---|\n| Money | shared helper | `app/src/money.py` `round_money` | single | "
+                   "`re:to_fixed` `in:src/*.py` `in:docs/*.py` |\n")
+        binding = {"canonicalSources": {"doc": "docs/architecture.md", "heading": "## Registry"}}
+        in_app, in_docs = "app/src/old.py:2 Money", "docs/note.py:1 Money"
+        for scopes, expected in ((["app/src/", "docs/"], (True, True)), (["app/"], (True, False)),
+                                 (["docs/"], (False, True)), ([], (True, True))):
+            with self.subTest(scopes=scopes):
+                generated = ["app/dist/"] if scopes == ["app/"] else []
+                self.set_profile(dict(binding, searchScopes=scopes, generatedDirs=generated))
+                out = self.run_script("check-canonical-sources.py", "--profile", self.profile_path, "--forbidden").stdout
+                self.assertEqual((in_app in out, in_docs in out), expected, out)
+                self.assertNotIn("app/dist", out)  # `in:` leaves it out, or `generatedDirs` does
+        self.set_profile(dict(binding, searchScopes=["app/src/"]))
+        done = self.run_script("check-canonical-sources.py", "--profile", self.profile_path, "--forbidden", "--base", "HEAD")
+        self.assertEqual(done.returncode, 1, done.stderr)
+        self.assertIn("app/src/old.py:2 added Money", done.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
