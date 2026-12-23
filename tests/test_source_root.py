@@ -137,6 +137,18 @@ class SourceRootTests(WrapperCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn("sourceIntegrationRef is unset", done.stdout)
 
+    def test_a_ref_the_source_repository_lacks_is_an_error_that_names_the_key(self) -> None:
+        self.set_profile({"integrationRef": "origin/main", "newExports": {"patterns": [PATTERN]}, "baselineFile": ".claude/b.json",
+                          "ratchets": [{"name": "x", "countCommand": "echo 1"}],
+                          "hubFiles": {"commitPattern": "^base", "window": 1, "threshold": 1, "paths": ["src/"]}})
+        for args in (["comment_lint.py"], ["comment-claims.py"], ["new-exports.py"], ["ratchet.py", "rebase"]):
+            done = self.run_script(*args, "--profile", self.profile_path)
+            self.assertEqual(done.returncode, 2, args)
+            self.assertIn("origin/main does not resolve in", done.stderr, args)
+            self.assertIn("sourceIntegrationRef", done.stderr, args)
+        done = self.run_script("hub-files.py", "--profile", self.profile_path, "list")
+        self.assertEqual((done.returncode, "sourceIntegrationRef" in done.stderr), (2, True), done.stderr)
+
 
 class WrapperScriptTests(WrapperCase):
     def test_the_default_base_is_the_ref_of_the_source_repository(self) -> None:
