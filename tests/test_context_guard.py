@@ -49,6 +49,9 @@ class Env:
 
 
 CLEAN = dict(SOLITON_CONTEXT_WINDOW=None, SOLITON_CONTEXT_WARN=None, SOLITON_CONTEXT_STOP=None)
+# Two of the rows that a compaction writes.
+BOUNDARY = {"type": "system", "subtype": "compact_boundary", "isSidechain": False, "content": "Conversation compacted"}
+SUMMARY = {"type": "user", "isCompactSummary": True, "message": {"content": "This session is being continued"}}
 
 
 class ContextGuardTest(unittest.TestCase):
@@ -142,6 +145,50 @@ class ContextGuardTest(unittest.TestCase):
     def test_missing_transcript_is_silent(self):
         code, out = self.run_hook("/nonexistent/transcript.jsonl")
         self.assertEqual((code, out), (0, ""))
+
+    # After a compaction (003-8)
+    def test_silent_while_a_compaction_is_newer_than_the_usage(self):
+        path = self.transcript([assistant(180_000), BOUNDARY, SUMMARY])
+        self.assertIsNone(guard.context_tokens(path))
+        self.assertEqual(self.run_hook(path), (0, ""))
+
+    def test_the_first_answer_after_a_compaction_counts(self):
+        self.assertEqual(guard.context_tokens(self.transcript([assistant(180_000), BOUNDARY, SUMMARY, assistant(60_000)])), 60_000)
+        out = self.run_hook(self.transcript([assistant(10_000), BOUNDARY, SUMMARY, assistant(160_000)]))[1]
+        self.assertIn("~160k tokens", json.loads(out)["hookSpecificOutput"]["additionalContext"])
+
+    def test_the_last_of_two_compactions_decides(self):
+        rows = [assistant(180_000), BOUNDARY, SUMMARY, assistant(160_000), BOUNDARY, SUMMARY]
+        self.assertEqual(self.run_hook(self.transcript(rows)), (0, ""))
+        self.assertEqual(guard.context_tokens(self.transcript(rows + [assistant(50_000)])), 50_000)
+
+    def test_a_compaction_inside_a_subagent_does_not_count(self):
+        path = self.transcript([assistant(180_000), dict(BOUNDARY, isSidechain=True), assistant(20_000, sidechain=True)])
+        self.assertEqual(guard.context_tokens(path), 180_000)
+        self.assertIn("~180k tokens", self.run_hook(path)[1])
+
+    def test_a_session_that_goes_on_after_a_compaction(self):
+        """The rows in the order of a real session: the hook of its first tool calls ran before their answer was written."""
+        rows, said = [], []
+        for row in (assistant(113_000), {"type": "last-prompt"}, BOUNDARY, SUMMARY, {"type": "attachment", "attachment": {}},
+                    {"type": "user", "message": {"content": [{"type": "text", "text": "go on"}]}},
+                    assistant(68_000), assistant(97_000), assistant(104_000)):
+            rows.append(row)
+            said.append(bool(self.run_hook(self.transcript(rows), SOLITON_CONTEXT_WARN=100_000)[1]))
+        self.assertEqual(said, [True, True, False, False, False, False, False, False, True])
+
+    def test_report_after_a_compaction_names_no_size(self):
+        with tempfile.TemporaryDirectory() as config:
+            folder = os.path.join(config, "projects", "-p")
+            os.makedirs(folder)
+            with open(os.path.join(folder, "mine.jsonl"), "w") as f:
+                f.write("".join(json.dumps(row) + "\n" for row in (assistant(113_000), BOUNDARY, SUMMARY)))
+            proc = subprocess.run([sys.executable, HOOK, "--report"], capture_output=True, text=True,
+                                  env=dict(os.environ, CLAUDE_CONFIG_DIR=config, CLAUDE_PROJECT_DIR="/p",
+                                           CLAUDE_CODE_SESSION_ID="mine"))
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("size not known yet", proc.stdout)
+        self.assertNotIn("113", proc.stdout)
 
 
 if __name__ == "__main__":

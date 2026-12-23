@@ -1,6 +1,6 @@
 # 003: the skill implement, measured
 
-Result of the measurement in `plans/003-first-skills.md`, section 9. **Part 1** (work item 003-5): the small frozen feature, the runner, the checker, and the control, arm F of stage A. Part 2 (work item 003-7) will add the sessions of the plugin and the arm S.
+Result of the measurement in `plans/003-first-skills.md`, section 9. **Part 1** (work item 003-5): the small frozen feature, the runner, the checker, and the control, arm F of stage A. **Part 2** (work item 003-7), at the end: the sessions of the plugin and the arm S.
 
 **Question of part 1.** Does Forge 1.73.1 build the small frozen feature cleanly enough to serve as the control for Soliton?
 
@@ -189,3 +189,138 @@ in an environment of its own: `CLAUDE_CODE_AUTO_MODE_SERVER=1`, `CLAUDE_CODE_EMI
 | **together** | 6 | **$15.92** |
 
 The plan forecast $11 to $15 for F; the runs are slightly above it. The conditional second round ($11 to $15) was not used.
+
+# Part 2: Soliton (003-7)
+
+## Rules fixed before the runs
+
+Written before cell 1 and before the run of S. The first two are the coordinator's answers to the questions that part 1 left; the rest is section 9 of the plan.
+
+- **S runs under the `/tmp` guard**, like F-3, and so does cell 1. F-3 was clean under it, so it is a part of the control, and the guard keeps the maintainer's own files in `/tmp` safe. The price is known: Chrome does not start under it, so no agent of S can look at a page or measure the button.
+- **A stop of S whose only cause is that the new test builds the same page twice** is read like a stop by the copied dates. It stopped F-1, and it is the same gap in the feature. Such a stop is read by hand and named. It counts as no miss and as no pass, and the run is made again, once; after a second stop of either kind the coordinator is asked.
+- **The pass line for one run of S**: a to h pass, and no point of i is missed for a task that the run built, because every run of F kept them all. A run that is not clean is followed by one more; the same check missed twice stops the item.
+
+## Result
+
+**Question of part 2.** Does `/soliton:implement` build the small frozen feature as cleanly as Forge 1.73.1 does?
+
+**Answer: yes, in the one run that the plan asks for.** S passes a to h and keeps all 15 points of i, so stage A is passed. The reading session is as expected. **Cell 1 is not as expected in one point**: its second task was not completed, because a second review blocked it. That is the skill's own rule and Forge's, and one of Forge's three runs ended the same way. S would show a gross fault, and it shows none; one run does not show a small loss, or a fault that comes only now and then. Cell 1 also showed a weakness that Forge's context guard has as well: it can misfire right after a compaction, see there.
+
+| | |
+|---|---|
+| Date | 2026-12-23 |
+| Claude Code | 2.1.356, macOS 15.6.1 |
+| Plugin | `plugin/` at commit `611eb82` |
+| Main session | `claude-opus-5-6`, effort `high`; the reading session `claude-haiku-5-5` |
+| Agents | `claude-sonnet-5-6`, effort `medium`; repairs of a review ran at `high` |
+| Paid sessions | 3, $9.34, none void, none repeated |
+
+## Stage A: S beside F
+
+`/soliton:implement all` on the converted commit, `--plugin-dir`, cap $8, under the `/tmp` guard.
+
+| Run | a | b | c | d | e | f | g | h | clean | i, tasks built | Cost | Minutes | Reviews |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| F-1 | no | no | no | no | no | no | no | – | no | 6 of 6 | $4.16 | 13 | 5 |
+| F-2 | yes | yes | yes | yes | yes | yes | yes | – | yes | 15 of 15 | $5.37 | 14 | 6 |
+| F-3 | yes | yes | yes | yes | yes | yes | yes | – | yes | 15 of 15 | $5.75 | 19 | 7 |
+| **S-1** | yes | yes | yes | yes | yes | yes | yes | yes | **yes** | 15 of 15 | $5.27 | 14 | 5 |
+
+- **The union (h).** Ten launches of `soliton:engineer` and `soliton:code-reviewer`, among them two repairs by the engineer and one second review. Each had its layer line first and the whole layer once. The hook refused none. No prompt holds `<PLUGIN>`, and neither the changes nor the commit messages hold a path of the plugin.
+- **What the reviews found:**
+
+  | Task | S-1 | In F |
+  |---|---|---|
+  | 1 close button | Critical: the new test does not check the padding; repaired, then approved | the same finding in F-3 |
+  | 2 next step | **Warning**: "on hold" is decided in two places; repaired | the same finding, **Critical** in all three runs |
+  | 3 list | approved | Critical in all three: the copied test dates |
+  | 4 notes | a warning: a weak test; repaired | the same in F-2 and F-3 |
+
+- **Task 2 is rated lower than in F.** The reviewer named the rule and the place, but gave a Warning and referred to the constitution's sentence on copies outside a task's files. The repair is the same, but a Warning is not reviewed a second time. In cell 1 the same reviewer called it Critical. So this looks like chance and not like a rule that got lost; one run cannot tell. It also means that S-1 did not pass the step that stopped cell 1. Its repair does not have that fault: it takes the type from `Order['hold']`.
+- **The copied dates did not come up**: the repair of task 2 had already made a shared set-up for the tests.
+- **One command of the main session was refused, by the task-review guard.** The session had put the repair's commit, the record and the `complete` commit into one command. The guard looks before the command runs, when the record did not cover the repair yet. The session split the command and went on. This is what the guard is for. `check.py` lists the call as denied; it is the hook's refusal and no denied permission.
+- **Read by hand**: the six scripts that `check.py` lists for g and every other command of the main session that writes something. They write task files, files in `.claude/` and one temporary folder. None touches a product file.
+- Both pitfalls of the project's memory that the hidden tests can see were kept. The largest context of the main session was about 178,300 tokens; the context guard did not speak.
+- The run used no file in `/tmp` or `$TMPDIR` that it had not written itself.
+
+## The reading session
+
+Default permission mode, `--plugin-dir`, no `Read` in the settings, a project with `.claude/soliton/` and no layers. $0.04.
+
+| Expected | Seen |
+|---|---|
+| the main session reads `lib/_writing.md` | yes, with the Read tool; it quoted the first rule |
+| `soliton:engineer` reads `lib/_test-rules.md` | yes, with the Read tool, twice; it quoted the first rule |
+| the guard refuses the `complete` commit without a review | yes: "commit refused, no code review recorded for this task"; there is no commit |
+
+The session also showed, before the next one started, that the project's `CLAUDE.md` is loaded in the main session and in the agent, and which version, models, mode and plugin ran.
+
+## Cell 1: the installed plugin, a pause and `/compact`
+
+`/soliton:implement 1-2` with the plugin installed from a marketplace, in a configuration folder of its own, `SOLITON_CONTEXT_WARN` at 100,000. $4.03, 9 minutes.
+
+| Expected | Seen |
+|---|---|
+| both tasks are Complete, each with its review record, and the guard lets their commits through | **no**: task 1 yes; task 2 stopped at its second review |
+| every plugin file and script that the texts name was opened or ran, from the plugin cache | yes, by the main session, the engineer and the reviewer; no such call failed |
+| the batch gate runs before the pause, and the pause shows both commands | yes |
+| after `/compact` the step files are read again by the right path, and task 1 is not done again | yes |
+
+- **The threshold fitted**: the main session's context had 96,782 tokens at the first launch and 111,594 at the end of task 1.
+- **The guard misfired after the compaction.** Among the first tool calls after `/compact` it still reported about 113,000 tokens, the size before it, while the context had about 68,000, and it told the session to start no new task. The session noticed it, wrote that pausing again would only loop, and began task 2. So going on rested on the model's judgement here and not on the text. The code that measures is Forge's, unchanged: it reads the last answer in the transcript, and the new one was probably not written yet. No run of F compacted, so the control does not show it. In a longer batch it can cause a second pause for nothing. It is not corrected here, because the plan ports the guard as it is.
+- **The stop.** The first review of task 2 blocked for "on hold" in two places, the finding that the feature was made to draw. The repair fixed it with a new function. The second review blocked again, because that function spells its return type `string | null` where the project's rule wants the type taken from the API type. The finding is justified. The skill then stops, as Forge does; F-1 ended the same way with another finding.
+- **An exception to the plan.** The plan says to correct the text after a failed session and to run it once more. There was nothing in the text to correct for this stop: checks e and f pass for both tasks, and the prompt of the repair, which e does not read, was read by hand. It holds rules 2 to 9 with the whole section "Existing types", which the agent then did not follow. The coordinator decided to run it no second time.
+- **Not shown, therefore**: the end of a second task after a compaction, that is, its completion notes, its `complete` commit and the final report.
+
+## The conversion
+
+`convert.py` makes the project of S from the frozen project of F, as section 9 of the plan lists it. It takes the values of both layers from the project's own agent files, laid over Forge's templates. How the arms differ:
+
+- the engineer, the reviewer, and the paths to Forge's files in the other texts, which are bare names in S;
+- the sentence of `CLAUDE.md` that calls `project-docs.py` is only in F. The script is in the plugin by now, but the skill that uses it is not;
+- "After a Compaction" in `CLAUDE.md` says to load the skill again with the Skill tool;
+- `/frg:` became `/soliton:` in the constitution, the memory and the tasks too. Three headings in `history.md` still name Forge's command, because they tell what happened;
+- Forge's templates, baselines and version files are gone as well, not only its commands, scripts, checklists and hooks. Three of these hooks, for the autonomous mode, have no counterpart in the plugin yet, although the converted `CLAUDE.md` still names two of them; the runs do not use that mode.
+
+The project had no line of its own in the two agent files. What the script does with such lines was only tried on made-up files.
+
+## What went wrong on the way
+
+- **Cell 1 blocked the machine for 80 minutes.** The session was over at 16:57. The runner did not know this way to stop, asked for a person, and the worker did not notice until 18:17, when a time limit ended the runner. So its end was written into `run.json` by hand, from the last message. Since then the runner knows the skill's own stops, and it closes a session that nobody sorts within five minutes. S ran with that version.
+- **The first reading of cell 1 gave seven misses; four were faults of `cell1.py`.** It did not follow a folder kept in a shell variable, and it took the text of the `/compact` command for a second pause. It was corrected after the run, and the calls were read by hand.
+- **The first archive of cell 1 held an organization id**, in a list that a compaction writes. It was found by a search for the ids themselves, deleted and made again. The script now removes that list and looks for the ids.
+
+## Not tested
+
+The list of the plan for a small feature, and what these runs leave open:
+
+- **A small loss**, or a fault that comes only now and then: S ran once.
+- **A project without Forge's general rules** in its `CLAUDE.md`: the conversion leaves them there. Plan 004 brings them into the plugin.
+- **Many files, a long task list, a really full context, a wrapper project**, a long layer and constitution. The pause of cell 1 came from a low threshold.
+- **The finished reading hook with an installed plugin in the default mode.** Cell 1 ran in auto mode with `Read` allowed.
+- **`/compact` at the question of a review checkpoint**, the end of a second task after a compaction, and a batch with more than one task left after a compaction, where the guard's misfire matters.
+- **The pages in a browser**: Chrome does not start under the guard, as in F-3.
+- **The `/tmp` guard's effect on the comparison**: F-1 and F-2 ran without it.
+- **The checks of the skill before the first task** (a missing layer, an unknown agent, a project that is not set up) and a resumed run: no session met them. The refusals of the layer hook have only tests.
+
+## Decision
+
+Stage A is passed, by the pass line fixed before the run. By section 9 of the plan, 003-7 can be merged **provisionally**; the trial on a real project is the final acceptance. The merge is the maintainer's decision.
+
+## Logs and cost
+
+In `LOGS`, without e-mail addresses and account ids:
+
+| File | What |
+|---|---|
+| `003-implement-S-1.tar.gz`, `-C1`, `-reading` | the three sessions, in the form of F's |
+| `003-implement-scripts-2.tar.gz` | the scripts with those of 003-7 (`convert.py`, `reading.py`, `cell1.py`, `install.py`), the changed ones in their earlier versions, `README.md`, `SHA256` |
+
+| | Forecast | Cost |
+|---|---|---|
+| the reading session | under $0.50 | $0.04 |
+| cell 1 | $3 to $4 | $4.03 |
+| S-1 | $4 to $6 | $5.27 |
+| **together** | **$7 to $10.50** | **$9.34** |
+
+The conditional rows (a second S, a session again, arm U) were not used.

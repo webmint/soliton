@@ -10,13 +10,14 @@ import os
 import re
 import unittest
 
+from tests.port_rules import MODELS
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(REPO, "reference", "forge-1.73.1", ".claude", "templates", "agents",
                       "frontend-engineer.template.md")
 BASE = os.path.join(REPO, "plugin", "agents", "engineer.md")
 PRESET = os.path.join(REPO, "plugin", "layers", "frontend.md")
 
-MODEL = "claude-sonnet-5-6"
 PLACEHOLDERS = {"FRAMEWORK", "LANGUAGE", "STYLING", "STATE_MANAGEMENT", "TESTING", "BUILD_TOOL", "PROJECT_PATHS",
                 "TYPE_SAFETY_RULES"}
 # The lines of Forge's template that the base keeps, by number; all others go to the preset, line 60 (a heading) to both.
@@ -100,7 +101,7 @@ class EngineerTextTest(unittest.TestCase):
     def test_frontmatter(self):
         self.assertEqual(list(self.base_head), list(self.forge_head))
         self.assertEqual(self.base_head["name"], "engineer")
-        self.assertEqual(self.base_head["model"], MODEL)
+        self.assertEqual(self.base_head["model"], MODELS["do"])
         self.assertIn("`Layer: <name>`", self.base_head["description"])
         for field in ("tools", "effort"):
             self.assertEqual(self.base_head[field], self.forge_head[field])
