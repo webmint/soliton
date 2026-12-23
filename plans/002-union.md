@@ -31,7 +31,7 @@ Until now the plugin ships nothing that runs. After this plan it has one agent, 
 | 002-1 | The mixing hook, its entry in `plugin/hooks/hooks.json`, its tests (sections 5, 6 and 8) | mechanical | — | claude-opus-5-6 / high | merged |
 | 002-2 | Port `_test-rules.md` to `plugin/lib/` (section 4, "The test rules") | mechanical | — | claude-opus-5-6 / medium | merged |
 | 002-3 | The measuring fixture and checker; run the arms N and F; first part of `docs/measurements/002-union.md` (section 9) | mechanical | — | claude-opus-5-6 / high | merged |
-| 002-4 | The agent `engineer`, the preset `frontend`, their tests and the documentation (sections 4, 6, 7 and 8); then the cells and the arm S (section 9) | behaviour | 002-1, 002-2, 002-3 | claude-opus-5-6 / high | ready |
+| 002-4 | The agent `engineer`, the preset `frontend`, their tests and the documentation (sections 4, 6, 7 and 8); then the cells and the arm S (section 9) | behaviour | 002-1, 002-2, 002-3 | claude-opus-5-6 / high | merged |
 
 - The plan starts only after plan 001 is `done`. Section 10 says what its item 001-3 can change here.
 - 002-1 is `mechanical` although it adds a hook: the hook acts only on `soliton:engineer`, which does not exist before 002-4. 002-2 is, because nothing reads the file before 002-4. So the whole union becomes effective in one item, and only one change stands in the comparison.
