@@ -30,17 +30,17 @@ All paths are under `reference/forge-1.73.1/`.
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 009-1 | The presets `backend` and `mobile`, one test file each (section 4) | mechanical | — | claude-opus-5-6 / medium | draft |
-| 009-2 | The presets `db`, `infra` and `migration`, one test file each (section 4) | mechanical | — | claude-opus-5-6 / medium | draft |
-| 009-3 | The three templates; `check-enforcement-map.py` with its test, and what it needs in `quality_profile.py` (section 7) | mechanical | — | claude-opus-5-6 / medium | draft |
-| 009-4 | Installation and update, tried once: S4's steps 2 to 4 with the GitHub marketplace, then a new version from a git marketplace. Result: `docs/spike/S8.md` (section 8) | mechanical | — | claude-opus-5-6 / high | draft |
-| 009-5 | The made-up projects, the answers, the checkers, Forge's runs of the three ported skills; first part of `docs/measurements/009-setup.md` (section 9) | mechanical | 006-3 | claude-opus-5-6 / high | draft |
-| 009-6 | The skill `setup-wizard`, the stop messages, the documentation, version 0.1.0; then its cases (sections 5 and 9) | behaviour | 004-5, 004-6, 005-4, 009-1 to 009-5 | claude-opus-5-6 / high | draft |
-| 009-7 | The skill `constitute`; first the update from GitHub that section 8 leaves over; then its run (sections 6 and 9) | behaviour | 009-6 | claude-opus-5-6 / high | draft |
-| 009-8 | The skills `onboard` and `refresh-docs`, the agent `tech-writer-opus`, version 0.2.0; then their runs (sections 6 and 9) | behaviour | 009-7 | claude-opus-5-6 / high | draft |
+| 009-1 | The presets `backend` and `mobile`, one test file each (section 4) | mechanical | — | claude-opus-5-6 / medium | ready |
+| 009-2 | The presets `db`, `infra` and `migration`, one test file each (section 4) | mechanical | — | claude-opus-5-6 / medium | ready |
+| 009-3 | The three templates; `check-enforcement-map.py` with its test, and what it needs in `quality_profile.py` (section 7) | mechanical | — | claude-opus-5-6 / medium | ready |
+| 009-4 | Installation and update, tried once: S4's steps 2 to 4 with the GitHub marketplace, then a new version from a git marketplace. Result: `docs/spike/S8.md` (section 8) | mechanical | — | claude-opus-5-6 / high | ready |
+| 009-5 | The made-up projects, the answers, the checkers, Forge's runs of the three ported skills; first part of `docs/measurements/009-setup.md` (section 9) | mechanical | 006-3 | claude-opus-5-6 / high | ready |
+| 009-6 | The skill `setup-wizard`, the stop messages, the documentation, version 0.1.0; then its cases (sections 5 and 9) | behaviour | 004-5, 004-6, 005-4, 009-1 to 009-5 | claude-opus-5-6 / high | ready |
+| 009-7 | The skill `constitute`; first the update from GitHub that section 8 leaves over; then its run (sections 6 and 9) | behaviour | 009-6 | claude-opus-5-6 / high | ready |
+| 009-8 | The skills `onboard` and `refresh-docs`, the agent `tech-writer-opus`, version 0.2.0; then their runs (sections 6 and 9) | behaviour | 009-7 | claude-opus-5-6 / high | ready |
 
 - **009-1 to 009-5 can all start as soon as this plan is approved**: 006-3 is merged. They run side by side and beside every row of plans 003 to 008. 009-4 needs the maintainer for a minute: its configuration folder has to be signed in once (section 8).
-- **The behaviour rows go one after the other**, and none while a behaviour row of another plan is in flight. Setup needs 005-4, because it writes the layer `testing`, whose preset and agent come from there. It needs no row of plans 006, 007 or 008. My recommendation is to put 009-6 to 009-8 right after 005-4, so that the later skills are tried on projects that setup wrote.
+- **The behaviour rows go one after the other**, and none while a behaviour row of another plan is in flight. Setup needs 005-4, because it writes the layer `testing`, whose preset and agent come from there. It needs no row of plans 006, 007 or 008. The maintainer decided on 2026-12-23 to put 009-6 to 009-8 right after 005-4, so that the later skills are tried on projects that setup wrote.
 - **009-7 before 009-8**: `onboard` requires a constitution that `constitute` filled and the user approved.
 
 | Row | Writes |
@@ -555,7 +555,9 @@ Basis: 006-3's runs on the same small project, $0.87 for `research` and $2.17 fo
 - **Row 8**: `audit` (it switches the gate on, H5) and `decompose` (H4). `verify`, `review-pr` and `conduct` bring their questions, as "What is held back" says.
 - **The trial on a real project**, a plan of its own. Setup stops in a project with Forge's files, so its script first takes them out of the trial's clone. It is the first to see a real code base, and the comparison with a project that Forge set up belongs to it.
 
-## 12. Open questions for the maintainer
+## 12. Questions for the maintainer
+
+**Answered on 2026-12-23: 1 (a)**, the general sections are copied, as in Forge. The points settled below stand.
 
 1. **May the general sections of the constitution be copied into the project?** Forge's constitution has ten sections of general rules, marked `[universal]`, beside the ones found in the code. Everything else that is general stays in the plugin and is updated there.
    - **(a) Copy them, as Forge does (recommended).** The user reads and approves the constitution as one text, and may change it; the skills cite its sections by number. The price: a later change to these sections in Soliton does not reach a project by itself; running `/soliton:constitute` again offers it.
@@ -574,4 +576,4 @@ Basis: 006-3's runs on the same small project, $0.87 for `research` and $2.17 fo
 
 ## 13. Status
 
-`draft`, 2026-12-23. Independent review: three rounds; must-fix points 6, 1, 0, all fixed, and so are the smaller points of the last round.
+`approved`, 2026-12-23, with answer (a) to question 1. The maintainer's word to the coordinator's recommendations on plans 007, 008 and 009 was "так на все" (yes to all). Every row starts when what it depends on is merged. Independent review: three rounds; must-fix points 6, 1, 0, all fixed, and so are the smaller points of the last round.
