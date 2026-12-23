@@ -1,4 +1,4 @@
-"""The three gate checklists are Forge's with the departures C1 to C6 of plans/004-general-part.md, section 6; the ids of
+"""The five checklists are Forge's with the departures C1 to C6 of plans/004-general-part.md, section 6; the ids of
 all checklists hold together; the template for the project's part has the form that the general files describe.
 
 Run: python3 -m unittest discover -s tests -t .
@@ -62,6 +62,12 @@ CHECKLISTS = {
                   "file in `.claude/agents/`"),
         Departure("C6", '`general-purpose` on `sonnet` (`_independent-gate.md` → "Model")',
                   'as `_independent-gate.md` → "Reviewers" and "Model" say')),
+    "task-review": departures(
+        "task-review",
+        Departure("C5", "complies with `CLAUDE.md` and `constitution.md`",
+                  'complies with `CLAUDE.md`, the general rules (`_session-rules.md` → "Key Rules") and '
+                  "`constitution.md`")),
+    "test-lens": departures("test-lens"),
 }
 
 
@@ -82,14 +88,14 @@ def number(checklist_id):
 class GeneralChecklistsTest(unittest.TestCase):
     maxDiff = None
 
-    def test_the_gate_checklists_are_forges(self):
+    def test_the_checklists_are_forges(self):
         for name, listed in CHECKLISTS.items():
             with self.subTest(name):
                 check(f".claude/checklists/{name}.md", f"checklists/{name}.md", listed)
 
     def test_ids_found_in_every_checklist(self):
         checklists = general_checklists()
-        self.assertEqual(set(checklists), {*GATES, "task-review", "test-lens"})
+        self.assertEqual(set(checklists), set(CHECKLISTS))
         for name, text in checklists.items():
             self.assertGreater(len(DEFINED.findall(text)), 5, name)
 

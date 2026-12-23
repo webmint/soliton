@@ -1,16 +1,17 @@
 # Checklist: task-review
 
-**Gate**: on
+**Gate**: on. A project switches this gate off with `**Gate**: off` in its own part, `.claude/soliton/checklists/task-review.local.md`.
 **Runs**: in the code review of `/soliton:implement` (every task) and `/soliton:fix`, together with `test-lens.md`, and in `/soliton:review-pr`'s constitution and architecture review · **Reviewer**: `code-reviewer`; a fresh context.
 **Inputs**: the task file `specs/<KEY|NNN>-*/tasks/NNN-*.md` (`/soliton:fix`: the diagnosis or the change asked; `/soliton:review-pr`: the criteria list) and the diff; the spec sections, plan decisions and `contracts.md` entries it cites; `CLAUDE.md`; `constitution.md` if present; the design source when the task has UI.
 
 **How to use**:
+- **The project's part**: read `.claude/soliton/checklists/task-review.local.md` as well, when it exists. Its items count like the ones below. An item below that it marks `off:` does not apply; a line there with the id of an item below and only an origin changes nothing.
 - Check every item that applies to the diff against the artifact and its sources, on top of the reviewer's standard pass; report each failed item by id with evidence quoted from both sides.
 - An item, or a part of one, that compares with a document the prompt does not name (in `/soliton:fix` and `/soliton:review-pr` often the task, the plan or the spec) does not apply.
 - Severity follows the review scale (Critical / Warning / Suggestion / Info). An item that names its Critical or Warning case uses it; otherwise the severity follows the effect of the defect.
 - Defects outside the list are reported too, as `new`.
 
-**Origin**: `seed` = shipped with Soliton; `field` = generalized from defects that escaped earlier gates in field use; `escape <KEY|NNN>/E<n>` = added by this project's /soliton:finalize learning step; `audit <date>/<theme>` = added by /soliton:audit. New items take the next free id; ids are never reused. An escape that an existing item already covers adds its origin to that item instead of a new item.
+**Origin**: `seed` = shipped with Soliton; `field` = generalized from defects that escaped earlier gates in field use; `escape <KEY|NNN>/E<n>` = added by this project's /soliton:finalize learning step; `audit <date>/<theme>` = added by /soliton:audit. New items go into the project's part and take the next free id there, from 501 on (`plan-gate`: in their lens); ids are never reused. An escape that an existing item already covers adds its origin to that item instead of a new item; for an item of this file that is a line in the project's part.
 
 ## Items
 

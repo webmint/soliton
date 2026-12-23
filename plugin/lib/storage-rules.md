@@ -226,7 +226,7 @@ Run a wave with `/soliton:implement W1`. The batch gate (full build + full test 
 /soliton:implement → updates the task file (status, completion notes) and its row in tasks/README.md; writes reviews/task-<NNN>.md
 /soliton:review   → creates specs/<KEY|NNN>-name/review.md (security, performance, test findings)
 /soliton:verify   → writes and commits specs/<KEY|NNN>-name/verification.md (the verify report); updates and commits spec.md's status, the task index and MEMORY.md; appends intent-check answers to the request record (history.md for a Format 2 spec); Phase 9 triage may create bugs/NNN-xxx.md
-/soliton:finalize  → writes specs/<KEY|NNN>-name/summary.md (PR-ready feature summary, Phase 1.4) and specs/<KEY|NNN>-name/escapes.md; squashes WIP commits, generates feature docs in docs/
+/soliton:finalize  → writes specs/<KEY|NNN>-name/summary.md (PR-ready feature summary, Phase 1.4) and specs/<KEY|NNN>-name/escapes.md and appends learned items to .claude/soliton/checklists/; squashes WIP commits, generates feature docs in docs/
 /soliton:report-bug   → creates bugs/NNN-description.md
 /soliton:fix      → updates bugs/NNN-description.md status to Fixed (when given a bug file); for a change spec (`**Type**: change`, no plan.md, no tasks/), writes the code and sets the spec In Progress
 /soliton:audit    → creates audits/YYYY-MM-DD-audit.md (dated, not overwritten; standalone, not in workflow chain); broad mode updates audits/register/
@@ -382,9 +382,10 @@ The ids that specs, plans, tasks and gate reports define and cite.
 
 ## Checklist Rules
 
-- **Location**: `<PLUGIN>/checklists/{spec-gate,plan-gate,breakdown-gate,task-review,test-lens}.md`. They belong to the plugin and are replaced by an update.
-- **Item format**: `- **<ID>** <check, worded as a check> — <origin>[; <origin>…]`. Ids are never reused.
-- **Origins**: `seed` / `field` (shipped with Soliton), `escape <KEY|NNN>/E<n>` (`/soliton:finalize` learning step), `audit YYYY-MM-DD/<theme>` (`/soliton:audit`). A new escape that an existing item covers adds its origin to that item.
+- **Location**: the general part is `<PLUGIN>/checklists/{spec-gate,plan-gate,breakdown-gate,task-review,test-lens}.md`. It belongs to the plugin and is replaced by an update. The project's part is `.claude/soliton/checklists/<the same name>.local.md`. It belongs to the project, and no update touches it. When it is missing, the project has no items of its own and the gate is on; `<PLUGIN>/templates/checklist.local.md` is the empty form.
+- **Switch**: the header line `**Gate**: on | off` of the project's part. `off` skips that gate (`<PLUGIN>/lib/_independent-gate.md`) or that review input.
+- **Item format**: `- **<ID>** <check, worded as a check> — <origin>[; <origin>…]`. Ids are never reused. General items have ids up to 500, the project's from 501. In the project's part, `- **<ID>** off: <reason>` with the id of a general item takes that item out, and `- **<ID>** — <origin>` records that a defect has shown it to be needed again.
+- **Origins**: `seed` / `field` (shipped with Soliton), `escape <KEY|NNN>/E<n>` (`/soliton:finalize` learning step), `audit YYYY-MM-DD/<theme>` (`/soliton:audit`). A new escape that an existing item covers adds its origin to that item, for a general item as a line in the project's part.
 
 ## Cleanup Rules
 
