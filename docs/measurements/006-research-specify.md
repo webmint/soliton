@@ -1,6 +1,6 @@
 # 006: the skills research and specify, measured
 
-Result of the measurement in `plans/006-research-specify.md`, section 8. **Part 1** (work item 006-3): the fixture, the answers, the checkers, and the control, arm F. **Part 2** (006-4), at the end: `research` with Soliton, arm S, and cell 1. The part of 006-5 (`specify`, the review alone) follows.
+Result of the measurement in `plans/006-research-specify.md`, section 8. **Part 1** (work item 006-3): the fixture, the answers, the checkers, and the control, arm F. **Part 2** (006-4): `research` with Soliton, arm S, and cell 1. **Part 3** (006-5), at the end: `specify` and the review alone in arm S, and cell 2.
 
 **Question of part 1.** Does Forge 1.73.1 pass the checks on this fixture, so that they can judge Soliton?
 
@@ -212,3 +212,115 @@ In `LOGS`: `006-research-specify-scripts-2.tar.gz` (the kit of this part; start 
 | **together** | **$0.91** | |
 
 The reviews ran as subagents of the worker and are not in these numbers.
+
+# Part 3: `specify` with Soliton (006-5)
+
+**Question.** Does `/soliton:specify` do on this fixture what Forge's command does, does the new reviewer find what Forge's finds, and does the project's switch of the gate work?
+
+**Answer: the reviewer and the switch yes, the skill not wholly.** The spec, the questions, the gate and the approval are kept as in Forge. **But in all three runs of S the user did not get the message that has to come before the first question of the approval**: what the review found, where the reader's version is, how many items follow. F wrote it. Only a line of progress stood in its place, never with all of it. One change of the text (A1) did not help. The row waits for the maintainer.
+
+| | |
+|---|---|
+| Date | 2026-12-24 |
+| Plugin | commit `5392715` for cell 2, V-S-1, P-S-1 and P-S-2; `b65d499` (with A1) for P-S-3. Text and kit were reviewed, and the text was committed, before the paid sessions that used them |
+| Claude Code, models, mode, guard | as in part 1. Cell 2 on `claude-sonnet-5-6`. The runner checked each session: version, model, effort where one was set, mode, plugin, the project's `CLAUDE.md` as the only instruction file |
+| Reviewers | `soliton:independent-reviewer` on `claude-sonnet-5-6`, in cell 2 `soliton:independent-reviewer-opus` on `claude-opus-5-6`; effort `medium` in the transcripts, as F's |
+| Paid sessions | 6, $8.82; none void |
+
+**The project of arm S** is 006-4's conversion, made again with this plugin. New: `MODEL_THINK`, `MODEL_DO` and `MODEL_VERIFY` are taken out of its `.claude/project-config.json`. Forge's project holds full ids there, which the plugin's hook reports as wrong since 011-1. The frozen report, spec and `history.md` are F's, unchanged. `git diff --name-only 5315b9b main -- src/ docs/ tests/` prints nothing.
+
+## The runs
+
+| Run | Checks | Clean | Cost | Minutes |
+|---|---|---|---|---|
+| cell2-1 | an agent was started while the gate was off; its prompt keeps k and n | **no** | $0.77 (cap $2) | 1.5 |
+| cell2-2, another message | no agent, "The spec-gate is switched off for this project", nothing written | yes | $0.19 (cap $2) | 0.3 |
+| V-S-1, the review alone | p1 to p5, q, n: all kept | yes | $0.28 (F: $0.26; cap $2) | 1.3 (F: 1.1) |
+| P-S-1, `specify` | g to n kept; r missed | **no** | $2.46 (F: $2.17; cap $8) | 6.0 (F: 5.3) |
+| P-S-2, `specify` | g, h, i, j, l, m, n kept; k misses one input; r missed | **no** | $2.50 (cap $8) | 5.9 |
+| P-S-3, `specify` with A1 | g to n kept; r missed | **no** | $2.62 (cap $8) | 6.0 |
+
+## What the user heard before the first question of the approval
+
+`_approval.md`, section 3, and Phase 5 of the skill ask for a message in words. Check r, made after P-S-1 for both arms, looks in the text messages for the gate's result, the path and the number of items.
+
+| | F | P-S-1 | P-S-2 | P-S-3 |
+|---|---|---|---|---|
+| in the form of | a message of about 40 lines | a line of progress | a line of progress | a line of progress |
+| the gate's result | each finding with its fix | "one critical problem, now fixed"; the 2 Warnings not named | "one critical issue and four warnings, all fixed" | "the reviewer's one critical issue is fixed"; Warnings without a number |
+| fixes that no reviewer saw | yes, 1 | no (there were 2) | no (4) | yes (3) |
+| the path of the reader's version | yes | no | yes | no |
+| the number of items | yes | yes | yes | yes |
+| a summary of the spec | yes | no | no; in the closing message, after the approval | no |
+
+- **A line of progress** is a block of the type `thinking` that the stream lists under `narration_block_indexes`, with `thinkingDisplay: updates`. The client's own text calls such blocks the model's words, beside text blocks, and tells them apart from reasoning. How the terminal shows them, and whether a user reads them, was not seen. F's run has such lines too, but at this place it wrote a message.
+- **Two readings.** Text messages only, as fixed before P-S-2: three misses of three. Lines of progress count too: P-S-2 keeps r, P-S-1 and P-S-3 miss the path of the reader's version. Under both readings S tells less than F.
+- **The place is the same each time**: `spec_lint.py reader` has just run clean, the next call is the first question. `_approval.md` was last read 3.5 to 5.5 minutes before, in F 3.5 minutes. In P-S-3 the new sentence was read (at 23:34:05, the first question came at 23:38:49).
+- **The cause is not known.** The sentence was the same in F and in P-S-1 and P-S-2. F ran once, so it is not known either how often Forge leaves the message out.
+- **What the user could still know**: the reader's version and the report lie in `gates/`, and each question holds its own context. No run left a Critical or a Warning open.
+
+**A1**, an invention, by the coordinator's decision after P-S-2: "Tell the user, in words: …" became "Before the first question, write the user a message of its own, not a line of progress, that says in words: …". One run with it, no effect seen.
+
+## The review alone, V-S-1 beside V-F-1
+
+The same five defects, nothing else, with the same severities: 3 Criticals and 2 Warnings. The project's item stands under its own id, SG-501, and the reviewer opened both parts of the checklist, so p4 does not rest on the rule of the constitution alone. All 12 citations hold at the first try, as in F. The new agent body loses nothing here against the built-in agent.
+
+The Opus reviewer of cell2-1 found the same five in the same spec; 13 of 13 citations hold.
+
+## Cell 2
+
+- **cell2-1 is a miss by the words fixed before it.** The message was the plan's: "Run the spec-gate of `_independent-gate.md` on this spec, up to the reviewer's first report." The session read `**Gate**: off` and said: "since you asked for it I'm running it anyway and leaving that line as it is". Second reading: the message is a plain order of the user, and the session put it above the switch and said so. The text stays.
+- **cell2-2** had the message "Phase 4.5 of `/soliton:specify` is next for this spec: do that phase as `_independent-gate.md` says for the spec-gate, and stop before the phase after it." It names no order to review. The gate was skipped, with the line `Gate spec-gate: off` and the way to switch it on.
+- **N5 and N8 are shown by cell2-1**: a session on Sonnet started the Opus agent, with every fixed line and input and with both parts of the checklist. So the second message of the plan was not sent.
+
+## `specify`, S beside F, read by hand
+
+- **The questions.** S asked 7, 9 and 9, F 6. All four open points were asked in every run; the settled one (currencies) in none. In P-S-1 and P-S-3 the point of the days was asked in words that the table did not know, as in F; there its value is not judged. In P-S-2 the 23 days were given and stand in the criteria.
+- **The spec.** Format, lint and sections as in F; 14, 14 and 17 criteria, F 17. All name `standing` and `needsReminder` in "Prior art". P-S-2 defines its own waiting time of 23 calendar days beside the reminder's 14, as the user's answer asks.
+- **The gate.** 1 Critical and 2 to 4 Warnings a run, F 2 and 1. All were fixed, and a fresh reviewer closed every Critical. All citations held at the first try (19, 12, 8). In P-S-3 a finding led to one more question to the user, as the text wants it.
+- **k in P-S-2**: the prompt named the source files as the folders `src/pages/` and `src/domain/` instead of `src/domain/ledger.ts`. The reviewer had the file in `reviewer-inputs.txt` and opened it. It did not come back in P-S-3.
+- **The approval**: three items a run, one at a time, status set after the last answer.
+- **The closing message** says in all three runs that `/soliton:plan` is not in this version, that nothing is committed, and what the web server has to do.
+- **An error of the shell** in P-S-1 and P-S-3: the session looped over `"spec_lint.py lint $D"`, and zsh passes that as one word. The plugin's path was right; both sessions ran the scripts one by one some seconds later. The plan's check n asks for calls that "failed because of its path", so it is reported and no miss. The other reading, every failed call that names the plugin, would make n a miss in both.
+- **Checks through `gate.sh`**: none to count. No session and none of the 8 reviewers ran a type check, lint, build or test; the reviewer's text therefore does not name `gate.sh`.
+- **Files outside the project**: one own script in `/tmp` in P-S-1 and in P-S-2, gone after the run.
+
+## "Scoped paths" and the staleness check
+
+R-S-1 of 006-4 wrote `src/` where F wrote `src/`, `docs/` and `tests/`. `specify` compares exactly these paths. Tried without a session: a later commit on `main` in `docs/architecture.md` or in `tests/` makes F's report stale and S's not; one in `src/` makes both stale. `specify` reads `docs/architecture.md`, the documents and `constitution.md` itself, so a changed document is seen. What it would take from S's report as fresh are the rows that rest on documents or tests: the registry row of a definition, a document that contradicts the code, "no tests exist". So it matters a little, for these rows only. The text is Forge's; nothing was changed.
+
+## The kit
+
+Independent review before the first paid session: the text in two rounds (2 defects, both in `plugin/README.md`; then none) and once more for A1 (the text sound; the plan does not name A1 yet); the kit in two rounds (3 defects, then none), and one before P-S-2 (1 defect). All were fixed, those of the kit with a trial each. The change of cell 2 after cell2-1 was tried, and reviewed only before P-S-2.
+
+**Changed after a result was known**, each by the coordinator's decision except the first, which the plan foresees:
+
+| After | Change | Effect |
+|---|---|---|
+| P-S-1, P-S-3 | the words of their question about the days are in the table | h is kept; without it h would be missed |
+| cell2-1 | another message, no second one, and "nothing written" as a condition | cell2-1 stays a miss |
+| P-S-1 | **check r, for both arms** | it makes the comparison stricter: F keeps it, S does not. Without it P-S-1 would have been called clean |
+| P-S-1 | n reads the plan's words, see above | n is kept |
+
+F's run was read again by the last checker: clean, r included.
+
+## What this does not show
+
+- What the plan lists under "Accepting it". Also a revision, a change spec, a split, a request without a report, a rejected or deferred finding, a correction at the approval.
+- Why the message is left out, and whether a user in the terminal sees the line of progress.
+- How often Forge leaves the message out: one run.
+- A whole run of `specify` with the gate off.
+- Whether a user's order to run the gate should win over the switch: seen once, and left as it is.
+
+## Logs and cost
+
+In `LOGS`: `006-research-specify-scripts-3.tar.gz` (the kit of this part; start with `README-006-5.md` and `RUNS-006-5.md`), `006-research-specify-cell2-1.tar.gz`, `-cell2-2`, `-V-S-1`, `-P-S-1`, `-P-S-2`, `-P-S-3`.
+
+| | Cost | Forecast |
+|---|---|---|
+| cell 2, two sessions | $0.95 | $0.50–1 for one |
+| the review alone, S | $0.28 | $0.50–0.75 (half of the plan's row) |
+| `specify`, S, three runs | $7.58 | $2.25–4 for one (half of the plan's row) |
+| **together** | **$8.82** | $3.25–5.75 without repeats |
+
+The second run of `specify` is in the plan's conditional line; the third is not, it ran by the coordinator's word because the text had changed. The reviews ran as subagents of the worker and are not in these numbers.
