@@ -579,4 +579,4 @@ Basis: 006-3's runs on the same small project, $0.87 for `research` and $2.17 fo
 
 ## 13. Status
 
-`approved`, 2026-12-23, with answer (a) to question 1. The maintainer's word to the coordinator's recommendations on plans 007, 008 and 009 was "так на все" (yes to all). Every row starts when what it depends on is merged. Independent review: three rounds; must-fix points 6, 1, 0, all fixed, and so are the smaller points of the last round.
+`done`, 2026-12-24: every row is merged, the acceptance is provisional until the trial on a real project. Before that `approved`, 2026-12-23, with answer (a) to question 1. The maintainer's word to the coordinator's recommendations on plans 007, 008 and 009 was "так на все" (yes to all). Every row starts when what it depends on is merged. Independent review: three rounds; must-fix points 6, 1, 0, all fixed, and so are the smaller points of the last round.
