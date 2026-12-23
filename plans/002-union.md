@@ -228,7 +228,7 @@ The hook has no size limit (S1 passed 14,000 characters) and does not look into 
 - **R2** (S1's text): "Name one of the project's layers in the first line of the prompt, as `Layer: <name>`. The project's layers: <names, sorted, comma-separated>." When there are also layer files that are not layers, it goes on: " Not usable because of their names: <file names>."
 - **R3**: "This project has no layers yet. Start the agent without the `Layer:` line, or ask the user to add <folder>/<name>.local.md first."
 - **R4**: "The project's layer could not be added (<error class>: <message>). Tell the user; do not start the agent without its layer."
-- **R5**: "The project's layer files cannot be used because of their names: <file names>. A layer's name has only lower-case letters, digits and hyphens. Tell the user; do not rename the files yourself."
+- **R5**: "The project's layer files cannot be used because of their names: <file names>. A layer's name has only lower-case letters, digits and hyphens, and starts with a letter or a digit. Tell the user; do not rename the files yourself."
 
 **Differences from S1's hook**, all named here:
 
@@ -264,7 +264,7 @@ The hook has no size limit (S1 passed 14,000 characters) and does not look into 
 - A layer is named after the layer, not the role: `frontend.local.md` (as plan 001, section 10). A project may have any number of layers with names of its own.
 - Nothing links the two files after the copy. The hook never falls back to a preset: a preset has no values, and an engineer with `{{FRAMEWORK}}` in its prompt is worse than a refusal.
 - How a layer gets its values is block 7. Until then a user copies the preset, replaces the eight placeholders by hand and saves it under the local name; `plugin/README.md` says so (002-4). What Forge's `setup-wizard` writes for each placeholder is in `reference/forge-1.73.1/.claude/commands/frg/setup-wizard.md`, sections 3.1 and 3.2.
-- 002-4 removes the empty folder `plugin/bases/` and its entry in the layout table of `CLAUDE.md`: a base is an agent of the plugin. It also corrects the status line of `plugin/README.md` ("No skills or agents ship yet").
+- 002-4 removes the empty folder `plugin/bases/` and its entry in the layout table of `CLAUDE.md`: a base is an agent of the plugin. It also corrects the status line of `plugin/README.md` ("No skills or agents ship yet") and says there that Git Bash is needed on Windows (section 5).
 
 **What later roles and layers reuse**: the hook (another agent is one more name in case 2 and in the messages), the block, the layer's place, the rule of section 4 and its test. They are not planned here.
 
@@ -289,7 +289,7 @@ In the repository's own setup: `unittest`, found by `python3 -m unittest discove
 - every case of section 5, one test each, with the exact output: silent cases have empty stdout and stderr and exit code 0;
 - mixing: `updatedInput` equals the input except `prompt`; unknown fields survive; the layer is in the prompt byte for byte, with CRLF, without a newline at the end, with characters outside ASCII, and with 14,000 characters;
 - running the hook on its own output is silent (case 6); a prompt that holds only the heading is mixed;
-- names: `Layer: Frontend`, `Layer: ../x`, `Layer:` without a value, and a layer line on the second line do not mix; a layer line that ends in CRLF does; a project whose only file is `Frontend.local.md` is refused with R5;
+- names: `Layer: Frontend`, `Layer: ../x`, `Layer:` without a value, and a layer line on the second line do not mix; a layer line that ends in CRLF does; a project whose only file is `Frontend.local.md` is refused with R5; one with `frontend.local.md` and `Frontend2.local.md`, launched without a layer line, gets R2 with both parts;
 - the project is found from a subfolder, with `CLAUDE_PROJECT_DIR` and without it, the search stops at the top of the git repository, and outside one it does not go up at all;
 - no case writes a file in the project;
 - `hooks.json`: every script it names under `${CLAUDE_PLUGIN_ROOT}` exists; its command, run by a shell with a plugin folder that has no script, ends with exit code 0 and no output.
