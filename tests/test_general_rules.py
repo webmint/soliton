@@ -46,7 +46,7 @@ RULES = [
 
 FLOW_TITLE = "# General rules, part 2: the workflow"
 MISSING_SKILLS = ("setup-wizard", "constitute", "onboard", "research", "specify", "plan", "breakdown", "review",
-                  "verify", "finalize", "fix", "security", "audit", "review-pr", "decompose", "refresh-docs", "conduct")
+                  "verify", "finalize", "security", "audit", "review-pr", "decompose", "refresh-docs", "conduct")
 FLOW = [
     Departure("G2", "Each command is described in its own file under `.claude/commands/`.",
               "Each is a skill of this plugin. Not in this version yet: " +

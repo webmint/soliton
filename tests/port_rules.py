@@ -49,11 +49,15 @@ MODELS = {
     "light": "claude-haiku-5-5",
 }
 
-# P5: the line of a skill that reads a step file or runs a script, and the one of an agent that opens a checklist.
+# P5: the line of a skill that reads a step file or runs a script, and the one of an agent
+# that opens a checklist or another text of the plugin in which <PLUGIN> stands.
 SKILL_LINE = ("`<PLUGIN>` in the step files, the checklists and the further parts of this skill is "
               "`${CLAUDE_PLUGIN_ROOT}`. In a prompt for an agent, write that path instead of `<PLUGIN>`. In a file of "
               "the project, a commit message or a report, write neither, only the file's name.")
 AGENT_LINE = "`<PLUGIN>` in a file of this plugin is `${CLAUDE_PLUGIN_ROOT}`."
+
+# GA1 to GA4 (plans/005-fix.md, section 7): how an agent that runs checks calls them, named where it reads what to run.
+GATE = '`"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" <name> -- <command>`'
 
 # P11: a target the ported files name -> the skill, or the block of the brief, that brings it, by its path in the plugin.
 # Sections of the general rules and of the project's CLAUDE.md: `general_sections` in tests/test_repo.py.
@@ -64,7 +68,6 @@ NOT_PORTED = {
     "skills/constitute/SKILL.md": "constitute",
     "skills/decompose/SKILL.md": "decompose",
     "skills/finalize/SKILL.md": "finalize",
-    "skills/fix/SKILL.md": "fix",
     "skills/onboard/SKILL.md": "onboard",
     "skills/plan/SKILL.md": "plan",
     "skills/refresh-docs/SKILL.md": "refresh-docs",
@@ -77,8 +80,6 @@ NOT_PORTED = {
     "skills/verify/SKILL.md": "verify",
     "agents/independent-reviewer.md": "specify",
     "agents/independent-reviewer-opus.md": "specify",
-    "agents/qa-engineer.md": "fix",
-    "agents/runtime-debugger.md": "fix",
     "lib/_autonomous-mode.md": "conduct",
     "scripts/audit-register.py": "audit",
     "scripts/nested-pending.py": "conduct",

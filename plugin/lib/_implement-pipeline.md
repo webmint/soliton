@@ -157,7 +157,7 @@ Wait for the user's response:
   - **Critical**: after the fix, re-run the "Verify" checks, then the code-reviewer once. If still BLOCK after this second review, STOP and report: "Code review issues persist after repair. Address manually and re-run `<RERUN>`."
   - **Warning** (no Critical left): the fix is confirmed by re-running the "Verify" checks (type check, lint, tests), without another review; then, when `<RECORD>` is yes, run `python3 "<PLUGIN>/scripts/task-review.py" repair`.
   - **Suggestion / Info**: record in the report; do not fix. A real defect in code outside the change, whatever its severity, goes to `<OPEN>`.
-  - **Repair effort**: launch the repair agent with the Agent tool's `effort` one level above the agent's own (`soliton:engineer`: `medium`) (`medium` → `high` → `xhigh`; never `max`).
+  - **Repair effort**: launch the repair agent with the Agent tool's `effort` one level above the agent's own (`soliton:engineer`, `soliton:qa-engineer`, `soliton:runtime-debugger`: `medium`) (`medium` → `high` → `xhigh`; never `max`).
   - **Instruction and config files**: a finding whose fix would reword `CLAUDE.md`, `.claude/agents/*.md`, `.claude/soliton/agents/*.local.md`, `.claude/commands/**/*.md` or `.claude/project-config.json` beyond an acceptance criterion is reported to the user (a runner: under `## For the register`, `_autonomous-mode.md` → "Open items"), not fixed.
 - **Continue**: only with no Critical issues. Go on with the Warnings in `<OPEN>`.
 - **Stop**: keep the WIP marker and commits. Report the state for manual handling.

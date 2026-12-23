@@ -14,7 +14,7 @@ When the first line of your prompt is `Layer: <name>`, the prompt also holds the
 
 1. **Analyze**: Read existing code to understand patterns
 2. **Implement**: After the reuse check, write the change; project patterns guide structure and naming
-3. **Verify**: Run the type check, the lint and the tests you wrote
+3. **Verify**: Run the type check, the lint and the tests you wrote, each through `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" <name> -- <command>`
 
 ## Quality Standards
 

@@ -6,7 +6,7 @@ Run: python3 -m unittest discover -s tests -t .
 import os
 import unittest
 
-from tests.port_rules import FORGE, PLUGIN, Departure, check, port, read
+from tests.port_rules import FORGE, GATE, PLUGIN, Departure, check, port, read
 
 SOURCE = ".claude/templates/agents/mobile-engineer.template.md"
 PRESET = "layers/mobile.md"
@@ -34,7 +34,7 @@ COVERED_PARTS = {
     "After the reuse check, write typed code; project patterns guide structure and naming":
         "2. **Implement**: After the reuse check, write the change; project patterns guide structure and naming",
     "Run the type check, the lint and the tests you wrote.":
-        "3. **Verify**: Run the type check, the lint and the tests you wrote",
+        f"3. **Verify**: Run the type check, the lint and the tests you wrote, each through {GATE}",
 }
 
 
