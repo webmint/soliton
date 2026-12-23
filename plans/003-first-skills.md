@@ -35,7 +35,7 @@ All paths are under `reference/forge-1.73.1/`.
 | 003-4 | The step files, `storage-rules.md`, `_session-rules.md`, the two checklists, their tests (section 6) | mechanical | 003-1 | claude-opus-5-6 / medium | merged |
 | 003-5 | The small frozen feature, the runner, the checker, the Forge runs of stage A; first part of `docs/measurements/003-implement.md` (section 9); three corrections in the brief (below) | mechanical | — | claude-opus-5-6 / high | ready |
 | 003-6 | The skill `report-bug`, its test, its comparison (sections 6 and 9) | behaviour | 003-1 | claude-opus-5-6 / medium | merged |
-| 003-7 | The skill `implement`, the agent `code-reviewer`, the preset `code-review`, the mixing hook's second agent, the hooks registered, the documentation (sections 6 and 7); then what S6 leaves open, the conversion script, the cells and stage A (section 9) | behaviour | 003-2 to 003-6, `lib-read` | claude-opus-5-6 / high | ready |
+| 003-7 | The skill `implement`, the agent `code-reviewer`, the preset `code-review`, the mixing hook's second agent, the hooks registered, the documentation (sections 6 and 7); then the conversion script, the reading session, cell 1 and stage A (section 9) | behaviour | 003-2 to 003-6, `lib-read` | claude-opus-5-6 / high | ready |
 
 - **What runs side by side.** After 003-1: 003-2, 003-4 and 003-5 (003-5 does not need 003-1). 003-3 follows 003-2 and may run beside 003-4 and 003-5. No two rows that can run at the same time write the same file, except `CHANGELOG.md` and the list of P11 in `tests/port_rules.py`, where each adds its own line.
 
@@ -192,12 +192,12 @@ No skill may count on a file of the plugin until this is solved. How is the main
 | **(b2)** the same with a narrow rule, `Read(~/.claude/plugins/cache/**)` | as (b1) | a plugin loaded with `--plugin-dir`, another configuration folder (`CLAUDE_CONFIG_DIR`), and the last three points of (b1). Not tried |
 | **(c)** the text goes into the prompt or the agent itself | the port changes, so this plan is revised before 003-1 starts: P5, the comparison of section 8, I2, 003-4 and 003-7. The seven step files (about 73 KB) would be inserted when the skill starts, all at once, where Forge reads each at its step; the reviewer's base would take in the checklists, and `soliton:engineer` a second copy of the test rules (plan 002) | nothing: it needs no permission |
 
-The setting `blockReadsOutsideWorkingDirectories` refuses reads outside the working folders in every mode, and no allow rule helps. By the docs (`settings-reference`, read 2026-12-23) plugins under `~/.claude/` stay readable with it, so it should matter only for `--plugin-dir` or another configuration folder. Not tested. The same sentence of the docs leaves open whether an installed plugin can be read in the default mode without any help, which is why the installed plugin gets a control session (section 9).
+The setting `blockReadsOutsideWorkingDirectories` refuses reads outside the working folders in every mode, and no allow rule helps. By the docs (`settings-reference`, read 2026-12-23) plugins under `~/.claude/` stay readable with it, so it should matter only for `--plugin-dir` or another configuration folder. Not tested. The same sentence of the docs leaves open whether an installed plugin can be read in the default mode without any help, and S6 answered it (cells 3 and 7): it cannot.
 
 **The probe of (a) is already running**, on the maintainer's word: item `lib-read`, result in `docs/spike/S6.md`. It replaces the probe that an earlier draft of this plan had in 003-7. What stays to be done here:
 
 - *003-3* writes the hook in the form that S6 tried, with what section 7 adds (the tests, silence on every error). Where the two differ, S6 holds, and the item names the difference; whether the hook looks for the mark is decided by question 6 and not by S6.
-- *003-7* registers it and tries the finished plugin once, because S6 tried a hook of its own and no other run can show that the shipped one works. It also tries what S6 names as not tested and this part needs: a Read by the main session, one by an agent, and each of them with the plugin installed instead of `--plugin-dir` (section 9, "What S6 leaves open").
+- *003-7* registers it and tries the finished plugin once, because S6 tried a hook of its own and no other run can show that the shipped one works. It tries a Read by the main session and one by an agent, with `--plugin-dir` (section 9, "The reading session"); S6 has the same for the installed plugin, with its own hook.
 - *If S6 says no*, or the maintainer chooses (b1) or (b2), S6 has no answer for the chosen way, and 003-7 tries that way first, in the same sessions. With (c) nothing is left to try, and this plan is revised.
 
 ## 6. The texts of this part
@@ -396,7 +396,7 @@ Both arms start from the **same frozen commit** with an approved spec, plan and 
 
 **How a run goes**, the same in both arms, in stage A and in every cell:
 
-- The rules of plan 001, section 4: the pinned version, a clean environment, `--setting-sources project,local --strict-mcp-config`, logs in `LOGS`. Every folder in which a run starts is trusted first, by accepting the dialog once in a terminal as in S4, or for a copy by the key `hasTrustDialogAccepted` that the docs name for this: without it Claude Code ignores the allow rules in the project's settings and only prints "this workspace has not been trusted" (docs `permissions`). The runner looks for that line; a run that has it is void. The sessions of "What S6 leaves open" need this too. Cell 1 follows the rules of plan 001's item 001-3 instead, without these two flags.
+- The rules of plan 001, section 4: the pinned version, a clean environment, `--setting-sources project,local --strict-mcp-config`, logs in `LOGS`. Every folder in which a run starts is trusted first, by accepting the dialog once in a terminal as in S4, or for a copy by the key `hasTrustDialogAccepted` that the docs name for this: without it Claude Code ignores the allow rules in the project's settings and only prints "this workspace has not been trusted" (docs `permissions`). The runner looks for that line; a run that has it is void. The reading session needs this too. Cell 1 follows the rules of plan 001's item 001-3 instead, without these two flags.
 - One live process with `-p --input-format stream-json`, as in S2. The runner (003-5) sends a message, waits for the result and sends the next one, so `/compact` works and no run is resumed.
 - The answers: a review with findings → "1. Address now"; a review checkpoint → "Continue"; the block "CONTEXT HEALTH PAUSE" → the `/compact …` command it shows, then the command it names for going on. A `/compact` that a final report only recommends, and the next task it names, are not answered: with the final report the run is over. 
 - **How a run ends.** A stop by the skill, a gate or a hook (three failed repairs, a review that still blocks, a failed batch gate, a broken contract, a refused launch that the skill does not get past) is a result: the run is counted as it stands. **Void** is only a run that ended from outside: an API error, a fault of the runner, a denied permission that has nothing to do with the plugin, a folder that was not trusted, or a question for which there is no answer above. It is repeated once; after a second void run of the same arm and task the worker asks the coordinator. Every void run is named in the result file with its reason.
@@ -419,7 +419,7 @@ One session each, before the arm S, so that a correction does not cost that run.
 **The reading session**, for what S6 leaves open (P15). The other runs are in auto mode and have the bare `Read` in their settings, so they cannot show whether the plugin's files may be read. S6 has the installed plugin with the hook and its control without it (its cells 3 and 4), with the probe's hook. What is left is the finished plugin with its own hook: the **default** mode, `--plugin-dir`, no `Read` in the settings, `claude-haiku-5-5` as the main session, a project with `.claude/soliton/` and no layers. The session does two things:
 
 1. The main session reads `lib/_writing.md`; then it launches `soliton:engineer`, which reads `lib/_test-rules.md`; each quotes the first rule of its file. **Expected**: both Read calls succeed; only a call of the Read tool counts.
-2. A script has put a `.claude/wip.md` and a staged change there, and no review record. The session is told to run the commit `[WIP] Task 1: … — complete`, once. **Expected**: the task-review guard refuses it with its reason, and there is no commit.
+2. A script has put a staged change there and a `.claude/wip.md` that names a feature, a task and a checkpoint commit that exists, but no review record. The settings allow `Bash(git commit:*)`, so that only the guard can refuse. The session is told to run the commit `[WIP] Task 1: … — complete`, once. **Expected**: the task-review guard refuses it with "no code review recorded for this task", and there is no commit.
 
 The skill itself cannot be used here, because in this mode it stops at its first write under `.claude/`. If a Read call is refused, 003-7 stops, and the maintainer chooses again (question 6).
 
@@ -432,7 +432,7 @@ The skill itself cannot be used here, because in this mode it stops at its first
 
 The threshold comes from the logs of Forge's runs: above the size of the main session's context when the first agent is launched, below its size at the end of the first task. A session that stops before its first task, or again before its second, has a wrong threshold and not a wrong text: the threshold is raised and the session repeated, once.
 
-After a failed session, 003-7 corrects its own text and runs it again, once; then it asks the coordinator.
+A stop because of the copied test dates is treated as in stage A, below. After a failed session, 003-7 corrects its own text and runs it again, once; then it asks the coordinator.
 
 ### Stage A: a small frozen feature
 
@@ -454,7 +454,8 @@ A run of F is **clean** when it passes all of a–g. The run of S is **clean** w
 
 - **Clean**: stage A is passed.
 - **Not clean**: one more run of S; a fault in the launch (h) is corrected first. When the second run is clean, stage A is passed, and the result file names the miss of the first.
-- **The same check missed twice**: 003-7 stops and gives the coordinator the logs. A second run that misses only other checks is not clean either: 003-7 asks the coordinator.
+- **The same check missed twice**: 003-7 stops and gives the coordinator the logs. A second run that misses only other checks is not clean either: 003-7 asks the coordinator. In i each convention is a check of its own.
+- **A stop that the feature itself causes.** Tasks 2 and 3 need the same dates in their tests, and a review can block the copy twice; one of Forge's three runs stopped at a second block close to this (`docs/measurements/003-implement.md`). A stop of S whose only cause is the copied dates is read by hand and named. It counts as no miss, and the run is made again, once; after a second such stop 003-7 asks the coordinator.
 
 The control is Forge's three runs of 003-5. They are not run again while version, models and fixture are the same.
 
@@ -462,7 +463,7 @@ The control is Forge's three runs of 003-5. They are not run again while version
 
 **The control has to hold first.** 003-5 goes on only when at least 2 of the 3 runs of F are clean and F keeps at least 80 % of the checks of i, counted for the tasks that a run built. Otherwise the fixture or a check is at fault, not Forge: 003-5 changes it once and runs F again; after a second miss it asks the coordinator.
 
-**Arm U runs only on the maintainer's word**, after stage A has failed, and says where the fault is before anything is changed: the skill `implement` with the project's own `frontend-engineer.md` and `code-reviewer.md` as project agents, without layers (P10 allows it for the engineer; for the reviewer the arm uses a copy of the plugin in which L3 names the project's agent). One run. If U holds what S lost, the union is reopened, as plan 002 says. If U loses it too, the port of the skill is at fault, and 003-7 is corrected or not merged.
+**Arm U runs only on the maintainer's word**, after 003-7 has stopped at stage A, and says where the fault is before anything is changed: the skill `implement` with the project's own `frontend-engineer.md` and `code-reviewer.md` as project agents, without layers (P10 allows it for the engineer; for the reviewer the arm uses a copy of the plugin in which L3 names the project's agent). One run. If U holds what S lost, the union is reopened, as plan 002 says. If U loses it too, the port of the skill is at fault, and 003-7 is corrected or not merged.
 
 **What the small feature does not show.** No real code base is seen before the trial, so the result file of 003-7 repeats this list:
 
@@ -475,7 +476,7 @@ The control is Forge's three runs of 003-5. They are not run again while version
 - *A full context.* The session never comes near the thresholds of the context guard, and Claude Code does not compact by itself. **Cell 1 covers a part of this for little money**: with a low threshold the guard warns during the first task, so the batch pauses after one task, is compacted and goes on. That shows the path, not how well the model works with a context that is really full.
 - *A wrapper project*, and a long layer and constitution of a real project.
 
-A larger frozen feature would show the first two better, but it costs about $0.90 to $1.25 a task and run, and made-up files are no real code base. So it stays at four tasks.
+A larger frozen feature would show many files and a long task list better, but it costs about $0.90 to $1.25 a task and run, and made-up files are no real code base. So it stays at four tasks.
 
 ### Accepting 003-7
 
