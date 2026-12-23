@@ -29,12 +29,12 @@ All paths are under `reference/forge-1.73.1/`.
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 003-1 | The rules of the port as a test helper (sections 5 and 8) | mechanical | — | claude-opus-5-6 / high | draft |
-| 003-2 | Scripts, base: the project finder, `git_read.py`, `quality_profile.py`, `gate.sh`, their tests (section 7) | mechanical | 003-1 | claude-opus-5-6 / high | ready |
-| 003-3 | Scripts, rest: the other eight, the files of the hooks (not registered), their tests (section 7) | mechanical | 003-2, `lib-read` | claude-opus-5-6 / medium | ready |
-| 003-4 | The step files, `storage-rules.md`, `_session-rules.md`, the two checklists, their tests (section 6) | mechanical | 003-1 | claude-opus-5-6 / medium | ready |
+| 003-1 | The rules of the port as a test helper (sections 5 and 8) | mechanical | — | claude-opus-5-6 / high | merged |
+| 003-2 | Scripts, base: the project finder, `git_read.py`, `quality_profile.py`, `gate.sh`, their tests (section 7) | mechanical | 003-1 | claude-opus-5-6 / high | merged |
+| 003-3 | Scripts, rest: the other eight, the files of the hooks (not registered), their tests (section 7) | mechanical | 003-2, `lib-read` | claude-opus-5-6 / medium | merged |
+| 003-4 | The step files, `storage-rules.md`, `_session-rules.md`, the two checklists, their tests (section 6) | mechanical | 003-1 | claude-opus-5-6 / medium | merged |
 | 003-5 | The small frozen feature, the runner, the checker, the Forge runs of stage A; first part of `docs/measurements/003-implement.md` (section 9); three corrections in the brief (below) | mechanical | — | claude-opus-5-6 / high | ready |
-| 003-6 | The skill `report-bug`, its test, its comparison (sections 6 and 9) | behaviour | 003-1 | claude-opus-5-6 / medium | ready |
+| 003-6 | The skill `report-bug`, its test, its comparison (sections 6 and 9) | behaviour | 003-1 | claude-opus-5-6 / medium | merged |
 | 003-7 | The skill `implement`, the agent `code-reviewer`, the preset `code-review`, the mixing hook's second agent, the hooks registered, the documentation (sections 6 and 7); then what S6 leaves open, the conversion script, the cells and stage A (section 9) | behaviour | 003-2 to 003-6, `lib-read` | claude-opus-5-6 / high | ready |
 
 - **What runs side by side.** After 003-1: 003-2, 003-4 and 003-5 (003-5 does not need 003-1). 003-3 follows 003-2 and may run beside 003-4 and 003-5. No two rows that can run at the same time write the same file, except `CHANGELOG.md` and the list of P11 in `tests/port_rules.py`, where each adds its own line.
@@ -557,4 +557,4 @@ The basis for `implement` is one entry of Forge's changelog (1.70.7): $3.61 for 
 
 ## 12. Status
 
-`approved`, 2026-12-23. 003-1 stays `draft` until the maintainer has ruled out answer (c) of question 6; every other row starts when what it depends on is merged.
+`in progress`, 2026-12-23. The maintainer answered question 6 the same day: (a), a hook of the plugin that allows reading its own folder. Every row starts when what it depends on is merged.
