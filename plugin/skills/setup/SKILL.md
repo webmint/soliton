@@ -323,8 +323,8 @@ Fill the commands section with REAL commands from the project's `package.json` s
 One file for each layer of Question 7, plus `code-review` and `testing` when there is any. **Write them after all other files of this step**: from the moment `.claude/soliton/` exists, Soliton's hooks act in this project.
 
 **From a preset**: copy `${CLAUDE_PLUGIN_ROOT}/layers/<name>.md` to `.claude/soliton/agents/<name>.local.md` as it is, then edit the copy:
-- **Preserve ALL preset content** — do NOT condense, simplify, or remove sections from the preset
-- Replace each placeholder with the value for the code this layer is for: in a project with a TypeScript front end and a Python back end, `backend` gets the Python framework, tests and folders. `code-review` and `testing` get the values of the whole project. `{{PROJECT_PATHS}}`: the project's actual source directories for this layer (greenfield: planned paths, marked as the Greenfield note says). `{{TESTING}}`: the test framework. `{{DEFAULT_BRANCH}}`: the branch that 3.8 finds, in wrapper mode the source's. A value the project does not have: `N/A`
+- **Preserve ALL preset content** — do NOT condense, simplify, or remove sections from the preset. Its words stay; choose each value so that the sentence holds with them (`{{FRAMEWORK}}` without a framework: what the code is really built with, such as "Plain HTML")
+- Replace each placeholder with the value for the code this layer is for: in a project with a TypeScript front end and a Python back end, `backend` gets the Python framework, tests and folders. `code-review` and `testing` get the values of the whole project. `{{PROJECT_PATHS}}`: the project's actual source directories for this layer (greenfield: planned paths, marked as the Greenfield note says). `{{TESTING}}`: the test framework. `{{DEFAULT_BRANCH}}`: the branch that 3.8 finds, in wrapper mode the source's. A value the project does not have: `N/A` where it stands alone after a label, and inside a sentence words that say what the project does instead
 - Replace `{{TYPE_SAFETY_RULES}}` with language-appropriate type safety rules. Generate 3-5 bullet points covering: escape-hatch types to avoid, null/optional safety patterns, unsafe cast/assertion patterns, and any language-specific type concerns. Base these on `{{LANGUAGE}}` — use your knowledge of the language's type system. Example for TypeScript: "No `any` types without justification, use optional chaining for nullable access, no unsafe type assertions." Example for Dart: "No `dynamic` without justification, proper null safety with `late`/`required`, avoid `as` casts." For unfamiliar languages, generate generic rules: "Avoid escape-hatch types, handle nullable values explicitly, no unsafe type casts."
 - Add project-specific patterns you discovered during detection (existing projects) or framework best-practice patterns (greenfield) — add these as NEW sections or append to existing sections, never replace preset content
 
@@ -430,7 +430,7 @@ Read back every generated file: no `{{…}}` may remain (the greenfield token is
 
 ## STEP 4: Summary
 
-1. **Write the setup completion marker**, after the layers: `.claude/soliton/setup-complete`, the one file of this folder that belongs to setup and is written anew by each run that changes something:
+1. **Write the setup completion marker last of all**, after the layers and after every file has been read back and corrected: `.claude/soliton/setup-complete`, the one file of this folder that belongs to setup and is written anew by each run that changes something:
    ```
    Setup completed: [current date and time]
    Soliton: [the `version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`]

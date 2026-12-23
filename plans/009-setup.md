@@ -174,7 +174,7 @@ The window in SW18:
 **Context window** (Question 7): write `"env": { "SOLITON_CONTEXT_WINDOW": "400000" }` for **1M** (Claude Code compacts such a session by itself near 400K tokens) and `"1000000"` for **1M with `/autocompact 1M`** (merge into an existing `env` object). For 200k, add nothing.
 ~~~~
 
-**The new texts.** They were read through as one skill with the kept parts. The independent review of 009-6 may correct wording; what they decide is this plan's. **Corrected by that review on 2026-12-23**, here and in the skill: an existing constitution, memory file and `docs/` are named among what is not touched (S30); the branches are asked for before the overview (3.0, SW21); a layer is only named, never changed, when the code contradicts it (SW2); the source's branch for `{{DEFAULT_BRANCH}}` in a wrapper (S32); a line for a project without layers (SW13); `git init` (S4).
+**The new texts.** They were read through as one skill with the kept parts. The independent review of 009-6 may correct wording; what they decide is this plan's. **Corrected by that review on 2026-12-23**, here and in the skill: an existing constitution, memory file and `docs/` are named among what is not touched (S30); the branches are asked for before the overview (3.0, SW21); a layer is only named, never changed, when the code contradicts it (SW2); the source's branch for `{{DEFAULT_BRANCH}}` in a wrapper (S32); a line for a project without layers (SW13); `git init` (S4). **Changed after the first runs of cases A and B on 2026-12-23**, by the coordinator's decision: the marker comes after the reading back (S4), and the words of a preset stay while the value is chosen to fit them (S32); `docs/measurements/009-setup.md`, part 2.
 
 SW2, after the title's paragraph. Its first line is the skill's line of P5, and the skill has no line on the general rules, because the hook gives none before the mark exists:
 
@@ -259,8 +259,8 @@ S32, up to the kept item on type safety, and S32b after the last item. The item 
 One file for each layer of Question 7, plus `code-review` and `testing` when there is any. **Write them after all other files of this step**: from the moment `.claude/soliton/` exists, Soliton's hooks act in this project.
 
 **From a preset**: copy `${CLAUDE_PLUGIN_ROOT}/layers/<name>.md` to `.claude/soliton/agents/<name>.local.md` as it is, then edit the copy:
-- **Preserve ALL preset content** — do NOT condense, simplify, or remove sections from the preset
-- Replace each placeholder with the value for the code this layer is for: in a project with a TypeScript front end and a Python back end, `backend` gets the Python framework, tests and folders. `code-review` and `testing` get the values of the whole project. `{{PROJECT_PATHS}}`: the project's actual source directories for this layer (greenfield: planned paths, marked as the Greenfield note says). `{{TESTING}}`: the test framework. `{{DEFAULT_BRANCH}}`: the branch that 3.8 finds, in wrapper mode the source's. A value the project does not have: `N/A`
+- **Preserve ALL preset content** — do NOT condense, simplify, or remove sections from the preset. Its words stay; choose each value so that the sentence holds with them (`{{FRAMEWORK}}` without a framework: what the code is really built with, such as "Plain HTML")
+- Replace each placeholder with the value for the code this layer is for: in a project with a TypeScript front end and a Python back end, `backend` gets the Python framework, tests and folders. `code-review` and `testing` get the values of the whole project. `{{PROJECT_PATHS}}`: the project's actual source directories for this layer (greenfield: planned paths, marked as the Greenfield note says). `{{TESTING}}`: the test framework. `{{DEFAULT_BRANCH}}`: the branch that 3.8 finds, in wrapper mode the source's. A value the project does not have: `N/A` where it stands alone after a label, and inside a sentence words that say what the project does instead
 ~~~~
 
 ~~~~markdown
@@ -315,7 +315,7 @@ S4:
 ~~~~markdown
 ## STEP 4: Summary
 
-1. **Write the setup completion marker**, after the layers: `.claude/soliton/setup-complete`, the one file of this folder that belongs to setup and is written anew by each run that changes something:
+1. **Write the setup completion marker last of all**, after the layers and after every file has been read back and corrected: `.claude/soliton/setup-complete`, the one file of this folder that belongs to setup and is written anew by each run that changes something:
    ```
    Setup completed: [current date and time]
    Soliton: [the `version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`]
