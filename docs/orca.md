@@ -18,9 +18,10 @@ The pattern follows the Orca setup the maintainer runs on another project (2026-
 1. Add the repository: `orca repo add --path /Users/<you>/Projects/private/soliton --json`.
 2. Base ref. There is no remote yet, so new worktrees start from local `main`: `orca repo set-base-ref --repo id:<repoId> --ref main --json`. This is unverified: `orca repo search-refs --repo id:<repoId> --query main` shows whether Orca offers a local ref. Once a remote exists, switch to `origin/main`.
 3. Worktree location: Settings → Repository → worktree base path = `/Users/<you>/Projects/private/soliton-worktrees`. Give an **absolute** path, because Orca does not expand `~` there (observed 2026-11-25). Orca adds a `<repo name>/` folder under it. The coordinator reads the path from `orca repo show --json`.
-4. Hooks: allow the repository's hooks (trust the `orca.yaml` prompt, or enable scripts in the repo settings). Set setup to **wait for setup** before the agent starts. In start-immediately mode, setup runs beside the agent, so a red tree would not stop it. The worker also runs `check.sh` first.
-5. Run and ledger: open a Claude session in the main tree. Run `orca orchestration run-create --environment local --objective "Soliton development" --json`, then write the ledger `.claude/coordinator-status.md` (gitignored) with its first line `Run: <run id>`, the table header from the role file and an empty `## Handoff`.
-6. Start the coordinator: `/coordinator` in that session.
+4. Hooks: in Settings → Repository, set the agent startup to **wait for setup**. In start-immediately mode (the default) setup runs beside the agent, so a red tree would not stop it. The CLI has no flag for this setting. The worker also runs `check.sh` first. The coordinator starts workers with `--setup run`, so the `orca.yaml` commands run without a separate approval.
+5. Start the coordinator: open a Claude session in the main tree inside Orca and run `/coordinator`. On the first start it creates the Run and the ledger `.claude/coordinator-status.md` (gitignored). A Run can only be created from a terminal inside Orca.
+
+Done on 2026-12-23 through the CLI: step 0 (commit `872c0bb`), step 1 (repo id `ae568e2b-773b-4b33-bad5-cf859f9818e9`), step 2 (Orca lists local `refs/heads/main`; base ref set to `main`), step 3 (`orca project setup-update --setup <repo id> --worktree-base-path …`). Still to do: step 4 in the app, then step 5.
 
 ## Branches and merging
 
