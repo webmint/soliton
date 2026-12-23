@@ -191,6 +191,49 @@ CONTEXT_GUARD = [
     if not os.path.isdir(os.path.join(project, ".claude", "soliton")):
         return
 """),
+    # The maintainer's order of 2026-12-23 (plan 003, section 7).
+    Departure("003-8", """\
+its usage (input + cache creation + cache read + output tokens).
+""", """\
+its usage (input + cache creation + cache read + output tokens).
+
+After a compaction the size is unknown until the first answer brings a new usage: the last one in the transcript is
+from before it. Until then the guard is silent.
+"""),
+    Departure("003-8", """\
+and exits 1 when no transcript or usage entry is found.
+""", """\
+and exits 1 when no transcript or usage entry is found, or when the size is not known yet after a compaction.
+"""),
+    Departure("003-8", """\
+def context_tokens(transcript_path: str) -> int:
+    \"\"\"Return the context size of the latest main-session assistant turn, or 0.\"\"\"
+""", """\
+def context_tokens(transcript_path: str) -> Optional[int]:
+    \"\"\"Return the context size of the latest main-session assistant turn, 0 without one, None after a compaction.\"\"\"
+"""),
+    Departure("003-8", """\
+        message = entry.get("message")
+""", """\
+        if entry.get("subtype") == "compact_boundary" and not entry.get("isSidechain"):
+            return None
+        message = entry.get("message")
+"""),
+    Departure("003-8", """\
+    tokens = context_tokens(path)
+    if not tokens:
+""", """\
+    tokens = context_tokens(path)
+    if tokens is None:
+        print("context-guard: size not known yet: no answer since the last compaction in %s" % os.path.basename(path))
+        return 1
+    if not tokens:
+"""),
+    Departure("003-8", """\
+    out = message_for(context_tokens(path))
+""", """\
+    out = message_for(context_tokens(path) or 0)
+"""),
 ]
 
 # In Forge a test stands in tests/scripts/forge/, four levels below the top, and the scripts in scripts/forge/.
@@ -337,6 +380,14 @@ TEST_CONTEXT_GUARD = [
     Departure("section 7", "        proc = subprocess.run([sys.executable, HOOK], input=payload, capture_output=True, text=True)\n",
               "        proc = subprocess.run([sys.executable, HOOK], input=payload, capture_output=True, text=True,\n"
               "                              env=dict(os.environ, CLAUDE_PROJECT_DIR=self.project))\n"),
+    Departure("003-8", """\
+CLEAN = dict(SOLITON_CONTEXT_WINDOW=None, SOLITON_CONTEXT_WARN=None, SOLITON_CONTEXT_STOP=None)
+""", """\
+CLEAN = dict(SOLITON_CONTEXT_WINDOW=None, SOLITON_CONTEXT_WARN=None, SOLITON_CONTEXT_STOP=None)
+# Two of the rows that a compaction writes.
+BOUNDARY = {"type": "system", "subtype": "compact_boundary", "isSidechain": False, "content": "Conversation compacted"}
+SUMMARY = {"type": "user", "isCompactSummary": True, "message": {"content": "This session is being continued"}}
+"""),
 ]
 
 # The cases of test_source_root.py that wait for a script (P11) -> the scripts they run.
@@ -448,7 +499,17 @@ class TestsTest(unittest.TestCase):
         check("tests/scripts/forge/test_wave_preflight.py", "../tests/test_wave_preflight.py", TEST_WAVE_PREFLIGHT)
 
     def test_context_guard(self):
-        check("tests/hooks/test_context_guard.py", "../tests/test_context_guard.py", TEST_CONTEXT_GUARD)
+        # The cases of 003-8 are Soliton's own and stand at the end of the class. They are taken as they are, but none may
+        # take the name of a ported case, because it would replace that one.
+        end = '\n\nif __name__ == "__main__":'
+        ported, mark, own = read(os.path.join(PLUGIN, "../tests/test_context_guard.py")).partition(
+            "\n    # After a compaction (003-8)\n")
+        self.assertTrue(mark, "the comment before the cases of 003-8 is gone")
+        own = own.partition(end)[0]
+        names = [re.findall(r"^    def (\w+)", part, re.M) for part in (ported, own)]
+        self.assertEqual(set(names[0]) & set(names[1]), set())
+        check("tests/hooks/test_context_guard.py", "../tests/test_context_guard.py",
+              TEST_CONTEXT_GUARD + [Departure("003-8", end, mark + own + end)])
 
     def test_gate(self):
         check("tests/scripts/test_gate.sh", "../tests/test_gate.sh", TEST_GATE)

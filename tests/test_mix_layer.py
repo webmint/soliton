@@ -29,6 +29,8 @@ R3 = ("This project has no layers yet. Start the agent without the `Layer:` line
 R4 = ("The project's layer could not be added ({}). Tell the user; do not start the agent without its layer.")
 R5 = ("The project's layer files cannot be used because of their names: {}. A layer's name has only lower-case letters, "
       "digits and hyphens, and starts with a letter or a digit. Tell the user; do not rename the files yourself.")
+R6 = ("The project has layers, but none for the reviewer: {}/code-review.local.md is missing. Tell the user; do not "
+      "start the reviewer without it or with another layer.")
 
 
 def snapshot(root):
@@ -84,12 +86,12 @@ class HookCase(unittest.TestCase):
         self.assertEqual(list(answer), ["hookSpecificOutput"])
         return answer["hookSpecificOutput"]
 
-    def assertMixed(self, output, prompt, name="frontend", content=LAYER, **fields):
+    def assertMixed(self, output, prompt, name="frontend", content=LAYER, agent="soliton:engineer", **fields):
         self.assertEqual(output, {
             "hookEventName": "PreToolUse",
             "permissionDecision": "allow",
             "permissionDecisionReason": "The plugin starts its own agent with the project's layer.",
-            "updatedInput": {"description": "A task", "subagent_type": "soliton:engineer",
+            "updatedInput": {"description": "A task", "subagent_type": agent,
                              "prompt": prompt + "\n\n" + BLOCK.format(name, content), **fields},
         })
 
@@ -110,7 +112,8 @@ class CasesTest(HookCase):
 
     def test_02_another_agent_is_silent(self):
         self.layer()
-        for agent in ("general-purpose", "engineer", "soliton:engineer-2", "other:engineer", None, ["soliton:engineer"]):
+        for agent in ("general-purpose", "engineer", "soliton:engineer-2", "other:engineer", "code-reviewer", None,
+                      ["soliton:engineer"]):
             with self.subTest(agent=agent):
                 self.assertIsNone(self.launch("Layer: frontend\n" + TASK, subagent_type=agent))
 
@@ -266,6 +269,76 @@ class LayerLineTest(HookCase):
                 self.assertRefused(self.launch(prompt), R5.format(files))
 
 
+class ReviewerTest(HookCase):
+    """The second agent (plans/003-first-skills.md, section 6): the reviewer has the layer `code-review`, the engineer
+    all others, and a layer of the other agent does not exist for this one."""
+    REVIEWER = "soliton:code-reviewer"
+
+    def review(self, prompt):
+        return self.launch(prompt, subagent_type=self.REVIEWER)
+
+    def assertReviewerMixed(self):
+        prompt = "Layer: code-review\n" + TASK
+        self.assertMixed(self.review(prompt), prompt, name="code-review", content="# Code review\n", agent=self.REVIEWER)
+
+    def test_both_kinds_of_layers(self):
+        self.layer()
+        self.layer("code-review", "# Code review\n")
+        self.assertReviewerMixed()
+        self.assertMixed(self.launch("Layer: frontend\n" + TASK), "Layer: frontend\n" + TASK)
+        for prompt in (TASK, "Layer: code-review\n" + TASK):
+            with self.subTest(agent="engineer", prompt=prompt):
+                self.assertRefused(self.launch(prompt), R2.format("frontend"))
+        for prompt in (TASK, "Layer: frontend\n" + TASK):
+            with self.subTest(agent="reviewer", prompt=prompt):
+                self.assertRefused(self.review(prompt), R2.format("code-review"))
+
+    def test_only_a_layer_of_the_engineer(self):
+        self.layer()
+        for prompt in (TASK, "Layer: code-review\n" + TASK, "Layer: frontend\n" + TASK):
+            with self.subTest(prompt=prompt):
+                self.assertRefused(self.review(prompt), R6.format(self.agents))
+        self.layer("Mobile")  # a misnamed file beside it changes nothing
+        self.assertRefused(self.review(TASK), R6.format(self.agents))
+
+    def test_only_the_layer_of_the_reviewer(self):
+        self.layer("code-review", "# Code review\n")
+        self.assertReviewerMixed()
+        self.assertRefused(self.review(TASK), R2.format("code-review"))
+        self.assertIsNone(self.launch(TASK))
+        for prompt in ("Layer: frontend\n" + TASK, "Layer: code-review\n" + TASK):
+            with self.subTest(prompt=prompt):
+                self.assertRefused(self.launch(prompt), R3.format(self.agents))
+
+    def test_only_a_misnamed_file(self):
+        self.layer("Frontend")
+        for prompt in (TASK, "Layer: code-review\n" + TASK):
+            with self.subTest(prompt=prompt):
+                self.assertRefused(self.review(prompt), R5.format("Frontend.local.md"))
+                self.assertRefused(self.launch(prompt), R5.format("Frontend.local.md"))
+
+    def test_a_misnamed_file_counts_for_both(self):
+        self.layer("code-review", "# Code review\n")
+        self.layer("Frontend")
+        self.assertRefused(self.review(TASK), R2.format("code-review") + R2_NAMES.format("Frontend.local.md"))
+        self.assertRefused(self.launch(TASK), R5.format("Frontend.local.md"))
+
+    def test_no_layer_at_all(self):
+        os.makedirs(self.agents)
+        self.assertIsNone(self.review(TASK))
+        self.assertRefused(self.review("Layer: code-review\n" + TASK), R3.format(self.agents))
+
+    def test_an_unusable_layer_and_a_repeated_call(self):
+        path = self.layer("code-review", "")
+        self.assertRefused(self.review("Layer: code-review\n" + TASK), R1.format("code-review", path, "is empty"))
+        self.layer("code-review", "# Code review\n")
+        mixed = self.review("Layer: code-review\n" + TASK)["updatedInput"]["prompt"]
+        self.assertIsNone(self.review(mixed))
+
+    def test_a_project_without_soliton_is_silent(self):
+        self.assertIsNone(self.review("Layer: code-review\n" + TASK))
+
+
 class ProjectFolderTest(HookCase):
     PROMPT = "Layer: frontend\n" + TASK
 
@@ -324,41 +397,98 @@ class ProjectFolderTest(HookCase):
 
 
 class HooksJsonTest(HookCase):
+    # (event, matcher) -> script, timeout
+    REGISTERED = {
+        ("PreToolUse", "Agent"): ("mix-layer.py", 10),
+        ("PreToolUse", "Bash"): ("task-review-guard.py", 30),
+        ("PreToolUse", "Read"): ("allow-plugin-read.py", 10),
+        ("PostToolUse", "*"): ("context-guard.py", 10),
+    }
+
     def setUp(self):
         super().setUp()
         with open(os.path.join(PLUGIN, "hooks", "hooks.json"), encoding="utf-8") as handle:
             self.text = handle.read()
-        self.entry, = json.loads(self.text)["hooks"]["PreToolUse"]
-        self.handler, = self.entry["hooks"]
+        self.handlers = {}
+        for event, entries in json.loads(self.text)["hooks"].items():
+            for entry in entries:
+                handler, = entry["hooks"]
+                self.assertNotIn((event, entry["matcher"]), self.handlers)
+                self.handlers[event, entry["matcher"]] = handler
+        self.plugin = os.path.join(self.root, "a plugin")
 
-    def run_command(self, plugin_root):
+    def copy_plugin(self):
+        for folder in ("hooks", "scripts", "lib"):
+            shutil.copytree(os.path.join(PLUGIN, folder), os.path.join(self.plugin, folder),
+                            ignore=shutil.ignore_patterns("__pycache__"))
+
+    def run_command(self, key, data, **env):
+        """The command of a hook as Claude Code runs it: (exit code, stdout, stderr)."""
+        env = dict(os.environ, CLAUDE_PLUGIN_ROOT=self.plugin, CLAUDE_PROJECT_DIR=self.project, **env)
+        done = subprocess.run(["sh", "-c", self.handlers[key]["command"]], input=json.dumps(data).encode(),
+                              capture_output=True, env=env, cwd=self.project)
+        return done.returncode, done.stdout, done.stderr
+
+    def launch_call(self):
         self.layer()
-        data = {"cwd": self.project, "tool_input": {"subagent_type": "soliton:engineer", "prompt": "Layer: frontend"}}
-        env = dict(os.environ, CLAUDE_PLUGIN_ROOT=plugin_root, CLAUDE_PROJECT_DIR=self.project)
-        done = subprocess.run(["sh", "-c", self.handler["command"]], input=json.dumps(data).encode(),
-                              capture_output=True, env=env)
-        self.assertEqual((done.returncode, done.stderr), (0, b""))
-        return done.stdout
+        return {"cwd": self.project, "tool_input": {"subagent_type": "soliton:engineer", "prompt": "Layer: frontend"}}
+
+    def test_the_hooks_that_are_registered(self):
+        found = {key: (re.search(r"hooks/([\w-]+\.py)", handler["command"]).group(1), handler["timeout"])
+                 for key, handler in self.handlers.items()}
+        self.assertEqual(found, self.REGISTERED)
 
     def test_every_script_it_names_exists(self):
         scripts = re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\"\\\s]+)", self.text)
-        self.assertIn("hooks/mix-layer.py", scripts)
+        self.assertEqual(set(scripts), {f"hooks/{script}" for script, _timeout in self.REGISTERED.values()})
         for script in scripts:
             self.assertTrue(os.path.isfile(os.path.join(PLUGIN, script)), script)
 
-    def test_a_failure_of_the_hook_never_stops_an_agent(self):
-        self.assertEqual((self.entry["matcher"], self.handler["onFailure"]), ("Agent", "continue"))
+    def test_a_failure_of_a_hook_never_stops_a_call(self):
+        for key, handler in self.handlers.items():
+            with self.subTest(key):
+                self.assertEqual((handler["type"], handler["onFailure"]), ("command", "continue"))
 
-    def test_the_command_runs_the_script(self):
-        plugin = os.path.join(self.root, "a plugin")
-        shutil.copytree(os.path.join(PLUGIN, "hooks"), os.path.join(plugin, "hooks"))
-        output = json.loads(self.run_command(plugin))["hookSpecificOutput"]
-        self.assertEqual(output["updatedInput"]["prompt"], "Layer: frontend\n\n" + BLOCK.format("frontend", LAYER))
+    def test_a_command_is_silent_when_the_script_is_gone(self):
+        os.makedirs(self.plugin)
+        data = self.launch_call()
+        for key in self.handlers:
+            with self.subTest(key):
+                self.assertEqual(self.run_command(key, data), (0, b"", b""))
 
-    def test_the_command_is_silent_when_the_script_is_gone(self):
-        plugin = os.path.join(self.root, "a plugin")
-        os.makedirs(plugin)
-        self.assertEqual(self.run_command(plugin), b"")
+    def test_the_mixing_hook_runs(self):
+        self.copy_plugin()
+        code, out, err = self.run_command(("PreToolUse", "Agent"), self.launch_call())
+        self.assertEqual((code, err), (0, b""))
+        self.assertEqual(json.loads(out)["hookSpecificOutput"]["updatedInput"]["prompt"],
+                         "Layer: frontend\n\n" + BLOCK.format("frontend", LAYER))
+
+    def test_the_reading_hook_runs(self):
+        self.copy_plugin()
+        data = {"tool_name": "Read", "tool_input": {"file_path": os.path.join(self.plugin, "lib", "_writing.md")}}
+        code, out, err = self.run_command(("PreToolUse", "Read"), data)
+        self.assertEqual((code, err), (0, b""))
+        self.assertEqual(json.loads(out)["hookSpecificOutput"]["permissionDecision"], "allow")
+
+    def test_the_task_review_guard_refuses_through_its_command(self):
+        self.copy_plugin()
+        os.makedirs(os.path.join(self.project, ".claude", "soliton"))
+        data = {"tool_name": "Bash", "cwd": self.project,
+                "tool_input": {"command": 'git commit -m "[WIP] Task 1: A badge \u2014 complete"'}}
+        code, out, err = self.run_command(("PreToolUse", "Bash"), data)
+        self.assertEqual((code, out), (2, b""))
+        self.assertIn(b"commit refused", err)
+
+    def test_the_context_guard_speaks_through_its_command(self):
+        self.copy_plugin()
+        os.makedirs(os.path.join(self.project, ".claude", "soliton"))
+        transcript = os.path.join(self.root, "session.jsonl")
+        with open(transcript, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps({"type": "assistant", "message": {"usage": {"input_tokens": 5000}}}) + "\n")
+        data = {"tool_name": "Bash", "cwd": self.project, "transcript_path": transcript}
+        code, out, err = self.run_command(("PostToolUse", "*"), data, SOLITON_CONTEXT_WARN="4000")
+        self.assertEqual((code, err), (0, b""))
+        self.assertIn("Wind down", json.loads(out)["hookSpecificOutput"]["additionalContext"])
 
 
 if __name__ == "__main__":

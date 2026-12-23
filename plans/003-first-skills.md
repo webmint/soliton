@@ -35,7 +35,8 @@ All paths are under `reference/forge-1.73.1/`.
 | 003-4 | The step files, `storage-rules.md`, `_session-rules.md`, the two checklists, their tests (section 6) | mechanical | 003-1 | claude-opus-5-6 / medium | merged |
 | 003-5 | The small frozen feature, the runner, the checker, the Forge runs of stage A; first part of `docs/measurements/003-implement.md` (section 9); three corrections in the brief (below) | mechanical | — | claude-opus-5-6 / high | merged |
 | 003-6 | The skill `report-bug`, its test, its comparison (sections 6 and 9) | behaviour | 003-1 | claude-opus-5-6 / medium | merged |
-| 003-7 | The skill `implement`, the agent `code-reviewer`, the preset `code-review`, the mixing hook's second agent, the hooks registered, the documentation (sections 6 and 7); then the conversion script, the reading session, cell 1 and stage A (section 9) | behaviour | 003-2 to 003-6, `lib-read` | claude-opus-5-6 / high | ready |
+| 003-7 | The skill `implement`, the agent `code-reviewer`, the preset `code-review`, the mixing hook's second agent, the hooks registered, the documentation (sections 6 and 7); then the conversion script, the reading session, cell 1 and stage A (section 9) | behaviour | 003-2 to 003-6, `lib-read` | claude-opus-5-6 / high | merged |
+| 003-8 | The context guard does not report the old size after a compaction, its tests (section 7) | mechanical | 003-7 | claude-opus-5-6 / medium | merged |
 
 - **What runs side by side.** After 003-1: 003-2, 003-4 and 003-5 (003-5 does not need 003-1). 003-3 follows 003-2 and may run beside 003-4 and 003-5. No two rows that can run at the same time write the same file, except `CHANGELOG.md` and the list of P11 in `tests/port_rules.py`, where each adds its own line.
 
@@ -47,6 +48,7 @@ All paths are under `reference/forge-1.73.1/`.
   | 003-5 | `docs/measurements/003-implement.md`; `docs/BRIEF.md`, section 2, item 3, section 7, item 5, and section 9, item 6 |
   | 003-6 | `plugin/skills/report-bug/`, `plugin/README.md`, `tests/test_port_report_bug.py`, `docs/measurements/003-report-bug.md` |
   | 003-7 | `plugin/skills/implement/`, `plugin/agents/code-reviewer.md`, `plugin/layers/code-review.md`, `plugin/hooks/mix-layer.py`, `plugin/hooks/hooks.json`, `plugin/README.md`, the layout table of `CLAUDE.md`, their tests, the list in `tests/port_rules.py` (P11), `docs/measurements/003-implement.md` |
+  | 003-8 | `plugin/hooks/context-guard.py`, `tests/test_context_guard.py`, its departures in `tests/test_port_scripts.py` |
 
 - **Plan 002 is `done`** (2026-12-23): the engineer, the preset `frontend`, the mixing hook and `plugin/lib/_test-rules.md` are on `main`, so no row waits for it any more. 003-5 can start as soon as this plan is approved, 003-1 as soon as answer (c) of question 6 is ruled out as well; the others as soon as what they depend on is merged.
 - **The brief** (003-5), three places that the maintainer's answers have settled:
@@ -312,6 +314,7 @@ This part does not need the rule, so it is not settled here. After `/compact` in
 | | `task-review.py`, `wip-commits.py`, `new-exports.py`, `comment_lint.py`, `wave-preflight.py` | none. `wip-commits.py` imports `wave-preflight.py`; its `--runner` option needs `nested-pending.py`, which only the conductor uses (P11, `conduct`) |
 | | `hooks/task-review-guard.py` | finds `task-review.py` in the plugin, not in the project; does nothing in a project without `.claude/soliton/` (found as in P6, from the call's `cwd`, then from `CLAUDE_PROJECT_DIR`) |
 | | `hooks/context-guard.py` | does nothing in a project without `.claude/soliton/`; `--report` finds the project as in P6 |
+| 003-8 | `hooks/context-guard.py` | when a compaction (`compact_boundary`) of the main session stands after the last usage in the transcript, the size is unknown: the guard is silent until the first answer after it brings a new one, and `--report` says that the size is not known yet, with exit code 1. Forge takes the last usage, which is then from before the compaction (`docs/measurements/003-implement.md`, part 2, "Cell 1"). Ordered by the maintainer on 2026-12-23 |
 
 Together the eleven scripts have about 6,000 lines, copied and not rewritten. In all of them a printed command or path follows P5, and a sentence that says how the script finds the project is corrected to P6 (known: the help text of `--root` in `wip-commits.py` and of `--wip` in `task-review.py`, the description of `quality_profile.py`, the head of `gate.sh`). "None" in the table means: nothing besides this.
 

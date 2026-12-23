@@ -28,7 +28,8 @@ may differ, and `check` holds the port to that, byte for byte.
   between a base and a preset: `port` gives the text of a piece after the replacements, and the test compares it.
 
 **A reference to something not ported** (P11) needs a line in `NOT_PORTED`, or `tests/test_repo.py` fails. Whoever
-ports the target removes the line. What plan 003 brings stands in `THIS_PLAN` and may exist or not; 003-7 empties it.
+ports the target removes the line. What the plan in work brings itself stands in `THIS_PLAN` and may exist or not; the
+last item of the plan empties it.
 """
 import difflib
 import os
@@ -77,58 +78,22 @@ NOT_PORTED = {
     "agents/explorer.md": "block 6",
     "agents/independent-reviewer.md": "specify",
     "agents/independent-reviewer-opus.md": "specify",
-    "lib/_agent-assignment.md": "fix",
+    "agents/qa-engineer.md": "fix",
+    "agents/runtime-debugger.md": "fix",
     "lib/_autonomous-mode.md": "conduct",
-    "lib/_fix-change.md": "fix",
-    "lib/_project-docs.md": "fix",
-    "scripts/audit-gate.py": "specify",
     "scripts/audit-register.py": "audit",
     "scripts/check-decision-records.py": "review, finalize",
     "scripts/check-enforcement-map.py": "constitute",
     "scripts/check-task-evidence.py": "review, finalize",
     "scripts/hub-files.py": "plan",
     "scripts/nested-pending.py": "conduct",
-    "scripts/spec_lint.py": "specify",
-    "scripts/spec_paths.py": "specify",
-    "scripts/verify_citations.py": "specify",
     "hooks/conductor-start.py": "conduct",
     "hooks/push-guard.py": "conduct",
     'CLAUDE.md → "Talking to the User"': "block 6",
 }
 
-# P11: the targets that plan 003 brings itself -> the item.
-THIS_PLAN = {
-    "skills/implement/SKILL.md": "003-7",
-    "skills/report-bug/SKILL.md": "003-6",
-    "agents/code-reviewer.md": "003-7",
-    "layers/code-review.md": "003-7",
-    "lib/_context-maintenance.md": "003-4",
-    "lib/_implement-pipeline.md": "003-4",
-    "lib/_multi-task-continuation.md": "003-4",
-    "lib/_plan-checks.md": "003-4",
-    "lib/_recovery.md": "003-4",
-    "lib/_session-rules.md": "003-4",
-    "lib/_source-repo.md": "003-4",
-    "lib/_writing.md": "003-4",
-    "lib/storage-rules.md": "003-4",
-    "checklists/task-review.md": "003-4",
-    "checklists/test-lens.md": "003-4",
-    "scripts/project_root.py": "003-2",
-    "scripts/git_read.py": "003-2",
-    "scripts/quality_profile.py": "003-2",
-    "scripts/gate.sh": "003-2",
-    "scripts/ratchet.py": "003-3",
-    "scripts/check-canonical-sources.py": "003-3",
-    "scripts/count-tools.py": "003-3",
-    "scripts/task-review.py": "003-3",
-    "scripts/wip-commits.py": "003-3",
-    "scripts/new-exports.py": "003-3",
-    "scripts/comment_lint.py": "003-3",
-    "scripts/wave-preflight.py": "003-3",
-    "hooks/task-review-guard.py": "003-3",
-    "hooks/context-guard.py": "003-3",
-    "hooks/allow-plugin-read.py": "003-3",
-}
+# P11: the targets that the plan in work brings itself -> the item. 003-7 emptied it.
+THIS_PLAN = {}
 
 # P2 to P5 in their order. "\0" is the plugin's folder until the form of the file is known.
 _NOT_IN_A_PATH = r"(?<![\w>/$.-])"

@@ -5,6 +5,9 @@ Reads the hook payload from stdin, finds the latest main-session (non-sidechain)
 assistant message in the transcript, and estimates the current context size from
 its usage (input + cache creation + cache read + output tokens).
 
+After a compaction the size is unknown until the first answer brings a new usage: the last one in the transcript is
+from before it. Until then the guard is silent.
+
 Main session only: a call made inside a subagent (the payload has an `agent_id`) is ignored. Its
 size would be the main session's, and Claude Code compacts a subagent by itself.
 
@@ -29,7 +32,7 @@ Report mode:
     python3 "<PLUGIN>/hooks/context-guard.py" --report
 prints the context size of this session (`CLAUDE_CODE_SESSION_ID`, which Claude Code sets for its
 shell commands), else of the newest transcript of this project,
-and exits 1 when no transcript or usage entry is found.
+and exits 1 when no transcript or usage entry is found, or when the size is not known yet after a compaction.
 """
 import glob
 import json
@@ -63,8 +66,8 @@ def thresholds(tokens: int) -> Tuple[int, int]:
     return warn, stop
 
 
-def context_tokens(transcript_path: str) -> int:
-    """Return the context size of the latest main-session assistant turn, or 0."""
+def context_tokens(transcript_path: str) -> Optional[int]:
+    """Return the context size of the latest main-session assistant turn, 0 without one, None after a compaction."""
     size = os.path.getsize(transcript_path)
     with open(transcript_path, "rb") as f:
         f.seek(max(0, size - TAIL_BYTES))
@@ -74,6 +77,8 @@ def context_tokens(transcript_path: str) -> int:
             entry = json.loads(raw)
         except ValueError:
             continue
+        if entry.get("subtype") == "compact_boundary" and not entry.get("isSidechain"):
+            return None
         message = entry.get("message")
         if entry.get("type") != "assistant" or entry.get("isSidechain") or not isinstance(message, dict):
             continue
@@ -109,6 +114,9 @@ def report() -> int:
         print("context-guard: no transcript found for this project")
         return 1
     tokens = context_tokens(path)
+    if tokens is None:
+        print("context-guard: size not known yet: no answer since the last compaction in %s" % os.path.basename(path))
+        return 1
     if not tokens:
         print("context-guard: no usage entry in %s" % os.path.basename(path))
         return 1
@@ -152,7 +160,7 @@ def main() -> None:
     path = payload.get("transcript_path")
     if not path or not os.path.isfile(path):
         return
-    out = message_for(context_tokens(path))
+    out = message_for(context_tokens(path) or 0)
     if out:
         print(json.dumps(out, ensure_ascii=False))
 
