@@ -2,9 +2,9 @@
 
 A spec-driven development harness for Claude Code. It takes a request from research through specification, plan, task breakdown, implementation, review and verification to a pull request, with independent gates between the steps. It composes each project's agents from Soliton's base for the role and the project's own stack layer, which the project writes or generates at setup.
 
-Status: early, version 0.2.0. **What works**: setting a project up (`/soliton:setup`), writing its rules (`/soliton:constitute`) and its documents (`/soliton:onboard`, `/soliton:refresh-docs`), finding what exists for a request (`/soliton:research`), filing a bug (`/soliton:report-bug`), fixing a small bug or making a small change (`/soliton:fix`), and building the tasks of an approved breakdown (`/soliton:implement`); with them seven agents, `soliton:engineer`, `soliton:code-reviewer`, `soliton:qa-engineer`, `soliton:tech-writer`, `soliton:tech-writer-opus`, `soliton:runtime-debugger` and `soliton:explorer`, eight layer presets in `layers/`, and the general rules for every session.
+Status: early, version 0.2.0. **What works**: setting a project up (`/soliton:setup`), writing its rules (`/soliton:constitute`) and its documents (`/soliton:onboard`, `/soliton:refresh-docs`), finding what exists for a request (`/soliton:research`), writing and approving its spec (`/soliton:specify`), filing a bug (`/soliton:report-bug`), fixing a small bug or making a small change (`/soliton:fix`), and building the tasks of an approved breakdown (`/soliton:implement`); with them nine agents, `soliton:engineer`, `soliton:code-reviewer`, `soliton:qa-engineer`, `soliton:independent-reviewer`, `soliton:independent-reviewer-opus`, `soliton:tech-writer`, `soliton:tech-writer-opus`, `soliton:runtime-debugger` and `soliton:explorer`, eight layer presets in `layers/`, and the general rules for every session.
 
-**What does not exist yet**, although texts of the plugin name it: `/soliton:specify`, `/soliton:plan` and `/soliton:breakdown` (from a request to tasks), `/soliton:review`, `/soliton:security`, `/soliton:verify` and `/soliton:finalize` (the end of a feature), `/soliton:audit`, `/soliton:decompose`, `/soliton:review-pr` and `/soliton:conduct`, and with the last one autonomous mode. So a small change goes all the way with this version; a whole feature needs its spec, plan and tasks written by hand, see "Building an approved breakdown".
+**What does not exist yet**, although texts of the plugin name it: `/soliton:plan` and `/soliton:breakdown` (from a spec to tasks), `/soliton:review`, `/soliton:security`, `/soliton:verify` and `/soliton:finalize` (the end of a feature), `/soliton:audit`, `/soliton:decompose`, `/soliton:review-pr` and `/soliton:conduct`, and with the last one autonomous mode. So a small change goes all the way with this version; a whole feature needs its plan and tasks written by hand, see "Building an approved breakdown".
 
 ## Installing and updating
 
@@ -36,7 +36,7 @@ You need Claude Code, `python3` 3.9 or newer, and on Windows also Git Bash. The 
 |---|---|
 | `CLAUDE.md` | facts of the project: stack, commands, structure, architecture, its layers and agents. No general rules: those come from the plugin |
 | `.claude/soliton/agents/<name>.local.md` | the layers, see below |
-| `.claude/soliton/setup-complete` | when setup ran, with which version, and the layers. The folder `.claude/soliton/` says that the repository uses Soliton: without it `/soliton:constitute`, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:fix` and `/soliton:implement` stop and most hooks do nothing |
+| `.claude/soliton/setup-complete` | when setup ran, with which version, and the layers. The folder `.claude/soliton/` says that the repository uses Soliton: without it `/soliton:constitute`, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:specify`, `/soliton:fix` and `/soliton:implement` stop and most hooks do nothing |
 | `.claude/settings.json` | permissions, so that the skills do not ask at every step; the marketplace and the plugin, for everyone who works in the repository; that the servers of `.mcp.json` start without a question; the context window; no AI attribution, unless you want it |
 | `.claude/project-config.json` | the source root, the default branch, the issue tracker; the model and the effort of the agents, `MODEL_THINK`, `MODEL_DO`, `MODEL_VERIFY`, `EFFORT_THINK`, `EFFORT_DO` and `EFFORT_VERIFY`, empty unless you chose some |
 | `.claude/quality-profile.json` | the branch that work is merged into; the other keys are optional and still empty, `/soliton:constitute` and `/soliton:onboard` fill some |
@@ -46,7 +46,7 @@ You need Claude Code, `python3` 3.9 or newer, and on Windows also Git Bash. The 
 - **It adds and never replaces.** A file that is there keeps every line; what is missing is added. An existing `constitution.md`, `MEMORY.md`, `docs/` and `quality-profile.json` stay exactly as they are. It writes no agent file and copies nothing of the plugin, so an update of the plugin never meets a file of the project.
 - **Claude Code may ask about, or refuse, the write of `.claude/settings.json`**, because it widens permissions. Then setup shows you the text, and you save the file yourself.
 - **Commit the files yourself**, then start a new session: the general rules reach a session at its start.
-- **Then run `/soliton:constitute`** (next section): until `constitution.md` is filled in, `/soliton:fix` and `/soliton:implement` stop at the start. `/soliton:research` and `/soliton:report-bug` work at once.
+- **Then run `/soliton:constitute`** (next section): until `constitution.md` is filled in, `/soliton:specify`, `/soliton:fix` and `/soliton:implement` stop at the start. `/soliton:research` and `/soliton:report-bug` work at once.
 - **A project that runs Forge** (AIDevTeamForge) is not converted: setup stops, changes nothing and says what to remove by hand.
 - **The code in a repository of its own inside this one** (a wrapper workspace) is supported: setup asks for it and writes nothing into the inner repository.
 
@@ -84,7 +84,7 @@ It writes the file and then asks for your approval. **Read it**, above all secti
 - **The general sections**, marked `[universal]`, are the same in every project. They belong to your file like the rest, so an update of the plugin does not change them.
 - **Run it again** when the code has grown or a decision has changed. It asks first, keeps your own rules word for word, shows what it would add, change and remove, and changes the constitution only after your approval. In a new project that has grown to 20 source files it sets `PROJECT_MODE` in `.claude/project-config.json` to `existing` before it shows the changes, tells you, and works from the code. Where a general section differs from the plugin's, it shows the difference and asks.
 - **By hand** works too: put the project's rules in place of each line in italics that names `/soliton:constitute`, or delete the line. What counts is that the text `to populate_` is nowhere left in the file.
-- **The closing lines** name, in a project with code, `/soliton:onboard` or `/soliton:refresh-docs`, which write the documents, and in a new one `/soliton:research` or `/soliton:specify`. The last one does not exist yet.
+- **The closing lines** name, in a project with code, `/soliton:onboard` or `/soliton:refresh-docs`, which write the documents, and in a new one `/soliton:research` or `/soliton:specify`.
 
 ## Writing the project's documents
 
@@ -112,7 +112,7 @@ What to know about it:
 
 - **Price**: about 6,800 tokens for each session and each agent.
 - **Who does not get them**: Claude Code's own `Explore`, `Plan` and `web-fetch`, and `soliton:explorer`. A forked agent inherits them with the conversation. An agent of the project's own whose file says `omitClaudeMd` gets them all the same.
-- **When they are missing**: where hooks are switched off or cannot run (no `python3`, on Windows no Git Bash). A skill that needs the rules, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:fix` or `/soliton:implement`, notices it, says so and reads them itself; when it may not, it stops. Nothing else notices it. They are also missing until the next start, resume, `/clear` or compaction when the plugin was loaded, or `.claude/soliton/` was made, during a session.
+- **When they are missing**: where hooks are switched off or cannot run (no `python3`, on Windows no Git Bash). A skill that needs the rules, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:specify`, `/soliton:fix` or `/soliton:implement`, notices it, says so and reads them itself; when it may not, it stops. Nothing else notices it. They are also missing until the next start, resume, `/clear` or compaction when the plugin was loaded, or `.claude/soliton/` was made, during a session.
 - **After an update of the plugin** a resumed session holds the old rules and, later in the conversation, the new ones.
 - **An agent that compacted itself and is then resumed** may hold them twice.
 
@@ -124,7 +124,7 @@ What to know about the checklists:
 - **To start your part**, which setup does not write: copy `templates/checklist.local.md` of this plugin to `.claude/soliton/checklists/<gate>.local.md`, with the gate's name in the first line: `task-review`, `test-lens`, `spec-gate`, `plan-gate` or `breakdown-gate`. For `plan-gate` also put in the three headings that the template names. Commit the file.
 - **The end of an item**, after the dash, says where it comes from. For an item of your own a few words are enough, for example `our release review, March`.
 - **Taking an item out** removes that item only. A check that the reviewer or the skill also makes by itself stays, such as the one on code comments (TR-27, TR-28).
-- **Who reads them now**: the code review of `/soliton:implement` and `/soliton:fix`, `task-review` and `test-lens`. The other three belong to `/soliton:specify`, `/soliton:plan` and `/soliton:breakdown`, which do not exist yet.
+- **Who reads them now**: the code review of `/soliton:implement` and `/soliton:fix`, `task-review` and `test-lens`; the review of `/soliton:specify`, `spec-gate`. The other two belong to `/soliton:plan` and `/soliton:breakdown`, which do not exist yet.
 
 ## Finding what exists for a request
 
@@ -132,7 +132,7 @@ What to know about the checklists:
 
 For a large request it also asks whether to split it into several features. Then the skill asks whether to save the report. With "yes" it becomes `specs/<ticket or number>-<name>/research-report.md`, on a branch of its own, `spec/<ticket or number>-<name>`, in one `[WIP]` commit. A folder that the ticket already has, without a spec, is used again, and its report replaced, after a question. When you are on a branch other than the default one or the feature's own, the skill asks where the new branch starts. Without "yes" nothing is written. No code is changed in any case, and nothing is pushed.
 
-The closing lines name `/soliton:specify`, which does not exist yet; until it does, write the spec by hand from the report.
+The closing lines name `/soliton:specify` with the folder of the report, the next step.
 
 What the project needs: `/soliton:setup` has run, and the repository has a first commit. With a `constitution.md` that is filled in, the report also holds the rules that apply.
 
@@ -142,11 +142,36 @@ Optional, each with what happens without it:
 - **In `.claude/quality-profile.json`** `searchScopes`, the folders to search, each with `/` at its end, for example `["src/"]`: without them the skill searches the source folders; with `canonicalSources`, the table that names the one definition of each rule: without it the report says that there is no registry.
 - **An issue tracker**, when you named one to setup: `ISSUE_TRACKER` (`github` or `jira`) and `ISSUE_KEY_PATTERN` (for example `"#[0-9]+"`) in `.claude/project-config.json`. Then `/soliton:research "#12"` reads the issue, and the feature is named after it. For GitHub this needs the command `gh`, signed in; for Jira an MCP server, `atlassian` unless `JIRA_MCP_SERVER` names another, and `JIRA_SITE` when it serves several sites. Without a tracker features are numbered.
 
+## Writing the spec
+
+`/soliton:specify "what you want"` writes down what is to be built, before anyone plans how. It starts from your words or from a report of `/soliton:research`: `/soliton:specify specs/<ticket or number>-<name>`. When the code of the report has changed since on the default branch, the skill says so and does not use its findings.
+
+1. **It asks what your request leaves open**, up to four questions at a time, each with a recommended answer: what a missing value does, what is counted, what an empty page says, the order of a list. It does not ask what your words, `constitution.md`, `CLAUDE.md` or a convention of the project settle, and not how the thing is built.
+2. **It writes the spec**, with a number for each acceptance criterion, and your request and every answer word for word beside it, in `history.md`.
+3. **Another agent reviews it**, `soliton:independent-reviewer`, on another model than your session and without knowing how the spec came about: against your request, the code, the project's rules and the checklist `spec-gate`. The skill repairs what the reviewer finds, or tells you at the approval what it left and why, and a fresh reviewer looks at the serious findings again.
+4. **You approve it** by answering a few items, one at a time: what is still open, what deletes or overwrites something, and two or three statements of the form "…: correct?". For reading there is `gates/spec-reader.md`, the whole spec in plain words. A correction changes the spec, and its review and the question come again for that part. Only after the last answer is the spec `Approved`.
+
+Everything lies in `specs/<ticket or number>-<name>/` on the branch `spec/<ticket or number>-<name>`. When you start from your own words on a branch other than the default one or a feature's own, the skill asks where the new branch starts; you can also stay without one. The skill changes no code and commits nothing: commit the folder yourself.
+
+- **A small change**, at most five source files and nothing new in the product, does not need all this. The skill offers a change spec, which has no review and goes to `/soliton:fix` after your approval.
+- **A large one**: it offers to split it, unless `/soliton:research` already asked.
+- **The closing lines** name `/soliton:plan`, which does not exist yet; until it does, write the plan and the tasks by hand, see "Building an approved breakdown".
+
+What the project needs: `/soliton:setup` has run, `/soliton:constitute` has filled `constitution.md`, and the repository has a first commit. When `DEFAULT_BRANCH` in `.claude/project-config.json` is missing, the skill finds the branch itself or asks.
+
+Optional, each with what happens without it:
+
+- **Documents, `searchScopes` and `canonicalSources`**, as for `/soliton:research`.
+- **An issue tracker**, with the two keys named there: the feature is named after the key in your request; without a tracker features are numbered. The skill does not read the issue itself; `/soliton:research "#12"` does.
+- **`integrationRef`** in `.claude/quality-profile.json`, the branch that work is merged into, which setup writes: without it the skill compares a report with the default branch.
+- **`auditGate`** in the same file: without it nothing asks whether an audit of the code is due before a new spec. `/soliton:audit` does not exist yet, so leave it empty.
+- **Your own items for the review, or its switch**: `.claude/soliton/checklists/spec-gate.local.md`, see "What to know about the checklists" above. Without the file the review runs with the general items; with `**Gate**: off` in it the skill goes from the spec straight to your approval.
+
 ## Filing a bug
 
 `/soliton:report-bug "what is wrong"` writes a report to `bugs/NNN-short-description.md` in the project, for later. It takes `--file <path>` and `--severity Critical|Warning|Info`, and several bugs in one message. The number is the one after the highest in all worktrees of the repository. The skill asks when the bug is already open, and neither fixes nor commits anything.
 
-Its closing message names `/soliton:fix`, which repairs the bug from this file, and `/soliton:specify` for a larger one. `/soliton:specify` does not exist yet; until it does, plan a larger repair as you would without it.
+Its closing message names `/soliton:fix`, which repairs the bug from this file, and `/soliton:specify` for a larger one.
 
 ## Fixing a small bug, making a small change
 
@@ -155,7 +180,7 @@ Its closing message names `/soliton:fix`, which repairs the bug from this file, 
 - a bug file: `/soliton:fix bugs/003-null-check.md`;
 - a description of a bug, with `--file <path>` when you suspect a file;
 - a small change in words: `/soliton:fix "sort the list by date"`. It asks first when your words can mean two things;
-- an approved change spec, `/soliton:fix specs/<number>-<name>`. `/soliton:specify`, which writes one, does not exist yet.
+- an approved change spec of `/soliton:specify`, `/soliton:fix specs/<number>-<name>`.
 
 It finds the cause, for a runtime error with `soliton:runtime-debugger`, looks for the same mistake elsewhere, and shows you a diagnosis: the cause, the files, the test, the agent that will do the work. **Nothing changes before you agree.** Then the project's engineer makes the change, `soliton:code-reviewer` reviews it, `soliton:qa-engineer` checks that the test would fail without the fix, and adds one when it finds a gap, and `soliton:tech-writer` looks at the documents. The result is one commit, `fix(…)` or `feat(…)`, and a second small one when there was a bug file, which is then `Fixed`. A lesson for `.claude/memory/MEMORY.md` gets a commit of its own. Nothing is pushed.
 
@@ -171,9 +196,9 @@ After a crash, run the same command again: it finds what is done and asks how to
 
 `/soliton:implement` builds the tasks of a feature: `/soliton:implement 3` one task, `1-5`, `1,3,5` or `W2` several, `all` every pending one. Each task goes to the agent it names, is checked, is reviewed by `soliton:code-reviewer` and is committed as `[WIP]`; when a check fails, a new agent repairs it; when the review finds something, you are asked first. With several tasks, the build and all tests run at the end of each wave.
 
-The skills around it do not exist yet, so two things are done by hand:
+`/soliton:specify` writes the spec. The other skills around it do not exist yet, so two things are done by hand:
 
-- The spec, the plan and the breakdown have to be there, approved, as `spec.md`, `plan.md` and `tasks/` in `specs/<number>-<name>/`. The form of `tasks/` and of the status lines is in `lib/storage-rules.md`; how to write a spec and a plan is in `lib/_writing.md`. The full templates come with the skills that write them.
+- The plan and the breakdown have to be there, approved like the spec, as `plan.md` and `tasks/` beside `spec.md` in `specs/<number>-<name>/`. The form of `tasks/` and of the status lines is in `lib/storage-rules.md`; how to write a plan is in `lib/_writing.md`. The full templates come with the skills that write them.
 - The report at the end names `/soliton:review`, `/soliton:verify` and `/soliton:finalize`. Until they exist, squash the `[WIP]` and `[checkpoint]` commits yourself.
 
 What the project needs: `/soliton:setup` has run, `/soliton:constitute` has filled `constitution.md`, and each task names its agent. The task's Agent field is `soliton:engineer (Layer: frontend)`, `soliton:qa-engineer (Layer: testing)` for a task that only writes end-to-end tests, `soliton:runtime-debugger`, or the name of an agent file of the project's own in `.claude/agents/`; the last two have no layer. In a project without any layer the bracket is left out.
@@ -194,6 +219,7 @@ A project may have any number of layers. A layer's name has only lower-case lett
 
 - **Trust.** The hook approves the launch of `soliton:engineer`, `soliton:code-reviewer` and `soliton:qa-engineer` when it adds a layer, and the launch of every agent of Soliton for which it sets a model or an effort of the project's choice. In auto mode nothing then checks the agent's task. Whoever can change a layer steers the agent, as with the project's `CLAUDE.md`.
 - **Checks.** The engineer, the reviewer, the test engineer and the debugger run type checks, lint, builds and tests through a script of the plugin, which keeps the full output in `.claude/.gate-logs/`. A repository in which you ask for one of them without having set it up for Soliton gets this folder too; add it to `.gitignore`.
+- **The independent reviewer** has no layer: it does what the prompt of the skill says, and what is particular to the project reaches it through `CLAUDE.md`, `constitution.md` and the project's part of the checklist. A session on Sonnet gets `soliton:independent-reviewer-opus`, every other one `soliton:independent-reviewer`, on Sonnet. Both are launched by the skills, not by you.
 - **Requirements.** The hook needs `python3` (3.9 or newer), and on Windows also Git Bash. Where it cannot run, the layer is not added: an agent launched with `Layer: <name>` stops and says so, and one launched without that line works without the project's conventions. The project's choice of model and effort does not count there either, and nothing says so.
 
 ## The hooks

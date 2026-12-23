@@ -71,10 +71,7 @@ NOT_PORTED = {
     "skills/review/SKILL.md": "review",
     "skills/review-pr/SKILL.md": "review-pr",
     "skills/security/SKILL.md": "security",
-    "skills/specify/SKILL.md": "specify",
     "skills/verify/SKILL.md": "verify",
-    "agents/independent-reviewer.md": "specify",
-    "agents/independent-reviewer-opus.md": "specify",
     "scripts/audit-register.py": "audit",
 }
 

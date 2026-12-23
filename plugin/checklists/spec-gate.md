@@ -1,7 +1,7 @@
 # Checklist: spec-gate
 
 **Gate**: on. A project switches this gate off with `**Gate**: off` in its own part, `.claude/soliton/checklists/spec-gate.local.md`.
-**Runs**: in `/soliton:specify`, after the spec is written and before its HARD GATE · **Reviewer**: `general-purpose`; a fresh context; a different model from the author where possible.
+**Runs**: in `/soliton:specify`, after the spec is written and before its HARD GATE · **Reviewer**: as `_independent-gate.md` → "Reviewers" and "Model" say; a fresh context; a different model from the author where possible.
 **Inputs**: `specs/<KEY|NNN>-*/spec.md`; `CLAUDE.md`; `constitution.md` if present; `docs/architecture.md` and the area documents the spec touches (`project-docs.py index` lists them); the `/soliton:research` report the spec cites, if any; a `**Format**: 2` spec: `specs/<KEY|NNN>-*/research-report.md` and `history.md`, if present; the source files the spec's Affected Areas name; `specs/<KEY|NNN>-*/gates/reviewer-inputs.txt` and `specs/<KEY|NNN>-*/gates/spec.citations.txt`.
 
 **How to use**:
