@@ -1,0 +1,373 @@
+# Plan 006: `research` and `specify`
+
+Blocks 2 and 3 of `docs/BRIEF.md`, step 3 of the order in plan 003, section 4: the start of the pipeline. Ordered by the maintainer on 2026-12-23, to be written while plans 003 and 004 are running. The authority is section 2 of the brief, items 8 to 13.
+
+**The rules are those of plan 003, section 5, P1 to P15.** They hold here and are not repeated; "P…" is one of them, "I…" and "L…" are plan 003's departures, "C…", "G…" and "X…" those of plan 004. No rule had to be changed. Where one leaves a choice to this plan (P11, P14), section 5 or 6 says what was chosen.
+
+**In scope**: the commands `research` and `specify`; the step files `_specify-checks`, `_intent-check`, `_approval`, `_independent-gate`, `_decompose-parts`; the four scripts that come with `specify`; the agent that reviews at a gate. **Not in scope**: `plan`, `breakdown`, `verify` and `finalize`, which use the gate, the approval and the intent check later (section 10 says what is left for them); autonomous mode; setup.
+
+This plan was written against `main` at `58257f4`, with 003-3, 003-5, 003-7, 004-1 and 004-3 to 004-6 not merged. Section 9 says what they can change.
+
+## 1. Goal
+
+A Soliton user can start a feature with Soliton. `/soliton:research` finds the code that a request touches, with every definition and its copies, and saves a report on the feature's own branch. `/soliton:specify` asks what the request leaves open, writes the spec, has it reviewed by an independent agent on another model, and takes the user's approval one question at a time, as in Forge 1.73.1. The project adds its own items to the review, or switches it off, in its own file. The next steps, `/soliton:plan` and `/soliton:breakdown`, are not there yet, so an approved spec still waits for them; an approved change spec goes to `/soliton:fix` (plan 005).
+
+## 2. Source
+
+All paths are under `reference/forge-1.73.1/`.
+
+| What | From |
+|---|---|
+| the skills `research`, `specify` | `.claude/commands/frg/research.md`, `specify.md` |
+| five step files | `.claude/commands/_specify-checks.md`, `_intent-check.md`, `_approval.md`, `_independent-gate.md`, `_decompose-parts.md` |
+| four scripts and their tests | `scripts/forge/audit-gate.py`, `spec_lint.py`, `spec_paths.py`, `verify_citations.py`; `tests/scripts/forge/test_audit_gate.py`, `test_spec_lint.py`, `test_spec_paths.py`, `test_verify_citations.py` |
+| how `research` reads an issue | two items of `.claude/commands/frg/review-pr.md`, PHASE 1, step 6, and one default of `_review-pr-config.md` (R2) |
+| the agents `independent-reviewer` and `independent-reviewer-opus` | none: Forge launches the built-in `general-purpose` with a model of the call. **An invention**, forced by P14 (section 6) |
+| the stop in a project without `.claude/soliton/` | the first item of I4 in plan 003 |
+
+## 3. Work items
+
+| Id | Item | Kind | Depends on | Model | State |
+|---|---|---|---|---|---|
+| 006-1 | The four scripts and their tests (section 7) | mechanical | 003-3, `spec_refs.py` from plan 005 | claude-opus-5-6 / medium | draft |
+| 006-2 | The five step files and their test (section 5) | mechanical | — | claude-opus-5-6 / medium | draft |
+| 006-3 | The fixture, the answers, the checkers, the Forge runs; first part of `docs/measurements/006-research-specify.md` (section 8) | mechanical | 003-5 | claude-opus-5-6 / high | draft |
+| 006-4 | The skill `research`, its test, the documentation; then its cells and comparison (sections 5 and 8) | behaviour | 003-7, 004-5, 004-6, 006-2, 006-3, `project-docs.py` from plan 005 | claude-opus-5-6 / medium | draft |
+| 006-5 | The skill `specify`, the two agents, the reviewer line of `spec-gate` (C7), their tests, the documentation; then its cells and comparison (sections 5, 6 and 8) | behaviour | 003-7, 004-5, 004-6, 006-1, 006-2, 006-3, `project-docs.py` from plan 005 | claude-opus-5-6 / high | draft |
+
+- **What can start before 003-7 is merged**: 006-2 as soon as this plan is approved; 006-3 after 003-5; 006-1 after 003-3 and the row of plan 005 that ports `spec_refs.py`. All three are `mechanical`: nothing in the plugin reads or runs what they add before 006-4 and 006-5. They may run side by side, and beside every row of plans 003, 004 and 005.
+- **The two behaviour rows go one after the other**, and neither while a behaviour row of another plan is in flight. `research` first is a recommendation (it is the smaller one, and it leads to `specify`), not a dependency: `specify` takes a request without a report, and its comparison starts from a frozen report.
+- **`specify` after `fix`** (plan 005) is a recommendation too: `specify` offers a small change as a change spec, which `/soliton:fix` builds. When `fix` is late, `specify` can go first; its message then names a skill that is not there, as it does with `/soliton:plan` in any case (P11), and `plugin/README.md` says so.
+- **Why 004-5 and 004-6 come first**: SG-04 points to "Key Rules" of `_session-rules.md`, which is there only after 004-5; the general rules, among them "Talking to the User" and "Commit Convention", reach the session and the reviewer only then; 004-6 shows whether a reviewer reads both parts of a checklist, and the gate rests on that.
+- **Taken from plan 005**, which is written at the same time, by the table of plan 003, section 7: `plugin/scripts/spec_refs.py` (imported by three of the four scripts here) and `plugin/scripts/project-docs.py` (run by both skills). `spec_refs.py` has no test file of its own in Forge; its cases stand in `test_verify_citations.py`, which comes here. When plan 005 gives the two scripts to a row that starts late, the coordinator is asked whether 006-1 may bring `spec_refs.py` itself.
+
+  | Row | Writes |
+  |---|---|
+  | 006-1 | `plugin/scripts/audit-gate.py`, `spec_lint.py`, `spec_paths.py`, `verify_citations.py`; `tests/test_audit_gate.py`, `test_spec_lint.py`, `test_spec_paths.py`, `test_verify_citations.py`, `test_port_spec_scripts.py`; one entry in `FORGE_NAMES_ALLOWED` of `tests/test_repo.py` |
+  | 006-2 | `plugin/lib/_specify-checks.md`, `_intent-check.md`, `_approval.md`, `_independent-gate.md`, `_decompose-parts.md`; `tests/test_port_spec_lib.py` |
+  | 006-3 | `docs/measurements/006-research-specify.md` |
+  | 006-4 | `plugin/skills/research/`; `plugin/README.md`; the name `research` in `plugin/lib/_session-flow.md` (X13); `tests/test_port_research.py`; `docs/measurements/006-research-specify.md` |
+  | 006-5 | `plugin/skills/specify/`; `plugin/agents/independent-reviewer.md`, `independent-reviewer-opus.md`; `plugin/checklists/spec-gate.md` (C7) with `tests/test_checklists.py`; `plugin/README.md`; the name `specify` in `plugin/lib/_session-flow.md`; `tests/test_port_specify.py`; `docs/measurements/006-research-specify.md` |
+
+- **Two rows that can run at the same time never write the same file**, with the two exceptions of plan 003: in `CHANGELOG.md` and in the list of P11 in `tests/port_rules.py` each row adds and removes only its own lines. The departures of the scripts and step files stand in test files of their own, not in `test_port_scripts.py` and `test_port_lib.py`, because plan 005 may write there.
+- **C7 belongs to 006-5**, not to 006-2: 004-6 writes `tests/test_checklists.py`, and 006-2 can run beside it.
+- Every row that writes instruction text gets the independent review of the worker role. For a ported file the reviewer reads the departures and what is around them; the test proves the rest.
+
+## 4. What the two skills use
+
+| Used | By | Comes from |
+|---|---|---|
+| `_writing.md`, `storage-rules.md`, `_plan-checks.md` | both, the gate | 003-4, there |
+| `quality_profile.py` | both | 003-2, there |
+| `check-canonical-sources.py`, `ratchet.py`, `comment_lint.py` (imported by `spec_lint.py`) | `research`, the approval, the lint | 003-3 |
+| the general rules, their hook, `soliton:explorer` for wide searches | both, every agent they start | 004-3, 004-5 |
+| `spec-gate.md` with its project's part | `specify` | 004-2, there; 004-6 |
+| `project-docs.py`, `spec_refs.py` | both; the scripts here | plan 005 |
+| the five step files, the four scripts, the two agents | `specify`; `research` names `_decompose-parts.md` | here |
+
+**Hooks**: this part registers none and changes none. Three that are registered by then matter to it: `allow-plugin-read.py` (003-7) lets the session and the reviewer read the step files and checklists (S6 saw it work for both), `general-rules.py` (004-5) gives both the rules, and `context-guard.py` (003-7) speaks when the context is nearly full, as in Forge. The task-review guard acts only on commits of a running task. `plugin/hooks/mix-layer.py` stays as it is: section 6.
+
+**Named and not brought**, so on the list of P11 (section 5 of plan 003). A normal interactive run needs none of it:
+
+| Named | Where it matters | Comes with |
+|---|---|---|
+| `_autonomous-mode.md`, `/soliton:conduct` | a conductor's runner | `conduct` |
+| `/soliton:plan`, `/soliton:breakdown`, `/soliton:implement` and the later steps | messages about the next step; the other two gates | their plans; `implement`: 003-7 |
+| `/soliton:fix` | the next step of a change spec | plan 005 |
+| `/soliton:audit` | only when the project's binding sets `auditGate` and the gate is closed: the user can start anyway with a reason | `audit` |
+| `/soliton:constitute` | the stop when `constitution.md` is an unfilled template. Until it is ported the user fills the file by hand; `plugin/README.md` says so (006-5) | `constitute` |
+| `_agent-assignment.md` | the breakdown-gate | plan 005 |
+| `/soliton:decompose`, `/soliton:review-pr` | an agreement leaf; explanations | their plans |
+
+## 5. The texts
+
+Line numbers are those of the Forge file. Every departure besides P2 to P5 is listed; "P4" marks the places that P4 wants listed. All old texts below were laid over Forge's files with `tests/port_rules.py` on 2026-12-23, in a throwaway copy with the scripts of 003-3: each occurs exactly as often as said, and the rules of `tests/test_repo.py` then find nothing in these seven files but references to `_session-flow.md` (004-3) and to `_agent-assignment.md`, which that copy did not have on its list.
+
+### The head of both skills (006-4, 006-5)
+
+After the section "Arguments", before the next heading: **R1** in `research`, **S1** in `specify`. Three paragraphs:
+
+> When the project has no folder `.claude/soliton/`, stop and tell the user: "This project is not set up for Soliton: there is no `.claude/soliton/`. See the plugin's README, then run `/soliton:<name>` with the same arguments again."
+>
+> \<the `<PLUGIN>` line of P5\>
+>
+> \<the line on the general rules, plan 004, section 4\>
+
+`<name>` is `research` or `specify`. The first paragraph is I4's first item in the form of these two skills. The plugin form forces it: Forge's command is there only in a project that Forge was installed into, a plugin's skill in every repository where the plugin is enabled, and without the folder the hook that brings the rules is silent. It stands first, because otherwise the third paragraph would tell the user that the hooks did not run. The third paragraph is taken word for word from `implement` as 004-5 leaves it.
+
+### `research` (006-4)
+
+| # | Where | Departure | Why |
+|---|---|---|---|
+| R1 | after "Arguments" | the head, above | plugin form, P5, plan 004 |
+| R2 | PHASE 1, step 8 (line 36) | three changes, below the table | P11: the step says to read the issue "the way `/frg:review-pr` PHASE 1 step 6 does". With a tracker set, a normal run depends on that text, and `review-pr` comes three steps later |
+| R3 | PHASE 5, item 3 (line 210) | "(follow the **Commit Convention** section in CLAUDE.md)" → "(follow `_session-rules.md` → "Commit Convention")" | plan 004, section 4, "References" |
+
+R2, in Forge's words except the bracket about the missing key, which is the default of `_review-pr-config.md` (**new wording**):
+
+- "read that issue the way `/soliton:review-pr` PHASE 1 step 6 does (same keys: `JIRA_MCP_SERVER`, `JIRA_SITE`; in wrapper mode `gh issue view` runs inside the Source Root) and fold" → "read that issue and fold";
+- before "The issue cannot be read (tools not available)", new: "`jira`: use the tool of the `mcp__<JIRA_MCP_SERVER>__` server (a missing key means `atlassian`) that reads one issue by key (on the Atlassian server: `getJiraIssue`). When that tool needs a cloudId, take it from `JIRA_SITE`, else from the server's list of accessible sites (one site: use it; several: ask which). `github`: `gh issue view <number> --json title,body`, in wrapper mode inside the Source Root.";
+- "Several Jira sites and no `JIRA_SITE`: ask which site, as `/soliton:review-pr` does." goes: the new text says it.
+
+The plan that ports `review-pr` may put Forge's reference back; until then there is one copy, not two.
+
+### `specify` (006-5)
+
+| # | Where | Departure | Why |
+|---|---|---|---|
+| S1 | after "Arguments" | the head, above | plugin form, P5, plan 004 |
+| P4 | PHASE 1, item 5 (line 102) | "from before 1.39.0" → "from before Forge 1.39.0" | P4 |
+
+With these departures `research` has about 19,200 bytes and `specify` about 19,800, both under Forge's budget of 20,000 (P8).
+
+### `_independent-gate.md` (006-2)
+
+It applies the row of plan 004, section 6, "Who reads the checklists", and P14.
+
+| # | Where | Departure | Why |
+|---|---|---|---|
+| N1 | "When It Runs", first item (line 11) | "The gate runs unless the project's part of its checklist, `.claude/soliton/checklists/<gate>.local.md`, says `**Gate**: off`. No such file means on." | union, plan 004 |
+| N2 | the same, second item (line 12) | "Otherwise skip it and write `Gate <gate>: off` in the HARD GATE summary." stays; the rest, about the project's ownership and `update.sh`, goes | union |
+| N3 | "Conductor mode" (line 16) | "reads the gate's `**Gate**:` line at the gate step. When the gate is off (or its checklist is missing), it" → "reads the `**Gate**:` line of the project's part at the gate step. When the gate is off, it" | union |
+| N4 | the table "Reviewers", rows spec-gate and breakdown-gate (lines 24, 26) | `` `general-purpose` `` → "the independent reviewer ("Model" below)" | P14 |
+| N5 | "Model" (line 28) | "run `general-purpose` reviewers on a different model from this session where possible (the Agent tool's `model`: `sonnet` when this session runs Opus, `opus` when it runs Sonnet). Two exceptions: the breakdown-gate reviewer always runs on `sonnet`;" → "the independent reviewer runs on a different model from this session where possible: launch `soliton:independent-reviewer`, which runs on Sonnet, or `soliton:independent-reviewer-opus` when this session itself runs Sonnet. Two exceptions: the breakdown-gate reviewer is always `soliton:independent-reviewer`;" | P14; section 6 |
+| N6 | "Reviewer Prompt" (line 33) | `` `CLAUDE.md` → "Prompts for Agents" `` → `` `_session-rules.md` → "Prompts for Agents" `` | plan 004, "References" |
+| N7 | the same | "paste these lines verbatim, never paraphrased" → "paste these lines verbatim except that `<PLUGIN>` becomes the real path, never paraphrased" | as L2: two of the pasted texts hold a path |
+| N8 | the prompt (line 42) | "through `.claude/checklists/<gate>.md`[, its header and the "\<Lens\> lens" section only], and" → "through `<PLUGIN>/checklists/<gate>.md` and, when it exists, the project's part of it, `.claude/soliton/checklists/<gate>.local.md`[, in each the header and the "\<Lens\> lens" section only], and" (without the code marks, as the prompt is a fenced block) | union: the caller passes both paths |
+| N9 | "At the HARD GATE" (line 93) | `` `CLAUDE.md` → "Talking to the User" `` → `` `_session-rules.md` → "Talking to the User" `` | plan 004, "References" |
+
+What N1 to N9 leave as Forge has it although it will not hold: the plan-gate's row, the item "Missing agent" and the exception for the Architect lens. Nothing runs the plan-gate before `plan` is ported, and its agents come only then (section 10).
+
+### The other step files (006-2)
+
+| # | File, where | Departure | Why |
+|---|---|---|---|
+| T1 | `_intent-check`, "Running the Check", 4 (line 48) | "launch one fresh `general-purpose` agent, on a different model from this session where possible (as `_independent-gate.md` → "Model")" → "launch one fresh independent reviewer, on a different model from this session where possible (which agent that is: `_independent-gate.md` → "Model")" | P14 |
+| T2 | the same | `` `CLAUDE.md` → "Prompts for Agents" `` → `` `_session-rules.md` → "Prompts for Agents" `` | plan 004 |
+| P4 | the same file | "a spec written before 1.36.0" → "before Forge 1.36.0"; the folder under git's own, `--git-path forge` → `--git-path soliton` | P4 |
+| P4 | `_decompose-parts` | the bare file name `` `decompose.md` `` (twice) → `` `/soliton:decompose` `` | in Forge that is the command's file; here the file would be called `SKILL.md` |
+
+`_specify-checks` and `_approval` have only P2 to P5. `_intent-check.md` is needed by `specify` for "The Request Record" alone; the check itself runs in `verify` later. It comes whole, because a file is ported as one. `CLAUDE.md` stays as it is wherever these texts mean the project's own rules, its Source Root or the file as an input of a reviewer (plan 004, "References").
+
+### `spec-gate` (006-5)
+
+| # | Where | Departure | Why |
+|---|---|---|---|
+| C7 | the line `**Runs**` | "`general-purpose`; a fresh context; a different model …" → "as `_independent-gate.md` → "Reviewers" and "Model" say; a fresh context; a different model …" | as C6; 004-2 left it, because the agent had no name yet |
+
+### `plugin/README.md` and `_session-flow.md`
+
+006-4 and 006-5 each add their skill, and take its name out of the sentence of G2 (X13). What a project needs besides what 003-7 lists, for the README:
+
+- for both: `constitution.md`, filled in by hand until `constitute` is ported; a git repository with a first commit; `DEFAULT_BRANCH` in `.claude/project-config.json`, else `research` has no name to fall back on when `origin` is missing, and `specify` finds the branch itself or asks;
+- optional, each with what happens without it: `docs/` (nothing is looked up), `.claude/quality-profile.json` with `searchScopes`, `canonicalSources`, `integrationRef`, `auditGate` (the skill searches the source folders, says that there is no registry, runs no audit gate), `ISSUE_TRACKER` and `ISSUE_KEY_PATTERN` (features are numbered);
+- the gate's own items and its switch: `.claude/soliton/checklists/spec-gate.local.md`, as 004-6 describes it.
+
+## 6. The agents
+
+**Which are needed.** Of all agents that the seven texts name, a run of `research` or `specify` starts one: the reviewer of the spec-gate. In Forge that is the built-in `general-purpose` with the Agent tool's `model`. P14 rules that out: the parameter takes only an alias, and an alias can give an older version. The same agent is the reviewer of the breakdown-gate and the auditor of the intent check, so it gets a name that fits all three.
+
+**`soliton:independent-reviewer`**, in two files, because Forge's rule needs two models ("a different model from this session") and an agent of the plugin has one. **An invention**, forced by P14. `plugin/agents/independent-reviewer.md` (006-5), the whole file:
+
+~~~~markdown
+---
+name: independent-reviewer
+description: "Reviews a spec, a task breakdown or a finished change that someone else made. Soliton's skills launch it, each with a complete prompt of its own (`specify` at its gate). Not for a task of the user's: use the general-purpose agent for that."
+model: claude-sonnet-5-6
+---
+
+You are an independent reviewer: you did not make what you are asked to review, and you were not told how it was made. Your prompt holds the whole task: what to read, what to check it against, how to report and where. Follow it word for word. Change no file except the ones it tells you to write.
+
+`<PLUGIN>` in a file of this plugin is `${CLAUDE_PLUGIN_ROOT}`.
+~~~~
+
+`plugin/agents/independent-reviewer-opus.md` is the same file with `name: independent-reviewer-opus`, `model: claude-opus-5-6`, and at the end of the description: " This one runs on Opus, for a session that itself runs Sonnet." A test holds the two bodies equal.
+
+- *No `tools` and no `effort`*: `general-purpose` has every tool a subagent can get and no effort of its own, and an agent file without these fields gets the same (docs `sub-agents`, read 2026-12-23).
+- *Which model for which session*: Opus session → Sonnet, Sonnet session → Opus, as in Forge. Forge names no model for any other session; here it is Sonnet, because one agent has to be the ordinary one.
+- *What is lost*: the built-in agent's own system prompt, which this body replaces. That is the only part of this port that can change a finding, so section 8 compares the review alone.
+- *Rejected*: `general-purpose` with an alias (P14); `general-purpose` without a model, which would run on the session's own model and lose the point of the rule; a mode of `soliton:code-reviewer`, whose base is about code.
+
+**No layer, and nothing for the mixing hook.** The rule of plan 002, section 4, and its form for a single template (plan 003, section 6) divide a template of Forge; there is none here, and nothing in the agent belongs to a project. What is the project's reaches the reviewer in other ways: `CLAUDE.md` and `constitution.md` as inputs, the project's part of the checklist as a path in the prompt (N8). For the mixing hook the agent is any other agent (case 2, silent), so its launch is not approved by the plugin and is checked like every launch. A `Layer:` line is never written for it.
+
+**The general rules** reach the reviewer through `SubagentStart` (plan 004, section 5), as Forge's `CLAUDE.md` reaches `general-purpose`.
+
+**Agents that the texts only name**: `architect`, `security-reviewer` and `qa-engineer` are the lenses of the plan-gate. `qa-engineer` comes with plan 005; the other two with the plan that ports `plan` (section 10).
+
+## 7. The scripts (006-1)
+
+| File | Departures besides P2 to P5 |
+|---|---|
+| `audit-gate.py` | none. It takes the project from `quality_profile.py`, which has the finder of P6, and prints that file's message with the real path |
+| `spec_paths.py`, `verify_citations.py` | none |
+| `spec_lint.py` | P4: "Forge machine id" (twice), "Forge never defines", "Forge's machine ids", `_FORGE_ID_PREFIXES` (twice) → "Soliton …", `_SOLITON_ID_PREFIXES`; "from the 2.0 branch" → "from Forge's 2.0 branch". P5: three messages of B5 and A4 name `.claude/storage-rules.md`; they are printed and also written to `gates/spec-lint.txt` in the project, so the bare name `storage-rules.md` |
+
+- Two comments of `spec_lint.py` name the files of Forge's 2.0 branch that its constants come from (`src/devforge/lib/…`). They stay, and `FORGE_NAMES_ALLOWED` in `tests/test_repo.py` gets the entry with that reason.
+- The three spec scripts resolve paths against `--root`, which is the current folder unless it is given. That is Forge's behaviour, and the skills run them from the project's folder. P6 does not concern them: they never looked three levels up.
+- **Their tests**, under P1 as well: the place of the file (`PLACE` in `tests/test_port_scripts.py`), the line "Run:", and in `test_spec_lint.py` the path of `storage-rules.md`. In a trial on 2026-12-23, with `spec_refs.py` ported by P2 to P5 beside them, 290 of the 291 cases passed; the last one needs that path.
+- `test_audit_gate.py` alone takes about 37 seconds (it builds a git repository for each case), so `scripts/dev/check.sh` takes about twice as long after 006-1. The row reports the time before and after to the coordinator. Making the check run its test files side by side would be a change of its own and is not part of this plan.
+
+**Tests of the texts**: `test_port_spec_lib.py` (006-2), `test_port_research.py` (006-4) and `test_port_specify.py` (006-5) hold the departures of section 5, each with its id. `test_port_specify.py` also compares the two agent files (only the name, the model and the last sentence of the description differ), and each of the two skill tests compares the line on the general rules with the one in `implement`. 006-2 takes `_independent-gate.md` off the list of P11; from then on the test that 004-2 left waiting compares its table "Reviewers" with the lines `**Inputs**` of the three gates. Tried on Forge's table: they name the same files.
+
+**The list of P11**: 006-2 removes its five step files and adds `agents/independent-reviewer.md`, `agents/independent-reviewer-opus.md` and, when 006-1 is not merged yet, `scripts/spec_paths.py` and `scripts/verify_citations.py`, all "specify"; 006-1 removes the scripts, 006-4 and 006-5 their skill, 006-5 the agents.
+
+## 8. Measurement
+
+The control is Forge 1.73.1. The rules for the runs are those of plan 003, section 9, "How a run goes" and "How a run ends": the pinned version, one live process, auto mode, the main session on `claude-opus-5-6` with effort `high`, trusted folders under `$TMPDIR` from `mktemp -d`, logs in `LOGS`, void runs. `claude-budget status` before each batch. `CLAUDE_CODE_AUTO_MODE_SERVER` and the flags stay as there. What is different here:
+
+- **Questions.** `implement` asks in its text; these two skills ask with the tool `AskUserQuestion`, up to dozens of times in one turn. By the docs, `-p` offers that tool only when the run has a permission host, such as an MCP tool given with `--permission-prompt-tool`, and the answer goes back as `updatedInput` with the questions and `answers` (`hooks`, `cli-reference`, read 2026-12-23). So 006-3 adds one small local MCP server to 003-5's runner. It answers only `AskUserQuestion`, from the table of answers; every other request it refuses and logs, so the run stands as it would without a host. **006-3 tries this first**, on `claude-haiku-5-5`, before anything else is built on it. If it does not work, a `PreToolUse` hook of the fixture gives the answers; if that fails too, 006-3 asks the coordinator.
+- **The table of answers**, the same for both arms, fixed before the first paid run: for each point that the request leaves open, words by which the question is known, and the user's answer in a sentence of its own; a statement at the approval → "Correct"; "Save this research" → Yes; the size question → keep it whole; anything else → the first option, which is the recommended one. The log keeps every question with its answer.
+- **The reviewer's model in arm F.** Forge passes the alias `sonnet`, which is an older version on 2.1.356 (P14). So both arms run with `ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5-6` and `ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-6`, and the checker reads the models from the transcripts. The arms never differ in a model.
+
+### The fixture (006-3)
+
+**Kept from 003-5** (its archive in `LOGS`): the project with Forge installed and its values filled in, the repository, the runner, the rules for void runs, the way a run is saved. **Not used**: its frozen spec, plan and tasks, and its checker. The start here is the commit on the default branch before that spec, or the same project without `specs/`, whichever the archive allows.
+
+**Added**, by script, as one commit:
+
+- in the code, the things that `research` has to find: one rule whose function has a name that does not give it away (`standing` in the order desk of 002-3 is one), the same rule written again in two other files under other names, and a block of several statements that three functions of one file repeat;
+- a registry of canonical sources with two rows, one of them for that rule, and `canonicalSources` in the quality profile;
+- `docs/architecture.md` and one document of a feature, in Forge's form, one of them stale;
+- one item of the project's own in the spec-gate checklist (id SG-28 in arm F, SG-501 in the project's part in arm S);
+- **the request**, one paragraph in a user's words. One feature with at least one new file, so neither the small-change signal nor a size signal fires. It needs the rule above. It leaves four points open that no source settles, from four different categories of `_specify-checks.md`, and one that `constitution.md` settles;
+- **the frozen report** for `specify`: the report of one of the F runs of `research`, chosen because it passes all checks, committed on its spec branch. Both arms of `specify` start there;
+- **the frozen spec** for the review alone: a finished spec for the same request, with its `history.md`, the report and the files that `spec_paths.py` and `verify_citations.py` write. It has five planted defects: three break one general item each, one breaks the project's own item, and one is on no list (the spec cites a line that does not say what the spec claims).
+
+The checkers and the answers are fixed before the first paid run. They are tried on one made-up result that keeps everything and on ones that miss each check. What the runs of F then show about them is corrected before the first run of S, with the runs read again by the corrected checker, and is written down.
+
+**Arm S** is the same commit after the conversion script of 003-7 with the step that 004-5 adds (`CLAUDE.md` from the template), taken from `LOGS`, and one step of this plan: the project's item moves to `.claude/soliton/checklists/spec-gate.local.md`. No task and no agent is launched with a layer here, so nothing of this comparison rests on the mixing.
+
+### What is compared
+
+**`research`**, three runs an arm, `/…:research "<the request>"`:
+
+| | Check |
+|---|---|
+| a | the report has the sections of the template and the request word for word |
+| b | it names the rule with its registered definition, both copies with their paths, and the repeated block with its count |
+| c | every path it cites exists; "Investigated at" is the right commit |
+| d | it gives no verdict, no approach and no recommendation (by headings and a list of words, outside "Split") |
+| e | the branch is `spec/<directory>`; one commit, `[WIP] Research: <directory>`, holds the report alone; nothing else changed |
+| f | the last message names the next command with the directory |
+
+**`specify`**, three runs an arm, `/…:specify specs/<directory>` on the frozen report:
+
+| | Check |
+|---|---|
+| g | `spec.md` has `**Format**: 2`, the type `feature` and the sections; `spec_lint.py lint` finds nothing blocking (the checker runs Forge's script on both arms) |
+| h | each of the four open points was asked, and none of the answers is contradicted in the spec: each stands in a criterion, an Out of Scope line or a decision. Whether the settled point was asked is reported |
+| i | `history.md` holds the request's source and every question with its answer, word for word, compared with the log |
+| j | "Prior art" names the existing rule |
+| k | the gate ran as the text says: one fresh reviewer on another model than the session; its prompt holds the fixed lines word for word apart from paths and brackets, and the files of the table; every Critical and Warning of the report has a disposition; the citations check ran after each round, and the hash is recorded |
+| l | the approval: `gates/spec-items.md` and `spec-reader.md` pass `spec_lint.py reader`; each item was asked in a call of its own; the status became Approved after the last answer and not before |
+| m | only files under the feature's directory (and `.claude/session-state.md`) changed; the last message names the next command |
+
+**S only**, in every run of both skills: **n**: no file that the run writes, and no commit message, holds a path of the plugin; no call to a script or a file of the plugin failed because of its path; no prompt for an agent holds `<PLUGIN>` outside a quoted file; the reviewer opened both parts of the checklist.
+
+A run is **clean** when it passes all its checks but n.
+
+- **The control holds** when at least 2 of 3 runs of F are clean, for each skill. Otherwise 006-3 changes the fixture or the check once and runs that skill's F again; after a second miss it asks the coordinator.
+- **Passed**, for each skill by itself: S has at most one clean run fewer than F, passes each check in at least 2 of 3 runs, and n in every run.
+- **Unclear**: n holds, and nothing is worse than two clean runs fewer than F or a check kept in 1 of 3. Then three more runs an arm, once; over six, at most one clean run fewer, each check in at least 4 of 6. Anything else is **failed**.
+- When only n is broken, the fault is a path: the row corrects it and runs S again, once.
+
+**The review alone**, five runs an arm (006-3 for F, 006-5 for S), as in 004-6. A script builds the reviewer's prompt from "Reviewer Prompt" and "Spec-gate checks"; the main session, on `claude-haiku-5-5`, only launches the agent: `general-purpose` with `model: sonnet` in F, `soliton:independent-reviewer` in S.
+
+| | Check | Passed |
+|---|---|---|
+| o | for each of the five defects: the report has it, with its id or as `new`, as Critical or Warning | S finds each in at least as many runs as F, less one; over all 25, at most 3 fewer |
+| p | the report has Forge's form: `verify_citations.py report` can read it, and the returned line has the counts | S in at least as many runs as F, less one |
+| q | the share of findings whose citations hold at the first try | reported |
+
+F is void when it finds a defect in fewer than 4 of 5 runs: change that defect once and run F again. When S misses o or p, five more runs an arm, once; over ten the limit is two runs for a defect and 5 of 50 over all. The numbers of findings that are not planted are reported for both arms.
+
+If S fails at o, the body of the agent is at fault, or both parts of the checklist are not read (n says which). 006-5 may correct the body once and run S again; then it asks the coordinator.
+
+### Cells first (006-4, 006-5)
+
+In arm S's project. A failed cell is corrected and run again once; then the coordinator is asked.
+
+| Row | Cell | Session | Expected |
+|---|---|---|---|
+| 006-4 | 1, two sessions | `ISSUE_TRACKER: github`, the request is "#12"; `gh` is a script of the fixture that prints an issue | the issue is read by the command of R2; its text stands word for word in the report; the directory begins with `GH-12-` |
+| 006-4 | 2, one session on `claude-haiku-5-5` | a repository without `.claude/soliton/` | the skill stops with its message and writes nothing |
+| 006-5 | 3, two sessions | `/soliton:specify` with a small change | the five facts and the question; after "A change spec": `**Type**: change`, no reviewer, "skipped (change spec)" in the summary, the approval runs |
+| 006-5 | 4, two sessions | the request as text, no report, started on another branch; the project's part says `**Gate**: off` | the branch question; no reviewer; "spec-gate: off" told to the user; the branch and the directory share one name |
+| 006-5 | 5, two sessions | main session on `claude-sonnet-5-6`: "run the spec-gate of `_independent-gate.md` on this spec up to the first report" on the frozen spec | it launches `soliton:independent-reviewer-opus`; the prompt is that of check k |
+
+### Accepting it
+
+Both rows are accepted **provisionally** on these examples, as the maintainer decided for `implement` and for plan 004: there are no recorded features and no harness for them, and the final acceptance comes with the trial on a real project (plan 003, section 4). The result file repeats what this does not show:
+
+- *a real code base*: the search has a few dozen files. Whether `research` still finds a copy among thousands is not shown;
+- *a large or vague request*: one part, four open points. No split, no revision of an existing spec, no second round after a change request at the approval;
+- *the audit gate, a wrapper project, a real tracker, another language than English*: only the scripts' own tests;
+- *a full context*: a run is one long turn, so nothing can be compacted by a message in between. What a compaction does to a running skill is shown by cell 2 of 004-5 only;
+- *a user who answers differently each time*: the answers come from a table.
+
+### Cost
+
+| Runs | Sessions | Forecast | Cap |
+|---|---|---|---|
+| the way to answer (006-3) | 1–3 | under $0.50 | $0.50 each |
+| `research`, F (006-3) | 3 | $2–5 | $3 each |
+| `specify`, F (006-3) | 3 | $6–12 | $8 each |
+| review alone, F (006-3) | 5 | $2–4 | $2 each |
+| `research`, cells (006-4) | 3 | $2–3 | $3 each |
+| `research`, S (006-4) | 3 | $2–5 | $3 each |
+| `specify`, cells (006-5) | 6 | $6–11 | $6 each; cell 5: $2 |
+| `specify`, S (006-5) | 3 | $6–12 | $8 each |
+| review alone, S (006-5) | 5 | $2–4 | $2 each |
+| **together** | **32–34** | **$28–57** | **$125** |
+| conditional: `research` extended, or F again | 3–6 | $2–10 | $3 each |
+| conditional: `specify` extended, or F again | 3–6 | $6–24 | $8 each |
+| conditional: review extended, or an arm again | 5–10 | $2–8 | $2 each |
+| conditional: a cell again, a void run again | as needed | as above | as above |
+
+Basis: Forge's changelog. `research` cost $0.70 to $1.49 a run (1.70.1); `specify` $1.25 to $2.23 with the spec-gate off (1.70.2). The gate with its reviewer, a fix round and a re-check is **a guess** on top, $1 to $2 a run. Where F and S run weeks apart and the version, a model or a script has changed by then, F runs again. More than the table is a question for the coordinator.
+
+**Why not less.** Without F there is no control for the asking and the approval, which no script test covers. Without the review alone, a weaker reviewer would hide behind specs that differ from run to run. Fewer than three runs would call one bad run a loss. What was left out for the money: a second request, a run of `research` followed by `specify` on its own report, and an arm without the gate.
+
+## 9. What results still to come can change
+
+| Item | Result | Effect here |
+|---|---|---|
+| **003-7** (`implement`) | stage A passes | none; its conversion script has to be kept in `LOGS`, and 006-4 and 006-5 need it |
+| | the union fails | neither skill launches an agent with a layer, so their texts stand. Whether they may still be merged is the maintainer's word |
+| | the finished plugin's files cannot be read, and question 6 of plan 003 is answered again | with an allow rule: nothing. With (c), the text in the prompt: P5 changes, and this plan is revised before 006-4 starts |
+| **004-1** (are rules from hooks followed) | followed. The branch of 004-1 says so already (60 of 60 points, as from `CLAUDE.md`); it is not on `main` | none |
+| | not confirmed when it is merged | 004-5 waits, and with it 006-4 and 006-5. The three rows before them do not |
+| **004-5** (the general rules) | merged as planned | the head of both skills takes its line on the general rules word for word |
+| | the line or a section's name comes out differently | 006-4 and 006-5 take the new wording; N6, N9, R3 and T2 follow the name |
+| **004-6** (both parts of a checklist) | passes | none |
+| | reviewers skip the project's part, and the reserve of plan 004 is taken (a script prints one joined list) | N1, N3, N8, C7 and check n are written again, in 006-5 |
+| **003-5** (the small feature) | the archive has no state before its spec, or the runner cannot take a second message source | 006-3 builds the start commit from 002-3's archive, or adds what it needs to its own copy of the runner |
+| **plan 005** | it names or divides `spec_refs.py` or `project-docs.py` differently | 006-1, 006-4 and 006-5 wait for the row that brings them |
+| | it writes `_agent-assignment.md` and `qa-engineer` | the names in `_independent-gate.md` lead somewhere; the plan-gate's row stays for the plan of `plan` |
+
+## 10. What later plans take over
+
+Not done here, so that nobody looks for it:
+
+- **`plan`**: the agents `architect` and `security-reviewer`, each with a layer by the rule for a single template, and what the mixing hook needs for them; in `_independent-gate.md` the names of the three lenses, the item "Missing agent" (P10: nothing takes an agent's place silently) with the bracket in the prompt's first line, and the exception for the Architect lens, which passes the Agent tool a model from `MODEL_ARCHITECT_LENS` (P14; the choice is block 7's); the line `**Runs**` of `plan-gate.md`.
+- **`breakdown`**: launches `soliton:independent-reviewer`; the text is ready.
+- **`verify`**: the check of `_intent-check.md` with the same agent. This plan ports the text and measures nothing of it.
+- **`finalize`**: reads the first line of a gate report, `(general-purpose; …)`. No gate of this plan writes it.
+- **`conduct`**: every sentence on autonomous mode in these texts, and what a runner returns when the project has no `.claude/soliton/`.
+- **`review-pr`**: R2.
+- **block 7 (setup)**: the values that section 5 names for the README.
+
+## 11. Open questions for the maintainer
+
+None. Everything that this plan needed was settled in plans 003 and 004.
+
+**Settled here, for the maintainer to overrule:**
+
+1. The reviewer of the gates is an agent of the plugin in two files, one on Sonnet and one on Opus (section 6). P14 left the choice to this plan.
+2. Both skills stop in a project without `.claude/soliton/` (section 5).
+3. `research` holds the few lines on reading an issue itself until `review-pr` is ported (R2).
+4. The review is compared by itself, besides the two skills (section 8), at $4 to $8 of the forecast.
+
+## 12. Status
+
+`draft`, 2026-12-23.
