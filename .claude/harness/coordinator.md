@@ -53,8 +53,7 @@ A row in `running`, `asking`, `review` or `failed` holds one of the 4 places.
    A dirty tree or a failed removal: no retry, no `--force`; tell the maintainer.
 4. **Capacity**: start a worker only when all of these hold, otherwise end the turn:
    - fewer than 4 rows hold a place;
-   - `claude-budget status` (the day line and the weekly stop) has room left: no start with less than 1 point left, and never `budget grant`;
-   - no row is in `asking`.
+   - `claude-budget status` (the day line and the weekly stop) has room left: no start with less than 1 point left, and never `budget grant`.
 5. **Pick** from `origin/main` only, after `git fetch origin` (`git show origin/main:plans/<file>`; `git ls-tree --name-only origin/main plans/` lists the files), and keep local `main` fast-forwarded to it. Take the lowest-numbered plan `NNN-*.md` whose Status is `approved` or `in progress` (never `plans/README.md`). In it, take the first row that meets all of these:
    - its state is `ready`;
    - every row it depends on is `merged`;
