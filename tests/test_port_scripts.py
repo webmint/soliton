@@ -394,8 +394,6 @@ SUMMARY = {"type": "user", "isCompactSummary": True, "message": {"content": "Thi
 SOURCE_ROOT_WAITS = {
     "test_a_ref_the_source_repository_lacks_is_an_error_that_names_the_key":
         ["comment_lint.py", "comment-claims.py", "new-exports.py", "ratchet.py", "hub-files.py"],
-    "test_the_default_base_is_the_ref_of_the_source_repository": ["new-exports.py", "hub-files.py", "comment_lint.py"],
-    "test_hub_files_reads_the_source_history": ["hub-files.py"],
 }
 
 
