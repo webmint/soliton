@@ -475,4 +475,4 @@ Read back every generated file: no `{{…}}` may remain (the greenfield token is
 6. Start working: /soliton:specify "your first feature"
 ```
 
-When this session does not have a skill that a step names, say beside the step that it is not in this version of Soliton yet; without `/soliton:constitute`, that the user fills `constitution.md` by hand, because `/soliton:fix` and `/soliton:implement` stop until then.
+When this session does not have a skill that a step names, say beside the step that it is not in this version of Soliton yet.

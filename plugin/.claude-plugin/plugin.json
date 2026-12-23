@@ -1,6 +1,6 @@
 {
   "name": "soliton",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Spec-driven development harness for Claude Code: one set of general rules, composed with each project's own stack layer.",
   "author": {
     "name": "Webmint"

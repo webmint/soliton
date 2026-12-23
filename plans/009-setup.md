@@ -160,7 +160,7 @@ The skill stays under 500 lines, so P8 is not needed: assembled from Forge's fil
 | SW22 | the sentence that the audit gate is on by default | "In the file it has just written, set `auditGate` to `{}`: the audit it asks for is not in this version of Soliton." | `audit` is not ported; a gate that is on would stop `specify` after three features with a command nobody has (H5) |
 | SW23 | "When the scripts are not installed, write the same file by hand …" | gone | they come with the plugin |
 | SW24 | "(`<N>`, `<KEY>`, `<HEAD>` and the greenfield token are intended)" | "(the greenfield token is intended)" | H3 |
-| SW25, **new wording** (the coordinator's decision of 2026-12-23) | — | after the summary of S4: "When this session does not have a skill that a step names, say beside the step that it is not in this version of Soliton yet; without `/soliton:constitute`, that the user fills `constitution.md` by hand, because `/soliton:fix` and `/soliton:implement` stop until then." | the summary names skills that a version may not have yet |
+| SW25, **new wording** (the coordinator's decision of 2026-12-23), **changed on 2026-12-23 by the coordinator** | — | after the summary of S4: "When this session does not have a skill that a step names, say beside the step that it is not in this version of Soliton yet." | the summary names skills that a version may not have yet; the half sentence on filling `constitution.md` by hand went with 0.2.0, because `/soliton:setup` and `/soliton:constitute` now always come together |
 
 SW13:
 
@@ -432,6 +432,7 @@ After it the line of P5, and in `onboard` and `refresh-docs` the line on the gen
 | RD2 | | "Launch the **tech-writer** agent, … (`CLAUDE.md` → "Prompts for Agents"). Not installed: a `general-purpose` agent with the same prompt." | "Launch the **`soliton:tech-writer`** agent, … (`_session-rules.md` → "Prompts for Agents")." | P10, plan 004 |
 | RD3 | | "launch a separate tech-writer agent" | "launch a separate `soliton:tech-writer` agent" | P10 |
 | RD4 | | "Follow the **Commit Convention** section in CLAUDE.md (format and attribution rules)." | "Follow `_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution"." | plan 004 |
+| RD5 (**added on 2026-12-23 by the coordinator**) | | "formed as `_source-repo.md` → "Squash" steps 3–5 say" | "formed as `${CLAUDE_PLUGIN_ROOT}/lib/_source-repo.md` → "Squash" steps 3–5 say" | in a wrapper project the session needs this file, and a search in the project, where Forge had it, no longer finds it |
 
 **`plugin/agents/tech-writer-opus.md`** (009-8): the body of `tech-writer` (005-4), `model: claude-opus-5-6`, and a description that says it is for `onboard`. A test holds the two bodies equal, as for the pair of plan 006. The reason is P14: the Agent tool takes only an alias as a model, and Forge writes a whole project's first documentation on its strongest tier.
 
