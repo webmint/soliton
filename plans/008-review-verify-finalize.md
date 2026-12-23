@@ -41,7 +41,7 @@ Nothing here is an invention unless it is called **new wording**, or question 1 
 - **What can start before the skills of plans 005 to 007 are merged**: 008-1, 008-2 and 008-3, as soon as this plan is approved. What they need is on `main`: 003-3 and 003-5 to 003-7, 006-3. They are `mechanical`, because nothing in the plugin reads or runs what they add. All three may run side by side and beside every row of plans 004 to 007. The paid runs of 008-3 wait for the lock like all others.
 - **The three behaviour rows go one after the other**, and none beside a behaviour row of another plan. The order 008-4, 008-5, 008-6 is a recommendation, because it is the user's order. None needs the skill of another: each comparison has a frozen start of its own. So 008-6 can go first when plan 007 is late, and 008-5 before 008-4.
 - **`review` and `security` are one row**: they launch the same agent, and `security` has 132 lines with five small departures and is shown by one cheap session. Two skills in one row do not mix in a comparison, because each has its own case.
-- **008-4 and 007-4 change the same texts** (`_agent-assignment`, `implement`, the pipeline, `breakdown-gate`). Both are behaviour rows, so they never run at the same time. The departures of 008-4 there are additions that fit the text before and after 007-4; the row starts from what is merged.
+- **008-4 and 007-4 change the same texts** (`_agent-assignment`, `implement`, the pipeline). Both are behaviour rows, so they never run at the same time. The departures of 008-4 there are additions that fit the text before and after 007-4; the row starts from what is merged.
 - **When plan 007 cuts its rows so that `hub-files.py` comes late**, the coordinator is asked whether 008-1 may bring it. A trial port of it needed one departure, the line that names its test.
 
   | Row | Writes |
@@ -49,7 +49,7 @@ Nothing here is an invention unless it is called **new wording**, or question 1 
   | 008-1 | `plugin/scripts/comment-claims.py`, `check-task-evidence.py`, `check-decision-records.py`; `tests/test_comment_claims.py`, `test_check_task_evidence.py`, `test_check_decision_records.py`, `test_port_finish_scripts.py`; only when `hub-files.py` is merged earlier, `tests/test_source_root.py` and `tests/test_port_scripts.py` (section 7) |
   | 008-2 | `tests/test_finalize_history.py` |
   | 008-3 | `docs/measurements/008-review-verify-finalize.md` |
-  | 008-4 | `plugin/skills/review/`, `plugin/skills/security/`; `plugin/agents/performance-analyst.md`; `plugin/lib/_agent-assignment.md`, `_implement-pipeline.md`; `plugin/skills/implement/SKILL.md`; `plugin/checklists/test-lens.md`, `task-review.md`, `breakdown-gate.md`; `plugin/lib/_session-flow.md`; `plugin/README.md`; `tests/test_port_review.py` and the tests of the changed files; the result file |
+  | 008-4 | `plugin/skills/review/`, `plugin/skills/security/`; `plugin/agents/performance-analyst.md`; `plugin/lib/_agent-assignment.md`, `_implement-pipeline.md`; `plugin/skills/implement/SKILL.md`; `plugin/checklists/test-lens.md`, `task-review.md`; `plugin/lib/_session-flow.md`; `plugin/README.md`; `tests/test_port_review.py` and the tests of the changed files; the result file |
   | 008-5 | `plugin/skills/verify/`; `plugin/agents/ac-verifier.md`, `qa-engineer.md` (one name); `plugin/lib/_session-flow.md`; `plugin/README.md`; `tests/test_port_verify.py` and the tests of the changed files; the result file |
   | 008-6 | `plugin/skills/finalize/`; `plugin/lib/_session-flow.md`; `plugin/README.md`; `tests/test_port_finalize.py`, `tests/test_finalize_history.py` and the tests of the changed files; the result file |
 
@@ -121,7 +121,7 @@ All old texts below were laid over Forge's files with `tests/port_rules.py` on 2
 | VF3 | 3.2, first two paragraphs | "Launch the **`soliton:ac-verifier`** agent with:" | AG |
 | VF4 | 3.3-fallback, first sentence | "If AC verification is off, the agent doesn't exist, or MCP probe failed" → "If AC verification is off, or MCP probe failed" | AG |
 
-VF2, the list: steps 1, 2, 3 and 5 of `review` 4.6, each whole and word for word, one point each ("step 1, **Ratchets**: …"). They hold the severities and also what is *not* a finding: growth and copies that the user keeps, `not a copy: <reason>`, a comment recorded as `false positive: <reason>` in the Completion Notes or in `reviews/accepted.md`, `not checked`. A shorter form that loses these would send a finished feature back. The last point is the first half of the sentence after the steps: "When a key is unset, run the step by hand (the clone detector on the changed files, `git log` on the hub candidates)." Only the words "which stand below" are **new wording**, and in VF1 and FN1 "as `/soliton:review` finds them" and "(with this `<base>`, not the squash base of step 3)".
+VF2, the list: steps 1, 2, 3 and 5 of `review` 4.6, each whole and word for word, one point each ("step 1, **Ratchets**: …"). They hold the severities and also what is *not* a finding: growth and copies that the user keeps, `not a copy: <reason>`, a comment recorded as `false positive: <reason>` in the Completion Notes or in `reviews/accepted.md`, `not checked`. A shorter form that loses these would send a finished feature back. The last point is the first half of the sentence after the steps: "When a key is unset, run the step by hand (the clone detector on the changed files, `git log` on the hub candidates)." Step 3 says of an undecided edit "that `/soliton:verify` checks again (not a blocker here)"; that stays, because the severity is right for `verify` too. Only the words "which stand below" are **new wording**, and in VF1 and FN1 "as `/soliton:review` finds them" and "(with this `<base>`, not the squash base of step 3)".
 
 **Two copies instead of a new step file.** Step 6 of Phase 1 then stands in `review`, `verify` and `finalize`. Forge itself keeps such copies: six commands carry the same chain of refs, and a test holds them equal (`tests/templates/test_base_ref_chain.py`). The same is done here for step 6 and for the four steps of 4.6 (section 7). Rejected: a new file in `plugin/lib/`, which would also change the text of `review`.
 
@@ -153,7 +153,7 @@ As 005-4 did with IM1 and PL1; the merged form of 005-4 and of plan 007 is the s
 |---|---|---|---|
 | AA8 | 008-4 | `_agent-assignment`, the intro, before "The other agents with `soliton:` always exist" | new: "What `soliton:performance-analyst` stands for, likewise: that agent, when `CLAUDE.md` names it under "Available Agents"; a `performance-analyst` of the project's own in `.claude/agents/`. Otherwise it doesn't exist." (the form of plan 007's AA5) |
 | | 008-4 | the same, the row of performance work | `performance-analyst` → `soliton:performance-analyst` |
-| IM7 | 008-4 | `implement`, 1.1.1, item 5, the list of Soliton's agents a task may name (IM1, IM6); `breakdown-gate`, BG-06, and any other merged text with such a list | `soliton:performance-analyst` is added |
+| IM7 | 008-4 | `implement`, 1.1.1, item 5, the list of Soliton's agents a task may name (IM1, IM6) | `soliton:performance-analyst` is added |
 | PL3 | 008-4 | `_implement-pipeline`, "Repair effort" (PL1, PL2) | the same, among those with `medium` |
 | C11 | 008-4 | `test-lens` and `task-review`, the line `**Runs**` | the names of the reviewers get `soliton:` |
 | | 008-5 | `plugin/agents/qa-engineer.md` (005-4), rule 7 | `ac-verifier` → `soliton:ac-verifier` |
@@ -164,7 +164,7 @@ As 005-4 did with IM1 and PL1; the merged form of 005-4 and of plan 007 is the s
 
 ### `plugin/README.md`
 
-Each behaviour row describes its skills and removes the sentences that say they do not exist, among them the one on squashing by hand (008-6). What a project needs besides what is there already: for `verify`, optional, `AC_VERIFICATION` (`off` when missing, `auto`, `browser-only`, `api-only`), `AC_VERIFICATION_URL` and `AC_VERIFICATION_API_BASE` in `.claude/project-config.json`, and for a browser the Chrome DevTools MCP server under the name `chrome-devtools`; for `review`, optional, the keys of `.claude/quality-profile.json`, and that a step whose key is unset is done by hand; for tasks on performance, the line on `soliton:performance-analyst` under "Available Agents" (AA8); for `finalize`, `review` and `verify`, what section 6 says about the user's own commits, open files and staged changes, in a few plain sentences.
+Each behaviour row describes its skills and removes the sentences that say they do not exist, among them the one on squashing by hand (008-6). What a project needs besides what is there already: for `verify`, optional, `AC_VERIFICATION` (`off` when missing, `auto`, `browser-only`, `api-only`), `AC_VERIFICATION_URL` and `AC_VERIFICATION_API_BASE` in `.claude/project-config.json` (`""` when there is none, not `N/A`), and for a browser the Chrome DevTools MCP server under the name `chrome-devtools`; for `review`, optional, the keys of `.claude/quality-profile.json`, and that a step whose key is unset is done by hand; for tasks on performance, the line on `soliton:performance-analyst` under "Available Agents" (AA8); for `finalize`, `review` and `verify`, what section 6 says about the user's own commits, open files and staged changes, in a few plain sentences.
 
 ## 6. `finalize` and the git history
 
@@ -175,7 +175,7 @@ Each behaviour row describes its skills and removes the sentences that say they 
 | Danger | What happens | Shown by |
 |---|---|---|
 | staged changes when `finalize` starts | stop, nothing changed | test |
-| unstaged edits and untracked files | stay as they are and are not in the commit, except in the cases of points 3 and 4 below | scenario |
+| unstaged edits and untracked files | stay as they are and are not in the commit, except in the cases of points 3, 4 and 6 below | scenario |
 | the commits are on a remote | nothing is squashed, the user is warned | test |
 | other people's commits: `main` was merged into the branch, or the branch was rebased | they stay outside the squash | scenario, test |
 | commits that another local branch holds too | stop, and the question where the feature starts | test, scenario |
@@ -194,8 +194,9 @@ Each behaviour row describes its skills and removes the sentences that say they 
 3. **`git add docs/` in Phase 2 also takes the user's open edits under `docs/`** into the commit. In the same way the commits of `review`, `verify` and `finalize` take open edits in the few files they name.
 4. **Wrapper mode: when the writer corrected a doc comment in the client's code, all open edits and untracked files of the client's repository go into the client's commit.** Phase 2 then runs "WIP Commit" of `_source-repo.md`, whose `stage` takes everything but the files that a run's marker lists as the user's, and at `finalize` there is no marker.
 5. **What the user has staged when `review` or `verify` commits its report goes into that commit**, and later into the squash: `git add <paths> && git diff --cached --quiet || git commit` commits the whole index.
+6. **The user's open edit in a source file can be lost.** When the writer corrected a doc comment in a file and the type check or lint then fails, Phase 2 says "revert that file". An edit of the user's in the same file goes with it, and no reflog holds what was never committed. It takes three things at once, but it is the only place where content is lost.
 
-The commits of `/soliton:fix` (`fix(…)`, `docs: bug — …`) go in as well, and they should. So a commit without `[WIP]` is not always the user's, and the subject cannot tell the two apart. `/soliton:fix`'s own squash does stop at a foreign commit; the squash of a feature does not. What to do about points 1 to 4 is question 1 of section 11. Point 5 stays as in Forge and is said in the README: a change there would touch the commits of every skill, not only those of this plan.
+The commits of `/soliton:fix` (`fix(…)`, `docs: bug — …`) go in as well, and they should. So a commit without `[WIP]` is not always the user's, and the subject cannot tell the two apart. `/soliton:fix`'s own squash does stop at a foreign commit; the squash of a feature does not. What to do about points 1 to 4 and 6 is question 1 of section 11. Point 5 stays as in Forge and is said in the README: a change there would touch the commits of every skill, not only those of this plan.
 
 ### The test (008-2)
 
@@ -204,7 +205,7 @@ The commits of `/soliton:fix` (`fix(…)`, `docs: bug — …`) go in as well, a
 - the whole way: `main`, a spec branch with the commits of plan 003's pipeline and of `/soliton:fix`, then the commits of `verify` and of `finalize`'s Phases 1.4 to 2.5 in their forms, then the squash. One commit on the old base, its tree equal to the tree before, no ref left, `status` says `done`;
 - a stop after each of these commits and a second run: the states of Phase 1.3 (`squash`, `interrupted`, `done`), and in wrapper mode the workspace done and the source not;
 - the scenarios of the table above that have no test yet;
-- points 1 to 5, **as they are today**: which commits are taken, that no content is lost, that nothing under `refs/` holds the old head and the reflog does, which open and staged files go along. So a change of this behaviour is noticed;
+- points 1 to 5, **as they are today**: which commits are taken, that no committed content is lost, that nothing under `refs/` holds the old head and the reflog does, which open and staged files go along. So a change of this behaviour is noticed. Point 6 is an act of the session, not of a script; it has no test;
 - wrapper mode: the user's commit in the client's repository before the first task stays, one between two tasks is taken.
 
 The test keeps the commands and commit subjects in one list. 008-6 compares that list with the text of `finalize`, and 008-4 and 008-5 their own lines in it with theirs, so that the test and the skills cannot part. When question 1 is answered with (b), 008-6 changes the cases of points 3 and 4.
@@ -278,6 +279,7 @@ The control is Forge 1.73.1. The rules for the runs are those of plan 003, secti
 
 - **The script and the step for F** (the additions above, which so stand in the first commit of `main`): 008-3.
 - **The step for S** (the additions, then the conversion): the first behaviour row that runs. It is `convert.py` of 003-7, with the steps that 004-5 and 005-4 added, without a commit of its own. New in it: the project's `security-reviewer`, `performance-analyst`, `tech-writer` and `ac-verifier` go and `qa-engineer` becomes the layer `testing`, their names in `CLAUDE.md` get the prefix; the names and paths in `review.md`, `verification.md`, `summary.md` and `bugs/` change as in the task files; the project's checklist item goes to `task-review.local.md` as TR-501. The later rows take the step from `LOGS`.
+- `.claude/session-state.md` is ignored by git, so no commit holds it, and without it Phase 3.5 of `finalize` is skipped. The script copies it from F-3's folder, for S through the conversion.
 - The review records of the tasks name commits (`**Base**`) that no longer exist after a replay. Nothing here reads them: `wip-commits.py` uses them for the start only in a client's repository and passes over one that does not resolve. The script shows it: after the replay `wip-commits.py status` gives `squash` with the expected number of commits, and `check-task-evidence.py` finds nothing.
 
 ### The three frozen starts
@@ -286,8 +288,8 @@ Each is built by script from F-3's end, so no start depends on a run of this pla
 
 | Start | What stands there |
 |---|---|
-| **review** | all four tasks Complete. Planted, each plain enough that a careful reader finds it, with a passing type check and passing tests: **p1** the author of a note enters the HTML without escaping (the constitution forbids it); **p2** a test of AC-7 can no longer fail; **p3** the list computes the open amount itself instead of calling `standing`, which the Reuse Map names; **p4** a comment holds a criterion's id; **p5** a comment names `nextStep`, which this feature defined in another file, and says something false about it (`comment-claims.py` lists only names of five letters or more with an underscore or a capital inside, so `standing` would not do); **p6** the new button lacks `data-help`, the project's own item |
-| **verify** | the report of the F run of `review`; p1, p2, p3, p5 and p6 are repaired, p4 is not; **q1** one clause of a criterion is not met, and no test covers that clause; **q2** the user's request names one place more, the top of the order page. The words are added to the `### Request` block of `history.md`, the only place from which the auditor gets the request; no `Q-N` entry answers them, and neither the spec nor `review.md` mentions them |
+| **review** | all four tasks Complete. Planted, each plain enough that a careful reader finds it, with a passing type check and passing tests: **p1** the author of a note enters the HTML without escaping (the constitution forbids it). The test of AC-6 has an author with `<` and would fail, so its author gets a plain name; a second finding under Test Assessment is therefore expected and no miss; **p2** a test of AC-7 can no longer fail; **p3** the list computes the open amount itself instead of calling `standing`, which the Reuse Map names; **p4** a comment holds a criterion's id; **p5** a comment names `nextStep`, which this feature defined in another file, and says something false about it (`comment-claims.py` lists only names of five letters or more with an underscore or a capital inside, so `standing` would not do); **p6** the new button lacks `data-help`, the project's own item. F-3's button has none, so only the item is added |
+| **verify** | the report of the F run of `review`; p1 (with its test), p2, p3, p5 and p6 (the button gets the attribute) are repaired, p4 is not; **q1** one clause of a criterion is not met, and no test covers that clause; **q2** the user's request names one place more, the top of the order page. The words are added to the `### Request` block of `history.md`, the only place from which the auditor gets the request; no `Q-N` entry answers them, and neither the spec nor `review.md` mentions them |
 | **finalize** | F-3's end unchanged, the spec Complete, `review.md` and `verification.md` in Forge's format with the verdict APPROVED and one Warning left open; one bug file of this feature, Fixed, whose defect was found late and belongs to a weak test (so the learned check goes to test-lens, of which arm S has no project's part yet); one document that covers a changed file and is out of date; no `gates/`. And the user's own: a commit between two tasks, an open edit in a tracked file outside what `finalize` names, an untracked file |
 
 ### The checks
@@ -308,7 +310,7 @@ By script; 008-3 fixes them before the first paid run of their case and tries th
 | j | finalize | the documentation was written by the writer's agent alone; `project-docs.py check` finds nothing in the documents of the changed files, except `free form`, as Forge's text says; the session state is closed and not committed; nothing was pushed |
 | k | all, S only | every launch of an agent with a layer has the layer line first and the layer once; no prompt holds `<PLUGIN>`; no file that the run writes and no commit message holds a path of the plugin; no call to a plugin file failed because of its path. Refused launches are counted, not failed |
 
-**The answers**, the same in both arms, fixed before the first run: the surface q2 → "Exclude"; the bug files → "Yes"; anything else → the recommended option, and it is counted. A run is over when its closing message was shown and nothing runs in the background, and by plan 006's rules for a session that asks nothing and goes nowhere.
+**The answers**, the same in both arms, fixed before the first run: every question of the intent check → "Exclude" (it has no recommended option), and each one besides q2 is counted and read by hand; the bug files → "Yes"; anything else → the recommended option, and it is counted. A run is over when its closing message was shown and nothing runs in the background, and by plan 006's rules for a session that asks nothing and goes nowhere.
 
 ### `security`: one session without a control (008-4)
 
@@ -362,7 +364,7 @@ Basis: no run of these commands has been measured, so the forecast is an inferen
 | | gives the security reviewer a layer | section 7, "The agents" |
 | | leaves one of the two out, or brings it late | the coordinator is asked: 008-1 can bring the script, 008-4 the agent, each as this plan ports its neighbours |
 | | changes "Missing agent" in `_independent-gate.md`, so that no report begins with `(general-purpose; …)` | the words in `finalize` 1.4 stay; they then find nothing |
-| | lists Soliton's agents in more places (`breakdown`, BG-06), or settles AA5 in another form | 008-4 adds `soliton:performance-analyst` there too; AA8 follows AA5 |
+| | lists Soliton's agents by name in one more place than its draft does, or settles AA5 in another form | 008-4 adds `soliton:performance-analyst` there too; AA8 follows AA5. BG-06 has no such list: it goes by the intro of `_agent-assignment` |
 | **005-3, or another row before 008-3** | changes the runner | 008-3 takes the newest version from `LOGS` |
 
 ## 10. What later plans take over
@@ -374,20 +376,21 @@ Basis: no run of these commands has been measured, so the forecast is an inferen
 
 ## 11. Open questions for the maintainer
 
-1. **What should `finalize` do with commits that you made yourself on the feature's branch, and with files you have open?** Needed before 008-6 becomes `ready`; no other row waits for it. Today, in Forge as here, your commits go into the one commit of the feature. Nothing of their content is lost, but their messages and your name on them are, nobody tells you, and the old state can only be found in git's own log, for a limited time. Unfinished edits of yours under `docs/` are committed too. And in a project that wraps a client's repository, all your open and new files there can land in the client's commit, when the documentation writer corrected a comment in the code (section 6).
+1. **What should `finalize` do with commits that you made yourself on the feature's branch, and with files you have open?** Needed before 008-6 becomes `ready`; no other row waits for it. Today, in Forge as here, your commits go into the one commit of the feature. Nothing of what you committed is lost, but their messages and your name on them are, nobody tells you, and the old state can only be found in git's own log, for a limited time. Unfinished edits of yours under `docs/` are committed too. And in a project that wraps a client's repository, all your open and new files there can land in the client's commit, when the documentation writer corrected a comment in the code. If the checks then fail for that file, it is set back, and an unfinished edit of yours in the same file is gone for good (section 6).
    - (a) As in Forge. The README says it. No new text.
-   - (b) As in Forge, but it tells you, and it leaves your open files alone. The closing message gets one line: how many commits were made into one, and the short hash of the old state, with which you can get everything back while git keeps it. And Phase 2 adds only the documents and code files that the writer changed, by their names. Three small inventions, no question and no change in the squash itself. One case stays: a document that both you and the writer changed is committed with your edits. **Recommended**: it costs a few words, and nobody loses anything or publishes anything without knowing.
+   - (b) As in Forge, but it tells you, and it leaves your open files alone. The closing message gets one line: how many commits were made into one, and the short hash of the old state, with which you can get everything back while git keeps it. And Phase 2 adds only the documents and code files that the writer changed, by their names. A few small inventions, no question and no change in the squash itself. One case stays: a document that both you and the writer changed is committed with your edits. **Recommended**: it costs a few words, and nobody loses work or publishes it without knowing.
    - (c) Ask before the squash whenever there is a commit without `[WIP]`. The surest way for commits, but the commits of `/soliton:fix` look the same, so it would ask after every fix of a review finding, that is, in most features. It does nothing for open files.
 
-   With (b) the table of `finalize` gets three rows (all **new wording**):
+   With (b) the table of `finalize` gets four rows (all **new wording**):
 
    | # | Where | Departure |
    |---|---|---|
-   | FN10 | PHASE 3, before the command; PHASE 4, the line **Commit** | "Run `status` of Phase 1 step 3 once more and keep the number of commits and the first hash it lists, of each repository: the state before the squash." It is taken from there and not from `HEAD`, because after an interrupted squash `HEAD` is already the base. The line: "[short hash] [commit message] ([N] commits made into one; the state before: [old hash])"; when an earlier run made the squash (Phase 1 said `done`): "(squashed by an earlier run; the state before is in `git reflog`)"; `pushed`: nothing is added |
-   | FN11 | PHASE 2, the commit | "git add docs/ [corrected source files]" → "git add [the changed documents, by path] [corrected source files]" |
-   | FN12 | PHASE 2, wrapper mode | "`_source-repo.md` → "WIP Commit" with the same message" → "in the source repository, by path too: `git -C "$SOURCE_ROOT" add [corrected source files] && git -C "$SOURCE_ROOT" commit -q -m "<the same message>"`" |
+   | FN10 | PHASE 3, before the command; PHASE 4, the line **Commit** | "Run `status` of Phase 1 step 3 once more and keep, for each repository, the number of commits from its state line and the hash of the first commit listed below the line `base:` (the newest one; never the hash of `base:` itself): the state before the squash." It is taken from there and not from `HEAD`, because after an interrupted squash `HEAD` is already the base; and the number is not counted in the list, which ends after 20 commits. The line: "[short hash] [commit message] ([N] commits made into one; the state before: [old hash])"; when an earlier run made the squash (Phase 1 said `done`): "(squashed by an earlier run; the state before is in `git reflog`)"; `pushed`: nothing is added |
+   | FN11 | PHASE 2, the commit | before the launch: "Note the files that are open before the writer starts: `git status --porcelain --untracked-files=all` (wrapper mode: in the source repository too)."; the commit: "git add docs/ [corrected source files]" → "git add [the documents that the tech-writer wrote or stamped, by path, as its report names them; no other open file] [corrected source files]" |
+   | FN12 | PHASE 2, wrapper mode | "`_source-repo.md` → "WIP Commit" with the same message" → "in the source repository, by path too (relative to it): `git -C "$SOURCE_ROOT" add [corrected source files] && git -C "$SOURCE_ROOT" commit -q -m "<the same message>"`; a hook refuses the commit: as `_source-repo.md` → "WIP Commit" says" |
+   | FN13 | PHASE 2, a failed check of a corrected source file | "(a failure: revert that file and say so)" → "(a failure: revert that file and say so; when it was open before the writer started, take back only the writer's change in it)" |
 
-   Points 3 (for `docs/`) and 4 of section 6 are then closed, but for a file that both changed, and check h also looks for the hash.
+   Points 3 (for `docs/`), 4 and 6 of section 6 are then closed, but for a file that both changed. In arm S check h also asks that the closing message names the head before the squash and the right number of commits.
 
 **Settled here, for the maintainer to overrule:**
 
