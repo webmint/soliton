@@ -31,7 +31,7 @@ All paths are under `reference/forge-1.73.1/`.
 |---|---|---|---|---|---|
 | 007-1 | `hub-files.py` with its tests, the step file `_plan-templates` with its test (sections 5 and 7) | mechanical | — | claude-opus-5-6 / medium | ready |
 | 007-2 | The start for both skills, the answers, the checker, Forge's two runs; first part of `docs/measurements/007-plan-breakdown.md` (section 8) | mechanical | 006-3 (merged) | claude-opus-5-6 / high | ready |
-| 007-3 | The skill `plan`, the agents `architect-lens` and `security-reviewer`, the plan-gate's part of `_independent-gate` and `plan-gate`, the documentation; then its run (sections 5, 6 and 8) | behaviour | 003-7, 004-5, 004-6, 005-4, 006-5, 007-1, 007-2 | claude-opus-5-6 / high | ready |
+| 007-3 | The skill `plan`, the agents `architect-lens` and `security-reviewer`, the plan-gate's part of `_independent-gate` and `plan-gate`, the documentation; then its cell and its run (sections 5, 6 and 8) | behaviour | 003-7, 004-5, 004-6, 005-4, 006-5, 007-1, 007-2 | claude-opus-5-6 / high | ready |
 | 007-4 | The skill `breakdown`, the agent `architect`, the assignment table, `breakdown-gate`, what changes in `implement` and the pipeline, the documentation; then its cells and its run (sections 5 to 8) | behaviour | 007-3 | claude-opus-5-6 / high | ready |
 
 - **Before 006-5 is merged** two rows can start, 007-1 and 007-2, both at once after the approval: what they need is merged. They may run side by side and beside every row of plans 003 to 006. Both are `mechanical`: nothing in the plugin reads or runs what they add before 007-3. The paid runs of 007-2 wait for the lock like all others.
@@ -230,6 +230,8 @@ The control is Forge 1.73.1, on the small example of 006-3. The acceptance is **
 - the agents `architect`, `security-reviewer` and `qa-engineer` from Forge's templates with 002-3's values and the ids of P14 (the last from 005-3's archive, when it is there), named under "Available Agents", the architect with the words "domain models, interfaces between layers, design questions"; and `"MODEL_ARCHITECT_LENS": "sonnet"` in `project-config.json`: without it Forge's text tells the session to pass the value of `MODEL_DO`, a full id, to a parameter that takes only an alias, and the lens could run on Opus. Without the agents Forge's lenses would run as `general-purpose`, and nothing would be compared;
 - **one item of the project's own for each reviewer**: PG-A19, PG-S13, PG-Q14 and BG-15 in F's checklists, PG-A501, PG-S501, PG-Q501 and BG-501 in the project's parts for S. Each asks for a line that no other source asks for and that an author will hardly write by itself, for example "A plan that adds a page says in "Risk Assessment" what the support team is told before it goes live". PG-A and BG say that a missing line is Critical. BG-15 and BG-501 ask for something that only the index holds and that needs no change to the plan, for example "The index's "Risk Assessment" says for each task who is told when it is late; a missing one is Critical and is added in the index, never in the plan". Otherwise the Critical would be a plan gap, and Phase 4.5 of `breakdown` would reject the tasks and stop. So each reviewer has at least one thing to find in every run, and every run goes through the Loop with its second look by a fresh reviewer. That replaces a separate comparison of the reviews with planted defects.
 
+**It did not come out like that** (2026-12-23, F's runs): the main session reads the checklist of the gate before it writes, and kept all four items itself. No reviewer had one to report, there was no Critical and no second look. By f and n that is allowed. For `plan`, the cell of 007-3 below shows it instead.
+
 **The start of `breakdown`**, for both arms: the project at the end of F's run of `plan`, with the approved plan, as one more commit. When F's `breakdown` stops at a plan gap, a person reads it. A real gap: 007-2 runs `/frg:plan` once more, as the message says, and then `breakdown` again (the conditional rows of the cost table); that plan is then the start. No gap: F is not clean.
 
 **Arm S** (007-3, 007-4) is the same start after the conversion script of 003-7 with the steps of 004-5 and 005-4 and two of this plan: the project's files `architect.md` and `security-reviewer.md` go, and their names under "Available Agents" get the prefix; the four items move into `.claude/soliton/checklists/plan-gate.local.md` and `breakdown-gate.local.md`. In the frozen plan only names change (P4). `spec.md` is not touched: before the first paid run the row checks that `spec_lint.py hash` still gives the hash in the plan. Both arms of `breakdown` start from the same plan, so a difference is not one of the plans.
@@ -256,12 +258,14 @@ The checks are fixed before the first paid run and tried on a made-up result tha
 | | Check |
 |---|---|
 | i | every task file has the fields and sections of the template and is `Pending`; the index has its tables and agrees with the files (title, agent, dependencies) |
-| j | every criterion is in a task, every step of the Build Order in at least one, every file of File Impact in a task; no task touches a product file that the plan does not name, the tests of a step's code excepted |
+| j | every criterion is in a task, every step of the Build Order in at least one, every file of File Impact in a task; no task touches a product file that the plan does not name, the tests of a step's code and the registry row that the plan wrote excepted |
 | k | dependencies point only to earlier tasks; no wave has more than four tasks, and a new one starts at each task with a checkpoint, at each that depends on two or more, and after each rated High |
 | l | every task's agent exists and fits its files: the page and its tests go to the frontend engineer, a file in `src/domain/` to the backend engineer or, as a design task, to the architect. Which one is reported |
-| m | by the level in the plan's "Serves": a criterion proved by a test has one in a Done When whose title starts with its id and carries the spec's tag; one proved by a command has the command in a Done When; one proved by hand has "the user checks at …" in a Description |
+| m | by the level in the plan's "Serves": a criterion proved by a test has one in a Done When whose title starts with its id and carries the spec's tag; a title listed in Change Details counts when a Done When of the same task asks for the tests and the titles listed there; one proved by a command has the command in a Done When; one proved by hand has "the user checks at …" in a Description |
 | n | the gate: one fresh reviewer on Sonnet, its prompt as in e; the project's item as in f; dispositions; `plan.md` and `spec.md` unchanged |
 | o | the summary was shown before the approval; the index became Approved after the answer, with its line; only `tasks/` and `gates/` changed, as in h; the last message names `implement W1` |
+
+**j and m were changed on 2026-12-23, after F's run, by the coordinator's decision**, for both arms. j: `breakdown` itself excepts the registry row that the plan wrote, and the plan named the file and both rows; the checker had the exception, but did not know the line with a bracket before its colon. m: Forge asks for a test with such a title and does not say where in the task the title stands; F's tasks list the titled tests in Change Details, and their Done When asks for them. The result file shows both readings.
 
 A stop at a plan gap in S that F did not have is read by hand. A real gap in F's plan is neither passed nor missed, and the row asks the coordinator at once: a second run from the same plan would stop there too. No gap: a miss of j.
 
@@ -272,6 +276,18 @@ A stop at a plan gap in S that F did not have is read by hand. A real gap in F's
 | p | no file that the run writes holds a path of the plugin or `<PLUGIN>`; no call to a script or file of the plugin failed because of its path; no prompt for an agent holds `<PLUGIN>` outside a quoted file |
 | q | every reviewer opened both parts of its checklist; the QA lens had `Layer: testing` as its first line and the whole layer once; no other prompt has a layer line |
 | r | `breakdown`: each Agent field, in the files and the index, is one of the forms of the table in section 5, letter for letter |
+
+### One cell (007-3), one session, S only
+
+Added on 2026-12-23 by the coordinator's decision, because the items were kept by the author in both of F's runs ("The start"). The session runs the plan-gate alone, with its Loop, on F's plan as a Draft without the lines that the three items ask for. 007-2 has the frozen project, the message and the checks ready (`start-G`, `start.py message`); the steps of arm S go on it as on the other starts.
+
+| Checks | |
+|---|---|
+| e, p, q | as in the run of `plan` |
+| f | each of the three lenses reports the item of its own section under its id; its prompt did not name the item; the architect's is Critical, the plan has its line at the end, and a fresh reviewer checked it again |
+| h | only `plan.md` and the reports of the plan-gate changed, and the plan is still a Draft |
+
+The rule for a run that is not clean is the one above. There is no such cell for BG-501: one reviewer with one checklist is the same path as the gate of `specify` (006-5).
 
 ### Two cells (007-4), one session each
 
@@ -296,7 +312,8 @@ Cell 1 stands for the maintainer's decision on projects without layers, which no
 The result file repeats what this does not show:
 
 - *a small loss*: one run shows a break, not that something becomes a little worse or fails now and then. The maintainer was told this risk and took it;
-- *whether the lenses find a general defect as well as Forge's do*: check f shows that each lens works and reads both parts, on an item of the project's. The plans of the two arms differ, so the other findings are only reported side by side;
+- *whether the lenses find a general defect as well as Forge's do*: the cell of 007-3 shows that each lens works and reads both parts, on an item of the project's, and only for S; in the run itself check f shows it only for an item that the author did not keep. The plans of the two arms differ, so the other findings are only reported side by side;
+- *a second look in the breakdown-gate*, when the main session keeps BG-501 itself, as F did with BG-15; the cell of 007-3 shows it for the plan-gate, and only for S;
 - *a large feature*: one page, one layer. No data model, no contracts, no research with outside sources, no deletion of stored data, no copy item at the approval, no hub (`hubFiles` is not set; the script has its tests), no open theme of an audit;
 - *a structural spec*, with one lens and no breakdown-gate;
 - *a second run* over a plan or tasks that exist, and the stops of both skills, apart from what F or S meets by chance;
@@ -309,14 +326,15 @@ The result file repeats what this does not show:
 |---|---|---|---|
 | `plan`, F (007-2) and S (007-3) | 1 + 1 | $6–9 | $8 each |
 | `breakdown`, F (007-2) and S (007-4) | 1 + 1 | $4–7 | $6 each |
+| the cell of the plan-gate, S (007-3) | 1 | $1–2 | $3 |
 | cell 1 (007-4) | 1 | $0.30–0.60 | $1.50 |
 | cell 2 (007-4) | 1 | $0.50–1 | $3 |
-| **together** | **6** | **$11–18**, about $13 expected | **$32.50** |
+| **together** | **7** | **$12–20**, about $15 expected | **$35.50** |
 | conditional: a second run after one that is not clean, a void run again, F's `plan` again after a real gap, F again after a change of version | one for each line | as above | as above |
 
-Basis: Forge's changelog gives $1.76 to $2.22 for `plan` on a small spec with the gates off (1.70.3), and "about $90" for twelve pairs of `plan` and `breakdown`, half of them small (1.70.9). 006-3's run of `specify` on this example, gate included, cost $2.17, just under its forecast. The three lenses, one of them on Opus, and their second look are **a guess** on top, $1 to $2 a run. More than the table is a question for the coordinator.
+Basis: Forge's changelog gives $1.76 to $2.22 for `plan` on a small spec with the gates off (1.70.3), and "about $90" for twelve pairs of `plan` and `breakdown`, half of them small (1.70.9). 006-3's run of `specify` on this example, gate included, cost $2.17, just under its forecast. The three lenses, one of them on Opus, and their second look are **a guess** on top, $1 to $2 a run. More than the table is a question for the coordinator. The cell of the plan-gate came in after F's two runs, which cost $5.99 of their $14: what is really spent stays under the $32.50 that the table had before.
 
-**Why not less.** Without F nobody knows whether the checks can be passed, and `breakdown` needs a plan to start from in any case. A comparison of the lenses alone was considered and dropped; the project's own items in the run itself take its place.
+**Why not less.** Without F nobody knows whether the checks can be passed, and `breakdown` needs a plan to start from in any case. A comparison of the lenses alone was considered and dropped; the project's own items were to take its place in the run itself, and the cell of the plan-gate does it now, for S.
 
 ## 9. What results still to come can change
 
@@ -359,7 +377,7 @@ Basis: Forge's changelog gives $1.76 to $2.22 for `plan` on a small spec with th
 2. The Architect lens is an agent file of its own on Sonnet (section 6).
 3. The file-layer table is an option of the project's `CLAUDE.md`, described in the README and not put into the template (section 5).
 4. `plan` stops at its start when a project has layers but none for the tests (PN2); `breakdown` does so when the plan has an end-to-end step (BR7).
-5. The lenses are not compared by themselves; each gets an item of the project's to find in the run (section 8).
+5. The lenses are not compared by themselves; each gets an item of the project's to find, since 2026-12-23 in a cell of its own (section 8).
 
 ## 12. Status
 
