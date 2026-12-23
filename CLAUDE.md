@@ -12,7 +12,7 @@ Soliton is a spec-driven development harness shipped as a Claude Code plugin. Th
 | `plans/` | Numbered plans with work-item tables (`plans/README.md`) |
 | `docs/` | `BRIEF.md`, `orca.md` |
 | `scripts/dev/` | Development checks; `scripts/orca/` the Orca setup hook |
-| `tests/` | Repository tests (`python3 -m unittest discover -s tests`) |
+| `tests/` | Repository tests (`python3 scripts/dev/run_tests.py`) |
 | `.claude/harness/` | Orca roles: `coordinator.md`, `worker.md` |
 
 ## Rules
