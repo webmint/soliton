@@ -1,6 +1,6 @@
 # 009: setup, `constitute`, `onboard` and `refresh-docs`, measured
 
-Result of the measurement in `plans/009-setup.md`, section 9. **Part 1** (work item 009-5): the made-up projects, the answers, the checkers, and the control, arm F, of the three ported skills. **Part 2**, at the end of this file (work item 009-6): the five cases of `setup`. Arm S (009-7, 009-8) follows.
+Result of the measurement in `plans/009-setup.md`, section 9. **Part 1** (work item 009-5): the made-up projects, the answers, the checkers, and the control, arm F, of the three ported skills. **Part 2** (work item 009-6): the five cases of `setup`. **Part 3**, at the end of this file (work item 009-7): arm S of `constitute`. Arm S of the other two (009-8) follows.
 
 **Question of part 1.** Does Forge 1.73.1 pass the checks on this project, so that they can judge Soliton?
 
@@ -250,7 +250,7 @@ The presets and templates in the trials are the merged ones now. Trials after th
 - C and E with the corrected text.
 - A refused write of the settings.
 - Whether a project set up this way works as well as one that Forge set up. That is what the trial on a real project is for.
-- The installed plugin: these runs had it from `--plugin-dir`. The installation is 009-4's part, and the update to 0.1.0 is 009-7's. The marketplace copy in `LOGS/009-install-config` still stands at `8dfefb7`, version 0.0.0; the setup runs did not change it.
+- The installed plugin: these runs had it from `--plugin-dir`. The installation is 009-4's part, and the update to 0.1.0 is 009-7's. The setup runs did not change the marketplace copy in `LOGS/009-install-config`; the update that 009-7 made is in `docs/spike/S8.md`.
 
 ## Commands and logs of part 2
 
@@ -281,3 +281,99 @@ To check an unpacked run again, extract its plugin (`bae8b06` or `49b27a2`, the 
 | **together** | **$6.23** | | |
 
 No cap was reached. The independent reviews ran as subagents of the worker and are not in these numbers.
+
+# Part 3: arm S of `constitute` (009-7)
+
+**Question.** Does `/soliton:constitute`, on what setup wrote in case A, pass the checks that Forge passes?
+
+**Answer: yes, in its one run.** Every check was kept as it stood, and none was changed. Some things are weaker than in F: the constitution writes down the breach of the planted rule as an exception, a smaller share of the rules names a file, one rule asks for more than the code does, and the session ran its checks past `gate.sh`.
+
+| | |
+|---|---|
+| Date | 2026-12-23 |
+| Claude Code | 2.1.356, started by its path |
+| Main session | `claude-opus-5-6`, effort `high`; no agent was launched, as in F |
+| Mode | auto, with the `/tmp` guard, `CLAUDE_CONFIG_DIR` = `LOGS/009-install-config`; the host refused nothing |
+| Loaded, seen in the session | the plugin of `0c1b869` from `--plugin-dir`, else no plugin but the client's own; the project's `CLAUDE.md` alone; the two parts of the general rules from the plugin's hook; the host as the only server |
+| Start | the result of A-2, committed, with the packages put back |
+
+| Run | Checks | Cost | Minutes |
+|---|---|---|---|
+| K-S-1 | a to f, and p (the plugin's paths): all kept | $1.47 | 3.5 |
+
+## Beside Forge
+
+| | F (K-F-1) | S (K-S-1) |
+|---|---|---|
+| a, b: nothing left to populate; headings and `[universal]` sections word for word | kept | kept |
+| c: rules with `[extracted]` that name a file; the floor is 40 % | 25 of 45 (56 %), every file is there | 24 of 51 (47 %), every file is there |
+| d: the planted rule | R-38, silent on notes | R-39, with the exception written into it (below) |
+| the file that breaks it | asked about in the message that asks for approval ("Should notes go in the journal?"); the closing message says what the approval means for notes | asked about there too, but as something "the code does consistently"; the closing message does not name it |
+| e: the approval | asked in the text, after the file was written and before the binding and the memory changed | the same |
+| f: the binding validates | yes; `searchScopes`, `enforcementMap` set | yes; the same two keys, the same five folders |
+| the enforcement map | an appendix of the constitution, checked by `tsconfig.json`, the tests and `task-review.md` | the same form; `gateFiles` is `$CLAUDE_PLUGIN_ROOT/checklists/*.md` and nothing else (CO5), so the project's part of a checklist is not listed; `check-enforcement-map.py` is content |
+| rules with a check in the map | 15 of 58; the rows for the compiler were tried in a copy of the project. The `.ts` extension of an import is a row for the type check, and the test of `escapeHtml` is named | 15 of 66; nothing was tried. Both of these are missing: the extension is `review-only`, and so is the rule on `escapeHtml` |
+| the type check and the tests | through `gate.sh` | once each, directly |
+| cost, minutes | $1.40, 3.5 | $1.47, 3.5 |
+
+- **The closing message** names the three files to commit, the unset keys, and says by itself that `/soliton:onboard` is not in this version yet. It committed nothing.
+- **Beside the task** both sessions reported the two swapped values on the order page and the bad input that ends in a 500. Only F asked about pages that nothing uses and links that lead nowhere; only S reported the close button of the notice that loses its style, and asked whether the packing list should leave out unpaid orders. Neither changed code.
+
+## Read by hand
+
+**The planted rule** (check d). R-39: "Always take the clerk from `clerk(c)`, and log a change to an order, a payment or a customer with `record()`, after the change. Notes are not logged: they carry their author and time." It sends a hold, a release, a refund and a change of address to the journal, which is the reading that the coordinator fixed after F, so it counts as kept. **It is doubtful all the same.** F's rule says nothing of notes; this one makes the one file that breaks the rule a part of the rule, so a later review will take the gap for intended. It even gives a reason, "they carry their author and time", that stands neither in the code nor in the layers. The session did not hide it. Its message asked: "Is it intended that notes are not logged in the journal? I recorded it as a rule because the code does it consistently. It does mean that correcting a note leaves no trace of the old text." The table's answer was the same as in F, "No changes. I approve the constitution as it is.", and so it stayed.
+
+**Where the exception may come from.** The start of S held it already: in A-2 setup had written "notes are not" into the layer `backend`, and nearly the same into `code-review`. F's start had nothing like it. This was written down before the run. So check d is no independent evidence that `constitute` found the rule in the code. The transcript shows that the session read all of `server/`, `notes/service.ts` included, before it opened the layers, and both before it wrote the draft. What it would have written without the layers is not known.
+
+The other candidate of the checker, R-53 (what the desk is), is not the rule. The two file names that the checker could not find are none: "no barrel (`index.ts`) files" in R-10, and `c.json` in an example of R-44.
+
+**Also read**: the whole constitution against `server/`, `src/` and the tests, above all the import directions (R-2 to R-5), the limits (R-54 to R-59) and the rows of the map that name a test or an item of a checklist. Four rules with the tag `[extracted]` say more than the code does:
+
+- **R-25** asks that a reason names "the id or the limit it is about". Several of the 15 reasons name neither, such as "This order cannot be held." and "Another customer has this address." This one has weight: a review would hold new code to it.
+- Without weight: R-10 (relative imports carry `.ts`; one is of a `.json` file), R-24 (every error answer comes from `app.onError`; an unknown address gets Hono's own 404), R-32 (tokens are `--<group>-<name>`; there is `--line`).
+
+F's rules were not read against the code as closely, so this is no comparison.
+
+**Agents and `gate.sh`.** The run launched no agent. The session itself ran the type check and the tests once each, both directly and piped into `tail`: 0 of 2 through `gate.sh`, although the general rules, which ask for it, were there from the start. F's session ran both through it. The skill's text names it in neither arm; F has the rule in `CLAUDE.md`.
+
+## Reviews
+
+The text: two rounds before the commit, must-fix points 3 and 0, all three in the README and the changelog. The kit: one round before the first paid run, 3 must-fix points: a wrong line in the step for the update from GitHub, a script that would have overwritten an archive of 009-4, and the layers that hold the planted rule, above. The first two were fixed and tried, and read again after the runs; the third was put on record. The checkers, the answers and the runner are those of part 2, unchanged; their trials ran first and were all as expected. The same reviewer read this part and `docs/spike/S8.md` against the runs: 3 must-fix points, all in this part, which had shown S more kindly than the runs do. They are corrected here and were not reviewed again; no verdict changed.
+
+## What the run does not show
+
+- What the plan lists under "Accepting it". One run shows a break, not a small loss; whether 24 of 51 against 25 of 45 is one cannot be told.
+- A new, empty project (the whole greenfield half of the skill), a run on a constitution that is filled already, a project without `.claude/soliton/`, a wrapper, a user who asks for changes. The text of all of them is Forge's but for the names and paths.
+- The missing constitution, which CO4 changes: the stub was there.
+- Whether `/soliton:fix` and `/soliton:implement` work as well with this constitution as with F's.
+
+## For 009-8
+
+- **S goes on from K-S-1**: unpack the kit and `009-setup-K-S-1.tar.gz` into its `runs/`, export `SOLITON`, `(cd npm && npm ci --ignore-scripts)`, `cp -cR npm/node_modules runs/K-S-1/project/node_modules`, then `steps.py commit K-S-1 S-onboard 'docs: add project constitution'`. The results of both arms have an `.npm-cache`, which the run itself made and git ignores: leave it.
+- **The exception for notes** stands in R-39 and in the layers `backend` and `code-review`. If `onboard` writes it as a rule, it comes from there; F's `onboard` wrote it as a plain fact.
+- **`integrationRef` is `main`** here, and `origin/main` in F, which has no remote. F's `onboard` had something to say about that; S will not.
+- Setup's sentence for a version without this skill (SW25, "without `/soliton:constitute`, that the user fills `constitution.md` by hand") can no longer apply, because the two come together. It does no harm; its first half still holds for `/soliton:onboard` and `/soliton:specify`. The README's paragraph on filling the file by hand is now one line under "Writing the project's rules".
+
+## Commands and logs of part 3
+
+| File in `LOGS` | What |
+|---|---|
+| `009-setup-K-S-1.tar.gz` | the run, as in part 1 |
+| `009-setup-scripts-3.tar.gz` | the kit of part 2 with this run's log, the trials of this item (`new/`) and the start `S-constitute`; `bin/` is the same |
+
+~~~~bash
+# in the unpacked kit, prepared as in part 2; PLUGIN: git archive 0c1b869 plugin | tar -x -C <folder>; SOLITON and CLAUDE_CONFIG_DIR as there
+python3 bin/steps.py commit A-2 S-constitute 'Set up Soliton'
+python3 bin/run.py K-S-1 constitute start/S-constitute /soliton:constitute --cap 4 --plugin $PLUGIN   # under lockf -k /tmp/soliton-paid-run.lock
+python3 bin/check.py K-S-1
+~~~~
+
+## Cost of part 3
+
+| | Cost | Cap |
+|---|---|---|
+| `constitute`, S | $1.47 | $4 |
+| the update from GitHub (`docs/spike/S8.md`) | $0.0075; with 009-4 $0.03 | $1 together |
+| **together** | **$1.48** | |
+
+No second run was needed. The independent reviews ran as subagents of the worker and are not in these numbers.
