@@ -6,7 +6,7 @@ Soliton is a spec-driven development harness shipped as a Claude Code plugin. Th
 
 | Path | What |
 |---|---|
-| `plugin/` | The plugin: `.claude-plugin/plugin.json`, `skills/`, `agents/`, `bases/` (agent bases), `layers/` (stack layer presets), `lib/` (shared step files read by path), `scripts/`, `hooks/` |
+| `plugin/` | The plugin: `.claude-plugin/plugin.json`, `skills/`, `agents/`, `layers/` (stack layer presets), `lib/` (shared step files read by path), `scripts/`, `hooks/` |
 | `.claude-plugin/marketplace.json` | The marketplace that lists `plugin/` |
 | `reference/forge-1.73.1/` | Read-only snapshot of Forge 1.73.1: source to port from, control for measurements (`reference/README.md`) |
 | `plans/` | Numbered plans with work-item tables (`plans/README.md`) |
@@ -19,13 +19,14 @@ Soliton is a spec-driven development harness shipped as a Claude Code plugin. Th
 
 - **Checks before every commit**: `bash scripts/dev/check.sh` exits 0 (plugin and marketplace validation, tests, the reference snapshot unchanged).
 - **The reference is read-only.** Never edit, move or reformat anything under `reference/`. Port by copying into `plugin/` and changing the copy.
-- **Changes go through a plan.** A change to plugin text or behaviour is a work item of a numbered plan in `plans/`. The maintainer, or a worker whose item is writing the plan, writes it, and it gets an independent review before the maintainer commits it (`plans/README.md`). Status lines may be updated directly.
+- **Changes go through a plan.** A change to plugin text or behaviour is a work item of a numbered plan in `plans/`. The maintainer, or a worker whose item is writing the plan, writes it, and it gets an independent review before the maintainer approves it (`plans/README.md`). Status lines and row states need no work item.
 - **One behaviour change at a time, measured.** A behaviour change is compared with Forge 1.73.1 on the same recorded features before it is accepted. At most one `behaviour` item is in flight; `mechanical` items may run beside it (`plans/README.md`).
 - **Consistency over invention.** Take Forge's measured text and form where they work; an invention is allowed only when needed and is named as one in the plan and the commit.
 - **Instruction text gets an independent review** before it is committed: a reviewer that did not write it reads the change against the plan.
 - **Files in English.** Talk with the maintainer in Ukrainian; every file, commit message and plan is English.
 - **No real projects.** No client or project names, ticket keys, people or pull-request numbers in files, tests, commits or the changelog; use placeholders.
 - **Plugin paths.** Plugin files refer to each other through `${CLAUDE_PLUGIN_ROOT}`; project files keep project-relative paths. Never hard-code a cache path of an installed plugin.
+- **`main` changes only through a pull request** (`docs/orca.md`, "Branches and merging"). Never `git push` to `main` directly: nothing local stops it.
 - **Commits** by explicit path (`git add <paths>`), never `git add -A`: other sessions may work in other worktrees of this repository. End commit messages with the trailer the session's harness gives.
 - **Budget**: check `claude-budget status` before starting a measurement run or an Orca worker.
 
