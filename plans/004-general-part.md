@@ -6,7 +6,7 @@ Block 6 of `docs/BRIEF.md`: the union for `CLAUDE.md` and the checklists. Ordere
 
 **In scope**: Forge's `CLAUDE.md` template and its five checklists, how both reach a session, a subagent and a gate, and how a user makes the project's part by hand. **Not in scope**: setup (block 7), the skills that are not ported yet, `constitution.md`, migration of Forge projects.
 
-This plan builds on plan 003, read as the draft of commit `cead9d3`. "P1" to "P15", "I…" and "L…" are its rules and departures. Section 11 names every place where the two meet or disagree.
+This plan builds on plan 003, read as the draft of commit `9517f76`. "P1" to "P15", "I…" and "L…" are its rules and departures. Section 11 names every place where the two meet or disagree.
 
 ## 1. Goal
 
@@ -29,13 +29,13 @@ All paths are under `reference/forge-1.73.1/`.
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
 | 004-1 | Probe: do general rules given by a hook reach every session and subagent, and are they followed? Result: `docs/spike/S7.md` (section 7) | mechanical | 003-1 | claude-opus-5-6 / high | draft |
-| 004-2 | The three gate checklists in their general form, the template for the project's part, the test of the ids (section 6) | mechanical | 003-1 | claude-opus-5-6 / medium | draft |
+| 004-2 | The three gate checklists in their general form, the template for the project's part, the test of the ids (section 6) | mechanical | 003-1, `lib-read` | claude-opus-5-6 / medium | draft |
 | 004-3 | The hook script (not registered), `_session-flow.md`, `CLAUDE.project.md`, their tests (sections 4 and 5) | mechanical | 003-1, 004-1 | claude-opus-5-6 / high | draft |
 | 004-4 | The checkers for both comparisons, the fixture for the review, its Forge runs; first part of `docs/measurements/004-general-part.md` (section 9) | mechanical | 003-5 | claude-opus-5-6 / high | draft |
 | 004-5 | The general rules become effective: `_session-rules.md` complete, the hook registered, the agent `soliton:explorer`, the references in ported texts, the documentation; then cells and comparison (sections 4, 5 and 9) | behaviour | 003-7, 004-3, 004-4 | claude-opus-5-6 / high | draft |
 | 004-6 | The checklists' two parts become effective: the two review checklists, the pipeline, `storage-rules.md`, the documentation; then cells and comparison (sections 6 and 9) | behaviour | 003-7, 004-2, 004-4, 004-5 | claude-opus-5-6 / high | draft |
 
-- **What can start before plan 003 is `done`** (plan 002 is). It needs the maintainer's word, as plan 002 got it. As soon as 003-1 is merged: 004-1, and 004-2 when question 6 of plan 003 is answered too (X12). After 004-1: 004-3. After 003-5: 004-4. Only 004-5 and 004-6 wait for 003-7. 004-1 to 004-3 do not start before 003-1, because it brings P2 to P5 as code (`tests/port_rules.py`), and the texts here are built with them, those of the probe too. 004-1 to 004-4 are `mechanical`: nothing in the plugin reads or runs what they add.
+- **What can start before plan 003 is `done`** (plan 002 is). It needs the maintainer's word, as plan 002 got it. As soon as 003-1 is merged: 004-1, and 004-2 when `lib-read` is merged and question 6 of plan 003 is answered too (X11). After 004-1: 004-3. After 003-5: 004-4. Only 004-5 and 004-6 wait for 003-7. 004-1 to 004-3 do not start before 003-1, because it brings P2 to P5 as code (`tests/port_rules.py`), and the texts here are built with them, those of the probe too. 004-1 to 004-4 are `mechanical`: nothing in the plugin reads or runs what they add.
 - **Side by side.** 004-1, 004-2 and 004-4 may run at the same time, 004-3 beside 004-2 and 004-4, and all four beside any row of plan 003 that is not named under "Depends on". The two exceptions are those of plan 003: in `CHANGELOG.md` and in the list of P11 in `tests/port_rules.py` each row adds or removes only its own lines.
 
   | Row | Writes |
@@ -143,7 +143,7 @@ P2 to P5 and P4's names apply first ("Forge" → "Soliton", `/frg:` → `/solito
 | # | Line | Departure | Why |
 |---|---|---|---|
 | G1 | W | a line of its own under the heading "Wrapper Mode": "This section holds only when the project's `CLAUDE.md` names a Source Root other than `.`. When it is `.` or not given, skip the section, its rules included." (**new**: Forge writes the section only into wrapper projects, and in another one its rule 1 would forbid `specs/` and `docs/`). `` `{{SOURCE_ROOT}}/` `` → "the Source Root", in the example path `<Source Root>/src/components/Button.tsx` | union, rule 2 |
-| G2 | 38 | the last sentence, "Each command is described in its own file under `.claude/commands/`." → "Each is a skill of this plugin. Not in this version yet: <names>. When one of them is needed, say so, and do not act it out." (**new**; `<names>` are the 17 skills of this line that are missing once 003-7 is merged, all but `report-bug` and `implement`, without the prefix `/soliton:`. 004-3 writes them so at once, because nobody reads the file before 004-5. From then on each port takes its own name out, X14) | plugin form. The line names 19 commands, and the user would be sent to ones that are not ported. A look at the session's list of skills would not do: `conduct` and `decompose` keep `disable-model-invocation` and never stand in it |
+| G2 | 38 | the last sentence, "Each command is described in its own file under `.claude/commands/`." → "Each is a skill of this plugin. Not in this version yet: <names>. When one of them is needed, say so, and do not act it out." (**new**; `<names>` are the 17 skills of this line that are missing once 003-7 is merged, all but `report-bug` and `implement`, without the prefix `/soliton:`. 004-3 writes them so at once, because nobody reads the file before 004-5. From then on each port takes its own name out, X13) | plugin form. The line names 19 commands, and the user would be sent to ones that are not ported. A look at the session's list of skills would not do: `conduct` and `decompose` keep `disable-model-invocation` and never stand in it |
 | G10 | 59, 65 | under the heading "Delivery Mode", a line of its own: "This version has only the manual mode: the conductor, the push guard and the hand-back guard that this text names are not in it yet." (**new**; the plan that brings `conduct` with its guards takes it out) | plugin form. Lines 61 and 65 describe guards as present, and a session must not count on a guard that is not there |
 | G3 | 55, 57 | 55: "to `.claude/checklists/<gate>.md`" → "to `<PLUGIN>/checklists/<gate>.md` and the project's part of it, `.claude/soliton/checklists/<gate>.local.md`". 57: "to that gate's checklist" → "to the project's part of that gate's checklist"; "the project adjusts its checklist, or switches it off on the `**Gate**:` line" → "the project adjusts its part, or switches the gate off on the `**Gate**:` line there" | union, section 6 |
 | G4 | 72 | "This file reaches" → "This text reaches" | plugin form |
@@ -462,7 +462,7 @@ The control is Forge 1.73.1. The rules for the runs are those of plan 003, secti
 
 **Unclear** and **failed** as in plan 003, stage A: once three more runs of G and F, then decided. The runs of 003's arm S, where the general rules still stand in `CLAUDE.md`, are reported beside it: if G loses what S kept, the delivery is at fault, else the text.
 
-**Recorded features**: `CLAUDE.md` asks for them. G on the two features of plan 003, stage B, two runs each, against the kept runs of F, with the pass line of that stage. Whether this money is spent is question 1.
+**Accepting it.** `CLAUDE.md` asks for a comparison on recorded features. There are none and no harness for them (the maintainer, 2026-12-23; plan 003, section 9, "Accepting 003-7"). So passing here means at most a **provisional** acceptance, as for 002-4 and 003-7; the final one comes with the trial on a real project after setup. The maintainer's decision covers 003-7. Whether it holds for the two rows here is question 1.
 
 **Cells first**, two sessions each. A failed cell is corrected and run again once; then the coordinator is asked.
 
@@ -476,7 +476,7 @@ The control is Forge 1.73.1. The rules for the runs are those of plan 003, secti
 
 ### The checklists (004-6)
 
-A whole feature would show little: a review is one step of it, and the recorded projects' own items cannot be planned. So the review alone is compared.
+A whole feature would show little, because a review is one step of it and most of its cost would go elsewhere. So the review alone is compared.
 
 **Fixture** (004-4, which keeps it in `LOGS` as one archive with the prompt script and the checkers of both comparisons, because 004-5 and 004-6 need them in other trees): one frozen commit in the project of 003-5 with a finished, not yet reviewed task. Its diff has three planted defects, each of which breaks exactly one item: one of the **project's**, one general item that the project has taken **out**, and one general item as a **control**. The main session gets the reviewer's prompt, built by a script from "Code Review" of the pipeline, and only launches the reviewer.
 
@@ -503,7 +503,7 @@ Void when F has n or o in fewer than 4 of 5 runs: change the defects once and ru
 | 1, two sessions | `/soliton:implement 1` in a project with a project's part for task-review | the reviewer's prompt holds both paths, and only the general path of test-lens |
 | 2, three sessions | the same with `**Gate**: off` in the project's part of test-lens | the prompt holds neither part of test-lens, nor `_test-rules.md`; the review names no `TL-` id |
 
-No recorded features for 004-6: in a project without a project's part only the header lines change, and cell 1 of plan 003 has shown the rest. Question 1 covers this too.
+In a project without a project's part only the header lines change, and cell 1 of plan 003 has shown the rest. The acceptance is provisional, as for 004-5 (question 1).
 
 ### Cost
 
@@ -516,9 +516,8 @@ No recorded features for 004-6: in a project without a project's part only the h
 | small feature, G (004-5) | 3 runs | $11–15 | $8 a run |
 | review, S (004-6) | 5 | $2–4 | $2 each |
 | cells (004-6) | 5 | $5–9 | $4 each |
-| **without recorded features** | | **$28–53** | **$145** |
-| recorded features, G (question 1) | 4 runs | $29–60 | as plan 003, stage B |
-| conditional: recorded features, the "unclear" case of that stage, for each feature | 4 runs | $29–60 | as above |
+| **together** | | **$28–53** | **$145** |
+| optional: the earlier look of plan 003, taken after 004-5 (question 1) | 1 run | $7–15 | $2 a task |
 | conditional: probe extended | 30 | $3–9 | $1 each |
 | conditional: probe, stage 2 void, tasks changed | 45 | $5–13 | $1 each |
 | conditional: small feature, F and G three more each, or F again after a change of version | 3–6 runs | $11–30 | $8 a run |
@@ -550,14 +549,13 @@ Plan 003 is still a draft. These are the conflicts and shared places seen on 202
 | X4 | section 6, "After a Compaction": recommends the Skill tool | G9 names the file instead (section 5) |
 | X5 | L6a, L6b, L6c, L8: temporary forms until block 6; L6c is to be put back by the plan of `finalize` | 004-6 replaces all four, L6c included. If this plan is approved before 003-4 starts, 003-4 could write the final form at once, but then the project's part would become effective inside 003-7 and not have its own comparison. **Recommended**: leave plan 003 as it is |
 | X6 | the three gate checklists come with `specify`, `plan` and `breakdown`, "or block 6" | 004-2 brings them, because all five change in the same way; it takes them off the list of P11 |
-| X7 | stage B takes features of projects without own checklist items and with no gate off | arm G uses the same features, so this holds here too. 004-6 has a comparison of its own |
-| X8 | P14: the first agent with a fixed light model comes with `specify` | `soliton:explorer` comes here. `_autonomous-mode.md` → "Searches on the light model" can use it |
-| X9 | P5: a hook prints the real path. The variable `${CLAUDE_PLUGIN_ROOT}` stands in no step file | the general rules keep `<PLUGIN>` and give its value once; one exception for the variable (G9) |
-| X10 | P11: a reference to something not ported stays | G6 holds one sentence back, because it orders a call |
-| X11 | run M shows a project without the general rules | needs no repetition: arm G is that project with this plan |
-| X12 | question 6 (P15): how a file of the plugin may be read. The probe `lib-read` tries answer (a) and writes `docs/spike/S6.md`; so the probe here is S7 | the general rules do not depend on it, because the hook reads them. Their second barrier, the re-read after a resume and the general checklists do. With answer (c) the checklists would stand in the reviewer's own text, and section 6, "How a gate reads both", C2 and the row for the pipeline are written again. So 004-2 should become `ready` only when `lib-read` is merged and question 6 is answered |
-| X13 | 003-6 and 003-7 write `plugin/README.md`; 003-7 writes `hooks.json`, the layout table and `tests/port_rules.py` | 004-5 and 004-6 come after 003-7; 004-2 and 004-3 touch only their own lines of the list |
-| X14 | a row that ports a skill takes it off the list of P11 | from 004-5 on it also takes the name out of G2's sentence in `_session-flow.md`; the test says so when it is forgotten. This is a rule for every later plan |
+| X7 | P14: the first agent with a fixed light model comes with `specify` | `soliton:explorer` comes here. `_autonomous-mode.md` → "Searches on the light model" can use it |
+| X8 | P5: a hook prints the real path. The variable `${CLAUDE_PLUGIN_ROOT}` stands in no step file | the general rules keep `<PLUGIN>` and give its value once; one exception for the variable (G9) |
+| X9 | P11: a reference to something not ported stays | G6 holds one sentence back, because it orders a call |
+| X10 | run M shows a project without the general rules | needs no repetition: arm G is that project with this plan |
+| X11 | question 6 (P15): how a file of the plugin may be read. The probe `lib-read` tries answer (a) and writes `docs/spike/S6.md`; so the probe here is S7 | the general rules do not depend on it, because the hook reads them. Their second barrier, the re-read after a resume and the general checklists do. With answer (c) the checklists would stand in the reviewer's own text, and section 6, "How a gate reads both", C2 and the row for the pipeline are written again. So 004-2 should become `ready` only when `lib-read` is merged and question 6 is answered |
+| X12 | 003-6 and 003-7 write `plugin/README.md`; 003-7 writes `hooks.json`, the layout table and `tests/port_rules.py` | 004-5 and 004-6 come after 003-7; 004-2 and 004-3 touch only their own lines of the list |
+| X13 | a row that ports a skill takes it off the list of P11 | from 004-5 on it also takes the name out of G2's sentence in `_session-flow.md`; the test says so when it is forgotten. This is a rule for every later plan |
 
 Other results this plan waits for:
 
@@ -565,18 +563,18 @@ Other results this plan waits for:
 |---|---|---|
 | `lib-read` and plan 003, question 6 | answered (a), (b1) or (b2) | none; 003-7 tries the finished plugin before 004-5 and 004-6 start |
 | | reading is refused in `lib-read` | the maintainer chooses again; 003-3 and 003-7 wait, and with them 004-2, 004-5 and 004-6. 004-1 and 004-3 do not |
-| | answered (c) | X12 |
+| | the reads succeed for an installed plugin without the hook as well | question 6 goes back to the maintainer. 004-2 waits until it is answered again |
+| | answered (c) | X11 |
 | | 003-7 finds that the finished plugin cannot be read after all | 003-7 stops, so 004-5 and 004-6 wait. The maintainer chooses again; with (c) a new row here reworks the three gate checklists, which 004-2 has merged by then |
-| plan 003, question 5 | (b): stage B waits until the pipeline is ported | there are no runs of F on recorded features, so question 1 (a) cannot be carried out for 004-5: the two arms would have to be paid together ($58–120), or 004-5 is accepted on (b) |
 | 003-5 | the kept logs lack what j to m need, or the version is gone | F runs again (cost table) |
 | 003-7 | not merged | 004-5 and 004-6 wait |
 
 ## 12. Open questions for the maintainer
 
-1. **Which comparison is enough to accept 004-5 and 004-6?** `CLAUDE.md` asks for recorded features. Needed before 004-5 becomes `ready`.
-   - (a) 004-5: the small frozen feature and the two recorded features of plan 003, only the new arm, $29–60 more. 004-6: the review alone. **Recommended**: the general rules touch every session, and long runs with compactions and repairs are where they matter; the control is already paid for, when stage B of plan 003 has run (section 11). The project's part of a checklist does nothing in a project that has none.
-   - (b) 004-5 on the small feature, 004-6 on the review alone; the recorded features wait for the next skill that is measured on them. Saves $29–60 now, but a loss found then can come from either change.
-   - (c) Recorded features for both. Adds about $29–60 for 004-6, and shows its effect only in a project with its own items.
+1. **Is a provisional acceptance enough for 004-5 and 004-6 too?** `CLAUDE.md` asks for recorded features, and there are none. For 003-7 the maintainer accepted the small feature for now and the trial on a real project later. Needed before 004-5 becomes `ready`.
+   - (a) Yes: 004-5 on the small frozen feature, 004-6 on the review alone, both provisional until the trial. In addition the earlier look of plan 003, one run on a real feature for $7–15, is taken after 004-5 and not right after 003-7. **Recommended**: it is the first long run with repairs, and only after 004-5 does it show a project as a user will have it. No row waits for it.
+   - (b) The same without the earlier look, or with it right after 003-7. Then nothing before the trial shows the general rules on a real project, and a loss found there can come from any part.
+   - (c) No: both rows stay unmerged until the trial. Every skill in between would be ported without the general rules, and its texts changed afterwards.
 2. **The search agent on the light model.** Needed before 004-5 becomes `ready`.
    - (a) `soliton:explorer`, an agent of the plugin with `claude-haiku-5-5` (section 5). **Recommended**: it follows from P14. The price is one small text that Forge does not have.
    - (b) The built-in Explore without a model. No new text, but it runs on the session's model and costs accordingly.
