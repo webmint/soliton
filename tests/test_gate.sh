@@ -101,9 +101,10 @@ for n in 1 2 3 4; do SOLITON_GATE_SLOT_DIR="$stale" SOLITON_HEAVY_SLOTS=1 SOLITO
 check "waiters never share a slot that was stale" '[ "$(awk "{c+=\$1; if(c>m)m=c} END{print m}" "$WORK/busy.log")" = 1 ] && [ "$(grep -c "^1" "$WORK/busy.log")" = 4 ]'
 echo piped | "$GATE" stdin -- cat >/dev/null
 check "a gated command reads its stdin" 'grep -qx piped "$SOLITON_LOG_DIR/stdin.log"'
-SOLITON_GATE_SLOT_DIR="$stale" SOLITON_GATE_HEAVY=1 SOLITON_GATE_QOS=none "$GATE" stopped -- bash -c "sleep 7341 & sleep 7342; wait" >/dev/null 2>&1 & gate_pid=$!
+nap=$((7000 + $$))
+SOLITON_GATE_SLOT_DIR="$stale" SOLITON_GATE_HEAVY=1 SOLITON_GATE_QOS=none "$GATE" stopped -- bash -c "sleep $nap.1 & sleep $nap.2; wait" >/dev/null 2>&1 & gate_pid=$!
 sleep 1; kill -TERM "$gate_pid"; wait "$gate_pid" 2>/dev/null; rc=$?
-sleep 0.3; check "a stopped gate leaves no process of its command" '! pgrep -f "sleep 734[12]" >/dev/null'
+sleep 0.3; check "a stopped gate leaves no process of its command" '! pgrep -f "sleep $nap[.][12]" >/dev/null'
 check "a stopped gate ends at once and frees its slot" '[ $rc -eq 143 ] && [ -z "$(ls -A "$stale")" ]'
 
 echo ""; echo "passed: $PASS  failed: $FAIL"; [ "$FAIL" -eq 0 ]
