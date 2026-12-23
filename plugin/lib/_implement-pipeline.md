@@ -178,4 +178,4 @@ Wait for the user's response:
 
 ## Memory
 
-If anything noteworthy happened (a gotcha, a root cause likely to recur, a non-obvious technique), update `.claude/memory/MEMORY.md`; routine work is not recorded. Follow the **Memory Entry Rules** in `<PLUGIN>/lib/storage-rules.md`. Commit the entry alone: `/soliton:implement` with "WIP Commit" (`memory`), squashed later by `/soliton:finalize`; `/soliton:fix`, whose squash already ran, with `git add .claude/memory/MEMORY.md && git commit -m "docs: memory — <entry title>"`, following the **Commit Convention** in CLAUDE.md as 8.1 does.
+If anything noteworthy happened (a gotcha, a root cause likely to recur, a non-obvious technique), update `.claude/memory/MEMORY.md`; routine work is not recorded. Follow the **Memory Entry Rules** in `<PLUGIN>/lib/storage-rules.md`. Commit the entry alone: `/soliton:implement` with "WIP Commit" (`memory`), squashed later by `/soliton:finalize`; `/soliton:fix`, whose squash already ran, with `git add .claude/memory/MEMORY.md && git commit -m "docs: memory — <entry title>"`, following `_session-rules.md` → "Commit Convention" as 8.1 does.
