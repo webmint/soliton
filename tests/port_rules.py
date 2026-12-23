@@ -82,9 +82,6 @@ NOT_PORTED = {
     "agents/independent-reviewer-opus.md": "specify",
     "lib/_autonomous-mode.md": "conduct",
     "scripts/audit-register.py": "audit",
-    "scripts/nested-pending.py": "conduct",
-    "hooks/conductor-start.py": "conduct",
-    "hooks/push-guard.py": "conduct",
 }
 
 # P11: the targets that the plan in work brings itself -> the item. 003-7 emptied it.
