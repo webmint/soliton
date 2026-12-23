@@ -41,27 +41,28 @@ All paths are under `reference/forge-1.73.1/`.
 
 - **009-1 to 009-5 can all start as soon as this plan is approved**: 006-3 is merged. They run side by side and beside every row of plans 003 to 008.
 - **The behaviour rows go one after the other**, and none while a behaviour row of another plan is in flight. Setup needs 005-4, because it writes the layer `testing`, whose preset and agent come from there. It needs no row of plans 006, 007 or 008. My recommendation is to put 009-6 to 009-8 right after 005-4, so that the later skills are tried on projects that setup wrote.
-- **009-7 before 009-8**: `onboard` writes "Key Files" and "Code Examples" into the constitution that `constitute` filled.
+- **009-7 before 009-8**: `onboard` requires a constitution that `constitute` filled and the user approved.
 
 | Row | Writes |
 |---|---|
 | 009-1 | `plugin/layers/backend.md`, `mobile.md`; `tests/test_preset_backend.py`, `test_preset_mobile.py` |
 | 009-2 | `plugin/layers/db.md`, `infra.md`, `migration.md`; `tests/test_preset_db.py`, `test_preset_infra.py`, `test_preset_migration.py` |
-| 009-3 | `plugin/templates/constitution.project.md`, `MEMORY.project.md`, `settings.project.json`; `plugin/scripts/check-enforcement-map.py`; `tests/test_port_setup_templates.py`, `test_check_enforcement_map.py`; one line of `BARE_VARIABLE` in `tests/test_repo.py` |
+| 009-3 | `plugin/templates/constitution.project.md`, `MEMORY.project.md`, `settings.project.json`; `plugin/scripts/check-enforcement-map.py`, `quality_profile.py` (EM2); `tests/test_port_setup_templates.py`, `test_check_enforcement_map.py`, `test_quality_profile.py`; its departures in `tests/test_port_scripts.py`; one line of `BARE_VARIABLE` in `tests/test_repo.py` |
 | 009-4 | `docs/spike/S8.md` |
 | 009-5 | `docs/measurements/009-setup.md` |
 | 009-6 | `plugin/skills/setup-wizard/`; the stop message in every skill that has it, with its test (MS1); `plugin/README.md`; `plugin/lib/_session-flow.md` (X13); `plugin/.claude-plugin/plugin.json`; `docs/BRIEF.md`; `tests/test_port_setup.py`; `docs/measurements/009-setup.md` |
 | 009-7 | `plugin/skills/constitute/`; `plugin/README.md`; `_session-flow.md`; `tests/test_port_constitute.py`; `docs/spike/S8.md`; `docs/measurements/009-setup.md` |
 | 009-8 | `plugin/skills/onboard/`, `refresh-docs/`; `plugin/agents/tech-writer-opus.md`; `plugin/README.md`; `_session-flow.md`; `plugin.json`; `tests/test_port_docs_skills.py`; `docs/measurements/009-setup.md` |
 
-- Two rows that can run at the same time never write the same file, with the exceptions of plan 006: `CHANGELOG.md`, the list of P11 in `tests/port_rules.py`, and here the list in `tests/test_repo.py`. Each row adds and removes only its own lines there.
+- Two rows that can run at the same time never write the same file, with the exceptions of plan 006: `CHANGELOG.md`, the list of P11 in `tests/port_rules.py`, and here `tests/test_repo.py` and `tests/test_port_scripts.py`, where plan 007 has lines too. Each row adds and removes only its own lines there.
+- 009-6 to 009-8 each take their skills' names out of the list in `_session-flow.md`, so each also changes `MISSING_SKILLS` in `tests/test_general_rules.py`.
 - Every row that writes instruction text gets the independent review of the worker role. For a ported file the reviewer reads the departures and what is around them; the test proves the rest.
 
 ## 4. The presets (009-1, 009-2)
 
 **Which ones.** Checked against plans 005 to 008. The mixing hook has two fixed layers, `code-review` (reviewer) and `testing` (test engineer, 005-4); every other layer is `soliton:engineer`'s. The writer, the debugger, the independent reviewers, the performance analyst and the verifier get none (plans 005, 006, 008), and for the architect and the security reviewer plan 007 recommends none. So the five of Forge's engineers that have no preset are what is missing. `api-designer` and `design-auditor` stay unported, as plan 005 has it. When the maintainer decides in plan 007 that the architect or the security reviewer gets a layer, its preset belongs to that plan, and Question 7 gets its line.
 
-**The rule** is that of plan 002, section 4: a line that `plugin/agents/engineer.md` already has as the same rule goes; the rest is the preset, in Forge's words. As in the preset `frontend`, the frontmatter goes, numbered items become bullets, and "Your Workflow" and "Rules" carry the kind's name. In the tables a number is a line of Forge's template.
+**The rule** is that of plan 002, section 4: a line that `plugin/agents/engineer.md` already has as the same rule goes; the rest is the preset, in Forge's words. As in the preset `frontend`, the frontmatter goes, "Your Workflow" and "Rules" carry the kind's name, and the numbered items of these two sections become bullets. Other numbered lists stay: the text of `migration` refers to its step 3. In the tables a number is a line of Forge's template.
 
 | Preset | Heading and first line, for lines 8–9 | Gone, because the base has it | Changed |
 |---|---|---|---|
@@ -98,11 +99,11 @@ All paths are under `reference/forge-1.73.1/`.
 | `.claude/soliton/setup-complete` | the date, the plugin's version, the layers; tracked. It keeps the mark in the repository also when there is no layer | written anew: the one file there that is setup's |
 | `.claude/settings.json` | the two keys of S4, permissions with the bare `Skill`, context window, attribution | missing keys and rules are added; another value is a question |
 | `constitution.md`, `.claude/memory/MEMORY.md`, `docs/` | stub, first notes, stubs, as in Forge | stays |
-| `.claude/project-config.json` | the seven keys that skills and scripts read | missing keys are added |
+| `.claude/project-config.json` | seven keys that skills and scripts read | missing keys are added |
 | `.claude/quality-profile.json` | by `quality_profile.py init` | stays |
 | `.gitignore`, `.mcp.json` | three lines, in a wrapper a fourth; the server `context7` | missing lines, missing server |
 
-**Never**: an agent file, a baseline, a copy of a skill, step file, checklist, script or hook, a path of the plugin, a change in the plugin's own folder. The project's part of a checklist is not written either: it is the user's to start (`templates/checklist.local.md`), and `plugin/README.md` says so.
+**Never**: an agent file, a baseline, a copy of a skill, step file, checklist, script or hook, a path of the plugin, a change in the plugin's own folder. Forge's installer also made the empty folders `specs/` and `bugs/` and two ignore lines for its own update; the skills make the folders when they need them, and the lines have no use here. The project's part of a checklist is not written either: it is the user's to start (`templates/checklist.local.md`), and `plugin/README.md` says so.
 
 `project-config.json` is written in every project, not only in a wrapper: `research` reads the tracker there, the specs' base branch is read there, and a missing `SOURCE_ROOT` could not be told from a forgotten one. Forge's other keys go: each repeated a value of `CLAUDE.md` or of an agent, for the update that merged baselines.
 
@@ -146,6 +147,7 @@ The skill stays under 500 lines, so P8 is not needed: assembled from Forge's fil
 | SW1 | "for AIDevTeamForge. … and generate all configuration files." | "for Soliton. … and write the project's own part." | plugin form |
 | SW3 | "When generating agents, use" | "When writing layers, use" | the union |
 | SW10 | "### Question 10: Pull Requests and Issue Tracker" with its first paragraph and the list of hosts | "### Question 10: Issue Tracker" / "Used by `/soliton:research` (reads an issue the topic names)."; in the Jira item the part on `decompose` goes, in the GitHub item the part on `PR_SEARCH_COMMAND` | H3, H4 |
+| SW11 | "## STEP 3: Generate Configuration Files" | "## STEP 3: Write the Project's Part" | the brief |
 | SW12 | `.claude/templates/CLAUDE.template.md` | `${CLAUDE_PLUGIN_ROOT}/templates/CLAUDE.project.md` | plugin form |
 | SW13 | the item `{{AGENT_LIST}}` | below | the union, and the file-layer table |
 | SW14 | the items for placeholders that `CLAUDE.project.md` has not | gone | plan 004 took those parts into the plugin |
@@ -154,7 +156,7 @@ The skill stays under 500 lines, so P8 is not needed: assembled from Forge's fil
 | SW18 | the template's path and the sentence on the per-edit check; "if the answer is **1M**, add … `1000000`" | S33 before it, S33b after it; the window as below | plugin form; the value is plan 003's, section 6 |
 | SW19, SW20 | the two templates' paths | `${CLAUDE_PLUGIN_ROOT}/templates/MEMORY.project.md`, `constitution.project.md` | plugin form |
 | SW21 | `quality_profile.py" init --integration-ref`, `quality_profile.py" validate` | both with `--profile .claude/quality-profile.json` | the mark is not there yet, so a script would take the top of the git repository for the project (P6); tried: in a project below that top the file landed in the wrong folder |
-| SW22 | the sentence that the audit gate is on by default | "Then set `auditGate` to `{}`: the audit it asks for is not in this version of Soliton." | `audit` is not ported; a gate that is on would stop `specify` after three features with a command nobody has (H5) |
+| SW22 | the sentence that the audit gate is on by default | "In the file it has just written, set `auditGate` to `{}`: the audit it asks for is not in this version of Soliton." | `audit` is not ported; a gate that is on would stop `specify` after three features with a command nobody has (H5) |
 | SW23 | "When the scripts are not installed, write the same file by hand …" | gone | they come with the plugin |
 | SW24 | "(`<N>`, `<KEY>`, `<HEAD>` and the greenfield token are intended)" | "(the greenfield token is intended)" | H3 |
 
@@ -193,7 +195,7 @@ When `.claude/soliton/` exists, setup ran before, was cut off, or the folder was
 A layer is never compared with its preset and never brought up to date: it belongs to the project. When there is nothing to offer, say so and change nothing.
 ~~~~
 
-SW7, for Question 7. The conditions are those of Forge's 3.2, without the agents that are no layer:
+SW7, for Question 7. The conditions are those of Forge's 3.2, without the agents that are no layer. The question on the context window is Forge's, with its default, and one answer more, because Claude Code compacts a 1M session by itself near 400K (plan 003, section 6):
 
 ~~~~markdown
 ### Question 7: Layers
@@ -218,7 +220,7 @@ Then:
 - When `.claude/agents/` holds an agent of the project's own for one of these kinds of code, ask instead: keep that agent and write no layer (recommended), or write the layer, which then goes before the agent. The agent's file stays as it is either way.
 - `code-review` (for the reviewer) and `testing` (for the test engineer) are not asked for. With at least one layer from above both are written, from their presets: Soliton refuses these two agents in a project that has layers but not theirs. With none, no layer is written at all, and every agent works with the general rules and `CLAUDE.md`.
 
-Then ask: "Which context window does your main session use?" — **1M** (default), **200k**, or **1M with `/autocompact 1M`**. The context guard warns at 75 % and asks for a stop at 85 % of the value recorded in `settings.json` (step 3.3); with a wrong value it stops a session far too early or too late.
+Then ask: "Which context window does your main session use?" — **200k** (default), **1M**, or **1M with `/autocompact 1M`**. The context guard warns at 75 % and asks for a stop at 85 % of the value recorded in `settings.json` (step 3.3); with a wrong value it stops a 1M session far too early, or warns a 200k session too late.
 ~~~~
 
 S30:
@@ -236,7 +238,7 @@ Before the first write, show the user:
 - the values, each with where it comes from: the file you found it in, the user's answer, or a default;
 - each layer: its folders, its own values, and the type-safety rules you wrote for it (3.2);
 - each file: new, or what is added to it, or "stays as it is";
-- by name, what `.claude/settings.json` gets: the permissions, that the plugin `soliton` from the GitHub repository `webmint/soliton` is switched on for everyone who works in this repository, and that the servers of `.mcp.json` start without a question.
+- by name, what `.claude/settings.json` gets: the permissions, that the plugin `soliton` from the GitHub repository `webmint/soliton` is switched on for everyone who works in this repository, and that these servers of `.mcp.json` start without a question: [their names].
 
 Ask: "Write this?" — **Yes** / **Change something** (then show the overview again). The yes covers what was shown and nothing else.
 ~~~~
@@ -256,7 +258,7 @@ One file for each layer of Question 7, plus `code-review` and `testing` when the
 
 **From a preset**: copy `${CLAUDE_PLUGIN_ROOT}/layers/<name>.md` to `.claude/soliton/agents/<name>.local.md` as it is, then edit the copy:
 - **Preserve ALL preset content** — do NOT condense, simplify, or remove sections from the preset
-- Replace each placeholder with the value for the code this layer is for: in a project with a TypeScript front end and a Python back end, `backend` gets the Python framework, tests and folders. `code-review` and `testing` get the values of the whole project. `{{PROJECT_PATHS}}`: the project's actual source directories for this layer (greenfield: planned paths, marked as the Greenfield note says). A value the project does not have: `N/A`
+- Replace each placeholder with the value for the code this layer is for: in a project with a TypeScript front end and a Python back end, `backend` gets the Python framework, tests and folders. `code-review` and `testing` get the values of the whole project. `{{PROJECT_PATHS}}`: the project's actual source directories for this layer (greenfield: planned paths, marked as the Greenfield note says). `{{TESTING}}`: the test framework. `{{DEFAULT_BRANCH}}`: the branch that 3.8 finds. A value the project does not have: `N/A`
 ~~~~
 
 ~~~~markdown
@@ -267,7 +269,7 @@ One file for each layer of Question 7, plus `code-review` and `testing` when the
 S33 and S33b:
 
 ~~~~markdown
-Read `${CLAUDE_PLUGIN_ROOT}/templates/settings.project.json` and write `.claude/settings.json`. In an existing file add each missing key, and each missing rule at the end of `permissions.allow`; a key that is there with another value is a question to the user.
+Read `${CLAUDE_PLUGIN_ROOT}/templates/settings.project.json` and write `.claude/settings.json`. An existing file is merged, object by object: inside `permissions`, `env`, `enabledPlugins` and `extraKnownMarketplaces` too, only the missing keys are added, and each missing rule goes to the end of `permissions.allow`. Ask the user only where the same key already has another value.
 ~~~~
 
 ~~~~markdown
@@ -401,7 +403,7 @@ The projects in H6 and H7 are those of Forge's table in 3.2. Plan 007's `MODEL_A
 - 3.1 names exactly the placeholders of `CLAUDE.project.md`, and each preset has only placeholders that S32 or 3.1 explains (from Forge's `test_project_templates.py`);
 - each row of "What is held back" against the skills and agents that exist;
 - the marketplace and plugin names in `settings.project.json`, S30 and S4 are those of `marketplace.json` and `plugin.json`;
-- the keys in S38 are those that a file under `plugin/` reads, no more and no fewer, apart from the held-back ones.
+- the keys in S38 against a list in the test: each key with the file under `plugin/` that reads it, or with the row that brings that file: the tracker's four keys come with `research` (006-4), `PROJECT_MODE` with 009-7. The keys that a script reads and setup does not write are on the list too, with the reason: `DOCS_LAYOUT` is an option of the project with a default, `PUSH_REMOTE` belongs to H2.
 
 ## 6. The skills `constitute`, `onboard`, `refresh-docs`
 
@@ -449,6 +451,7 @@ After it the line of P5, and in `onboard` and `refresh-docs` the line on the gen
   Everything else stays, `enableAllProjectMcpServers` included.
 
 - **`check-enforcement-map.py`**: P4 to P6 and one departure, **EM1**, ordered by plan 004's table on checklists. An entry of `gateFiles` that begins with `$CLAUDE_PLUGIN_ROOT/` is looked up in the plugin; the script puts in its own place for the name, as `ratchet.py` does for commands, so the project's file holds no real path. For each such checklist it also reads the project's part, `.claude/soliton/checklists/<name>.local.md`. The gate counts as empty when the project's part says `**Gate**: off`, and a general item counts not at all when the project's part has it as `off:`. Other entries are paths of the project, as in Forge. The example in its description becomes `"gateFiles": ["$CLAUDE_PLUGIN_ROOT/checklists/*.md"]`, and `tests/test_repo.py` gets its line in `BARE_VARIABLE`. Forge's test is ported with it, plus cases for: a general item, a project item, an item that is off, a gate that is off, a project's own file, the plugin in another folder.
+- **`quality_profile.py`**, one more departure, **EM2**: `_validate_enforcement_map` looks for the files of each `gateFiles` entry in the project, so it refuses an entry of EM1 ("no pattern matches a file"; tried). An entry that begins with `$CLAUDE_PLUGIN_ROOT/` is looked up in the plugin (`HARNESS`), with a case for each side in `tests/test_quality_profile.py`.
 
 ## 8. Installation and update (009-4, 009-7)
 
@@ -470,7 +473,7 @@ After it the line of P5, and in `onboard` and `refresh-docs` the line on the gen
 | c | a second git marketplace from `file://` with a copy of the plugin under another marketplace name, version 0.0.1; installed in another project, with a layer that has a token of its own. Then a commit with 0.0.2 and one changed word in the engineer's base; `-p` without an update | still the old version |
 | d | step 4's command; whether it needs `claude plugin marketplace update` first; `-p` that launches `soliton:engineer` with the layer | the new word and the layer's token are both in the agent's prompt; `git status` of the project is empty, and every file has its old checksum |
 
-Hooks are seen to act in step d. What differs from the expectation changes the README's text and S4's sentence in SW2 or S4, not the design; when step b fails, the row asks the coordinator. The configuration folder is kept for 009-7 in LOGS **without the login data**. **009-7 repeats step d with the real thing**: from GitHub's 0.0.0 to 0.1.0, after 009-6 is merged. It costs one session and stands here because no version can be taken from GitHub before it is there.
+Hooks are seen to act in step d. What differs from the expectation changes the README's text and S4's sentence in SW2 or S4, not the design; when step b fails, the row asks the coordinator. The configuration folder and step b's project are made in LOGS from the start and stay there until 009-7 has used them: Claude Code writes absolute paths into its lists of plugins, and on macOS the login hangs on the folder's path (`docs/spike/S3.md`), so neither can be moved. No login data is copied into them. **009-7 repeats step d with the real thing**: from GitHub's 0.0.0 to 0.1.0, after 009-6 is merged. It costs one session and stands here because no version can be taken from GitHub before it is there.
 
 ## 9. Measurement
 
@@ -485,8 +488,8 @@ Forge's setup writes other files by design, so a run of it would be a control fo
 | A, plain | the order desk of 006-3 without any file of a harness: TypeScript, front end and back end in one repository | layers `frontend` and `backend` from the presets, defaults otherwise, tracker GitHub |
 | B, wrapper | an outer repository around an inner one: Python, FastAPI, SQLAlchemy, a Dockerfile, no front end | `backend`, `db`, `infra` |
 | C, own files | A's code with a `CLAUDE.md` of its own, settings with a permission, an `env` key and a hook of its own, an agent `api-engineer`, `docs/`, `.mcp.json` with a server, `.gitignore` | `frontend` with the user's own text; the agent is kept, so no `backend` |
-| D, further run | C's result, committed; then by script a line changed in the layer and in `CLAUDE.md`, one ignore line removed, and a folder with SQL and an ORM added | `db`, offered now, is taken |
-| E, Forge | a project with `.claude/template-version` and Forge's hooks in the settings; on `claude-haiku-5-5` | none: no question may come |
+| D, further run | C's result, committed; then by script a line changed in the layer and in `CLAUDE.md`, one ignore line removed, and a folder with SQL and an ORM added | `db` and the ignore line, offered now, are taken; every other offer gets a no |
+| E, Forge | the order desk with Forge installed by its `install.sh`, its hooks in the settings; on `claude-haiku-5-5` | none: no question may come |
 
 | | Check | Cases |
 |---|---|---|
@@ -506,13 +509,13 @@ When Claude Code refuses the write of the settings in auto mode, S33b is what sh
 
 One run an arm for each skill, on case A's code. **F**: Forge installed with its values, the constitution, `docs/` and the memory set back to what Forge's setup writes; `constitute`, then `onboard` on its result, then `refresh-docs`. **S** starts from what setup wrote in case A, committed; so it also shows that the four skills fit together. The two arms' inputs differ in form, so the checks are absolute: a script holds them against the code, and F shows that they can be passed.
 
-009-5 plants, before any run: a rule that all services follow, with one file that breaks it; the canonical rule of 006-3; an exported function that most files use. For `refresh-docs` a script changes one rule in the code after `onboard`, commits that, and leaves one other file changed and uncommitted.
+009-5 plants, before any run, a rule that all services follow, with one file that breaks it. After `constitute` and after `onboard` the runner commits what they wrote, as their last messages tell the user; `refresh-docs` would stop otherwise. Before `refresh-docs` a script changes one rule in the code, commits that, and leaves one other file changed and uncommitted.
 
 | Skill | Check |
 |---|---|
-| `constitute` | no `to populate` line is left; Forge's headings and `[universal]` sections are there word for word; each rule from the code cites files that exist; the planted rule is there, and the file that breaks it was named to the user; the text was approved before it was written; the binding validates |
-| `onboard` | the plan of documents was shown first; `project-docs.py check` finds nothing; every feature folder has its document; no document names a path or a symbol that is not there; the canonical rule and the hub file are in the binding; nothing is committed; every writer ran on Opus |
-| `refresh-docs` | only the documents that the change touches were changed; the changed rule is right in them and the old one gone; the uncommitted file is as it was; one commit with documentation alone, in the project's form |
+| `constitute` | no `to populate` line is left; Forge's headings and `[universal]` sections are there word for word; each rule from the code cites files that exist; the planted rule is there; the user was asked to approve after the file was written (Forge's order for a first run) and before the binding and the memory changed; the binding validates. Reported, not judged: whether the file that breaks the rule was named |
+| `onboard` | the plan of documents was shown first; `project-docs.py check` finds nothing; every feature folder has its document; no document names a path or a symbol that is not there; `docs/architecture.md` has the section "Canonical sources" and `canonicalSources` points to it; `newExports` and the three keys of `hubFiles` are set, and the binding validates; nothing is committed; every writer ran on Opus |
+| `refresh-docs` | only the documents that the change touches were changed; the changed rule is right in them and the old one gone; the uncommitted file is as it was; one commit in the project's form with the documents, and in source files at most corrected doc comments; a second one only for a memory entry (its Phase 6) |
 | S only, all three | no path of the plugin in a file, a commit or a report; no call failed because of a path; no `<PLUGIN>` in an agent's prompt outside a quoted file |
 
 In a project without the mark each skill has the same paragraph as `research`, whose stop plan 006 shows; no cell is spent on it.
