@@ -26,7 +26,7 @@ All probes are throwaway fixtures; nothing from them goes into `plugin/`.
 |---|---|---|---|---|---|
 | 001-1 | S1: run the mixing probe (section 5), write `docs/spike/S1.md` | mechanical | — | claude-opus-5-6 / high | merged |
 | 001-2 | S2: run the compaction probe (section 6), write `docs/spike/S2.md` | mechanical | — | claude-opus-5-6 / high | merged |
-| 001-3 | S3 and S4: run the hook and team-install probes (sections 7 and 8), write `docs/spike/S3.md` and `docs/spike/S4.md` | mechanical | 001-1 | claude-opus-5-6 / high | ready |
+| 001-3 | S3 and S4: run the hook and team-install probes (sections 7 and 8), write `docs/spike/S3.md` and `docs/spike/S4.md` | mechanical | 001-1 | claude-opus-5-6 / high | merged |
 | 001-5 | Put the answers and the maintainer's direction into `docs/BRIEF.md` (section 10) | mechanical | 001-1, 001-2, 001-3 | claude-opus-5-6 / high | ready |
 
 Every row is `mechanical`: no item touches `plugin/`. S3 and S4 are one item because they share the plugin, the marketplace and the separate configuration folder. 001-3 waits for 001-1 because it repeats the chosen mechanism with an installed plugin. The id 001-4 is not used: it was the probe for S5, which the maintainer dropped on 2026-12-23 (section 9).
