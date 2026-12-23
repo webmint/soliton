@@ -1,8 +1,8 @@
 # Orca workspace
 
-Soliton is developed in Orca IDE. A coordinator session sends each eligible plan work item to an Orca worker. Each worker gets its own git worktree, does that one item there and reports back. The maintainer merges.
+Soliton is developed in Orca IDE. A coordinator session sends each eligible plan work item to an Orca worker. Each worker gets its own git worktree, does that one item there and reports back. The coordinator brings the result to `main` through a pull request; what needs the maintainer's word is under "Branches and merging". Orca belongs to the development of Soliton only: the plugin does not need it.
 
-The pattern follows the Orca setup the maintainer runs on another project (2026-11-25 to 2026-11-28). Its stack slots, archive hook and scheduled wake are left out. Soliton starts no local services, so there is nothing to stop when a tree is removed. It has no remote and no CI, so no GitHub event needs watching.
+The pattern follows the Orca setup the maintainer runs on another project (2026-11-25 to 2026-11-28). Its stack slots, archive hook and scheduled wake are left out. Soliton starts no local services, so there is nothing to stop when a tree is removed. It has no CI, and the coordinator merges the pull requests itself, so no GitHub event needs watching.
 
 ## Files
 
@@ -14,21 +14,28 @@ The pattern follows the Orca setup the maintainer runs on another project (2026-
 
 ## One-time setup
 
-0. **Commit the initial tree** on `main`, with `reference/` included. Orca creates worker trees from committed `main`, and the setup check needs the snapshot.
+0. **The initial tree** is on `main` of the remote, with `reference/` included. Orca creates worker trees from `origin/main`, and the setup check needs the snapshot.
 1. Add the repository: `orca repo add --path /Users/<you>/Projects/private/soliton --json`.
-2. Base ref. There is no remote yet, so new worktrees start from local `main`: `orca repo set-base-ref --repo id:<repoId> --ref main --json`. This is unverified: `orca repo search-refs --repo id:<repoId> --query main` shows whether Orca offers a local ref. Once a remote exists, switch to `origin/main`.
+2. Base ref. New worktrees start from `origin/main`: `orca repo set-base-ref --repo id:<repoId> --ref origin/main --json`. `orca repo show --repo id:<repoId> --json` shows it as `worktreeBaseRef`.
 3. Worktree location: Settings → the project → "Worktree location" (Ukrainian UI: «Розташування worktree») = `/Users/<you>/Projects/private/soliton-worktrees`. Give an **absolute** path, because Orca does not expand `~` there (observed 2026-11-25). Orca adds a `<repo name>/` folder under it. The coordinator reads the path from `orca repo show --json`.
 4. Hooks: Settings → the project → section "Worktree hooks" (Ukrainian UI: «Хуки worktree») → "When to run setup" (Ukrainian UI: «Коли запускати налаштування») → turn on **wait for setup before starting the agent** (Ukrainian UI: «Чекати завершення налаштування перед запуском агента»); searching the settings for "wait" (Ukrainian UI: «чекати») finds it. In the same section, "orca.yaml scripts" (Ukrainian UI: «Скрипти orca.yaml») → approve, so setup runs without a prompt. The new-workspace card has the same switch ("wait before agent"; Ukrainian UI: «Чекати перед агентом»), and it is saved for the project. In start-immediately mode (the default) setup runs beside the agent, so a red tree would not stop it. The CLI has no flag for this setting. The worker also runs `check.sh` first. The coordinator starts workers with `--setup run`, so the `orca.yaml` commands run without a separate approval.
 5. Start the coordinator: open a Claude session in the main tree inside Orca and run `/coordinator`. On the first start it creates the Run and the ledger `.claude/coordinator-status.md` (gitignored). A Run can only be created from a terminal inside Orca.
 
-Done on 2026-12-23 through the CLI: step 0 (commit `872c0bb`), step 1 (repo id `ae568e2b-773b-4b33-bad5-cf859f9818e9`), step 2 (Orca lists local `refs/heads/main`; base ref set to `main`), step 3 (`orca project setup-update --setup <repo id> --worktree-base-path …`). Still to do: step 4 in the app, then step 5.
+Done on 2026-12-23 through the CLI: step 0 (commit `872c0bb`), step 1 (repo id `ae568e2b-773b-4b33-bad5-cf859f9818e9`), step 2 (first with local `main`; `origin/main` since the remote exists), step 3 (`orca project setup-update --setup <repo id> --worktree-base-path …`). Later the same day: step 5, and of step 4 the switch to wait for setup (`orca repo show` gives `wait-for-setup`); whether the `orca.yaml` scripts are approved was not checked.
 
 ## Branches and merging
 
-- The coordinator starts each worker with `--name <item id>`. The worker commits on the branch Orca created for its tree, and the coordinator records that branch in its ledger.
-- Only the maintainer merges. From the main tree, run `git merge --no-ff <branch>`, then set the plan row to `merged` and commit the plan. Then tell the coordinator ("merged <id>"), because a merge wakes nothing. Review comments go the same way: "review <id>: …".
-- After a merge, the coordinator removes the worker's tree, and only when all of these hold:
-  - the branch is merged into `main`;
+- The remote is https://github.com/webmint/soliton (`origin`), public. A ruleset on `main` lets changes in only through a pull request, with no force push, no deletion and no bypass, also not for the maintainer. Never `git push` to `main` directly: nothing local stops it.
+- Only the maintainer has write access. The coordinator and the workers act through the maintainer's account, so who merges rests on the rules here, not on GitHub.
+- The coordinator starts each worker from `origin/main` with `--name <item id>`. The worker commits on the branch Orca created for its tree, and the coordinator records that branch in its ledger. The worker neither pushes nor opens a pull request.
+- The coordinator pushes the branch and opens the pull request (the steps: `.claude/harness/coordinator.md`, wake step 3). It merges the pull request itself, with a merge commit and not a squash, when all of these hold:
+  - `scripts/dev/check.sh` exits 0;
+  - the independent review left no must-fix;
+  - no question for the maintainer is open;
+  - it brings no plan to approve, and its item is not of Kind `behaviour`: these two always wait for the maintainer's word.
+- Everything else waits for the maintainer's word too. The maintainer tells the coordinator ("merge <id>"), because nothing on GitHub wakes it. Review comments go the same way: "review <id>: …".
+- After a merge, the coordinator removes the worker's tree and the remote branch, and only when all of these hold:
+  - the branch is merged into `origin/main`;
   - the dispatch is released;
   - the path is inside the worktree base path;
   - `git -C <tree> status --short` is empty.
