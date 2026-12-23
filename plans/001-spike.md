@@ -142,7 +142,7 @@ Order: 1, 2, 1, 2; then restore the pristine configuration, register again, inst
 
 **Known from the docs** (`settings-reference`, `plugins/loading`, read 2026-12-23): `extraKnownMarketplaces` in a repository counts only after the workspace trust dialog and is ignored without a message in an untrusted `-p` run. A plugin enabled only in project settings does not load until it is installed on that machine, once per clone. For a relative-path plugin in a git marketplace, exceptions are named: `/reload-plugins`, and `CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1` for `-p`. So the expected answer is "partly". The probe settles what a teammate really sees and types.
 
-**Fixture.** As in section 7. Project T is committed with only this in `.claude/settings.json`: `extraKnownMarketplaces` → `probe-market` (`"source": "git"`, the URL of the bare repository) and `enabledPlugins` → `"probe@probe-market": true`. `$CC plugin marketplace add` refuses `file://` and `git://` URLs (checked on 2.1.356), and nobody has checked whether the `git` source in settings does too. Try `file://` first, then `git://127.0.0.1` through `git daemon`, then HTTP on localhost through `git http-backend`. If all are refused, ask the coordinator. Finding a URL that works comes before the table and is not a cell. Do not use a `directory` source: the docs give it other loading rules.
+**Fixture.** As in section 7. Project T is committed with only this in `.claude/settings.json`: `extraKnownMarketplaces` → `probe-market` (`"source": "git"`, the URL of the bare repository) and `enabledPlugins` → `"probe@probe-market": true`. `$CC plugin marketplace add` refuses `file://` and `git://` URLs (checked on 2.1.356), and nobody has checked whether the `git` source in settings does too. Try `file://` first, then `git://127.0.0.1` through `git daemon`, then HTTP on localhost through `git http-backend`. If all are refused, ask the coordinator. To test a URL, declare it in `<PROBE_CONFIG>/settings.json`, start one interactive session without a prompt and look for `probe-market` in `known_marketplaces.json`. This comes before the table and is not a cell: restore the pristine configuration before step 1. Do not use a `directory` source: the docs give it other loading rules.
 
 **Run**, as a new teammate: pristine configuration, fresh clone. After each step record `$CC plugin list --json` and, for a `-p` step, the `plugins` and `plugin_errors` fields of `system/init`.
 
@@ -150,7 +150,7 @@ Order: 1, 2, 1, 2; then restore the pristine configuration, register again, inst
 |---|---|
 | 1 | `-p` session before trust |
 | 2 | interactive start in a terminal, accept the trust dialog, send no prompt. The marketplace is cloned in the background: wait until `<PROBE_CONFIG>/plugins/known_marketplaces.json` lists `probe-market`, at most 3 minutes, and record it if it never does. Note every message, the `/plugin` Errors tab and whether the plugin is loaded; if it is not, type `/reload-plugins` and note that again. Quit |
-| **3** | new `-p` session, no other command typed |
+| **3** | new `-p` session, no other command typed. If the plugin loads here and `/reload-plugins` was typed in step 2, repeat steps 2 and 3 from the pristine configuration and a fresh clone without it: only that result counts for **yes** |
 | 4 | only if 3 did not load it: `$CC plugin install probe@probe-market --scope project`, then a new `-p` session |
 | 5 | `git worktree add` from that clone, `-p` session there; if the plugin is missing, find the shortest step that loads it |
 | 6 | pristine configuration and a fresh clone again, step 2 without `/reload-plugins`, then `-p` with `CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1` |
@@ -158,7 +158,7 @@ Order: 1, 2, 1, 2; then restore the pristine configuration, register again, inst
 In the session where the plugin is first loaded, also launch agent T of S1 with a project skill `local-layer` (section 5): it confirms S1 for an installed plugin. Do the whole table twice.
 
 - **Yes**: the plugin loads in step 3.
-- **Partly**: it does not load in step 3 but does in step 4, after one command. Record whether each clone and each worktree needs it. What `/reload-plugins` (step 2) and step 6 give is recorded beside the answer; it lasts for one session and does not change it.
+- **Partly**: it does not load in step 3 but does in step 4, after one command. Record whether each clone and each worktree needs it. What `/reload-plugins` (step 2) and step 6 give is recorded beside the answer; neither changes it.
 - **No**: it does not load even after step 4, or, although step 2 waited, the marketplace has to be added by hand.
 
 **False positives ruled out**: a marketplace or plugin left from an earlier cell (pristine copy, fresh clone), a "no" only because the session was closed before the clone finished (the wait in step 2), the maintainer's plugins (the `path` in `system/init` must lie inside `PROBE_CONFIG`), a plugin that is listed but not working (the session must name the skill and the hook log must have a line).
@@ -217,7 +217,7 @@ None against Forge 1.73.1: this plan changes nothing in the plugin, so there is 
 | S5 | 4 |
 | **Total** | **29–33, on the small model** |
 
-The cap is $1 per session ($2 per eval run), so about $33 is the most the plan can cost without a repeat; most sessions are a few short turns and should stay far below it. A void probe may add one repeat of its question. More than that is a question for the coordinator.
+The cap is $1 per session ($2 per eval run), so about $33 is the most the plan can cost without a repeat; most sessions are a few short turns and should stay far below it. Allowed on top of the estimate, at the same cap per session: the third run of a cell whose two runs disagree (section 4), the repeat of a cell with `claude-sonnet-5-6` (section 6), a question done again with that model (section 4), the repeat of steps 2 and 3 (section 8), and one repeat of a void probe. More than that is a question for the coordinator.
 
 The plan is done when the five result files and the brief's update are on `main`. An answer of "no" is a result, not a failure.
 
