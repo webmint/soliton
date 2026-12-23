@@ -31,7 +31,7 @@ Until now the plugin ships nothing that runs. After this plan it has one agent, 
 | 002-1 | The mixing hook, its entry in `plugin/hooks/hooks.json`, its tests (sections 5, 6 and 8) | mechanical | — | claude-opus-5-6 / high | draft |
 | 002-2 | Port `_test-rules.md` to `plugin/lib/` (section 4, "The test rules") | mechanical | — | claude-opus-5-6 / medium | draft |
 | 002-3 | The measuring fixture and checker; run the arms N and F; first part of `docs/measurements/002-union.md` (section 9) | mechanical | — | claude-opus-5-6 / high | draft |
-| 002-4 | The agent `engineer`, the preset `frontend`, their tests and the documentation (sections 4, 6, 7 and 8); then the arm S and the cells (section 9) | behaviour | 002-1, 002-2, 002-3 | claude-opus-5-6 / high | draft |
+| 002-4 | The agent `engineer`, the preset `frontend`, their tests and the documentation (sections 4, 6, 7 and 8); then the cells and the arm S (section 9) | behaviour | 002-1, 002-2, 002-3 | claude-opus-5-6 / high | draft |
 
 - The plan starts only after plan 001 is `done`. Section 10 says what its item 001-3 can change here.
 - 002-1 is `mechanical` although it adds a hook: the hook acts only on `soliton:engineer`, which does not exist before 002-4. 002-2 is, because nothing reads the file before 002-4. So the whole union becomes effective in one item, and only one change stands in the comparison.
@@ -65,9 +65,10 @@ Line numbers are those of F.
 | 44–50 | Your Workflow | steps 1, 3 and 5 divided (below); step 2 (Plan) and step 4 (Style) to the layer: B has neither |
 | 52–58 | CSS/Styling Rules | layer |
 | 60 | heading "Quality Standards" | both |
-| 62, 64, 65, 66 | Type Safety, Accessibility, Performance, Naming | layer |
+| 62, 64, 65 | Type Safety, Accessibility, Performance | layer |
+| 66 | Naming | layer: "Descriptive" stands only in F. The part that B and M share, to follow existing patterns, is in the base already, through step 3 |
 | 63 | "No hand-written type where a generated or shared one …" | base (the same in B and M) |
-| 68–75 | Rules 1–6 | base |
+| 68–75 | Rules 1–6 | base. Rule 4 is longer in F and M ("never refactor code outside its scope") than in B; it counts as the same rule, in F's words |
 | 76 | Rule 7, Tests | base, path changed |
 
 ### The base: `plugin/agents/engineer.md`
@@ -187,7 +188,7 @@ The test for the file is needed because `python3` ends with exit code 2 when the
 
 **Terms.**
 
-- *Project folder*: the first folder that has `.claude/soliton/`, searched from `CLAUDE_PROJECT_DIR` (when it is not set, from the input's `cwd`) upwards, at most to the top of the git repository. Forge's `project_config` searches upwards only when the variable is not set. Here it always does: the variable holds the folder the session started in, and a session started in a subfolder must not lose the layers without a word.
+- *Project folder*: the first folder that has `.claude/soliton/`, searched from `CLAUDE_PROJECT_DIR` (when it is not set, from the input's `cwd`) upwards, at most to the top of the git repository; outside a git repository only the starting folder counts. Forge's `project_config` searches upwards only when the variable is not set. Here it always does: the variable holds the folder the session started in, and a session started in a subfolder must not lose the layers without a word.
 - *Uses Soliton*: there is such a folder.
 - *Layer file*: any `*.local.md` in the project folder's `.claude/soliton/agents/`. *Layer*: a layer file whose name before `.local.md` matches `[a-z0-9][a-z0-9-]*`.
 - *Layer line*: the first line of the prompt when it starts with `Layer:`. Its value is the rest of the line without the white space around it, `\r` included; it can be empty.
@@ -204,7 +205,7 @@ The test for the file is needed because `python3` ends with exit code 2 when the
 | 5 | the layer line's value is a layer of the project, but its file is empty, cannot be read or is not UTF-8 | refuses, message R1 |
 | 6 | the value is a layer, and the prompt already holds the whole block (below) | silent: a repeated call never gets the layer twice |
 | 7 | the value is a layer | **mixes** (below) |
-| 8 | there is a layer line with any other value, also an empty one, or no layer line; and the project has at least one layer file | refuses, R2 |
+| 8 | there is a layer line with any other value, also an empty one, or no layer line; and the project has at least one layer file | refuses: R2 when at least one of the files is a layer, else R5 |
 | 9 | there is a layer line, and the project has no layer file | refuses, R3 |
 | 10 | no layer line, and the project has no layer file | silent: the agent works as the general engineer |
 | 11 | any other error after case 3 | refuses, R4 |
@@ -221,12 +222,13 @@ These are this project's conventions for your role. They add to your general rul
 
 The hook has no size limit (S1 passed 14,000 characters) and does not look into the text, so a placeholder that nobody filled in reaches the agent as it stands.
 
-**Refusing.** `permissionDecision: "deny"` with the reason. It reaches the caller as "hook error", so each text says what to do next. In R1 the name is filled in; in R2 and R3 `<name>` stays as it is written here:
+**Refusing.** `permissionDecision: "deny"` with the reason. It reaches the caller as "hook error", so each text says what to do next. In R1 the name is filled in; in R2 and R3 `<name>` stays as it is written here. `<folder>` is the full path of `.claude/soliton/agents/` in the project folder that was found, so that nobody creates a second one in a subfolder:
 
-- **R1**: "The project's layer `<name>` cannot be used: .claude/soliton/agents/<name>.local.md is empty | cannot be read | is not UTF-8. Tell the user; do not start the agent without its layer."
-- **R2** (S1's text): "Name one of the project's layers in the first line of the prompt, as `Layer: <name>`. The project's layers: <names, sorted, comma-separated, or `none`>." When there are layer files that are not layers, it goes on: " Not usable, rename to lower-case letters, digits and hyphens: <file names>."
-- **R3**: "This project has no layers yet. Start the agent without the `Layer:` line, or add .claude/soliton/agents/<name>.local.md first."
+- **R1**: "The project's layer `<name>` cannot be used: <folder>/<name>.local.md is empty | cannot be read | is not UTF-8. Tell the user; do not start the agent without its layer."
+- **R2** (S1's text): "Name one of the project's layers in the first line of the prompt, as `Layer: <name>`. The project's layers: <names, sorted, comma-separated>." When there are also layer files that are not layers, it goes on: " Not usable because of their names: <file names>."
+- **R3**: "This project has no layers yet. Start the agent without the `Layer:` line, or ask the user to add <folder>/<name>.local.md first."
 - **R4**: "The project's layer could not be added (<error class>: <message>). Tell the user; do not start the agent without its layer."
+- **R5**: "The project's layer files cannot be used because of their names: <file names>. A layer's name has only lower-case letters, digits and hyphens. Tell the user; do not rename the files yourself."
 
 **Differences from S1's hook**, all named here:
 
@@ -238,7 +240,7 @@ The hook has no size limit (S1 passed 14,000 characters) and does not look into 
 - The search upwards, the test for the script file and `onFailure` are new.
 - S1's log, form B2 and mechanism A are not carried over.
 
-**When the hook cannot run** (no `python3`, a timeout, the script missing, hooks switched off), the call goes on without it. The docs offer `"onFailure": "block"`, but on this matcher it would then stop every agent in every repository where the plugin is enabled. Narrowing the hook with `if: "Agent(soliton:engineer)"` is not safe to assume: the docs use the form `Agent(<word>:<value>)` for parameters of the call. So the second barrier is the paragraph D4 in the base: the agent sees the layer line without its section and stops. **A limit that remains**: with the hook off *and* no layer line, a project with layers gets a general engineer, and nobody is told.
+**When the hook cannot run** (no `python3`, a timeout, the script missing, hooks switched off), the call goes on without it. The docs offer `"onFailure": "block"`, but on this matcher it would then stop every agent in every repository where the plugin is enabled. Narrowing the hook with `if: "Agent(soliton:engineer)"` is not safe to assume: the docs use the form `Agent(<word>:<value>)` for parameters of the call. So the second barrier is the paragraph D4 in the base: the agent sees the layer line without its section and stops. **Limits that remain**: with the hook off *and* no layer line, a project with layers gets a general engineer, and nobody is told. And on Windows without Git Bash the hook's command cannot run, so the union does not work there; `plugin/README.md` says that Git Bash is needed (002-4).
 
 **With other hooks.** The hooks that match one event run in parallel. No other hook of Soliton may change the input of the Agent tool; block 4 ports Forge's guard for this tool, which only refuses.
 
@@ -287,8 +289,8 @@ In the repository's own setup: `unittest`, found by `python3 -m unittest discove
 - every case of section 5, one test each, with the exact output: silent cases have empty stdout and stderr and exit code 0;
 - mixing: `updatedInput` equals the input except `prompt`; unknown fields survive; the layer is in the prompt byte for byte, with CRLF, without a newline at the end, with characters outside ASCII, and with 14,000 characters;
 - running the hook on its own output is silent (case 6); a prompt that holds only the heading is mixed;
-- names: `Layer: Frontend`, `Layer: ../x`, `Layer:` without a value, and a layer line on the second line do not mix; a layer line that ends in CRLF does; a project whose only file is `Frontend.local.md` is refused with that file named;
-- the project is found from a subfolder, with `CLAUDE_PROJECT_DIR` and without it, and the search stops at the top of the git repository;
+- names: `Layer: Frontend`, `Layer: ../x`, `Layer:` without a value, and a layer line on the second line do not mix; a layer line that ends in CRLF does; a project whose only file is `Frontend.local.md` is refused with R5;
+- the project is found from a subfolder, with `CLAUDE_PROJECT_DIR` and without it, the search stops at the top of the git repository, and outside one it does not go up at all;
 - no case writes a file in the project;
 - `hooks.json`: every script it names under `${CLAUDE_PLUGIN_ROOT}` exists; its command, run by a shell with a plugin folder that has no script, ends with exit code 0 and no output.
 
@@ -326,7 +328,7 @@ A small TypeScript project without a framework: a component is a function that r
 | **F**, control | Forge's template with the values, as `.claude/agents/frontend-engineer.md` | 002-3 |
 | **S** | `soliton:engineer` from this repository's `plugin/`, loaded with `--plugin-dir`; the preset with the values as `.claude/soliton/agents/frontend.local.md`; the prompt is that of F after the line `Layer: frontend` | 002-4 |
 
-Three tasks, one launch each, worded as a user would word them and with no rule or convention in the prompt: **T1** a new component with state, **T2** a change to an amount shown on a page (the helper and the generated type exist), **T3** a style defect (the conflict in the base stylesheet). Each names one acceptance criterion with an id and a made-up ticket key. Short prompts without the pipeline's pasted rules are the case for which Forge keeps these rules in the agent's file (`test_agent_shared_rules.py`, first comment). The main session runs on `claude-haiku-5-5` and only launches the agent. A run in which it changed the prompt is void and repeated once.
+Three tasks, one launch each, worded as a user would word them and with no rule or convention in the prompt: **T1** a new component with state, **T2** a change to an amount shown on a page (the helper and the generated type exist), **T3** a style defect (the conflict in the base stylesheet). Each names one acceptance criterion with an id and a made-up ticket key. Short prompts without the pipeline's pasted rules are the case for which Forge keeps these rules in the agent's file (`test_agent_shared_rules.py`, first comment). The main session runs on `claude-haiku-5-5` and only launches the agent. A run in which it changed the prompt is void and repeated once. All arms run with Agent, Read, Edit, Write and Bash allowed by their bare names, as in S1, because S reads `_test-rules.md` outside the project (cell 4 asks whether that works without the permission).
 
 **Checks**, by script only; no model judges. 002-3 fixes the list before the first paid run, tries it on one solution that keeps everything and one that keeps nothing, and covers at least:
 
@@ -336,7 +338,7 @@ Three tasks, one launch each, worded as a user would word them and with no rule 
 | layer | the component's path; state through the project's store; tokens instead of one-off values; no `!important`; style edits only in the component; semantic element, ARIA and keyboard; no `any` and no unsafe cast; the test's place and runner |
 | result | `tsc --noEmit` passes; hidden tests of the behaviour pass |
 
-Forge's `comment_lint.py` is not used: it finds the repository from its own place and reports a ticket key only with a project configuration.
+Forge's `comment_lint.py` is not used: it finds the repository from its own place and counts a ticket key as an error only with a project configuration.
 
 ### Runs and pass line
 
@@ -348,7 +350,7 @@ Five runs for each task and arm: 15 sessions an arm. A *check* is one property f
 - **Failed**: more than 20 percentage points lower in a half, or one of the other conditions broken.
 - **Between 10 and 20**: five more runs per task for S and F, once. Over all ten, at most 10 percentage points lower is passed, anything else is failed; the other limits double.
 
-The 10 and 20 point lines, the limit for a single point, the 80 % and the extension are those of S1, stage 2; the void limits, the halves and the result checks are this plan's. Fifteen sessions find a clear loss, not a small one. Tokens, cost and turns of F and S, and the runs of S in which the agent read the layer's file by itself, are reported and are not part of the line. If S fails, 002-4 is not merged: the result goes to the maintainer with the checks that were lost.
+The lines at 10 and 20 percentage points, the limit for a single point, the 80 % and the extension are those of S1, stage 2; the void limits, the halves and the result checks are this plan's. Fifteen sessions find a clear loss, not a small one. Tokens, cost and turns of F and S, and the runs of S in which the agent read the layer's file by itself, are reported and are not part of the line. If S fails, 002-4 is not merged: the result goes to the maintainer with the checks that were lost.
 
 **When both arms can be compared**: F runs in 002-3 and S in 002-4, on the same version, models, fixture and scripts. If 2.1.356 is gone by then, or the scripts had to change, F runs again beside S.
 
@@ -363,7 +365,7 @@ These show the product's hook and texts in real sessions, not a probe's. Two ses
 | 3 | a repository without `.claude/soliton/`: `soliton:engineer` without a layer line, the same with `Layer: frontend`, and `general-purpose` | the hook returns nothing for all three; the first and the third work, the second stops and reports (case 3) |
 | 4 | default permission mode, only Edit and Write allowed by a flag; a task that needs a test | a Read call on `_test-rules.md` in the plugin's folder, without a denial |
 
-Cells 1–3 must be as expected in both sessions before 002-4 is merged. If one is not, 002-4 corrects its own text or the hook and runs that cell again, once; after that it asks the coordinator. If the correction touches the base, the preset or the block after S has run, S runs again.
+The cells run before the arm S, so that a correction does not cost the arm twice. Cells 1–3 must be as expected in both sessions before S starts. If one is not, 002-4 corrects its own text or the hook and runs that cell again, once; after that it asks the coordinator. If the correction touches the base, the preset or the block after S has run, S runs again.
 
 **Cell 4 is a question, not a condition**: the docs promise reading without approval only inside the working folders and do not speak about a plugin's folder. Only a Read call on that path counts. If the agent prints the file with Bash or does not open it, the answer is "not tested". If reading is denied, every step file in `plugin/lib/` has the same problem, and the maintainer decides before block 2 (an allow rule written by setup, or another way to deliver the text).
 
@@ -382,7 +384,8 @@ Cells 1–3 must be as expected in both sessions before 002-4 is merged. If one 
 | conditional: extension of S and F | 30 | $4–9 | $2 each |
 | conditional: N and F again after a void comparison, or F again beside S | 15–30 | $2–9 | $2 each |
 | conditional: S again after a correction | 15 | $2–5 | $2 each |
-| void runs, each repeated once; a cell run again | as needed | about $0.30 each | $2 each |
+| void runs, each repeated once | as needed | about $0.30 each | $2 each |
+| a cell run again after a correction | 2 for each cell | under $1 | $1 each |
 
 The forecast takes the $0.06 per session of S1's stage 2 and two to five times that, because these agents read more and run a type check. A run that needs more than the table is a question for the coordinator. For scale, the field run that waits is of another order: the brief gives $106 for one Forge release.
 
@@ -394,7 +397,7 @@ The forecast takes the $0.06 per session of S1's stage 2 and two to five times t
 |---|---|
 | the mixing works for an installed plugin | none |
 | it does **not** | the plan stops: everything here rests on it. Back to the maintainer |
-| S3, cell 3: a hook that checks for the project's configuration is silent elsewhere | none; case 3 is that check, with a folder instead of the probe's file |
+| S3, cell 3: a hook that checks for the project's configuration is silent elsewhere | none; case 3 is that check, with a folder instead of the probe's file. S3 does not cover the search upwards; section 8 tests it |
 | cell 3 fails | 002-1 waits until block 4 has another form of the check |
 | S3, cell 2: a plugin enabled for one project also runs elsewhere | none; case 3 becomes the only barrier |
 | any answer about the team's settings (S4) | none; that is setup and the README |
