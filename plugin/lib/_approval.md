@@ -28,6 +28,18 @@ Ask: <the question, or the statement>
 
 Each item stands on its own: the user answers it without the reader's version open. Every `question` and `copy` item has a default and two to four options (the dialog's limit). Items are numbered `Item 1`, `Item 2`…; the numbers stay fixed until the items are rebuilt.
 
+**The first item also opens the approval**: the dialog may be all the user sees. Its `Context` begins with what they need before any answer, one short line each, in words, without list marks, and an empty line parts these lines from its own sentences. The question shows them as they stand here:
+
+```
+Context: <the gate result: how many Criticals and Warnings (a plan: all lenses together, a merged finding once) and what became of them; each one still open, by name>
+<the fixes that no reviewer has seen, each in a few words; or that there are none>
+<the path of the reader's version>, <the number of items in this file, as a digit>
+
+<the item's own two or three sentences>
+```
+
+When no review ran, the first line says so and why (the project switched the gate off; the spec of a small change gets none), and the second line is left out. Rebuilt items replace the old ones in the file, and the first of them begins so again, with the result of the latest gate run.
+
 ### Copy Items
 
 A plan that creates or keeps copies of one rule, figure, operation or block (2 or more) puts the choice to the user:
@@ -49,7 +61,7 @@ Run `python3 "<PLUGIN>/scripts/spec_lint.py" reader <dir> <a>` and fix the reade
 
 ## 3. Asking
 
-Before the first question, write the user a message of its own, not a line of progress, that says in words: the gate result (`_independent-gate.md` → "At the HARD GATE"), the reader's version's path, and the number of items. Then ask the items **one at a time**: one `AskUserQuestion` call per item, the next only after its answer, the item's `Context` and `Ask` as the question, its options in order with the default first. A statement's options are "Correct" and "Not quite"; the free-text option takes a correction. There is no "all defaults" shortcut.
+Tell the user, in words: the gate result (`_independent-gate.md` → "At the HARD GATE"), the reader's version's path, and the number of items. Then ask the items **one at a time**: one `AskUserQuestion` call per item, the next only after its answer, the item's `Context` and `Ask` as the question, its options in order with the default first. A statement's options are "Correct" and "Not quite"; the free-text option takes a correction. There is no "all defaults" shortcut.
 
 Record each answer verbatim in `history.md`, in the request record's form (`_intent-check.md` → "`history.md` entries"): `### Q-N <Ask> (/soliton:specify HARD GATE, <date>)` or `(/soliton:plan HARD GATE, <date>)`, then `A: <answer>`. Append entries with the Edit tool after reading the file, never with a shell command (`cat >>`, a heredoc, a script): a shell write asks for permission, and under the conductor it is denied. A confirmation, or an answer that keeps the artifact's choice, adds the id of the line it confirms (`A: Correct — AC-9`): that line is its reflection in the artifact.
 

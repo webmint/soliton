@@ -1,7 +1,7 @@
 """The five step files of `specify` and `research` are Forge's, ported by the rules of plans/003-first-skills.md, section 5,
-with the departures of plans/006-research-specify.md, section 5 (N1 to N9, T1, T2 and the places of P4), listed here. A1 is
-an invention of 006-5: in two runs the user was told the result of the review only in a line of progress before the first
-question, and not completely, where Forge's run had written a message.
+with the departures of plans/006-research-specify.md, section 5 (N1 to N9, T1, T2 and the places of P4), listed here. A2 is
+an invention of 006-5: in three runs the user was told the result of the review only in a line of progress before the
+first question, and not completely; now the first question says it itself.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -9,12 +9,25 @@ import unittest
 
 from tests.port_rules import Departure, check
 
+OPENING = '''
+**The first item also opens the approval**: the dialog may be all the user sees. Its `Context` begins with what they need before any answer, one short line each, in words, without list marks, and an empty line parts these lines from its own sentences. The question shows them as they stand here:
+
+```
+Context: <the gate result: how many Criticals and Warnings (a plan: all lenses together, a merged finding once) and what became of them; each one still open, by name>
+<the fixes that no reviewer has seen, each in a few words; or that there are none>
+<the path of the reader's version>, <the number of items in this file, as a digit>
+
+<the item's own two or three sentences>
+```
+
+When no review ran, the first line says so and why (the project switched the gate off; the spec of a small change gets none), and the second line is left out. Rebuilt items replace the old ones in the file, and the first of them begins so again, with the result of the latest gate run.
+'''
+
 STEP_FILES = {
     "_specify-checks": [],
     "_approval": [
-        Departure("A1", "Tell the user, in words: the gate result",
-                  "Before the first question, write the user a message of its own, not a line of progress, that says in "
-                  "words: the gate result"),
+        Departure("A2", "the numbers stay fixed until the items are rebuilt.\n",
+                  "the numbers stay fixed until the items are rebuilt.\n" + OPENING),
     ],
     "_independent-gate": [
         Departure("N1", "The gate runs when `<PLUGIN>/checklists/<gate>.md` exists and its `**Gate**:` line does not "

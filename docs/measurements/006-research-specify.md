@@ -217,7 +217,7 @@ The reviews ran as subagents of the worker and are not in these numbers.
 
 **Question.** Does `/soliton:specify` do on this fixture what Forge's command does, does the new reviewer find what Forge's finds, and does the project's switch of the gate work?
 
-**Answer: the reviewer and the switch yes, the skill not wholly.** The spec, the questions, the gate and the approval are kept as in Forge. **But in all three runs of S the user did not get the message that has to come before the first question of the approval**: what the review found, where the reader's version is, how many items follow. F wrote it. Only a line of progress stood in its place, never with all of it. One change of the text (A1) did not help. The row waits for the maintainer.
+**Answer: the reviewer and the switch yes, the skill not wholly.** The spec, the questions, the gate and the approval are kept as in Forge. **But in all three runs of S the user did not get the message that has to come before the first question of the approval**: what the review found, where the reader's version is, how many items follow. F wrote it. Only a line of progress stood in its place; it lacked the path in two runs, and in two others the repairs that no reviewer had seen. One change of the text (A1) did not help. Another (A2) is written and has no paid run yet. The row waits for the maintainer.
 
 | | |
 |---|---|
@@ -254,12 +254,19 @@ The reviews ran as subagents of the worker and are not in these numbers.
 | a summary of the spec | yes | no | no; in the closing message, after the approval | no |
 
 - **A line of progress** is a block of the type `thinking` that the stream lists under `narration_block_indexes`, with `thinkingDisplay: updates`. The client's own text calls such blocks the model's words, beside text blocks, and tells them apart from reasoning. How the terminal shows them, and whether a user reads them, was not seen. F's run has such lines too, but at this place it wrote a message.
-- **Two readings.** Text messages only, as fixed before P-S-2: three misses of three. Lines of progress count too: P-S-2 keeps r, P-S-1 and P-S-3 miss the path of the reader's version. Under both readings S tells less than F.
+- **Two readings of check r.** The first, fixed before P-S-2: text messages only, three facts (the result, the path, the number of items). The second, fixed after P-S-3 for a further run and for both arms: a message, a line of progress and the first question count alike, but four facts are asked for, the result with the number of Criticals and of Warnings, and the fixes that no reviewer saw. Under both F keeps r and S misses it three times of three:
+
+  | | F | P-S-1 | P-S-2 | P-S-3 |
+  |---|---|---|---|---|
+  | messages only, misses | nothing | all three | all three | all three |
+  | all places, misses | nothing | Warnings, unseen fixes, path | unseen fixes | Warnings, path |
 - **The place is the same each time**: `spec_lint.py reader` has just run clean, the next call is the first question. `_approval.md` was last read 3.5 to 5.5 minutes before, in F 3.5 minutes. In P-S-3 the new sentence was read (at 23:34:05, the first question came at 23:38:49).
 - **The cause is not known.** The sentence was the same in F and in P-S-1 and P-S-2. F ran once, so it is not known either how often Forge leaves the message out.
 - **What the user could still know**: the reader's version and the report lie in `gates/`, and each question holds its own context. No run left a Critical or a Warning open.
 
-**A1**, an invention, by the coordinator's decision after P-S-2: "Tell the user, in words: …" became "Before the first question, write the user a message of its own, not a line of progress, that says in words: …". One run with it, no effect seen.
+**A1**, an invention, by the coordinator's decision after P-S-2: "Tell the user, in words: …" became "Before the first question, write the user a message of its own, not a line of progress, that says in words: …". One run with it, no effect seen; it is taken back.
+
+**A2**, an invention, by the coordinator, waits for the maintainer: the first question itself begins with these facts, and `spec_lint.py reader` refuses items without the path and the number (plan 006, section 5). No paid run has it yet. Tried without a session: on the items of P-S-3 the script refuses; with the three lines added both it and Forge's script pass.
 
 ## The review alone, V-S-1 beside V-F-1
 
@@ -291,7 +298,7 @@ R-S-1 of 006-4 wrote `src/` where F wrote `src/`, `docs/` and `tests/`. `specify
 
 ## The kit
 
-Independent review before the first paid session: the text in two rounds (2 defects, both in `plugin/README.md`; then none) and once more for A1 (the text sound; the plan does not name A1 yet); the kit in two rounds (3 defects, then none), and one before P-S-2 (1 defect). All were fixed, those of the kit with a trial each. The change of cell 2 after cell2-1 was tried, and reviewed only before P-S-2.
+Independent review before the first paid session: the text in two rounds (2 defects, both in `plugin/README.md`; then none) and once more for A1 (the text sound; the plan did not name A1); the kit in two rounds (3 defects, then none), and one before P-S-2 (1 defect). All were fixed, those of the kit with a trial each. The change of cell 2 after cell2-1 was tried, and reviewed only before P-S-2. A2, the plan's text for it and the second reading of r were reviewed on the same day, before any run with them (the text 1 defect, the reading of r 2; corrected and tried).
 
 **Changed after a result was known**, each by the coordinator's decision except the first, which the plan foresees:
 
@@ -301,6 +308,7 @@ Independent review before the first paid session: the text in two rounds (2 defe
 | cell2-1 | another message, no second one, and "nothing written" as a condition | cell2-1 stays a miss |
 | P-S-1 | **check r, for both arms** | it makes the comparison stricter: F keeps it, S does not. Without it P-S-1 would have been called clean |
 | P-S-1 | n reads the plan's words, see above | n is kept |
+| P-S-3 | the second reading of r, for a further run and both arms, see above | no verdict changes: F keeps r, the three runs of S miss it |
 
 F's run was read again by the last checker: clean, r included.
 
