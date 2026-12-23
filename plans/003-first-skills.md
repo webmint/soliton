@@ -36,7 +36,7 @@ All paths are under `reference/forge-1.73.1/`.
 | 003-5 | The small frozen feature, the runner, the checker, the Forge runs of stage A; first part of `docs/measurements/003-implement.md` (section 9); three corrections in the brief (below) | mechanical | — | claude-opus-5-6 / high | merged |
 | 003-6 | The skill `report-bug`, its test, its comparison (sections 6 and 9) | behaviour | 003-1 | claude-opus-5-6 / medium | merged |
 | 003-7 | The skill `implement`, the agent `code-reviewer`, the preset `code-review`, the mixing hook's second agent, the hooks registered, the documentation (sections 6 and 7); then the conversion script, the reading session, cell 1 and stage A (section 9) | behaviour | 003-2 to 003-6, `lib-read` | claude-opus-5-6 / high | merged |
-| 003-8 | The context guard does not report the old size after a compaction, its tests (section 7) | mechanical | 003-7 | claude-opus-5-6 / medium | ready |
+| 003-8 | The context guard does not report the old size after a compaction, its tests (section 7) | mechanical | 003-7 | claude-opus-5-6 / medium | merged |
 
 - **What runs side by side.** After 003-1: 003-2, 003-4 and 003-5 (003-5 does not need 003-1). 003-3 follows 003-2 and may run beside 003-4 and 003-5. No two rows that can run at the same time write the same file, except `CHANGELOG.md` and the list of P11 in `tests/port_rules.py`, where each adds its own line.
 
