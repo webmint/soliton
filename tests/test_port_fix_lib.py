@@ -28,7 +28,8 @@ STEP_FILES = {
                   "the project's own, which exists when it has a file in `.claude/agents/`. If the specific agent "
                   "doesn't exist (not all projects have all layers and agents), use the Do-tier specialist of the "
                   "layer the files sit in (`soliton:engineer` with the project's layer for them, whatever its name, or "
-                  "the project's own agent for them), else `architect`; when none"),
+                  "the project's own agent for them), else `soliton:engineer` without the bracket when the project has "
+                  "no layer for an engineer at all, else `architect`; when none"),
         Departure("AA2", "| backend-engineer |", "| soliton:engineer (Layer: backend) |"),
         Departure("AA2", "| frontend-engineer |", "| soliton:engineer (Layer: frontend) |"),
         Departure("AA2", "| mobile-engineer |", "| soliton:engineer (Layer: mobile) |"),
@@ -40,6 +41,9 @@ STEP_FILES = {
         Departure("AA2", "| migration-engineer |", "| soliton:engineer (Layer: migration) |"),
         Departure("AA2", "(backend-engineer, frontend-engineer, mobile-engineer, …; architect",
                   "(soliton:engineer with that layer; architect"),
+        Departure("AA2", "architect when the project has none)",
+                  "when the project has no such specialist: soliton:engineer without the bracket if it has no layer "
+                  "for an engineer at all, else architect)", 2),
         Departure("AA3", "goes to `qa-engineer`",
                   "goes to `soliton:qa-engineer`, with `(Layer: testing)` when the project has that layer"),
         Departure("AA4", "Add them as rows `| <dir> (isolated) | <agent> only |`;",
