@@ -34,7 +34,7 @@ Soliton is a spec-driven development harness shipped as a Claude Code plugin. Th
 
 - One session with the plugin loaded: `claude --plugin-dir ./plugin` (from a test project, give the absolute path).
 - Validate: `claude plugin validate --strict plugin` and `claude plugin validate --strict .`.
-- Measurement fixtures go in the session scratchpad and are deleted after the run. The logs are kept in a folder outside every worktree that the maintainer names, never in a worktree.
+- Measurement fixtures go in a folder of their own from `mktemp -d` under `$TMPDIR`, outside every worktree and outside the session scratchpad: Claude Code does not load the `CLAUDE.md` of a project that lies in the scratchpad. Every arm of a comparison runs in the same kind of place. Check in the first session that `CLAUDE.md` is loaded, and delete the folder after the run. The logs are kept in a folder outside every worktree that the maintainer names, never in a worktree.
 
 ## Orca
 
