@@ -44,6 +44,90 @@ QUALITY_PROFILE = [
     Departure("P5", 'MISSING = f"no .claude/{BINDING_NAME}; run python3 "<PLUGIN>/scripts/quality_profile.py" init"',
               "MISSING = f'no .claude/{BINDING_NAME}; run python3 \"{project_root.SCRIPTS}/quality_profile.py\" init'"),
     Departure("P5", '"python3 "<PLUGIN>/scripts/quality_profile.py" validate"', '"quality_profile.py validate"'),
+    # A checklist of the plugin in the binding (plan 009, section 7).
+    Departure("EM2", "# enforcementMap: where the rule table is and where its `lint:` and `gate:` references must resolve.\n",
+              "# enforcementMap: where the rule table is and where its `lint:` and `gate:` references must resolve. An entry of\n"
+              "# `gateFiles` that begins with `$CLAUDE_PLUGIN_ROOT/` names files of the plugin (`gate_glob`).\n"),
+    Departure("EM2", "\n\ndef _validate_enforcement_map(", """
+
+PLUGIN_ENTRY = "$CLAUDE_PLUGIN_ROOT/"
+
+
+def gate_glob(repo: str, entry: str) -> str:
+    \"\"\"The glob of a `gateFiles` entry: the plugin's folder in place of `$CLAUDE_PLUGIN_ROOT`, else a path of the project.\"\"\"
+    if entry.startswith(PLUGIN_ENTRY):
+        return os.path.join(glob.escape(HARNESS), entry[len(PLUGIN_ENTRY):])
+    return os.path.join(repo, entry)
+
+
+def _validate_enforcement_map("""),
+    Departure("EM2", """\
+            elif not any(glob.glob(os.path.join(repo, p), recursive=True) for p in patterns):
+                problems.append(f"enforcementMap.{key}: no pattern matches a file")
+""", """\
+            elif not any(glob.glob(gate_glob(repo, p) if key == "gateFiles" else os.path.join(repo, p), recursive=True)
+                         for p in patterns):
+                problems.append(f"enforcementMap.{key}: no pattern matches a file")
+"""),
+]
+
+# The checklists have two parts, one in the plugin and one in the project (plan 009, section 7).
+ENFORCEMENT_MAP = [
+    Departure("EM1", """\
+Every rule id the rules document declares""", """\
+An entry of `gateFiles` that begins with `$CLAUDE_PLUGIN_ROOT/` names files of the plugin, every other one files of the
+project. A checklist of the plugin is read together with the project's part of it,
+`.claude/soliton/checklists/<name>.local.md`: its items (ids from 501) count too; an item that it marks `off:` does not
+count, and with `**Gate**: off` in it nothing of that checklist does. Do not list the project's parts themselves: read
+as files of the project, their `off:` lines would count as text.
+Every rule id the rules document declares"""),
+    Departure("EM1", '"gateFiles": ["<PLUGIN>/checklists/*.md", "<PLUGIN>/skills/review/SKILL.md"]}',
+              '"gateFiles": ["$CLAUDE_PLUGIN_ROOT/checklists/*.md"]}'),
+    Departure("EM1", """\
+GATE_OFF = re.compile(r"(?mi)^\\*\\*Gate\\*\\*:\\s*off\\b")
+""", """\
+GATE_OFF = re.compile(r"(?mi)^\\*\\*Gate\\*\\*:\\s*off\\b")
+# A line of a checklist that begins with an id: the id, its number, and whether the line takes the item out.
+ITEM = re.compile(r"(?m)^- \\*\\*((?:(?:SG|BG|TR|TL)-|PG-[ASQ])(\\d+))\\*\\*(\\s+off:)?.*$")
+FIRST_PROJECT_ID = 501
+
+
+def read_gates(repo: str, entries: list[str]) -> str:
+    \"\"\"Concatenate the text of the gate files, each checklist of the plugin joined with the project's part of it.
+
+    An item that is off, by itself or with its gate, does not count, so its id goes from the other items' text too. Of
+    the project's part only its own items count: the rest is the form's explanation and notes on general items.
+    \"\"\"
+    chunks: list[str] = []
+    checklists: list[str] = []
+    off: set[str] = set()
+    for entry in entries:
+        for path in sorted(glob.glob(quality_profile.gate_glob(repo, entry), recursive=True)):
+            text = read_all(repo, [glob.escape(path)])
+            folder, name = os.path.split(os.path.normpath(path))
+            if folder != os.path.join(quality_profile.HARNESS, "checklists"):
+                chunks.append(text)
+                continue
+            part = ""
+            local = os.path.join(repo, ".claude", "soliton", "checklists", f"{os.path.splitext(name)[0]}.local.md")
+            if os.path.isfile(local):
+                with open(local, encoding="utf-8") as handle:
+                    part = handle.read()
+            own = [item for item in ITEM.finditer(part) if int(item.group(2)) >= FIRST_PROJECT_ID]
+            items = [*ITEM.finditer(text), *own]
+            if GATE_OFF.search(part):
+                off.update(item.group(1) for item in items)
+                continue
+            taken_out = {item.group(1) for item in ITEM.finditer(part) if item.group(3)}
+            off.update(item.group(1) for item in items if item.group(1) in taken_out)
+            kept = ITEM.sub(lambda item: "" if item.group(1) in taken_out else item.group(), text)
+            checklists += [kept, *(item.group() for item in own if item.group(1) not in taken_out)]
+    joined = "\\n".join(checklists)
+    if off:
+        joined = re.sub(rf"(?<![\\w-])(?:{'|'.join(sorted(off))})(?!\\w)", "", joined)
+    return "\\n".join([*chunks, joined])
+"""),
+    Departure("EM1", 'read_all(repo, section["gateFiles"]),', 'read_gates(repo, section["gateFiles"]),'),
 ]
 
 GATE = [
@@ -326,6 +410,11 @@ TEST_CANONICAL_SOURCES = PLACE + [
 
 TEST_NEW_EXPORTS = PLACE + [RUN, MISSING]
 
+TEST_ENFORCEMENT_MAP = PLACE + [
+    RUN, MISSING,
+    Departure("009-3", "import shutil\nimport sys\n", "import shutil\nimport subprocess\nimport sys\n"),
+]
+
 TEST_TASK_REVIEW = [
     PLACE[0], script("task-review.py"),
     Departure("P2", 'os.path.join(REPO, ".claude", "hooks", "forge", "task-review-guard.py")',
@@ -404,6 +493,20 @@ def without(source, ported, case):
     return Departure("P11", method.group(), "")
 
 
+def own_cases(ported, mark):
+    """The departure that adds the plugin's own classes at the end of a ported test, after the comment `mark`. None may
+    take the name of a class before it, because it would replace that one."""
+    end = '\n\nif __name__ == "__main__":'
+    before, comment, own = read(os.path.join(PLUGIN, ported)).partition(f"\n\n# {mark}\n")
+    if not comment:
+        raise AssertionError(f"{ported}: the comment {mark!r} before the plugin's own cases is gone")
+    own = own.partition(end)[0]
+    names = [re.findall(r"^(?:class|def) (\w+)", part, re.M) for part in (before, own)]
+    if set(names[0]) & set(names[1]):
+        raise AssertionError(f"{ported}: a name is there twice: {set(names[0]) & set(names[1])}")
+    return Departure(mark, end, comment + own + end)
+
+
 class ScriptsTest(unittest.TestCase):
     maxDiff = None
 
@@ -440,6 +543,9 @@ class ScriptsTest(unittest.TestCase):
     def test_wave_preflight(self):
         check("scripts/forge/wave-preflight.py", "scripts/wave-preflight.py", WAVE_PREFLIGHT)
 
+    def test_check_enforcement_map(self):
+        check("scripts/forge/check-enforcement-map.py", "scripts/check-enforcement-map.py", ENFORCEMENT_MAP)
+
     def test_a_script_that_forge_ships_executable_is_executable(self):
         for name in os.listdir(os.path.join(PLUGIN, "scripts")):
             forge = os.path.join(FORGE, "scripts", "forge", name)
@@ -465,7 +571,8 @@ class TestsTest(unittest.TestCase):
         check("tests/scripts/forge/test_git_read.py", "../tests/test_git_read.py", PLACE)
 
     def test_quality_profile(self):
-        check("tests/scripts/forge/test_quality_profile.py", "../tests/test_quality_profile.py", TEST_QUALITY_PROFILE)
+        check("tests/scripts/forge/test_quality_profile.py", "../tests/test_quality_profile.py",
+              TEST_QUALITY_PROFILE + [own_cases("../tests/test_quality_profile.py", "A checklist of the plugin (009-3)")])
 
     def test_ratchet(self):
         check("tests/scripts/forge/test_ratchet.py", "../tests/test_ratchet.py", PLACE + [RUN])
@@ -495,6 +602,11 @@ class TestsTest(unittest.TestCase):
 
     def test_wave_preflight(self):
         check("tests/scripts/forge/test_wave_preflight.py", "../tests/test_wave_preflight.py", TEST_WAVE_PREFLIGHT)
+
+    def test_check_enforcement_map(self):
+        ported = "../tests/test_check_enforcement_map.py"
+        check("tests/scripts/forge/test_check_enforcement_map.py", ported,
+              TEST_ENFORCEMENT_MAP + [own_cases(ported, "The two parts of a checklist (009-3)")])
 
     def test_context_guard(self):
         # The cases of 003-8 are Soliton's own and stand at the end of the class. They are taken as they are, but none may
