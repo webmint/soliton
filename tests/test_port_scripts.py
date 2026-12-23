@@ -254,6 +254,13 @@ TEST_GATE = [
     # The gate stands outside the project it works on.
     Departure("P6", 'mkdir -p scripts/forge && cp "$REPO/scripts/forge/gate.sh" <PLUGIN>/scripts/\n'
               'GATE="$WORK/scripts/forge/gate.sh"', 'GATE="$REPO/plugin/scripts/gate.sh"'),
+    # No plan row: the case looks for its command among all processes of the machine, so two runs at once (two worktrees)
+    # found each other's. Each run has a sleep time of its own.
+    Departure("several worktrees", 'SOLITON_GATE_SLOT_DIR="$stale" SOLITON_GATE_HEAVY=1 SOLITON_GATE_QOS=none "$GATE" '
+              'stopped -- bash -c "sleep 7341 & sleep 7342; wait"',
+              'nap=$((7000 + $$))\nSOLITON_GATE_SLOT_DIR="$stale" SOLITON_GATE_HEAVY=1 SOLITON_GATE_QOS=none "$GATE" '
+              'stopped -- bash -c "sleep $nap.1 & sleep $nap.2; wait"'),
+    Departure("several worktrees", 'pgrep -f "sleep 734[12]"', 'pgrep -f "sleep $nap[.][12]"'),
 ]
 
 # The one line that a script prints when there is no binding, with the real path (P5).

@@ -20,6 +20,6 @@ step "plugin manifest"      claude plugin validate --strict plugin
 step "marketplace manifest" claude plugin validate --strict .
 step "reference snapshot"   bash -c 'cd reference && shasum -a 256 --check --quiet forge-1.73.1.sha256 && [ "$(find forge-1.73.1 -type f ! -name .DS_Store | wc -l)" -eq "$(wc -l < forge-1.73.1.sha256)" ]'
 step "shell syntax"         bash -c 'for f in scripts/dev/*.sh scripts/orca/*.sh; do bash -n "$f" || exit 1; done'
-step "tests"                python3 -m unittest discover -s tests -t . -q
+step "tests"                python3 scripts/dev/run_tests.py
 
 exit "$fail"
