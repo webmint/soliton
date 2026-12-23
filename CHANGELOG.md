@@ -8,3 +8,5 @@
 - Development checks (`scripts/dev/check.sh`) and repository tests.
 - Orca IDE setup: the `orca.yaml` setup hook, the coordinator and worker roles, and the `/coordinator` command.
 - The brief (`docs/BRIEF.md`) and the plan conventions (`plans/README.md`).
+- The test rules (`plugin/lib/_test-rules.md`): six rules that say what a test must prove, ported from Forge 1.73.1. Nothing reads the file yet.
+- The hook that mixes a project's layer into the plugin's engineer at launch (`plugin/hooks/mix-layer.py`). It acts only on `soliton:engineer`, which does not ship yet, so nothing changes until it does.
