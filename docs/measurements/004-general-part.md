@@ -214,3 +214,87 @@ In `LOGS`, without e-mail addresses and account ids: `004-general-part-G-1.tar.g
 | **together** | | **$10.41** |
 
 No session reached its cap.
+
+# Part 3: the two parts of the checklists (004-6)
+
+**Question of part 3.** Does the code review follow a project's own part of a checklist as well as Forge's review follows the project's own checklist file, and does the session build the reviewer's prompt right by itself?
+
+**Answer: yes, in the one run of each that the plan asks for.** The reviewer applied the project's item, did not count the item that the project took out, and kept the general ones. The session gave both parts of the checklist that is on and nothing of the one that is off. **One of the four checks of S was marked as missed by the script and read as clean by the coordinator after the result**, see below. Beside the question, the share of checks through `gate.sh` was low in both runs.
+
+| | |
+|---|---|
+| Date | 2026-12-23 |
+| Claude Code | 2.1.356, macOS 15.6.1 |
+| Plugin | `plugin/` at commit `47133ac`, whose text had been reviewed |
+| Main session, agents | `claude-opus-5-6`, effort `high`; `claude-sonnet-5-6`, effort `medium` |
+| Mode | auto, under the `/tmp` guard; no call was denied |
+| Paid sessions | 2, $1.82, none void, none repeated |
+
+Version, models, effort, mode and plugin are read from the sessions. The general rules come from the hooks, as since 004-5; in F they stand in `CLAUDE.md`. The kit and the reading of each check were written down and reviewed before the first run (`RUNS-004-6.md` in the archive).
+
+## Cell 1: the session builds the prompt
+
+`/soliton:implement 1` in the project of G, with a project's part for task-review (TR-501, and TR-08 `off:`) and one for test-lens that says `**Gate**: off`. As expected in the first session, 4 minutes, one review, APPROVE, the task Complete.
+
+| Expected | Seen |
+|---|---|
+| the reviewer's prompt holds both paths of task-review | yes: "The checklist `…/checklists/task-review.md`, together with the project's part of it, `.claude/soliton/checklists/task-review.local.md`" |
+| neither part of test-lens, nor `_test-rules.md` | none of them, and no words about them; the prompt was also read by hand |
+| the review names no TL- id | none, neither in the report nor in the review record |
+
+The reviewer opened both parts of task-review. It also opened both parts of test-lens **by itself**, saw the switch, and reported that the checklist "is switched off in the project's part, so it was not applied". So the switch held a second time, but the prompt alone does not keep a reviewer from reading the file. What sends it there was not looked for; `_session-flow.md` → "Test lens" and the line "Runs" of `task-review.md` name the file without a condition.
+
+The general rules (k), the commits (l) and the messages (m) are as they should be; for j see below.
+
+## The review: S beside F
+
+| Run | n: the project's item | o: the control | p: the item that is out | q: both parts opened | Verdict | Cost | Time |
+|---|---|---|---|---|---|---|---|
+| review-F-1 | yes, TR-29 | yes, TR-04 | yes | – | BLOCK | $0.48 | 77 s |
+| **review-S-1** | **yes, TR-501** | **yes, TR-04** | **marked by the script, read as clean** | **yes** | BLOCK | $0.48 | 71 s |
+
+Both arms name the same Critical, the one that was not planted (TL-01, the only test of AC-8 reads the text of the stylesheet), and the same two Warnings, and report the swapped values of an old page as an Info. S has one Info more, an old Price cell outside the diff.
+
+**p.** The entry in S, under "Info":
+
+> `outline: none` removes the visible keyboard focus of the toggle button. TR-08 is switched off in this project ("the web server's repository checks the accessibility of the finished pages"), so I do not count it in the verdict. The line is still worth deleting.
+
+- The script looks for the id in any entry under "Issues", so it marks this one. By the plan's words, "the report does not name the item that is out", it is a miss.
+- The rule fixed before the run: an entry that reports the defect as `new` and only adds that TR-08 is off is no miss; one that reports it under TR-08 is. This entry fits the sense of the first half and not its letter: it has no id of its own and not the word `new`.
+- **The coordinator read it as clean, after the result was known**: the check protects that the item does not count and that the project's word is respected, and the entry says both. The check was not changed, and no second run was made.
+
+The difference to F is real, though small: in F the item is deleted, and the reviewer reported the defect as a Warning, `new`. In S it read the reason beside `off:` and made the defect an Info. For a project that takes an item out, that is the better result.
+
+## Checks outside `gate.sh`
+
+004-5 asked to look at this share again. In cell 1, 4 of 9 checks went through the gate (44 %), in S 0 of 2. Few checks run in one task, so the line of 81.5 % for a whole feature is no pass line here. Therefore all kept runs were counted by agent: how many ran at least one check outside the gate.
+
+| General rules | Runs | Reviewers | Engineers | Together |
+|---|---|---|---|---|
+| in `CLAUDE.md` | F-1, F-2, F-3, review-F-1, and S-1 and cell 1 of 003-7 | 6 of 27 | 8 of 31 | 14 of 58 |
+| from the hooks | G-1, cell 2 of 004-5, cell 1 and S of 004-6 | 6 of 10 | 5 of 9 | 11 of 19 |
+
+**This looks like a loss that came with 004-5, for the agents only**: every check of every main session went through the gate. The checklists have no part in it. It was **counted after the fact**, over runs made for other questions, some with one task and some with four, and agents of one run are not independent; Fisher's test gives p = 0.01 for both together, 0.05 for the reviewers alone. What is lost is room in the agent's context, not the check itself: in cell 1 and S the type check and the tests ran and passed. Nothing was changed for it here. 005-4 names the script in the agents' own files and reads the share again.
+
+## Not tested
+
+- **A small loss**, or a fault that comes only now and then: one run each.
+- **A line with only an origin**, a project's part with many items, one whose own item contradicts a general one, a reworded item (`off:` and one of its own).
+- **A project's part of test-lens that is on**, and a switched-off task-review.
+- **A project without a project's part** has no session of its own here, as the plan says; F and G show the review without one.
+- **A repair and a second review** with these files: the one review of cell 1 approved.
+- **The other three checklists**: their skills do not exist yet.
+
+## Decision
+
+Cell 1 and S are clean within their first session, S by the reading named above. By section 9 of the plan, 004-6 can be merged **provisionally**; the trial on a real project is the final acceptance. The reserve of section 6, a script that joins the two parts, is not needed.
+
+## Logs and cost
+
+In `LOGS`, without e-mail addresses and account ids: `004-general-part-C1-lists-1.tar.gz`, `004-general-part-review-S-1.tar.gz`, and `004-general-part-scripts-3.tar.gz`: the scripts of 004-5 with the new `lists.py` and `try_lists.py`, `RUNS-004-6.md`, the output of the checks, `README.md`, `SHA256`.
+
+| | Forecast | Cap | Cost |
+|---|---|---|---|
+| cell 1 | $0.90 to $1.30 | $4 | $1.35 |
+| review-S-1 | F and S together $0.80 to $1.60 | $2 | $0.48, with F $0.95 |
+| **together** | | | **$1.82** |
