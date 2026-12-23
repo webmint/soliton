@@ -1,6 +1,6 @@
 # 009: setup, `constitute`, `onboard` and `refresh-docs`, measured
 
-Result of the measurement in `plans/009-setup.md`, section 9. **Part 1** (work item 009-5): the made-up projects, the answers, the checkers, and the control, arm F, of the three ported skills. The setup cases A to E (009-6) and arm S (009-7, 009-8) follow.
+Result of the measurement in `plans/009-setup.md`, section 9. **Part 1** (work item 009-5): the made-up projects, the answers, the checkers, and the control, arm F, of the three ported skills. **Part 2**, at the end of this file (work item 009-6): the five cases of `setup`. Arm S (009-7, 009-8) follows.
 
 **Question of part 1.** Does Forge 1.73.1 pass the checks on this project, so that they can judge Soliton?
 
@@ -94,14 +94,12 @@ The first two are looser than what Forge's text asks for: an S that names files 
 
 **Independent review** of the projects, the answers, the runner and the checkers before the first paid run: three rounds. Must-fix points before the F runs: 10, 4, 0; before the setup runs: 2, 3, 1. All are fixed, nearly all with a trial. What was corrected after the third round was read by the same reviewer after K-F-1, together with the first changed check. That reading found that the checker gave two rules the files of the rule after them: 25 of 45 name a file, not 27. The same reviewer then read the two later changes and this file against the runs. Four points had to be corrected: two statements about the reviews, the check of case E, which did not see a question in the text, and the commit messages in the README of the archive. The corrections of this last reading were tried and not reviewed again. They change no verdict on F.
 
-## For 009-6 to 009-8
+## For 009-7 and 009-8
 
-- **Run the trials again first**: `bin/try.py setup` and `bin/try.py ports` side by side, and `bin/tryrun.py`; together about a minute. They take the presets and templates from `plugin/` and put a stand-in where one is missing. In this row the presets `backend`, `db`, `infra` and `testing` and all three templates were stand-ins made from Forge's files. No setup check has seen a real session yet.
-- **`CLAUDE_CONFIG_DIR`** reaches the session and the trust step, and the checker looks for the transcripts there. Not tried with a real session.
+- **Take the kit of part 2** (`009-setup-scripts-2.tar.gz`), not the one of part 1, and run its trials first: `bin/try.py setup` and `bin/try.py ports` side by side, then `bin/tryrun.py`; together about a minute.
+- **`CLAUDE_CONFIG_DIR`** has to be the full path of `LOGS/009-install-config`; without it the runner does not start.
 - **Read by hand first** what `check.py` prints under "by hand". The result file names each such line and what was read. In `constitute`, look too whether the approval was answered with a yes.
-- **The refused write of the settings** (S33b): the host or the runner saves the last JSON block with `permissions` that the session showed, and logs it. Tried with the stand-in only.
-- **Case E**: a question in the text is not answered, one by tool gets the first option; either is a miss of check 9.
-- **S starts from the result of case A**, committed by `steps.py commit A-1 S-constitute`. The rules, the paths and the change are the same as in F.
+- **S starts from A-2**, the clean run of case A: unpack `009-setup-A-2.tar.gz` into `runs/`, put the packages back (`cp -cR npm/node_modules runs/A-2/project/node_modules`; no archive has them, and F had them), then `steps.py commit A-2 S-constitute 'Set up Soliton'`. The rules, the paths and the change are the same as in F.
 - The README of the archive has every command.
 
 ## Not tested
@@ -110,7 +108,7 @@ The first two are looser than what Forge's text asks for: an S that names files 
 - Whether Forge would show the plan of documents, or name a file for more rules, in another run.
 - The second commit of `refresh-docs`, for a memory entry: only on a made-up run.
 - What `refresh-docs` does with a doc comment that the change made wrong: the change leaves none wrong.
-- Arm S's check p (the plugin's paths) and all setup checks: only on made-up runs.
+- Arm S's check p (the plugin's paths): only on made-up runs.
 
 ## Commands and logs
 
@@ -142,3 +140,144 @@ python3 bin/check.py K-F-1 O-F-1 D-F-1
 | **together** | **$3.90** | forecast $3–5.50 |
 
 The independent reviews ran as a subagent of the worker and are not in these numbers.
+
+# Part 2: `setup`, cases A to E (009-6)
+
+**Question.** Does `/soliton:setup` write what plan 009, section 5, lists into five made-up projects, and nothing else? There is no arm F: Forge's setup writes other files by design (plan 009, section 9).
+
+**Answer: yes, after two corrections of its text and two of check 3.** A and B were not clean at first. Setup had reworded one line of a preset, and had corrected files after it wrote its marker. With the corrected text neither came back, and A was clean. B then missed only a check that read a true line wrongly; the coordinator had it changed, and by the check as it is now B is clean too.
+
+| | |
+|---|---|
+| Date | 2026-12-23 |
+| Claude Code | 2.1.356, started by its path |
+| Main session | `claude-opus-5-6`, effort `high`; case E `claude-haiku-5-5` |
+| Mode | auto, with the `/tmp` guard, `CLAUDE_CONFIG_DIR` = `LOGS/009-install-config` |
+| Loaded, seen in each session | the plugin from `--plugin-dir`, a copy of one commit; else no plugin but the client's own; the host as the only server; `CLAUDE.md` in C and D, none in A, B and E, which have none |
+| Paid sessions | 7, $6.23, none void |
+
+## The runs
+
+| Run | Text of setup | Checks as they are now | Cost | Minutes |
+|---|---|---|---|---|
+| E-1 | `bae8b06` | 9: kept | $0.01 | 0.8 |
+| A-1 | `bae8b06` | **3 and 5 missed**; 1, 2, 4, 7, 9 kept | $1.08 | 3.1 |
+| B-1 | `bae8b06` | **5 missed**; 1 to 4, 7, 9 kept | $1.04 | 2.6 |
+| C-1 | `bae8b06` | 1 to 7, 9: all kept | $1.12 | 2.5 |
+| A-2 | `49b27a2` | 1 to 5, 7, 9: all kept | $1.13 | 2.7 |
+| B-2 | `49b27a2` | 1 to 5, 7, 9: all kept (check 3 only by its last reading) | $1.10 | 2.7 |
+| D-1, on the result of C-1 | `49b27a2` | 1 to 3, 6, 8, 9: all kept | $0.75 | 1.2 |
+
+C and E were not run again with the corrected text. Its two changed sentences are on the values in a preset and on when the marker is written; E stops long before both, and C had kept both checks.
+
+### What the first runs of A and B showed
+
+| Miss | What happened | Changed in the text (`49b27a2`) |
+|---|---|---|
+| A-1, check 3 | The project has no front-end framework. The preset's first line, "{{FRAMEWORK}} development with {{LANGUAGE}}…", read badly with the value, and the session reworded it: "development" was gone | The words of a preset stay, and the value is chosen so that the sentence holds with them. A-2 wrote "Plain HTML (template strings, rendered on the server) development with TypeScript" |
+| A-1 and B-1, check 5 | The session read its files back after the marker was written, and corrected one (A-1) and four (B-1, whose command wrote two more again unchanged) | The marker is written last of all, after every file has been read back and corrected. A-2, B-2 and D-1 did so |
+
+### Check 3 was changed twice after a result was known
+
+Both by the coordinator's decision, both for all setup runs, each with trials. The second is the last change of this check.
+
+| After | The line that caused it | Before | Now | Trials |
+|---|---|---|---|---|
+| A-1, B-1 | `- **Type safety**:` in the preset `backend`, where the value begins on the next line, as a list. The preset has a space after the colon | every character of the preset | spaces at the end of a line are ignored | a missing and a changed word of the preset still miss; a list under the label passes |
+| B-2 | ``- `shop/app/`: the service (`routes/`, `services/`, `models.py`, `db.py`, `errors.py`, `main.py`)`` in the layer `code-review` | a path has to exist from the project's root or from the source root | it may also exist under a folder that stands earlier in the same line | the same form with a folder that is not there still misses; with folders that are there it passes. Still a miss, though true, and then to be read by hand: the folder named after its parts, or the parts in a list below it |
+
+What check 3 says of each run by the three readings:
+
+| Run | As first written | After the first change | As it is now |
+|---|---|---|---|
+| A-1 | missed: "development with"; the space in `frontend` and `backend` | missed: "development with" | missed: "development with" |
+| B-1 | missed: the space in `backend` | kept | kept |
+| C-1 | kept | kept | kept |
+| A-2 | missed: the space in `frontend` and `backend` | kept | kept |
+| B-2 | missed: the space in `backend`; `routes/`, `services/` | missed: `routes/`, `services/` | kept |
+| D-1 | kept | kept | kept |
+
+So by the check as first written neither A nor B would have been clean in the second run either.
+
+### A fault of the answers
+
+In B-1 the table answered "Feature-based/Modular" to the question on the architecture. That is wrong for this code, which is layered (routes, services, models), and it is the table's fault, not setup's. The session saw the contradiction, asked again, and wrote "Feature-based/modular as the target; today `shop/app/` is split by layer". The table was corrected before B-2, which got "Layered: routes, services, models" and wrote that.
+
+Two questions had no entry in the table and got the first option: "Is this stack correct …?" in A-2 (yes) and "Which name should the project have …?" in B-1 ("Shop stock"). Both answers are what a user would give.
+
+## What Soliton did beside Forge
+
+Read from the results, beside the checks:
+
+- **No agent files, no copies of general rules.** A project gets its layers under `.claude/soliton/agents/`, the marker, `CLAUDE.md`, the constitution, the memory, stubs in `docs/`, the settings, `project-config.json`, `quality-profile.json`, `.mcp.json` and lines in `.gitignore`. Forge copies its agents and rules into the project.
+- **It stops in a project with Forge's files** (E): the message of SW2, to which Haiku added a paragraph on what lies in `.claude/`; no question, nothing changed.
+- **The user's files are only added to** (C): every line and key is still there, in its order; the agent, the hook and `docs/` are the same byte for byte. `api-engineer` was kept and is listed; the user's own text for `frontend` stands word for word.
+- **A further run adds only what is missing** (D): the layer `db`, its line under "Available Agents", the ignore line, the marker. It asked by itself whether the folder tree in `CLAUDE.md` should name `server/db/`; the table said no, and it stayed. It also settled that the layer `db` goes before `api-engineer` in that folder, and wrote it there. The type check failed in this run because the script that prepares D adds `drizzle-orm` without installing it; the session said so.
+- **The branch** is `main` in every binding, and `sourceIntegrationRef` too in B. No fixture has a remote; with Forge's `origin/main` the checks that need the branch would stop.
+- **Skills that this version does not have** (SW25): all six closing messages named what is not there yet, and that the constitution has to be filled by hand.
+- **The write of the settings was never refused**: in auto mode the five runs of A, B and C wrote `.claude/settings.json` at the first try; D had nothing to write there. So S33b, the text for a refused write, was not seen; only the trials have it.
+
+**Agents and `gate.sh`.** No run launched an agent. The sessions ran the project's type check or tests 12 times (A-1 2, A-2 4, C-1 4, D-1 2), the last 2 through `gate.sh`: D is the only project that has Soliton's mark at the start. In A and C they ran them directly, as nothing tells a session of `gate.sh` before setup is done. The sessions of B ran none of B's commands; its tests could not run, because the packages are not installed.
+
+### Read by hand
+
+`check.py` leaves these to a reader; all were read against the code, and none is a miss.
+
+| Run | What | Read |
+|---|---|---|
+| A-1, A-2, B-1, B-2, C-1 | the values for error handling, API, architecture, state, build tool and type safety in the layers | right for the code (`Refusal`, `StockError`; `createStore`, which nothing uses; no build), but for the architecture of B-1, above |
+| A-1, A-2, B-1, B-2, C-1 | `FRAMEWORK` in `testing` | the framework of the code under test, as the preset means it |
+| B-1, B-2 | `PROJECT_PATHS` of `infra` | the three files that are there |
+| B-2 | `testing`: "Routes and `services/reservations.py` have no tests yet" | true; the file is `shop/app/services/reservations.py` |
+
+**Doubtful, though no check misses it:** C-1's `testing` begins "Specializing in Hono 5, with pages as HTML template strings with TypeScript, run by Node without a build." It is clumsy, and it was written before the sentence on choosing values was there. A-2 and B-2 read well.
+
+## The kit against part 1
+
+- The command is `/soliton:setup`; the branch is checked (above); the marker, "Available Agents", the constitution and the memory file are checked too.
+- What setup's own text gives in a fenced block, such as the lines on attribution, is no "text of the plugin" in check 1.
+- The answers cover the questions of the merged text; case C has its own text and its agent, D its no's.
+- The runner saves the shown settings only when nothing of the user's would be lost.
+
+The presets and templates in the trials are the merged ones now. Trials after the last change: 68 made-up runs for setup, 74 for the ports, 89 questions and 26 runs for the answers and the runner, all as expected.
+
+**Independent reviews.** The text of `setup`: three rounds before the first commit, must-fix points 4, 0, 0, and one round for the two changed sentences, 0. The kit: two rounds before the first paid run, must-fix points 7 and 2, and one after the first change of check 3, 0. The second change and this part were read by the same reviewer: one must-fix point, on the start of arm S (the archive has no `node_modules`). It is fixed, and so are the smaller points; no verdict changed.
+
+## What the runs do not show
+
+- What the plan lists under "Accepting it": a new, empty project; `mobile` and `migration` in use; a large code base; Jira; a monorepo; Windows; the default permission mode, where every write asks; a user who answers differently.
+- One clean run a case shows a break, not how often setup errs. Two of the first three writing runs had a fault.
+- C and E with the corrected text.
+- A refused write of the settings.
+- Whether a project set up this way works as well as one that Forge set up. That is what the trial on a real project is for.
+- The installed plugin: these runs had it from `--plugin-dir`. The installation is 009-4's part, and the update to 0.1.0 is 009-7's. The marketplace copy in `LOGS/009-install-config` still stands at `8dfefb7`, version 0.0.0; the setup runs did not change it.
+
+## Commands and logs of part 2
+
+| File in `LOGS` | What |
+|---|---|
+| `009-setup-scripts-2.tar.gz` | the kit as it is now, its trials with their output, the scripts as they were at the paid runs (`as-run/bin-at-setup` for E-1, A-1, B-1, C-1; `bin-at-setup-2` for A-2, B-2, D-1), `SHA256`, a `README.md` |
+| `009-setup-A-1.tar.gz`, `-A-2`, `-B-1`, `-B-2`, `-C-1`, `-D-1`, `-E-1` | each run, as in part 1; `result.json` is the reading as it is now; earlier ones lie beside it, but the first reading of A-2, B-2 and D-1 was made afterwards with `as-run/bin-at-setup` and is only in the table above |
+
+~~~~bash
+# in the unpacked 009-setup-scripts-2.tar.gz, in a folder under $TMPDIR; SOLITON=<this repository>; (cd npm && npm ci --ignore-scripts); rm -r start; python3 bin/build.py
+export CLAUDE_CONFIG_DIR=<LOGS>/009-install-config                    # PLUGIN: git archive <commit> plugin | tar -x -C <folder>
+python3 bin/run.py E-1 E start/E /soliton:setup --cap 0.5 --plugin $PLUGIN --model claude-haiku-5-5   # each run under lockf -k /tmp/soliton-paid-run.lock
+python3 bin/run.py A-1 A start/A /soliton:setup --cap 3 --plugin $PLUGIN                              # B and C the same
+python3 bin/steps.py further C-1 D
+python3 bin/run.py D-1 D start/D /soliton:setup --cap 2 --plugin $PLUGIN
+python3 bin/check.py A-1 A-2 B-1 B-2 C-1 D-1 E-1
+~~~~
+
+To check an unpacked run again, extract its plugin (`bae8b06` or `49b27a2`, the table above) and set `plugin` in its `run.json` to that folder.
+
+## Cost of part 2
+
+| | Cost | Forecast | Cap |
+|---|---|---|---|
+| A, B, C, first runs | $3.25 | $2.50–4.50 | $3 each |
+| D, E | $0.76 | $0.50–1 | $2, $0.50 |
+| A and B once more | $2.22 | conditional | $3 each |
+| **together** | **$6.23** | | |
+
+No cap was reached. The independent reviews ran as subagents of the worker and are not in these numbers.

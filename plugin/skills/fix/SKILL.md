@@ -33,7 +33,7 @@ Use `/soliton:specify` instead when:
 
 ## Shared Steps
 
-First of all: when the project has no folder `.claude/soliton/`, STOP: "This project is not set up for Soliton: there is no `.claude/soliton/`. See the plugin's README, then run `/soliton:fix` with the same arguments again." Autonomous mode: return `blocked` with `blockers: STOP 4 (not set up for Soliton)`.
+First of all: when the project has no folder `.claude/soliton/`, STOP: "This project is not set up for Soliton: there is no `.claude/soliton/`. Run `/soliton:setup` first, then run `/soliton:fix` with the same arguments again." Autonomous mode: return `blocked` with `blockers: STOP 4 (not set up for Soliton)`.
 
 `<PLUGIN>` in the step files, the checklists and the further parts of this skill is `${CLAUDE_PLUGIN_ROOT}`. In a prompt for an agent, write that path instead of `<PLUGIN>`. In a file of the project, a commit message or a report, write neither, only the file's name.
 

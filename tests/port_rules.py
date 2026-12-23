@@ -71,16 +71,13 @@ NOT_PORTED = {
     "skills/onboard/SKILL.md": "onboard",
     "skills/plan/SKILL.md": "plan",
     "skills/refresh-docs/SKILL.md": "refresh-docs",
-    "skills/research/SKILL.md": "research",
     "skills/review/SKILL.md": "review",
     "skills/review-pr/SKILL.md": "review-pr",
     "skills/security/SKILL.md": "security",
-    "skills/setup-wizard/SKILL.md": "setup-wizard",
     "skills/specify/SKILL.md": "specify",
     "skills/verify/SKILL.md": "verify",
     "agents/independent-reviewer.md": "specify",
     "agents/independent-reviewer-opus.md": "specify",
-    "lib/_autonomous-mode.md": "conduct",
     "scripts/audit-register.py": "audit",
 }
 
@@ -90,6 +87,7 @@ THIS_PLAN = {}
 # P2 to P5 in their order. "\0" is the plugin's folder until the form of the file is known.
 _NOT_IN_A_PATH = r"(?<![\w>/$.-])"
 COMMON = [
+    ("P4", r"\bfrg([:/])setup-wizard\b", r"frg\1setup"),  # the maintainer's name for it (plan 003, P4)
     ("P2", _NOT_IN_A_PATH + r"\.claude/commands/frg/([a-z-]+)\.md", "\0/skills/\\1/SKILL.md"),
     ("P2", _NOT_IN_A_PATH + r"\.claude/commands/_", "\0/lib/_"),
     ("P2", _NOT_IN_A_PATH + r"\.claude/storage-rules\.md", "\0/lib/storage-rules.md"),

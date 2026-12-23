@@ -32,7 +32,7 @@ All paths are under `reference/forge-1.73.1/`.
 | 006-1 | The four scripts and their tests (section 7) | mechanical | 003-3, 005-1 | claude-opus-5-6 / medium | merged |
 | 006-2 | The five step files and their test (section 5) | mechanical | — | claude-opus-5-6 / medium | merged |
 | 006-3 | The fixture, the answers, the checkers, the Forge runs; first part of `docs/measurements/006-research-specify.md` (section 8) | mechanical | 003-5 | claude-opus-5-6 / high | merged |
-| 006-4 | The skill `research`, its test, the documentation; then its cells and comparison (sections 5 and 8) | behaviour | 003-7, 004-5, 004-6, 005-1, 006-2, 006-3 | claude-opus-5-6 / medium | ready |
+| 006-4 | The skill `research`, its test, the documentation; then its cells and comparison (sections 5 and 8) | behaviour | 003-7, 004-5, 004-6, 005-1, 006-2, 006-3 | claude-opus-5-6 / medium | merged |
 | 006-5 | The skill `specify`, the two agents, the reviewer line of `spec-gate` (C7), their tests, the documentation; then its cells and comparison (sections 5, 6 and 8) | behaviour | 003-7, 004-5, 004-6, 005-1, 006-1, 006-2, 006-3 | claude-opus-5-6 / high | ready |
 
 - **What can start before 003-7 is merged**: 006-2 as soon as this plan is approved; 006-3 after 003-5; 006-1 after 005-1, which has only 003-3 before it, and that is merged. All three are `mechanical`: nothing in the plugin reads or runs what they add before 006-4 and 006-5. They may run side by side, and beside every row of plans 003, 004 and 005.

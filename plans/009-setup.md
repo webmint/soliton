@@ -1,4 +1,4 @@
-# Plan 009: setup (`setup-wizard`, `constitute`, `onboard`, `refresh-docs`)
+# Plan 009: setup (`setup`, `constitute`, `onboard`, `refresh-docs`)
 
 Block 7 of `docs/BRIEF.md`, with the three skills that fill what setup leaves empty. Written on 2026-12-23, against `main` at `7be2289`, beside the drafts of plans 007 and 008. The trial on a real project waits for this plan, so its rows are cut to run as early and as parallel as possible.
 
@@ -8,7 +8,7 @@ Block 7 of `docs/BRIEF.md`, with the three skills that fill what setup leaves em
 
 ## 1. Goal
 
-A team can start with Soliton without writing a file by hand. `/soliton:setup-wizard` reads the project, asks what it cannot find, shows every value and every file, and after one yes writes the project's own part: layers, `CLAUDE.md`, constitution stub, memory, settings, binding. It copies nothing of the plugin, so an update of the plugin never meets a file of the project, and a second run adds what is missing and changes nothing else. `/soliton:constitute`, `/soliton:onboard` and `/soliton:refresh-docs` then fill and maintain the project's rules and documentation as in Forge 1.73.1. A teammate gets the plugin with one command in each clone.
+A team can start with Soliton without writing a file by hand. `/soliton:setup` reads the project, asks what it cannot find, shows every value and every file, and after one yes writes the project's own part: layers, `CLAUDE.md`, constitution stub, memory, settings, binding. It copies nothing of the plugin, so an update of the plugin never meets a file of the project, and a second run adds what is missing and changes nothing else. `/soliton:constitute`, `/soliton:onboard` and `/soliton:refresh-docs` then fill and maintain the project's rules and documentation as in Forge 1.73.1. A teammate gets the plugin with one command in each clone.
 
 ## 2. Source
 
@@ -16,7 +16,7 @@ All paths are under `reference/forge-1.73.1/`.
 
 | What | From |
 |---|---|
-| the skill `setup-wizard` | `.claude/commands/frg/setup-wizard.md`; steps 0 to 2 are ported, step 3 half, step 4 is rewritten (section 5) |
+| the skill `setup` | `.claude/commands/frg/setup-wizard.md`; steps 0 to 2 are ported, step 3 half, step 4 is rewritten (section 5) |
 | two items that setup takes over from the installer: ignore lines, the server `context7` | `install.sh` |
 | the skills `constitute`, `onboard`, `refresh-docs` | `.claude/commands/frg/constitute.md`, `onboard.md`, `refresh-docs.md` |
 | three templates | `.claude/templates/constitution.template.md`, `memory.template.md`, `settings.template.json` |
@@ -33,9 +33,9 @@ All paths are under `reference/forge-1.73.1/`.
 | 009-1 | The presets `backend` and `mobile`, one test file each (section 4) | mechanical | — | claude-opus-5-6 / medium | merged |
 | 009-2 | The presets `db`, `infra` and `migration`, one test file each (section 4) | mechanical | — | claude-opus-5-6 / medium | merged |
 | 009-3 | The three templates; `check-enforcement-map.py` with its test, and what it needs in `quality_profile.py` (section 7) | mechanical | — | claude-opus-5-6 / medium | merged |
-| 009-4 | Installation and update, tried once: S4's steps 2 to 4 with the GitHub marketplace, then a new version from a git marketplace. Result: `docs/spike/S8.md` (section 8) | mechanical | — | claude-opus-5-6 / high | ready |
+| 009-4 | Installation and update, tried once: S4's steps 2 to 4 with the GitHub marketplace, then a new version from a git marketplace. Result: `docs/spike/S8.md` (section 8) | mechanical | — | claude-opus-5-6 / high | merged |
 | 009-5 | The made-up projects, the answers, the checkers, Forge's runs of the three ported skills; first part of `docs/measurements/009-setup.md` (section 9) | mechanical | 006-3 | claude-opus-5-6 / high | merged |
-| 009-6 | The skill `setup-wizard`, the stop messages, the documentation, version 0.1.0; then its cases (sections 5 and 9) | behaviour | 004-5, 004-6, 005-4, 009-1 to 009-5 | claude-opus-5-6 / high | ready |
+| 009-6 | The skill `setup`, the stop messages, the documentation, version 0.1.0; then its cases (sections 5 and 9) | behaviour | 004-5, 004-6, 005-4, 009-1 to 009-5 | claude-opus-5-6 / high | merged |
 | 009-7 | The skill `constitute`; first the update from GitHub that section 8 leaves over; then its run (sections 6 and 9) | behaviour | 009-6 | claude-opus-5-6 / high | ready |
 | 009-8 | The skills `onboard` and `refresh-docs`, the agent `tech-writer-opus`, version 0.2.0; then their runs (sections 6 and 9) | behaviour | 009-7 | claude-opus-5-6 / high | ready |
 
@@ -50,7 +50,7 @@ All paths are under `reference/forge-1.73.1/`.
 | 009-3 | `plugin/templates/constitution.project.md`, `MEMORY.project.md`, `settings.project.json`; `plugin/scripts/check-enforcement-map.py`, `quality_profile.py` (EM2); `tests/test_port_setup_templates.py`, `test_check_enforcement_map.py`, `test_quality_profile.py`; its departures in `tests/test_port_scripts.py`; one line of `BARE_VARIABLE` in `tests/test_repo.py` |
 | 009-4 | `docs/spike/S8.md` |
 | 009-5 | `docs/measurements/009-setup.md` |
-| 009-6 | `plugin/skills/setup-wizard/`; the stop message in every skill that has it, with its test (MS1); `plugin/README.md`; `plugin/lib/_session-flow.md` (X13); `plugin/.claude-plugin/plugin.json`; `docs/BRIEF.md`; `tests/test_port_setup.py`; `docs/measurements/009-setup.md` |
+| 009-6 | `plugin/skills/setup/`; the stop message in every skill that has it, with its test (MS1); `plugin/README.md`; `plugin/lib/_session-flow.md` (X13); `plugin/.claude-plugin/plugin.json`; `docs/BRIEF.md`; `tests/test_port_setup.py`; `docs/measurements/009-setup.md` |
 | 009-7 | `plugin/skills/constitute/`; `plugin/README.md`; `_session-flow.md`; `tests/test_port_constitute.py`; `docs/spike/S8.md`; `docs/measurements/009-setup.md` |
 | 009-8 | `plugin/skills/onboard/`, `refresh-docs/`; `plugin/agents/tech-writer-opus.md`; `plugin/README.md`; `_session-flow.md`; `plugin.json`; `tests/test_port_docs_skills.py`; `docs/measurements/009-setup.md` |
 
@@ -88,7 +88,7 @@ All paths are under `reference/forge-1.73.1/`.
 
 **What changes for a project against Forge**: an agent on infrastructure code now also has the engineer's rules on reuse and tests, which Forge's `devops-engineer` had not; and all kinds of code share the engineer's tools and model. Plan 002 left the tools to this plan: they stay one list.
 
-## 5. The skill `setup-wizard` (009-6)
+## 5. The skill `setup` (009-6)
 
 ### What it writes, and what it never writes
 
@@ -111,11 +111,11 @@ All paths are under `reference/forge-1.73.1/`.
 
 ### Section by section
 
-The skill stays under 500 lines, so P8 is not needed: assembled from Forge's file and the texts below it has 476 lines. Numbers are lines of Forge's file.
+The skill stays under 500 lines, so P8 is not needed: assembled from Forge's file and the texts below it has 478 lines. Numbers are lines of Forge's file.
 
 | Lines | Forge's section | Here |
 |---|---|---|
-| 1–4 | title, first paragraph | kept, SW1 |
+| 1–4 | title, first paragraph | kept, SW1; the name by plan 003, P4 |
 | — | | new: the head and "A Further Run" (SW2) |
 | 5–57 | steps 0 and 0.5 | kept, SW3 |
 | 58–200 | step 1, step 2 with Questions 1 to 6 | kept |
@@ -156,14 +156,16 @@ The skill stays under 500 lines, so P8 is not needed: assembled from Forge's fil
 | SW18 | the template's path and the sentence on the per-edit check; "if the answer is **1M**, add … `1000000`" | S33 before it, S33b after it; the window as below | plugin form; the value is plan 003's, section 6 |
 | SW19, SW20 | the two templates' paths | `${CLAUDE_PLUGIN_ROOT}/templates/MEMORY.project.md`, `constitution.project.md` | plugin form |
 | SW21 | `quality_profile.py" init --integration-ref`, `quality_profile.py" validate` | both with `--profile .claude/quality-profile.json` | the mark is not there yet, so a script would take the top of the git repository for the project (P6); tried: in a project below that top the file landed in the wrong folder |
+| SW21, second part (**the coordinator's decision of 2026-12-23**) | `--integration-ref origin/<DEFAULT_BRANCH>`; "write it (`origin/develop`)" | `--integration-ref <ref>`; "write it (`origin/develop`, or `develop` when the source has no remote)", and after it: "`<ref>` is the integration branch that exists: `origin/<DEFAULT_BRANCH>` when `git rev-parse --verify --quiet origin/<DEFAULT_BRANCH>` finds it, else the local `<DEFAULT_BRANCH>`. When neither is there, take the branch for both, `<ref>` and `DEFAULT_BRANCH`, from the user ("Which branch is finished work merged into?"), in a repository without a commit from `git symbolic-ref --short HEAD`. In wrapper mode both are branches of the workspace's own repository, not of the inner one." | Forge writes `origin/main` also where there is no remote, and every check that needs the ref then stops (`docs/measurements/009-setup.md`, part 1) |
 | SW22 | the sentence that the audit gate is on by default | "In the file it has just written, set `auditGate` to `{}`: the audit it asks for is not in this version of Soliton." | `audit` is not ported; a gate that is on would stop `specify` after three features with a command nobody has (H5) |
 | SW23 | "When the scripts are not installed, write the same file by hand …" | gone | they come with the plugin |
 | SW24 | "(`<N>`, `<KEY>`, `<HEAD>` and the greenfield token are intended)" | "(the greenfield token is intended)" | H3 |
+| SW25, **new wording** (the coordinator's decision of 2026-12-23) | — | after the summary of S4: "When this session does not have a skill that a step names, say beside the step that it is not in this version of Soliton yet; without `/soliton:constitute`, that the user fills `constitution.md` by hand, because `/soliton:fix` and `/soliton:implement` stop until then." | the summary names skills that a version may not have yet |
 
 SW13:
 
 ~~~~markdown
-- `{{AGENT_LIST}}` — who works on this project's code, one line each: every layer of Question 7 (`` `soliton:engineer` (`Layer: frontend`) — pages, components and their styles ``), and every agent of the project's own in `.claude/agents/` with what it is for. The other agents of Soliton are not listed: Claude Code names them to every session by itself. When only one agent may touch certain folders, add the file-layer table below the list: a table `| Files in... | Agent |` with one row `| <dir> (isolated) | <agent> only |` for each
+- `{{AGENT_LIST}}` — who works on this project's code, one line each: every layer of Question 7 (`` `soliton:engineer` (`Layer: frontend`) — pages, components and their styles ``), and every agent of the project's own in `.claude/agents/` with what it is for. The other agents of Soliton are not listed: Claude Code names them to every session by itself. When only one agent may touch certain folders, add the file-layer table below the list: a table `| Files in... | Agent |` with one row `| <dir> (isolated) | <agent> only |` for each. With no layer and no agent of the project's own: one line, `` `soliton:engineer` — all code ``
 ~~~~
 
 The window in SW18:
@@ -172,16 +174,16 @@ The window in SW18:
 **Context window** (Question 7): write `"env": { "SOLITON_CONTEXT_WINDOW": "400000" }` for **1M** (Claude Code compacts such a session by itself near 400K tokens) and `"1000000"` for **1M with `/autocompact 1M`** (merge into an existing `env` object). For 200k, add nothing.
 ~~~~
 
-**The new texts.** They were read through as one skill with the kept parts. The independent review of 009-6 may correct wording; what they decide is this plan's.
+**The new texts.** They were read through as one skill with the kept parts. The independent review of 009-6 may correct wording; what they decide is this plan's. **Corrected by that review on 2026-12-23**, here and in the skill: an existing constitution, memory file and `docs/` are named among what is not touched (S30); the branches are asked for before the overview (3.0, SW21); a layer is only named, never changed, when the code contradicts it (SW2); the source's branch for `{{DEFAULT_BRANCH}}` in a wrapper (S32); a line for a project without layers (SW13); `git init` (S4). **Changed after the first runs of cases A and B on 2026-12-23**, by the coordinator's decision: the marker comes after the reading back (S4), and the words of a preset stay while the value is chosen to fit them (S32); `docs/measurements/009-setup.md`, part 2.
 
 SW2, after the title's paragraph. Its first line is the skill's line of P5, and the skill has no line on the general rules, because the hook gives none before the mark exists:
 
 ~~~~markdown
 Check first, in this order, and STOP at the first that fails. Before that, ask and write nothing:
 
-1. `python3 --version` prints 3.9 or newer, and this session has the Bash tool. Otherwise: "Soliton's checks and hooks run on `python3` 3.9 or newer, on Windows also on Git Bash. Install it, then run `/soliton:setup-wizard` again."
-2. There is no `.claude/template-version`. Otherwise: "This project runs AIDevTeamForge [version]. Soliton does not convert such a project, and both at once would give every session two sets of rules and hooks. Nothing was changed. To move it by hand, remove what Forge installed, `.claude/template-version` included, its hooks in `.claude/settings.json` and its general rules in `CLAUDE.md`, and keep what is yours: `specs/`, `bugs/`, `docs/`, `constitution.md`, `.claude/memory/`, `.claude/project-config.json`, `.claude/quality-profile.json` (in it, set `auditGate` to `{}` and remove every command that runs a script of Forge) and agents of your own. Then run `/soliton:setup-wizard` again."
-3. The session was started in the project's folder. When this folder lies below the top of its git repository, ask which of the two is the project (the top is recommended). When it is the other one: "Start a session in [folder] and run `/soliton:setup-wizard` there."
+1. `python3 --version` prints 3.9 or newer, and this session has the Bash tool. Otherwise: "Soliton's checks and hooks run on `python3` 3.9 or newer, on Windows also on Git Bash. Install it, then run `/soliton:setup` again."
+2. There is no `.claude/template-version`. Otherwise: "This project runs AIDevTeamForge [version]. Soliton does not convert such a project, and both at once would give every session two sets of rules and hooks. Nothing was changed. To move it by hand, remove what Forge installed, `.claude/template-version` included, its hooks in `.claude/settings.json` and its general rules in `CLAUDE.md`, and keep what is yours: `specs/`, `bugs/`, `docs/`, `constitution.md`, `.claude/memory/`, `.claude/project-config.json`, `.claude/quality-profile.json` (in it, set `auditGate` to `{}` and remove every command that runs a script of Forge) and agents of your own. Then run `/soliton:setup` again."
+3. The session was started in the project's folder. When this folder lies below the top of its git repository, ask which of the two is the project (the top is recommended). When it is the other one: "Start a session in [folder] and run `/soliton:setup` there."
 
 ## A Further Run
 
@@ -190,7 +192,7 @@ When `.claude/soliton/` exists, setup ran before, was cut off, or the folder was
 - a layer for a kind of code that STEP 1 finds and that has neither a layer nor an agent of the project's own (Question 7);
 - a file, section, field, key or line that STEP 3 writes and that is missing;
 - a question of STEP 2 that no earlier run asked;
-- a value that the code now contradicts (a command that is gone, another test framework): show what the file says and what you found.
+- a value that the code now contradicts (a command that is gone, another framework): show what the file says and what you found. In a layer only name it: the user changes it.
 
 A layer is never compared with its preset and never brought up to date: it belongs to the project. When there is nothing to offer, say so and change nothing.
 ~~~~
@@ -230,11 +232,11 @@ Based on detection + user answers, write the project's own part of Soliton. The 
 
 **Only what this step names.** No agent file, and no copy of a skill, a step file, a checklist, a script or a hook: they stay in the plugin, and an update replaces them there. No file of the project names a path of the plugin.
 
-**What is there stays.** Every file below belongs to the project. One that exists is never replaced, and no line of it is changed or removed without the user's yes to that very line; what is missing is added. This holds for a further run as well. An existing `.claude/project-config.json` and `CLAUDE.md` give the defaults of the questions; `.claude/settings.local.json`, the agents in `.claude/agents/` and an existing `.claude/quality-profile.json` are not touched.
+**What is there stays.** Every file below belongs to the project. One that exists is never replaced, and no line of it is changed or removed without the user's yes to that very line; what is missing is added. This holds for a further run as well. An existing `.claude/project-config.json` and `CLAUDE.md` give the defaults of the questions; `.claude/settings.local.json`, the agents in `.claude/agents/` and an existing `constitution.md`, `.claude/memory/MEMORY.md`, `docs/` or `.claude/quality-profile.json` are not touched, not even to add something.
 
 ### 3.0: Overview
 
-Before the first write, show the user:
+Settle the branches of 3.8 and 3.9 first, and ask now what those steps ask; in wrapper mode for the source's branch when `git -C <SOURCE_ROOT> symbolic-ref --quiet --short refs/remotes/origin/HEAD` names none. Then, before the first write, show the user:
 - the values, each with where it comes from: the file you found it in, the user's answer, or a default;
 - each layer: its folders, its own values, and what you wrote for it: the type-safety rules and the patterns you found (3.2);
 - each file: new, or what is added to it, or "stays as it is";
@@ -246,7 +248,7 @@ Ask: "Write this?" — **Yes** / **Change something** (then show the overview ag
 S31, after the greenfield note:
 
 ~~~~markdown
-**An existing `CLAUDE.md`**: compare it with the template by content, not by headings. Add at its end each section that is missing, and each missing field of "Project Overview" and "Architecture": skills and agents read them by name. A new layer brings its line under "Available Agents". What the file says in its own words stays beside it. Do not add general rules: Soliton gives them to every session itself.
+**An existing `CLAUDE.md`**: compare it with the template by content, not by headings. Add at its end each section that is missing, and each missing field of "Project Overview" and "Architecture": skills and agents read them by name. A new layer brings its line under "Available Agents"; with the first one, offer to remove the line `` `soliton:engineer` — all code ``. What the file says in its own words stays beside it. Do not add general rules: Soliton gives them to every session itself.
 ~~~~
 
 S32, up to the kept item on type safety, and S32b after the last item. The item on type safety (Forge's line 404) stays between them, word for word:
@@ -257,8 +259,8 @@ S32, up to the kept item on type safety, and S32b after the last item. The item 
 One file for each layer of Question 7, plus `code-review` and `testing` when there is any. **Write them after all other files of this step**: from the moment `.claude/soliton/` exists, Soliton's hooks act in this project.
 
 **From a preset**: copy `${CLAUDE_PLUGIN_ROOT}/layers/<name>.md` to `.claude/soliton/agents/<name>.local.md` as it is, then edit the copy:
-- **Preserve ALL preset content** — do NOT condense, simplify, or remove sections from the preset
-- Replace each placeholder with the value for the code this layer is for: in a project with a TypeScript front end and a Python back end, `backend` gets the Python framework, tests and folders. `code-review` and `testing` get the values of the whole project. `{{PROJECT_PATHS}}`: the project's actual source directories for this layer (greenfield: planned paths, marked as the Greenfield note says). `{{TESTING}}`: the test framework. `{{DEFAULT_BRANCH}}`: the branch that 3.8 finds. A value the project does not have: `N/A`
+- **Preserve ALL preset content** — do NOT condense, simplify, or remove sections from the preset. Its words stay; choose each value so that the sentence holds with them (`{{FRAMEWORK}}` without a framework: what the code is really built with, such as "Plain HTML")
+- Replace each placeholder with the value for the code this layer is for: in a project with a TypeScript front end and a Python back end, `backend` gets the Python framework, tests and folders. `code-review` and `testing` get the values of the whole project. `{{PROJECT_PATHS}}`: the project's actual source directories for this layer (greenfield: planned paths, marked as the Greenfield note says). `{{TESTING}}`: the test framework. `{{DEFAULT_BRANCH}}`: the branch that 3.8 finds, in wrapper mode the source's. A value the project does not have: `N/A` where it stands alone after a label, and inside a sentence words that say what the project does instead
 ~~~~
 
 ~~~~markdown
@@ -313,7 +315,7 @@ S4:
 ~~~~markdown
 ## STEP 4: Summary
 
-1. **Write the setup completion marker**, after the layers: `.claude/soliton/setup-complete`, the one file of this folder that belongs to setup and is written anew by each run that changes something:
+1. **Write the setup completion marker last of all**, after the layers and after every file has been read back and corrected: `.claude/soliton/setup-complete`, the one file of this folder that belongs to setup and is written anew by each run that changes something:
    ```
    Setup completed: [current date and time]
    Soliton: [the `version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`]
@@ -350,7 +352,7 @@ S4:
 - You push both
 
 ### Next Steps:
-1. Review the files, adjust if needed, and commit them
+1. Review the files, adjust if needed, and commit them [no git repository yet: after `git init -b [DEFAULT_BRANCH]`]
 2. For everyone who works in this repository, you too: once in each clone on each machine, not in its worktrees, after the trust dialog, run `claude plugin install soliton@soliton --scope project`. Without it Soliton is not there, and nothing on the start screen says so: `/plugin`, tab "Errors", does
 3. Start a new session: Soliton's general rules reach a session at its start
 4. Run /soliton:constitute to generate your project's constitution
@@ -389,9 +391,9 @@ The projects in H6 and H7 are those of Forge's table in 3.2. Plan 007's `MODEL_A
 
 | Id | Where | Change |
 |---|---|---|
-| MS1 | the stop message of every skill that has one, and its test | "See the plugin's README, then run" → "Run `/soliton:setup-wizard` first, then run". Plans 007 and 008 take the new wording when their rows are merged later |
+| MS1 | the stop message of every skill that has one, and its test | "See the plugin's README, then run" → "Run `/soliton:setup` first, then run". Plans 007 and 008 take the new wording when their rows are merged later |
 | — | `plugin/README.md` | the parts "What the project needs, until setup writes it" and "Until setup exists, make a layer by hand" become "Setting up a project": what setup writes, how to add or change a layer afterwards, what a further run does. New: "Installing and updating" (section 8). The permission `Read` stays only as the way out where hooks are switched off |
-| X13 | `_session-flow.md` | the skill's name leaves the list of what is missing |
+| X13 | `_session-flow.md` | the skill's name leaves the list of what is missing; "(re-run to regenerate the config files)" → "(run it again to add what is missing)", because a further run replaces nothing (the coordinator's decision of 2026-12-23) |
 | — | `docs/BRIEF.md` | section 7, item 4 (S8's result), section 9, items 4 and 5; block 7 in the table |
 | — | `plugin.json` | version `0.1.0` |
 
@@ -411,7 +413,7 @@ Ported as they are; `tests/test_port_constitute.py` and `test_port_docs_skills.p
 
 **The stop**, first of all in each of the three (**new wording**, the paragraph of plan 006 with MS1):
 
-> When the project has no folder `.claude/soliton/`, stop and tell the user: "This project is not set up for Soliton: there is no `.claude/soliton/`. Run `/soliton:setup-wizard` first, then `/soliton:<name>` again."
+> When the project has no folder `.claude/soliton/`, stop and tell the user: "This project is not set up for Soliton: there is no `.claude/soliton/`. Run `/soliton:setup` first, then `/soliton:<name>` again."
 
 After it the line of P5, and in `onboard` and `refresh-docs` the line on the general rules that `implement` has since 004-5. `constitute` names no general section and gets none.
 
@@ -457,7 +459,7 @@ After it the line of P5, and in `onboard` and `refresh-docs` the line on the gen
 
 **What a team does** (README, "Installing and updating"):
 
-1. Whoever sets the project up: `/plugin marketplace add webmint/soliton`, `claude plugin install soliton@soliton --scope project`, a new session, `/soliton:setup-wizard`, commit.
+1. Whoever sets the project up: `/plugin marketplace add webmint/soliton`, `claude plugin install soliton@soliton --scope project`, a new session, `/soliton:setup`, commit.
 2. Everyone else: open the project, accept the trust dialog, `claude plugin install soliton@soliton --scope project`, a new session. Once in each clone on each machine; a worktree of a clone needs nothing (S4). Who works in many projects can use `--scope user` once.
 3. When it was forgotten, nothing on the start screen says so; `/plugin`, tab "Errors", names the command.
 4. Update: `claude plugin update soliton@soliton --scope project`, a new session. Nothing in the repository changes, so there is nothing to commit.
