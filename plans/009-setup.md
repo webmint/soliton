@@ -34,7 +34,7 @@ All paths are under `reference/forge-1.73.1/`.
 | 009-2 | The presets `db`, `infra` and `migration`, one test file each (section 4) | mechanical | — | claude-opus-5-6 / medium | merged |
 | 009-3 | The three templates; `check-enforcement-map.py` with its test, and what it needs in `quality_profile.py` (section 7) | mechanical | — | claude-opus-5-6 / medium | merged |
 | 009-4 | Installation and update, tried once: S4's steps 2 to 4 with the GitHub marketplace, then a new version from a git marketplace. Result: `docs/spike/S8.md` (section 8) | mechanical | — | claude-opus-5-6 / high | ready |
-| 009-5 | The made-up projects, the answers, the checkers, Forge's runs of the three ported skills; first part of `docs/measurements/009-setup.md` (section 9) | mechanical | 006-3 | claude-opus-5-6 / high | ready |
+| 009-5 | The made-up projects, the answers, the checkers, Forge's runs of the three ported skills; first part of `docs/measurements/009-setup.md` (section 9) | mechanical | 006-3 | claude-opus-5-6 / high | merged |
 | 009-6 | The skill `setup-wizard`, the stop messages, the documentation, version 0.1.0; then its cases (sections 5 and 9) | behaviour | 004-5, 004-6, 005-4, 009-1 to 009-5 | claude-opus-5-6 / high | ready |
 | 009-7 | The skill `constitute`; first the update from GitHub that section 8 leaves over; then its run (sections 6 and 9) | behaviour | 009-6 | claude-opus-5-6 / high | ready |
 | 009-8 | The skills `onboard` and `refresh-docs`, the agent `tech-writer-opus`, version 0.2.0; then their runs (sections 6 and 9) | behaviour | 009-7 | claude-opus-5-6 / high | ready |
