@@ -15,7 +15,7 @@ Pre-step before `/soliton:specify`. It finds all the code a request touches, wit
 ## Arguments
 - `$ARGUMENTS` — The topic, idea, or question to research. Can be vague; when empty, Phase 1 step 5 asks for it.
 
-When the project has no folder `.claude/soliton/`, stop and tell the user: "This project is not set up for Soliton: there is no `.claude/soliton/`. See the plugin's README, then run `/soliton:research` with the same arguments again."
+When the project has no folder `.claude/soliton/`, stop and tell the user: "This project is not set up for Soliton: there is no `.claude/soliton/`. Run `/soliton:setup` first, then run `/soliton:research` with the same arguments again."
 
 `<PLUGIN>` in the step files, the checklists and the further parts of this skill is `${CLAUDE_PLUGIN_ROOT}`. In a prompt for an agent, write that path instead of `<PLUGIN>`. In a file of the project, a commit message or a report, write neither, only the file's name.
 

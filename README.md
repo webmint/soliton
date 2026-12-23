@@ -2,7 +2,7 @@
 
 Soliton is a spec-driven development harness for Claude Code, shipped as a plugin. The plugin holds the general rules: the cycle from research to a finished pull request, the gates and the shared agent rules. Each project holds only its own part. A project's agent is composed of the plugin's base for the role and the project's local stack layer, so an update replaces the base and never merges into the project's files.
 
-Status: early development; nothing is released. Start with [`docs/BRIEF.md`](docs/BRIEF.md).
+Status: early development, version 0.1.0; [`plugin/README.md`](plugin/README.md) says what works and what does not exist yet. Start with [`docs/BRIEF.md`](docs/BRIEF.md).
 
 - `plugin/` is the plugin, and `.claude-plugin/marketplace.json` the marketplace that lists it.
 - `reference/forge-1.73.1/` is the read-only source Soliton ports from.

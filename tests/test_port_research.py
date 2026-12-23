@@ -12,7 +12,7 @@ from tests.test_port_implement import RULES_LINE
 SKILL = "skills/research/SKILL.md"
 BUDGET = 20000  # P8: Forge's budget for a command, in bytes
 NOT_SET_UP = ("When the project has no folder `.claude/soliton/`, stop and tell the user: \"This project is not set up for "
-              "Soliton: there is no `.claude/soliton/`. See the plugin's README, then run `/soliton:research` with the "
+              "Soliton: there is no `.claude/soliton/`. Run `/soliton:setup` first, then run `/soliton:research` with the "
               "same arguments again.\"")
 AFTER_ARGUMENTS = "Can be vague; when empty, Phase 1 step 5 asks for it.\n"
 RESEARCH = [

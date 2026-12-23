@@ -1,8 +1,8 @@
 # Pull Request and Issue Settings
 
-Read by `/soliton:review-pr` at its start, and by `/soliton:decompose`, `/soliton:research` and `/soliton:setup-wizard` for the keys they use.
+Read by `/soliton:review-pr` at its start, and by `/soliton:decompose`, `/soliton:research` and `/soliton:setup` for the keys they use.
 
-All keys live in `.claude/project-config.json` and are set by `/soliton:setup-wizard` (Question 10) or by hand. A missing key, `""` and `"N/A"` all mean the default.
+All keys live in `.claude/project-config.json` and are set by `/soliton:setup` (Question 10) or by hand. A missing key, `""` and `"N/A"` all mean the default.
 
 | Key | Meaning | Default |
 |-----|---------|---------|

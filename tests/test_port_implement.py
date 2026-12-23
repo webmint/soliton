@@ -14,7 +14,7 @@ from tests.port_rules import AGENT_LINE, FORGE, GATE, MODELS, PLUGIN, SKILL_LINE
 
 AGAIN = "then run `/soliton:implement` with the same arguments again."
 NOT_SET_UP = ("First of all: when the project has no folder `.claude/soliton/`, STOP: \"This project is not set up for "
-              f"Soliton: there is no `.claude/soliton/`. See the plugin's README, {AGAIN}\" Autonomous mode: return "
+              f"Soliton: there is no `.claude/soliton/`. Run `/soliton:setup` first, {AGAIN}\" Autonomous mode: return "
               "`blocked` with `blockers: STOP 4 (not set up for Soliton)`.")
 RULES_LINE = ("The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a "
               "session, as \"General rules, part 1\" and \"part 2\". If they are not there, the plugin's hooks did not "
