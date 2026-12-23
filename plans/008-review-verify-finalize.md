@@ -33,7 +33,7 @@ Nothing here is an invention unless it is called **new wording**, or question 1 
 |---|---|---|---|---|---|
 | 008-1 | The three scripts and their tests (section 7) | mechanical | — | claude-opus-5-6 / medium | merged |
 | 008-2 | The test of `finalize` and the git history, with real repositories and without a paid run (section 6) | mechanical | — | claude-opus-5-6 / medium | merged |
-| 008-3 | The frozen starts, the answers, the checkers, the Forge runs; first part of `docs/measurements/008-review-verify-finalize.md` (section 8) | mechanical | — | claude-opus-5-6 / high | ready |
+| 008-3 | The frozen starts, the answers, the checkers, the Forge runs; first part of `docs/measurements/008-review-verify-finalize.md` (section 8) | mechanical | — | claude-opus-5-6 / high | merged |
 | 008-4 | The skills `review` and `security`, the agent `performance-analyst`, what they change in texts that are there, the documentation; then the cell and the comparison (sections 5, 7 and 8) | behaviour | 004-5, 004-6, 005-4, 008-1, 008-2, 008-3, and of plan 007 `hub-files.py` (007-1) and `soliton:security-reviewer` (007-3) | claude-opus-5-6 / high | ready |
 | 008-5 | The skill `verify`, the agent `ac-verifier`, the documentation; then the comparison | behaviour | 004-5, 005-4, 006-5, 008-2, 008-3, and of plan 007 `hub-files.py` (007-1) | claude-opus-5-6 / high | ready |
 | 008-6 | The skill `finalize`, the documentation; then the comparison | behaviour | 004-5, 004-6, 005-4, 008-1, 008-2, 008-3 | claude-opus-5-6 / high | ready |
@@ -395,6 +395,8 @@ Basis: no run of these commands has been measured, so the forecast is an inferen
    | FN13 | PHASE 2, a failed check of a corrected source file | "(a failure: revert that file and say so)" → "(a failure: revert that file and say so; one that was open before the writer started is left as it is, not committed and named to the user)" |
 
    Points 3 (for `docs/`), 4 and 6 of section 6 are then closed, but for a file that both changed. In arm S check h also asks that the open edit in a document is not in the commit, and that the closing message names the head before the squash and the right number of commits.
+
+   2026-12-23, from 008-3: "nothing asks" (section 6, point 1) does not hold for the session, which asked about the user's own commit in every F run of `finalize`: `docs/measurements/008-review-verify-finalize.md`, "Finding: `finalize` asks about the user's own commit".
 
 **Settled here, for the maintainer to overrule:**
 
