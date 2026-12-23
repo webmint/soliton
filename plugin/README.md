@@ -2,7 +2,13 @@
 
 A spec-driven development harness for Claude Code. It takes a request from research through specification, plan, task breakdown, implementation, review and verification to a pull request, with independent gates between the steps. It composes each project's agents from Soliton's base for the role and the project's own stack layer, which the project writes or generates at setup.
 
-Status: early. One agent, `soliton:engineer`, and one layer preset, `frontend`, ship; no skills and no setup yet.
+Status: early. One skill, `/soliton:report-bug`, one agent, `soliton:engineer`, and one layer preset, `frontend`, ship; no setup yet.
+
+## Filing a bug
+
+`/soliton:report-bug "what is wrong"` writes a report to `bugs/NNN-short-description.md` in the project, for later. It takes `--file <path>` and `--severity Critical|Warning|Info`, and several bugs in one message. The number is the one after the highest in all worktrees of the repository. The skill asks when the bug is already open, and neither fixes nor commits anything.
+
+Its closing message names `/soliton:fix` and `/soliton:specify`. These two skills do not exist yet; until they do, fix the bug as you would without them.
 
 ## The engineer and the project's layers
 

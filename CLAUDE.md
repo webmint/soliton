@@ -25,7 +25,7 @@ Soliton is a spec-driven development harness shipped as a Claude Code plugin. Th
 - **Instruction text gets an independent review** before it is committed: a reviewer that did not write it reads the change against the plan.
 - **Files in English.** Talk with the maintainer in Ukrainian; every file, commit message and plan is English.
 - **No real projects.** No client or project names, ticket keys, people or pull-request numbers in files, tests, commits or the changelog; use placeholders.
-- **Plugin paths.** Plugin files refer to each other through `${CLAUDE_PLUGIN_ROOT}`; project files keep project-relative paths. Never hard-code a cache path of an installed plugin.
+- **Plugin paths.** Plugin files refer to each other through `${CLAUDE_PLUGIN_ROOT}` in skills, agents and hook commands, and through `<PLUGIN>` in files that are read (plan 003, P5); project files keep project-relative paths. Never hard-code a cache path of an installed plugin.
 - **`main` changes only through a pull request** (`docs/orca.md`, "Branches and merging"). Never `git push` to `main` directly: nothing local stops it.
 - **Commits** by explicit path (`git add <paths>`), never `git add -A`: other sessions may work in other worktrees of this repository. End commit messages with the trailer the session's harness gives.
 - **Budget**: check `claude-budget status` before starting a measurement run or an Orca worker.
@@ -34,7 +34,7 @@ Soliton is a spec-driven development harness shipped as a Claude Code plugin. Th
 
 - One session with the plugin loaded: `claude --plugin-dir ./plugin` (from a test project, give the absolute path).
 - Validate: `claude plugin validate --strict plugin` and `claude plugin validate --strict .`.
-- Measurement fixtures go in the session scratchpad and are deleted after the run. The logs are kept in a folder outside every worktree that the maintainer names, never in a worktree.
+- Measurement fixtures go in a folder of their own from `mktemp -d` under `$TMPDIR`, outside every worktree and outside the session scratchpad: Claude Code does not load the `CLAUDE.md` of a project that lies in the scratchpad. Every arm of a comparison runs in the same kind of place. Check in the first session that `CLAUDE.md` is loaded, and delete the folder after the run. The logs are kept in a folder outside every worktree that the maintainer names, never in a worktree.
 
 ## Orca
 
