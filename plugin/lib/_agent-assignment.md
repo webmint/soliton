@@ -1,0 +1,32 @@
+# Agent Assignment: File-Layer Mapping
+
+This file is the single source of truth for assigning agents based on the files being changed. Referenced by `/soliton:breakdown`, `/soliton:fix` and the breakdown-gate.
+
+Each command reads this table and selects the agent whose row best matches the files involved. What `soliton:engineer (Layer: <name>)` stands for, the first that the project has: its layer file `.claude/soliton/agents/<name>.local.md`: that agent with that layer; an agent of its own for that work in `.claude/agents/` (`backend-engineer`, `db-engineer`): that agent; no layer for an engineer at all (`code-review` and `testing` are none): `soliton:engineer` without the bracket. Otherwise it doesn't exist. The other agents with `soliton:` always exist, and a name without it is an agent of the project's own, which exists when it has a file in `.claude/agents/`. If the specific agent doesn't exist (not all projects have all layers and agents), use the Do-tier specialist of the layer the files sit in (`soliton:engineer` with the project's layer for them, whatever its name, or the project's own agent for them), else `architect`; when none of them exists, launch `general-purpose` with the selected row's role, and its prompt says so.
+
+**Mechanical tasks** (`/soliton:breakdown` only): a task that follows an existing pattern and makes no design choice goes to the agent that the mechanical table of `<PLUGIN>/skills/breakdown/SKILL.md` → "Assign Agent" names, not by the table below. A reviewer reads that table before calling such an assignment wrong.
+
+## Assignment Table
+
+| Files in... | Agent |
+|-------------|-------|
+| Domain models, the interfaces of repositories and use cases, contracts, architectural decisions | architect |
+| State management with orchestration logic (BLoC, Redux reducers with business rules, Pinia stores with computed logic) | architect |
+| API endpoints, controllers, middleware, services, server-side logic; implementations of use cases and repositories (in an app: the specialist of its layer) | soliton:engineer (Layer: backend) |
+| UI components, styles, routes, composables, stores | soliton:engineer (Layer: frontend) |
+| Mobile screens, navigation, native modules, platform-specific code, app lifecycle | soliton:engineer (Layer: mobile) |
+| Both core + UI (tightly coupled change) | architect first, then soliton:engineer (Layer: frontend) (`/soliton:breakdown`: two tasks; `/soliton:fix` runs one agent: the one whose layer holds the root cause) |
+| Bug investigation with runtime symptoms | soliton:runtime-debugger |
+| Performance-critical path or optimization task (a change primarily about performance; other changes go by their layer) | performance-analyst |
+| Auth, secrets, input validation, security hardening (a change primarily about security; other changes go by their layer) | security-reviewer |
+| Database schemas, migrations, queries, seed data | soliton:engineer (Layer: db) |
+| API contract design, OpenAPI specs, endpoint structure | api-designer |
+| CI/CD, Docker, deployment config, infrastructure | soliton:engineer (Layer: infra) |
+| Data migration scripts, backward compatibility layers | soliton:engineer (Layer: migration) |
+| Accessibility, design system compliance, UI audit | design-auditor |
+| Shared utilities, type definitions, cross-cutting concerns | the Do-tier specialist of the layer the files sit in (soliton:engineer with that layer; architect when the project has none) |
+| Unclear or mixed | the Do-tier specialist of the layer that holds most of the files (architect when the project has none) |
+
+**Tests follow the code under test**: tests for a change are written by the agent and in the task that changes that code; a dedicated end-to-end test task is the exception and goes to `soliton:qa-engineer`, with `(Layer: testing)` when the project has that layer.
+
+**Isolated directories**: a project may name directories that only one agent or phase may touch (generated code, fixtures owned by one task, a held-out test set). It adds them as rows `| <dir> (isolated) | <agent> only |` to the file-layer table of its `CLAUDE.md`, and a row there goes before the table above; every other agent treats them as read-only.
