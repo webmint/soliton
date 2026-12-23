@@ -13,7 +13,7 @@ Role file for an Orca worker. A worker is a Claude session in its own Orca workt
 
 0. Run `bash scripts/dev/check.sh`. If it does not exit 0, `ask` the coordinator before any work: the tree did not start green.
 1. Read `CLAUDE.md`, `docs/BRIEF.md`, the plan and the Forge source files the plan names.
-2. Make the change.
+2. Make the change. While working, run only the test files that cover what you change (`python3 -m unittest tests.test_<name>`); run the whole check (`bash scripts/dev/check.sh`) at the start and before the commit.
 3. Run `bash scripts/dev/check.sh` until it exits 0.
 4. **Independent review** of any changed instruction text (skills, agents, layers, shared step files, hooks' messages). Use a fresh subagent. Give it the plan, the item and the diff, not your conclusions. It reports defects against the plan. Fix what it finds and review again. After about 5 rounds, or when the must-fix count stops falling, ask the coordinator instead of going on.
 5. If the plan names a measurement, run it only when `claude-budget status` has room left. A run that costs money and is not named in the plan is a question for the coordinator.
