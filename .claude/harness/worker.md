@@ -15,7 +15,7 @@ Role file for an Orca worker. A worker is a Claude session in its own Orca workt
 1. Read `CLAUDE.md`, `docs/BRIEF.md`, the plan and the Forge source files the plan names.
 2. Make the change.
 3. Run `bash scripts/dev/check.sh` until it exits 0.
-4. **Independent review** of any changed instruction text (skills, agents, bases, layers, shared step files, hooks' messages). Use a fresh subagent. Give it the plan, the item and the diff, not your conclusions. It reports defects against the plan. Fix what it finds and review again. After about 5 rounds, or when the must-fix count stops falling, ask the coordinator instead of going on.
+4. **Independent review** of any changed instruction text (skills, agents, layers, shared step files, hooks' messages). Use a fresh subagent. Give it the plan, the item and the diff, not your conclusions. It reports defects against the plan. Fix what it finds and review again. After about 5 rounds, or when the must-fix count stops falling, ask the coordinator instead of going on.
 5. If the plan names a measurement, run it only when `claude-budget status` has room left. A run that costs money and is not named in the plan is a question for the coordinator.
 6. Commit by explicit path with a message that says what changed for a Soliton user. Name every invention as one.
 
@@ -32,7 +32,7 @@ Role file for an Orca worker. A worker is a Claude session in its own Orca workt
 ## Never
 
 - Work on a second item or talk to another worker.
-- Merge, push, rebase `main`, force anything, or change settings.
+- Merge, push, open a pull request, rebase `main`, force anything, or change settings. The coordinator pushes and opens the pull request; nothing local stops a `git push`.
 - Delete a worktree, branch or file outside the item. Orca and the coordinator clean up.
 - Edit plan states or anything under `reference/`.
 - Send more than one `worker_done` per task.
