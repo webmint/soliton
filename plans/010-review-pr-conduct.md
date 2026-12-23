@@ -34,7 +34,7 @@ All paths are under `reference/forge-1.73.1/`.
 | 010-1 | The three hooks with `soliton_config.py`, **not registered**, and `nested-pending.py`; their tests (section 7) | mechanical | — | claude-opus-5-6 / medium | merged |
 | 010-2 | `pr-tree.py`, `spec-cost.py`, `model-prices.json`; their tests (section 7) | mechanical | — | claude-opus-5-6 / medium | merged |
 | 010-3 | The three step files and the test of the points (section 5) | mechanical | — | claude-opus-5-6 / medium | merged |
-| 010-4 | The probe; the local remote and the made-up `gh`; the frozen starts, the answers, the checkers; the Forge run of `review-pr`; first part of `docs/measurements/010-review-pr-conduct.md` (section 8) | mechanical | 006-3, 008-3 | claude-opus-5-6 / high | ready |
+| 010-4 | The probe; the local remote and the made-up `gh`; the frozen starts, the answers, the checkers; the Forge run of `review-pr`; first part of `docs/measurements/010-review-pr-conduct.md` (section 8) | mechanical | 006-3, 008-3 | claude-opus-5-6 / high | merged |
 | 010-5 | The skill `review-pr`, setup's half question on pull requests (H3), the documentation; then the comparison | behaviour | 005-4, 007-3, 008-4, 009-6, 010-2, 010-3, 010-4 | claude-opus-5-6 / high | ready |
 | 010-6 | The skill `conduct`, the three agents, the registration of the hooks, GR1, `_session-flow.md`, setup's question on delivery (H2), the documentation; then the cells and the run | behaviour | 005-4, 006-4, 006-5, 007-3, 007-4, 008-4 to 008-6, 009-6, 010-1 to 010-5 | claude-opus-5-6 / high | ready |
 
@@ -239,6 +239,8 @@ On `claude-haiku-5-5`, with a throwaway plugin; the first three questions in one
 ### `conduct` (010-6)
 
 **The smallest case that shows the loop**: a feature whose breakdown is approved, with two tiny independent tasks in one wave, each a few lines and one test, on the project of 003-5. 010-4 writes the spec, the plan, the tasks and the ledger by hand and by Forge's formats (`spec_lint.py` finds nothing), so no paid run makes them. `DELIVERY_MODE` is `autonomous`, `MERGE_MODE` is `pr`. The user says in their own words "Build the feature in `specs/<dir>`; its breakdown is approved." Then: wave, review, verify, closing, the question on the pull request ("Open it"), pr-open, the review after the pull request in its own session, the question on its findings ("Leave as is"), the end. The review session runs beside the waiting conductor; it is the one exception to "one live process" and belongs to the run.
+
+**2026-12-23, decided by the coordinator** (instead of "and the ledger" above): the start of the small run has no ledger; the conductor makes it, as check f says. The hand-written ledger is that of cell 2.
 
 | | Check |
 |---|---|
