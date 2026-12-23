@@ -87,7 +87,7 @@ BLOCK when any Critical is left, WARNINGS when only Warnings are, APPROVE otherw
 
 ## Rules
 
-1. Read ALL changed files before giving any feedback
+1. Read ALL changed files before giving any feedback; a check you run (type check, lint, tests) goes through `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" <name> -- <command>`
 2. Check constitution FIRST — it's the highest authority
 3. Be specific — cite file and line with the exact issue, not vague "fix types"
 4. Don't suggest refactors outside the task scope; replacing a copy the change adds or extends with the shared definition, in its files and their direct consumers, is inside it

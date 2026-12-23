@@ -20,8 +20,9 @@ STEP_FILES = {
                   "Launch the **`soliton:code-reviewer`** agent, with `Layer: code-review` as the first line of its "
                   "prompt when the project has that layer, on all"),
         Departure("L4", "`.claude/agents/*.md`, ", "`.claude/agents/*.md`, `.claude/soliton/agents/*.local.md`, "),
-        Departure("L4a", "one level above the agent's own (",
-                  "one level above the agent's own (`soliton:engineer`: `medium`) ("),
+        Departure("L4a, PL1", "one level above the agent's own (",
+                  "one level above the agent's own (`soliton:engineer`, `soliton:qa-engineer`, "
+                  "`soliton:runtime-debugger`: `medium`) ("),
         Departure("L5", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"', 2),
         Departure("004, References", "the **Commit Convention** in CLAUDE.md",
                   '`_session-rules.md` → "Commit Convention"'),
@@ -96,11 +97,16 @@ class PortLibTest(unittest.TestCase):
     def test_the_storage_rules_are_forges(self):
         check(".claude/storage-rules.md", "lib/storage-rules.md", STORAGE_RULES)
 
-    def test_the_repair_effort_starts_from_the_engineers_own(self):
-        named = re.findall(r"`soliton:engineer`: `(\w+)`", read(os.path.join(PLUGIN, "lib", "_implement-pipeline.md")))
-        own = re.findall(r"^effort: (\w+)$", read(os.path.join(PLUGIN, "agents", "engineer.md")), re.M)
-        self.assertEqual(len(own), 1)
-        self.assertEqual(named, own)
+    def test_the_repair_effort_starts_from_the_agents_own(self):
+        text = read(os.path.join(PLUGIN, "lib", "_implement-pipeline.md"))
+        named = re.findall(r"\(((?:`soliton:[a-z-]+`(?:, )?)+): `(\w+)`\)", text)
+        self.assertEqual(len(named), 1)
+        agents = re.findall(r"soliton:([a-z-]+)", named[0][0])
+        self.assertEqual(agents, ["engineer", "qa-engineer", "runtime-debugger"])
+        for agent in agents:
+            with self.subTest(agent):
+                own = re.findall(r"^effort: (\w+)$", read(os.path.join(PLUGIN, "agents", f"{agent}.md")), re.M)
+                self.assertEqual(own, [named[0][1]])
 
 
 if __name__ == "__main__":

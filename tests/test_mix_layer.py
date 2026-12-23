@@ -24,13 +24,15 @@ BLOCK = ("## Project layer: {}\n\nThese are this project's conventions for your 
 R1 = ("The project's layer `{}` cannot be used: {} {}. Tell the user; do not start the agent without its layer.")
 R2 = ("Name one of the project's layers in the first line of the prompt, as `Layer: <name>`. The project's layers: {}.")
 R2_NAMES = " Not usable because of their names: {}."
-R3 = ("This project has no layers yet. Start the agent without the `Layer:` line, or ask the user to add "
+R3 = ("This project has no layer for this agent yet. Start the agent without the `Layer:` line, or ask the user to add "
       "{}/<name>.local.md first.")
 R4 = ("The project's layer could not be added ({}). Tell the user; do not start the agent without its layer.")
 R5 = ("The project's layer files cannot be used because of their names: {}. A layer's name has only lower-case letters, "
       "digits and hyphens, and starts with a letter or a digit. Tell the user; do not rename the files yourself.")
 R6 = ("The project has layers, but none for the reviewer: {}/code-review.local.md is missing. Tell the user; do not "
       "start the reviewer without it or with another layer.")
+R6_TESTS = ("The project has layers, but none for the test engineer: {}/testing.local.md is missing. Tell the user; do not "
+            "start the test engineer without it or with another layer.")
 
 
 def snapshot(root):
@@ -270,8 +272,8 @@ class LayerLineTest(HookCase):
 
 
 class ReviewerTest(HookCase):
-    """The second agent (plans/003-first-skills.md, section 6): the reviewer has the layer `code-review`, the engineer
-    all others, and a layer of the other agent does not exist for this one."""
+    """The second agent (plans/003-first-skills.md, section 6): the reviewer has the layer `code-review`, and a layer of
+    another agent does not exist for this one."""
     REVIEWER = "soliton:code-reviewer"
 
     def review(self, prompt):
@@ -337,6 +339,81 @@ class ReviewerTest(HookCase):
 
     def test_a_project_without_soliton_is_silent(self):
         self.assertIsNone(self.review("Layer: code-review\n" + TASK))
+
+
+class QaEngineerTest(HookCase):
+    """The third agent (plans/005-fix.md, section 7): the test engineer has the layer `testing`. One test for each row of
+    the plan's table, with the reviewer and the engineer beside it."""
+    QA, REVIEWER, ENGINEER = "soliton:qa-engineer", "soliton:code-reviewer", "soliton:engineer"
+    MIXED = "mixed"
+
+    def assertAnswers(self, agent, answers):
+        """answers: first line of the prompt (None: no layer line) -> the refusal, None for silence, or MIXED."""
+        for name, answer in answers.items():
+            with self.subTest(agent=agent, layer=name):
+                prompt = TASK if name is None else f"Layer: {name}\n{TASK}"
+                output = self.launch(prompt, subagent_type=agent)
+                if answer is self.MIXED:
+                    self.assertMixed(output, prompt, name=name, content=f"# {name}\n", agent=agent)
+                elif answer is None:
+                    self.assertIsNone(output)
+                else:
+                    self.assertRefused(output, answer)
+
+    def layers(self, *names):
+        os.makedirs(self.agents, exist_ok=True)
+        for name in names:
+            self.layer(name, f"# {name}\n")
+
+    def test_every_layer_is_there(self):
+        self.layers("frontend", "code-review", "testing")
+        self.assertAnswers(self.QA, {None: R2.format("testing"), "testing": self.MIXED,
+                                     "frontend": R2.format("testing"), "code-review": R2.format("testing")})
+        self.assertAnswers(self.ENGINEER, {None: R2.format("frontend"), "testing": R2.format("frontend"),
+                                           "code-review": R2.format("frontend"), "frontend": self.MIXED})
+        self.assertAnswers(self.REVIEWER, {None: R2.format("code-review"), "testing": R2.format("code-review"),
+                                           "code-review": self.MIXED})
+
+    def test_its_layer_is_missing_beside_one_of_the_engineer(self):
+        self.layers("frontend", "code-review")
+        missing = R6_TESTS.format(self.agents)
+        self.assertAnswers(self.QA, {None: missing, "testing": missing, "frontend": missing})
+        self.assertAnswers(self.ENGINEER, {"testing": R2.format("frontend")})
+        self.layer("Mobile")  # a misnamed file beside it changes nothing
+        self.assertAnswers(self.QA, {None: missing, "testing": missing})
+
+    def test_only_its_layer(self):
+        self.layers("testing")
+        self.assertAnswers(self.QA, {None: R2.format("testing"), "testing": self.MIXED})
+        none = {None: None, "testing": R3.format(self.agents)}
+        self.assertAnswers(self.ENGINEER, none)
+        self.assertAnswers(self.REVIEWER, {**none, "code-review": R3.format(self.agents)})
+
+    def test_only_the_layer_of_the_reviewer_or_nothing(self):
+        none = {None: None, "testing": R3.format(self.agents)}
+        for names in ((), ("code-review",)):
+            self.layers(*names)
+            with self.subTest(layers=names):
+                self.assertAnswers(self.QA, none)
+                self.assertAnswers(self.ENGINEER, none)
+
+    def test_only_a_misnamed_file(self):
+        self.layers("Frontend")
+        misnamed = R5.format("Frontend.local.md")
+        for agent in (self.QA, self.ENGINEER, self.REVIEWER):
+            self.assertAnswers(agent, {None: misnamed, "testing": misnamed})
+
+    def test_an_unusable_layer_and_a_repeated_call(self):
+        path = self.layer("testing", "")
+        self.assertAnswers(self.QA, {"testing": R1.format("testing", path, "is empty")})
+        self.layers("testing")
+        mixed = self.launch("Layer: testing\n" + TASK, subagent_type=self.QA)["updatedInput"]["prompt"]
+        self.assertIsNone(self.launch(mixed, subagent_type=self.QA))
+
+    def test_the_agents_without_a_layer_are_no_launch_of_this_hook(self):
+        self.layers("frontend", "code-review", "testing")
+        for agent in ("soliton:tech-writer", "soliton:runtime-debugger"):
+            self.assertAnswers(agent, {None: None, "frontend": None})
 
 
 class ProjectFolderTest(HookCase):
