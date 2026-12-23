@@ -31,7 +31,7 @@ All paths are under `reference/forge-1.73.1/`.
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 010-1 | The three hooks with `soliton_config.py`, **not registered**, and `nested-pending.py`; their tests (section 7) | mechanical | — | claude-opus-5-6 / medium | ready |
+| 010-1 | The three hooks with `soliton_config.py`, **not registered**, and `nested-pending.py`; their tests (section 7) | mechanical | — | claude-opus-5-6 / medium | merged |
 | 010-2 | `pr-tree.py`, `spec-cost.py`, `model-prices.json`; their tests (section 7) | mechanical | — | claude-opus-5-6 / medium | ready |
 | 010-3 | The three step files and the test of the points (section 5) | mechanical | — | claude-opus-5-6 / medium | ready |
 | 010-4 | The probe; the local remote and the made-up `gh`; the frozen starts, the answers, the checkers; the Forge run of `review-pr`; first part of `docs/measurements/010-review-pr-conduct.md` (section 8) | mechanical | 006-3, 008-3 | claude-opus-5-6 / high | ready |
