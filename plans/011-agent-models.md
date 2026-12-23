@@ -27,7 +27,7 @@ Ordered by the maintainer on 2026-12-23. Forge let the user choose a model for t
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 011-1 | The keys, the hook, setup's question, the repair effort, the documentation, the tests; then the two runs (sections 4 to 8) | behaviour | 009-8 | claude-opus-5-6 / high | draft |
+| 011-1 | The keys, the hook, setup's question, the repair effort, the documentation, the tests; then the two runs (sections 4 to 8) | behaviour | 009-8 | claude-opus-5-6 / high | ready |
 
 - **One row**: the hook without the question is of no use, and the question without the hook has no effect.
 - **When**: after 009-8 and before the trial. As a behaviour row it runs beside no other behaviour row; mechanical rows may run beside it. The rows still open in plans 006, 007, 008 and 010 may be merged before or after it, and none of them waits for it (section 4, "Agents that come later").
@@ -160,4 +160,4 @@ None. **Settled here, for the maintainer to overrule:**
 
 ## 10. Status
 
-`draft`, 2026-12-23. Independent review: two rounds; must-fix points 6, 0, all fixed, and so are the smaller points of both rounds.
+`approved`, 2026-12-23: the maintainer agreed to the shape and gave the approval in advance ("if the plan is ok, then yes"); the coordinator read it against that. Independent review: two rounds; must-fix points 6, 0, all fixed, and so are the smaller points of both rounds.
