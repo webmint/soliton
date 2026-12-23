@@ -1,5 +1,6 @@
-"""The step files, the storage rules, the session rules and the two checklists are Forge's, ported by the rules of
-plans/003-first-skills.md, section 5, with the departures of its section 6 (L1 to L9) and the places of P4, listed here.
+"""The step files, the storage rules and the two checklists are Forge's, ported by the rules of
+plans/003-first-skills.md, section 5, with the departures of its section 6 (L1 to L8) and the places of P4, and those of
+plans/004-general-part.md, section 4 ("References") and C5, listed here.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -7,7 +8,7 @@ import os
 import re
 import unittest
 
-from tests.port_rules import FORGE, PLUGIN, Departure, check, port, read
+from tests.port_rules import PLUGIN, Departure, check, read
 
 STEP_FILES = {
     "_implement-pipeline": [
@@ -22,6 +23,8 @@ STEP_FILES = {
         Departure("L4a", "one level above the agent's own (",
                   "one level above the agent's own (`soliton:engineer`: `medium`) ("),
         Departure("L5", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"', 2),
+        Departure("004, References", "the **Commit Convention** in CLAUDE.md",
+                  '`_session-rules.md` → "Commit Convention"'),
     ],
     "_source-repo": [Departure("P4", "Forge ids", "Soliton ids")],
     "_recovery": [
@@ -29,9 +32,14 @@ STEP_FILES = {
         Departure("P4", "in 1.62.0)", "in Forge 1.62.0)"),
         Departure("P4", "before 1.71.2)", "before Forge 1.71.2)"),
     ],
-    "_multi-task-continuation": [],
+    "_multi-task-continuation": [
+        Departure("004, References", '`CLAUDE.md` → "After a Compaction"', '`_session-flow.md` → "After a Compaction"'),
+    ],
     "_context-maintenance": [],
-    "_writing": [],
+    "_writing": [
+        Departure("004, References", '`CLAUDE.md` → "Talking to the User"',
+                  '`_session-rules.md` → "Talking to the User"'),
+    ],
     "_plan-checks": [Departure("P4", "older than 1.56.0:", "older than Forge 1.56.0:")],
 }
 
@@ -59,18 +67,15 @@ CHECKLIST = [
                     "work, `update.sh` restores missing checklists).", "**Gate**: on"),
     Departure("P4", "shipped with Forge", "shipped with Soliton"),
 ]
-
-# L9: the pieces of Forge's CLAUDE.md template, each from its first words up to the next piece of the template.
-SESSION_TITLE = "# Session Rules: What Holds for the Whole Run\n\n"
-SESSION_PIECES = [
-    ("## Prompts for Agents\n", "## Key Rules\n",
-     [Departure("L9", "When a Forge command gives", "When a Soliton skill gives")]),
-    ("9. **Check output", "10. **",
-     [Departure("L9", "9. **Check output stays out of context** — run", "## Check output stays out of context\n\nRun")]),
-    ("10. **Resume an agent", "11. **",
-     [Departure("L9", "10. **Resume an agent cut off by an error** — when",
-                "## Resume an agent cut off by an error\n\nWhen")]),
-]
+CHECKLISTS = {
+    "task-review": [
+        *CHECKLIST,
+        Departure("C5", "complies with `CLAUDE.md` and `constitution.md`",
+                  'complies with `CLAUDE.md`, the general rules (`_session-rules.md` → "Key Rules") and '
+                  "`constitution.md`"),
+    ],
+    "test-lens": CHECKLIST,
+}
 
 
 class PortLibTest(unittest.TestCase):
@@ -85,19 +90,9 @@ class PortLibTest(unittest.TestCase):
         check(".claude/storage-rules.md", "lib/storage-rules.md", STORAGE_RULES)
 
     def test_the_checklists_are_forges(self):
-        for name in ("task-review", "test-lens"):
+        for name, departures in CHECKLISTS.items():
             with self.subTest(name):
-                check(f".claude/checklists/{name}.md", f"checklists/{name}.md", CHECKLIST)
-
-    def test_the_session_rules_are_three_pieces_of_forges_claude_md(self):
-        template = read(os.path.join(FORGE, ".claude", "templates", "CLAUDE.template.md"))
-        pieces = []
-        for first, following, departures in SESSION_PIECES:
-            self.assertEqual(template.count(f"\n{first}"), 1, first)
-            piece = first + template.split(f"\n{first}", 1)[1].split(f"\n{following}", 1)[0]
-            pieces.append(port(piece.strip("\n"), "lib/_session-rules.md", departures))
-        self.assertEqual(read(os.path.join(PLUGIN, "lib", "_session-rules.md")),
-                         SESSION_TITLE + "\n\n".join(pieces) + "\n")
+                check(f".claude/checklists/{name}.md", f"checklists/{name}.md", departures)
 
     def test_the_repair_effort_starts_from_the_engineers_own(self):
         named = re.findall(r"`soliton:engineer`: `(\w+)`", read(os.path.join(PLUGIN, "lib", "_implement-pipeline.md")))
