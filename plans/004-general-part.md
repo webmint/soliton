@@ -556,6 +556,7 @@ Plan 003 is still a draft. These are the conflicts and shared places seen on 202
 | X11 | question 6 (P15): how a file of the plugin may be read. The probe `lib-read` tries answer (a) and writes `docs/spike/S6.md`; so the probe here is S7 | the general rules do not depend on it, because the hook reads them. Their second barrier, the re-read after a resume and the general checklists do. With answer (c) the checklists would stand in the reviewer's own text, and section 6, "How a gate reads both", C2 and the row for the pipeline are written again. So 004-2 should become `ready` only when `lib-read` is merged and question 6 is answered |
 | X12 | 003-6 and 003-7 write `plugin/README.md`; 003-7 writes `hooks.json`, the layout table and `tests/port_rules.py` | 004-5 and 004-6 come after 003-7; 004-2 and 004-3 touch only their own lines of the list |
 | X13 | a row that ports a skill takes it off the list of P11 | from 004-5 on it also takes the name out of G2's sentence in `_session-flow.md`; the test says so when it is forgotten. This is a rule for every later plan |
+| X14 | the earlier look (its question 5) comes after 003-7 is merged | after 004-5, when question 1 is answered (a). The two questions should be answered together |
 
 Other results this plan waits for:
 
@@ -571,7 +572,7 @@ Other results this plan waits for:
 
 ## 12. Open questions for the maintainer
 
-1. **Is a provisional acceptance enough for 004-5 and 004-6 too?** `CLAUDE.md` asks for recorded features, and there are none. For 003-7 the maintainer accepted the small feature for now and the trial on a real project later. Needed before 004-5 becomes `ready`.
+1. **Is a provisional acceptance enough for 004-5 and 004-6 too?** `CLAUDE.md` asks for recorded features, and there are none. For 003-7 the maintainer accepted the small feature for now and the trial on a real project later. Needed before the first of 004-5 and 004-6 becomes `ready`.
    - (a) Yes: 004-5 on the small frozen feature, 004-6 on the review alone, both provisional until the trial. In addition the earlier look of plan 003, one run on a real feature for $7–15, is taken after 004-5 and not right after 003-7. **Recommended**: it is the first long run with repairs, and only after 004-5 does it show a project as a user will have it. No row waits for it.
    - (b) The same without the earlier look, or with it right after 003-7. Then nothing before the trial shows the general rules on a real project, and a loss found there can come from any part.
    - (c) No: both rows stay unmerged until the trial. Every skill in between would be ported without the general rules, and its texts changed afterwards.
