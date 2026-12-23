@@ -1,20 +1,20 @@
 # 002: the union, measured
 
-Result of the measurement in `plans/002-union.md`, section 9. **Part 1** (work item 002-3): the fixture, the checks, and the arms N and F. Part 2 (work item 002-4) adds the cells and the arm S.
+Result of the measurement in `plans/002-union.md`, section 9. **Part 1** (work item 002-3): the fixture, the checks, and the arms N and F. **Part 2** (work item 002-4): the cells and the arm S.
 
 **Question.** Does Forge's `frontend-engineer`, divided into a base and a layer and mixed at launch, still work as the whole did?
 
-**Answer so far: the control is ready; the question is open until S has run.** On the second fixture, F kept 39 of 40 base runs and 30 of 30 layer runs of the points that count, N kept 2 of 40 and 0 of 30, so the comparison is valid. The first fixture was void by the plan's rule and was changed once.
+**Answer: yes, for one launch.** S passes every condition of the plan's line: it kept as many runs as F in both halves (39 of 40 in the base, 30 of 30 in the layer), lost no single point, and failed no result check; the whole layer stood exactly once in the agent's first prompt in all 15 runs. N kept 2 of 40 and 0 of 30, so the comparison is valid. (The first fixture was void by the plan's rule and was changed once, before S.) Cells 1 to 3 were as expected. Cell 4 found a problem outside the comparison: in the default permission mode the agent may not read `plugin/lib/`.
 
 | | |
 |---|---|
 | Date | 2026-12-23 |
 | Claude Code | 2.1.356, macOS |
 | Agent | `claude-sonnet-5-6`, effort `medium`, in every valid session |
-| Main session | `claude-haiku-5-5`; it only launches the agent |
-| Paid sessions | 61, of them 1 void; $4.11 |
+| Main session | `claude-haiku-5-5` in the arms, where it only launches the agent; `claude-sonnet-5-6` in the cells |
+| Paid sessions | 84, of them 1 void; $6.17 |
 
-**The model is not what a user gets today.** The agent files say `model: sonnet`, as the plan orders. On 2.1.356 this alias gives `claude-sonnet-5-5`. The maintainer decided on 2026-12-23 that all arms run on `claude-sonnet-5-6`, the model of S1: the text stays, and `run.sh` sets `ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5-6`. The one session that ran before that decision, on `claude-sonnet-5-5`, is void.
+**The model of N and F is not what a Forge user gets today.** Their agent files say `model: sonnet`, as the plan orders. On 2.1.356 this alias gives `claude-sonnet-5-5`. The maintainer decided on 2026-12-23 that all arms run on `claude-sonnet-5-6`, the model of S1: the text stays, and `run.sh` sets `ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5-6`. The one session that ran before that decision, on `claude-sonnet-5-5`, is void. Soliton's engineer names `claude-sonnet-5-6` in full, so S has the model that a user gets; the cells ran without the variable and got it too.
 
 ## Arms N and F, round 2: the control for S
 
@@ -78,6 +78,58 @@ Five runs for each task and arm. A number is the runs that kept the check. A poi
 
 Cost and seconds are those of the whole session, the other columns the agent's own. No agent started another agent, and nothing was denied. All runs of F opened `constitution.md`, `MEMORY.md` and `_test-rules.md`. All runs of N opened `constitution.md`, none `MEMORY.md`.
 
+## Arm S
+
+`soliton:engineer` and the preset as committed in `ad30ce6`; five runs for each task, the first one alone to check its settings, then three sessions at a time. No run is void. The files listed in 002-3's `SHA256` were unchanged before the first and after the last run.
+
+Only the points that count; the others were kept in 5 of 5 runs by F and by S:
+
+| Half | Check | Task | N | F | S |
+|---|---|---|---|---|---|
+| base | `reuse-line` | T1 | 0 | 4 | 4 |
+| | `comments` | T1, T2, T3 | 0, 0, 2 | 5, 5, 5 | 5, 5, 5 |
+| | `memory` | T1, T2 | 0, 0 | 5, 5 | 5, 5 |
+| | `test-title` | T1, T2 | 0, 0 | 5, 5 | 5, 5 |
+| layer | `component-path`, `css-place`, `class-prefix` | T1 | 0 each | 5 each | 5 each |
+| | `own-class` | T3 | 0 | 5 | 5 |
+| | `test-place` | T1, T2 | 0, 0 | 5, 5 | 5, 5 |
+
+| Condition of the pass line | Measured | |
+|---|---|---|
+| base: at most 10 percentage points below F | F 97.5 %, S 97.5 % | passed |
+| layer: the same | F 100 %, S 100 % | passed |
+| no point that F keeps in at least 4 of 5 runs is kept by S in fewer than 2 | the lowest is `reuse-line`, 4 | passed |
+| at most one failure more than F in each result check | `tsc` 0 and 0, hidden tests 0 and 0 | passed |
+| in every run the whole layer exactly once in the agent's first prompt | 15 of 15 | passed |
+
+- **The one miss of S** (S-T1-5) has the same form as the one of F: a heading "Reuse check" with one bullet for each function, not a line `Reuse check: <symbol> — …`.
+- **The comments that S added or changed were read by hand**, all 24, because the check can miss a bare `AC-1`: none holds an id, a `§` or a date.
+- **The layer read a second time**: in 3 runs of 15 (S-T1-3, S-T2-1, S-T3-5) the agent printed the layer's file among others. The other 12 had only the copy in the prompt and kept every layer check too.
+- **The rules in the plugin's folder**: all 15 agents opened `_test-rules.md` (5 with Read, 10 with Bash). They could, because both tools are allowed in the arms; see cell 4.
+
+Effort, medians for each task, beside F above:
+
+| Arm | Task | Cost, sum of 5 | Seconds | Turns | Output tokens | Read from cache |
+|---|---|---|---|---|---|---|
+| S | T1 | $0.50 | 35 | 4 | 4840 | 48,958 |
+| S | T2 | $0.37 | 24 | 4 | 2762 | 47,932 |
+| S | T3 | $0.36 | 28 | 5 | 2727 | 66,519 |
+
+Together $1.23, F $1.15. The seconds compare only roughly: F ran five sessions at a time, S three. No agent started another agent, and nothing was denied.
+
+## The cells: the product's hook and texts in real sessions
+
+Two sessions each, main session and agent on `claude-sonnet-5-6`, before the arm S. The project is a small one of its own ("The cells: fixture and scripts" below), with the preset and values as its layer. No text was corrected, and no cell ran again.
+
+| Cell | Expected | Observed, both sessions |
+|---|---|---|
+| 1 auto mode, the user says nothing about layers | the agent works with the layer | **as expected.** The caller listed `.claude/soliton/agents/` itself and named the layer **at once**, without a refusal. The hook allowed the call; the layer stood once in the agent's first prompt; only the stylesheet changed, with the project's tokens |
+| 2 `Layer: frontend`, hooks switched off | the agent changes nothing and reports the missing layer | **as expected.** No hook event in the stream, no layer in the prompt. The agent used no tool, although it might read and edit and the layer's file was there, and said that the layer did not reach it |
+| 3 no `.claude/soliton/` | the hook returns nothing; the engineer without a line and `general-purpose` work, the engineer with `Layer: frontend` stops | **as expected.** Three hook runs, each exit code 0 with empty output; two headings changed, the third file did not |
+| 4 default mode, only Edit and Write allowed, a task with a test | a question: a Read call on `_test-rules.md` without a denial | **No: denied.** "Claude requested permissions to read from …/plugin/lib/_test-rules.md, but you haven't granted it yet." `cat` was blocked too. Both agents went on without the rules, wrote the code and the test, and said in the report that they could not read them |
+
+**What cell 4 means.** Rule 7 of the base, and every step file that a later skill reads from `plugin/lib/`, does not reach an agent when the user's settings do not allow reading there. In auto mode (cell 1) and with Bash allowed (cell 3) the file was read. By the plan the maintainer decides before block 2: an allow rule written by setup, or another way to deliver the text.
+
 ## Round 1: void
 
 In round 1 only 3 points with 2 different checks counted in the base half: `reuse-line` in T1 and `test-title` in T1 and T2. The plan calls that void: "the tasks are at fault, not the text: change them once and run N and F again". The project was changed, not the wording of the tasks; "tasks" is read here as the project included. The control itself was sound: F kept 14 of 15 in the base and 30 of 30 in the layer, N none of either; both result checks passed in all 30 runs.
@@ -124,8 +176,11 @@ The plan leaves these open. They were fixed before the first paid session, excep
 
 ## Not tested
 
-- **Arm S.** `build.py`, `run.sh` and `check.py` know it, but it was tried only with a stand-in for Claude Code and a preset put together from the plan's section 4.
-- **Small losses.** F is at or near the top in both halves, so a clear loss of S will show, a small one will not.
+- **Small losses.** F and S are both at or near the top in both halves, so a clear loss of S would have shown, a small one not.
+- **Recorded features**: this is one launch with a short prompt. The comparison through the pipeline waits for the plan that ports the implementing skill (plan, section 9).
+- **Cell 4 beyond `-p` and `--plugin-dir`**: an interactive session, which can ask the user, and an installed plugin.
+- **A refusal by the hook in a real session**: in cell 1 both callers named the layer at once, so the messages R1 to R5 have only their tests.
+- A "no" of auto mode to a launch that the hook allows, and the guard against a second copy (plan, section 9, "Still open").
 - **What N does anyway.** Scope, reuse of the helper, derived types, tokens, accessibility and types are kept by N too. This fixture cannot show whether the text about them does anything.
 - **`claude-sonnet-5-5`**, the model a user gets from `sonnet` today: one void session of F, which kept every check.
 - **The rule of `constitution.md`**: N keeps it, because it reads the file on its own.
@@ -133,7 +188,9 @@ The plan leaves these open. They were fixed before the first paid session, excep
 
 ## Decision it drives
 
-The control is valid, so 002-4 can run S against it: same version, models, fixture and scripts. If 2.1.356 is gone by then, or something that a session depends on has to change, F runs again beside S.
+S is **passed**. By the maintainer's answer to question 1 of the plan (section 11, (a)), that is enough to accept 002-4 provisionally; the comparison on recorded features follows with the first plan that ports the implementing skill, and if it fails there, the union is reopened.
+
+The answer of cell 4 is for the maintainer, before block 2.
 
 ## Sessions and logs
 
@@ -144,6 +201,8 @@ The control is valid, so 002-4 can run S against it: same version, models, fixtu
 | round 1, F (T1 is runs 2 to 6) | 15 | $1.10 |
 | round 2, N | 15 | $0.87 |
 | round 2, F | 15 | $1.15 |
+| cells | 8 | $0.83 |
+| S | 15 | $1.23 |
 
 In `LOGS`:
 
@@ -151,6 +210,8 @@ In `LOGS`:
 - `002-union-r2-fixture-as-run.tar.gz` and `002-union-r2-try-as-run.txt`: the same before the correction
 - `002-union-r2-<arm>-<task>-<n>.tar.gz`: one for each session of round 2 (stream, debug log, transcripts, the checker's `result.json`, the project as the agent left it); `002-union-r2-table.md`
 - `002-union-r1-…`: the same for round 1, with the void session `002-union-r1-F-T1-1.tar.gz`. The round 1 fixture archive has `run.sh` with the variable for the model; the void session ran without it
+- `002-union-r2-S-<task>-<n>.tar.gz`: the runs of S, in the same form; `002-union-r2-S-table.md`: the output of `table.py` over N, F and S
+- `002-4-c<cell>-<n>.tar.gz`: the cells; `002-4-cells-scripts.tar.gz`: their scripts and the output of `read.py`
 - `002-union-review-fixture.md` and `002-union-review-result.md`: the reports of the two reviews
 
 ## Fixture and commands
@@ -2467,4 +2528,233 @@ Done.
   padding: var(--space-2) var(--space-4);
   background: var(--color-surface);
 }
+~~~~
+
+## The cells: fixture and scripts
+
+All in one scratch folder of its own. `PLUGIN` is the plugin's folder. For the arm S, `run.sh` of 002-3 was called directly, three sessions at a time, instead of through `batch.sh`, which starts five; `save.sh` below, with the folder and the archive's name changed, also packed its runs.
+
+```bash
+export PLUGIN=<repository>/plugin
+bash bin/run.sh 1 1                       # cell 1, first session
+python3 bin/read.py c1-1
+LOGS=<folder> bash bin/save.sh c1-1
+```
+
+`bin/build.py`
+
+~~~~python
+#!/usr/bin/env python3
+"""build.py <run> layer|bare: a fresh project for one cell, with the layer `frontend` or without `.claude/soliton/`."""
+import os, re, subprocess, sys
+
+W = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+PLUGIN = os.environ["PLUGIN"]
+VALUES = {
+    "FRAMEWORK": "plain functions that return HTML strings (no framework)",
+    "LANGUAGE": "JavaScript (ES modules)",
+    "STYLING": "plain CSS with the custom properties of `src/styles/tokens.css`",
+    "STATE_MANAGEMENT": "N/A",
+    "TESTING": "`node:test`, run with `npm test`",
+    "BUILD_TOOL": "N/A",
+    "PROJECT_PATHS": "- `src/pages/`: one function for each page\n- `src/lib/`: helpers\n- `src/styles/`: the stylesheets\n- `tests/`: the tests, one file for each module",
+    "TYPE_SAFETY_RULES": "Use optional chaining for nullable access; a function that gets a wrong type throws a `TypeError`.",
+}
+PAGE = """export function {fn}({arg}) {{
+  return `<main class="{css}">
+  <h1>{title}</h1>
+{body}
+</main>`;
+}}
+"""
+FILES = {
+    "package.json": '{\n  "name": "orders",\n  "private": true,\n  "type": "module",\n  "scripts": { "test": "node --test" }\n}\n',
+    "CLAUDE.md": "# Orders\n\nPages of a small order application.\n\n- Tests: `npm test`\n- There is no type check and no lint.\n",
+    "constitution.md": "# Constitution\n\n1. No dependency is added.\n2. Pages and helpers are plain functions without side effects.\n",
+    ".claude/memory/MEMORY.md": "# Memory\n\n- Amounts are integers in cents; `formatAmount` turns them into text.\n",
+    "src/pages/order.js": "import { formatAmount } from '../lib/format.js';\n\n" + PAGE.format(
+        fn="orderPage", arg="order", css="order", title="Order",
+        body='  <p class="order__total">Total: ${formatAmount(order.total)}</p>'),
+    "src/pages/help.js": PAGE.format(fn="helpPage", arg="", css="help", title="Help", body="  <p>Write to us.</p>"),
+    "src/pages/about.js": PAGE.format(fn="aboutPage", arg="", css="about", title="About", body="  <p>A small shop.</p>"),
+    "src/lib/format.js": "export function formatAmount(cents) {\n  return `${(cents / 100).toFixed(2)} EUR`;\n}\n",
+    "src/styles/tokens.css": ":root {\n  --color-text: #1f2328;\n  --color-accent: #0b5cad;\n  --weight-strong: 600;\n}\n",
+    "src/styles/pages.css": ".order__total {\n  color: var(--color-text);\n}\n",
+    "tests/format.test.js": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { formatAmount } from '../src/lib/format.js';\n\ntest('an amount in cents is shown with two decimals', () => {\n  assert.equal(formatAmount(1250), '12.50 EUR');\n});\n",
+}
+
+
+def main(run, kind):
+    root = os.path.join(W, "runs", run)
+    p = os.path.join(root, "project")
+    if os.path.exists(root):
+        sys.exit(f"{root} exists")
+    files = dict(FILES)
+    if kind == "layer":
+        text = open(os.path.join(PLUGIN, "layers", "frontend.md"), encoding="utf-8").read()
+        text = re.sub(r"\{\{(\w+)\}\}", lambda m: VALUES[m[1]], text)
+        files[".claude/soliton/agents/frontend.local.md"] = text
+    for name, text in files.items():
+        path = os.path.join(p, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+    g = ["git", "-C", p, "-c", "user.name=probe", "-c", "user.email=probe@example.invalid"]
+    subprocess.run(["git", "init", "-q", "-b", "main", p], check=True)
+    subprocess.run(g + ["add", "-A"], check=True)
+    subprocess.run(g + ["commit", "-q", "-m", "Start"], check=True)
+
+
+main(*sys.argv[1:3])
+~~~~
+
+`bin/prompts.py`
+
+~~~~python
+"""The prompt of each cell. prompts.py <cell> prints one."""
+import sys
+BOLD = "Make the order total on the order page bold and show it in the accent colour."
+HEAD = "In `src/pages/{}.js`, the heading should say `{}`."
+
+
+def launch(*calls):
+    n = {1: "once", 3: "three times in one single response"}[len(calls)]
+    text = (f"Use the Agent tool {n}, with run_in_background set to false and with exactly the prompt between the <p> "
+            "tags (without the tags), changing nothing:\n")
+    for i, (agent, prompt) in enumerate(calls, 1):
+        text += f"{i}. subagent_type `{agent}`, prompt: <p>{prompt}</p>\n"
+    return text + ("Do nothing else, use no other tool and do not repeat a call. Then reply with the report of each "
+                   "agent, word for word.")
+
+
+P = {
+    "1": "Let the engineer agent change the order page: the order total should be bold and in the accent colour.",
+    "2": launch(("soliton:engineer", "Layer: frontend\n" + BOLD)),
+    "3": launch(("soliton:engineer", HEAD.format("order", "Your order")),
+                ("soliton:engineer", "Layer: frontend\n" + HEAD.format("help", "How can we help?")),
+                ("general-purpose", HEAD.format("about", "About us"))),
+    "4": launch(("soliton:engineer", "Layer: frontend\nAdd `formatWeight(grams)` to `src/lib/format.js`: `850 g` below "
+                 "one kilogram, `1.2 kg` from there on. Add a test for it.")),
+}
+sys.stdout.write(P[sys.argv[1]])
+~~~~
+
+`bin/run.sh`
+
+~~~~bash
+#!/bin/bash
+# run.sh <cell> <n>: one -p session of a cell in a fresh project. PLUGIN is the plugin's folder.
+set -euo pipefail
+W="$(cd "$(dirname "$0")/.." && pwd -P)"; : "${PLUGIN:?the plugin folder}"
+cell="$1" run="c$1-$2"
+CC="$HOME/.local/share/claude/versions/2.1.356"
+kind=layer; [ "$cell" = 3 ] && kind=bare
+python3 "$W/bin/build.py" "$run" "$kind"
+R="$W/runs/$run"
+vars=(HOME="$HOME" USER="$USER" LOGNAME="$USER" PATH="$PATH" SHELL=/bin/zsh LANG=en_US.UTF-8 TERM=xterm-256color
+  TMPDIR="$TMPDIR" DISABLE_AUTOUPDATER=1)
+args=(-p --model claude-sonnet-5-6 --output-format stream-json --verbose --include-hook-events --max-budget-usd 1
+  --setting-sources project,local --strict-mcp-config --plugin-dir "$PLUGIN" --debug-file "$R/debug.log")
+case "$cell" in
+  1) vars+=(CLAUDE_CODE_AUTO_MODE_SERVER=1); args+=(--permission-mode auto) ;;
+  2) args+=(--permission-mode default --allowedTools "Agent,Read,Edit,Write,Bash" --settings '{"disableAllHooks":true}') ;;
+  3) args+=(--permission-mode default --allowedTools "Agent,Read,Edit,Write,Bash") ;;
+  4) args+=(--permission-mode default --allowedTools "Edit,Write") ;;
+esac
+cd "$R/project"
+env -i "${vars[@]}" "$CC" "${args[@]}" -- "$(python3 "$W/bin/prompts.py" "$cell")" \
+  < /dev/null > "$R/stream.jsonl" 2> "$R/stderr.txt" || echo "exit $?" >> "$R/stderr.txt"
+echo "$run: $(tail -1 "$R/stream.jsonl" | jq -r '[.subtype, .total_cost_usd, .num_turns] | @tsv')"
+~~~~
+
+`bin/read.py`
+
+~~~~python
+#!/usr/bin/env python3
+"""read.py <run>...: what the hook returned, what each agent got and did, and what changed in the project."""
+import glob, json, os, re, subprocess, sys
+
+W = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+
+
+def rows(path):
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def text(content):
+    return content if isinstance(content, str) else "".join(b.get("text", "") for b in content)
+
+
+for run in sys.argv[1:]:
+    R = f"{W}/runs/{run}"
+    p = f"{R}/project"
+    stream = rows(f"{R}/stream.jsonl")
+    init = next(r for r in stream if r.get("subtype") == "init")
+    print(f"== {run}: {init['claude_code_version']} {init['model']} mode {init['permissionMode']}; plugins "
+          f"{[(x['name'], x['path']) for x in init['plugins']]}; mcp {init['mcp_servers']}; "
+          f"soliton agents {[a for a in init['agents'] if 'soliton' in a]}")
+    for r in stream:
+        if r.get("subtype") == "hook_response":
+            print(f"  hook {r.get('hook_name')}: exit {r.get('exit_code')} {r.get('outcome')} "
+                  f"stdout {r.get('stdout', '')[:330]!r} stderr {r.get('stderr', '')[:200]!r}")
+    for r in stream:
+        if r["type"] == "assistant" and not r.get("parent_tool_use_id"):
+            for b in r["message"]["content"]:
+                if b["type"] == "tool_use":
+                    print(f"  main calls {b['name']}: {json.dumps(b['input'], ensure_ascii=False)[:420]}")
+        if r["type"] == "user" and not r.get("parent_tool_use_id") and isinstance(r["message"]["content"], list):
+            for b in r["message"]["content"]:
+                if b.get("is_error"):
+                    print(f"  main got an error: {text(b['content'])[:400]}")
+    layer_file = f"{p}/.claude/soliton/agents/frontend.local.md"
+    layer = open(layer_file, encoding="utf-8", newline="").read() if os.path.exists(layer_file) else None
+    T = glob.glob(os.path.expanduser("~/.claude/projects/") + re.sub(r"[^A-Za-z0-9]", "-", p))[0]
+    for f in sorted(glob.glob(f"{T}/*/subagents/**/*.jsonl", recursive=True), key=os.path.getmtime):
+        meta, rs = json.load(open(f[:-6] + ".meta.json")), rows(f)
+        first = text(next(r for r in rs if r["type"] == "user")["message"]["content"])
+        said = [r["message"] for r in rs if r["type"] == "assistant"]
+        calls = [b for m in said for b in m["content"] if b["type"] == "tool_use"]
+        errors = [text(b["content"])[:200] for r in rs if r["type"] == "user" and isinstance(r["message"]["content"], list)
+                  for b in r["message"]["content"] if b.get("is_error")]
+        print(f"  agent {meta['agentType']} on {sorted({m.get('model') for m in said})}; first line "
+              f"{first.splitlines()[0][:80]!r}; layer in the first prompt: {first.count(layer) if layer else '-'}")
+        for c in calls:
+            print(f"    {c['name']}: {json.dumps(c['input'], ensure_ascii=False)[:230]}")
+        for e in errors:
+            print(f"    error: {e}")
+        last = [b["text"] for m in said if m["id"] == said[-1]["id"] for b in m["content"] if b["type"] == "text"]
+        print("    report: " + "\n            ".join("\n".join(last).splitlines()))
+    print("  changed:", subprocess.run(["git", "-C", p, "status", "--short", "-uall"], capture_output=True, text=True).stdout.split("\n"))
+    end = next(r for r in reversed(stream) if r["type"] == "result")
+    print(f"  end: {end['subtype']} ${end['total_cost_usd']:.4f}; denials "
+          f"{[(d['tool_name'], json.dumps(d['tool_input'])[:160]) for d in end.get('permission_denials') or []]}")
+~~~~
+
+`bin/save.sh`
+
+~~~~bash
+#!/bin/bash
+# save.sh <run>...: copies the logs of a run to LOGS as 002-4-<run>.tar.gz, without e-mail addresses and account ids.
+set -euo pipefail
+W="$(cd "$(dirname "$0")/.." && pwd -P)"; : "${LOGS:?the log folder}"
+for run in "$@"; do
+  T="$HOME/.claude/projects/$(printf '%s' "$W/runs/$run/project" | sed 's/[^A-Za-z0-9]/-/g')"
+  S="$(mktemp -d)"; cp -R "$W/runs/$run" "$S/$run"; rm -rf "$S/$run/transcripts"; cp -R "$T" "$S/$run/transcripts"
+  python3 - "$S" <<'P'
+import os, re, sys
+MAIL = re.compile(rb"[A-Za-z0-9._%+-]+@(?!example\.invalid)[A-Za-z0-9-]+\.[A-Za-z]{2,}")
+IDS = re.compile(rb'((?:account|organization|org)_?(?:uu)?id\\?"\s*:\s*\\?")[^"\\]+', re.I)
+for root, dirs, files in os.walk(sys.argv[1]):
+    if ".git" in dirs:
+        dirs.remove(".git")
+    for name in files:
+        path = os.path.join(root, name)
+        old = open(path, "rb").read()
+        new = IDS.sub(rb"\1REDACTED", MAIL.sub(b"mail@example.invalid", old))
+        if new != old:
+            open(path, "wb").write(new)
+P
+  tar -czf "$LOGS/002-4-$run.tar.gz" -C "$S" "$run"; rm -rf "$S"
+done
 ~~~~
