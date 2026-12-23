@@ -82,7 +82,6 @@ NOT_PORTED = {
     "lib/_autonomous-mode.md": "conduct",
     "scripts/audit-register.py": "audit",
     "scripts/check-decision-records.py": "review, finalize",
-    "scripts/check-enforcement-map.py": "constitute",
     "scripts/check-task-evidence.py": "review, finalize",
     "scripts/hub-files.py": "plan",
     "scripts/nested-pending.py": "conduct",
