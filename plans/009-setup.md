@@ -36,7 +36,7 @@ All paths are under `reference/forge-1.73.1/`.
 | 009-4 | Installation and update, tried once: S4's steps 2 to 4 with the GitHub marketplace, then a new version from a git marketplace. Result: `docs/spike/S8.md` (section 8) | mechanical | — | claude-opus-5-6 / high | merged |
 | 009-5 | The made-up projects, the answers, the checkers, Forge's runs of the three ported skills; first part of `docs/measurements/009-setup.md` (section 9) | mechanical | 006-3 | claude-opus-5-6 / high | merged |
 | 009-6 | The skill `setup`, the stop messages, the documentation, version 0.1.0; then its cases (sections 5 and 9) | behaviour | 004-5, 004-6, 005-4, 009-1 to 009-5 | claude-opus-5-6 / high | merged |
-| 009-7 | The skill `constitute`; first the update from GitHub that section 8 leaves over; then its run (sections 6 and 9) | behaviour | 009-6 | claude-opus-5-6 / high | ready |
+| 009-7 | The skill `constitute`; first the update from GitHub that section 8 leaves over; then its run (sections 6 and 9) | behaviour | 009-6 | claude-opus-5-6 / high | merged |
 | 009-8 | The skills `onboard` and `refresh-docs`, the agent `tech-writer-opus`, version 0.2.0; then their runs (sections 6 and 9) | behaviour | 009-7 | claude-opus-5-6 / high | ready |
 
 - **009-1 to 009-5 can all start as soon as this plan is approved**: 006-3 is merged. They run side by side and beside every row of plans 003 to 008. 009-4 needs the maintainer for a minute: its configuration folder has to be signed in once (section 8).
