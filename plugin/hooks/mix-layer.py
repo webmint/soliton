@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Layer mixing (PreToolUse hook, matcher Agent).
 
-The plugin's `engineer` is general; what is particular to a project stands in its layers, the files
-`.claude/soliton/agents/<name>.local.md`. When `soliton:engineer` is launched with `Layer: <name>` as the first line
-of the prompt, this hook appends that layer, byte for byte, to the prompt and allows the call.
+The plugin's `engineer` and `code-reviewer` are general; what is particular to a project stands in its layers, the files
+`.claude/soliton/agents/<name>.local.md`. When `soliton:engineer` or `soliton:code-reviewer` is launched with
+`Layer: <name>` as the first line of the prompt, this hook appends that layer, byte for byte, to the prompt and allows
+the call.
+
+The reviewer has one layer, `code-review`, and the engineer has all the others. A layer of the other agent does not
+exist for this one. The one exception: a reviewer without its layer is refused as soon as the engineer has one.
 
 It refuses the launch when the project has layers and the first line names none of them, when it names one and the
-project has none, and when the layer cannot be used: an engineer must not work without the project's conventions and
+project has none, and when the layer cannot be used: an agent must not work without the project's conventions and
 not say so. The refusal reaches the caller, so each one says what to do next.
 
 It is silent (no output, exit 0: the call goes on as if there were no hook) for every other agent, in a repository
@@ -19,6 +23,8 @@ import re
 import sys
 
 ENGINEER = "soliton:engineer"
+REVIEWER = "soliton:code-reviewer"
+REVIEW_LAYER = "code-review"
 SOLITON = os.path.join(".claude", "soliton")
 SUFFIX = ".local.md"
 LAYER_NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
@@ -62,10 +68,12 @@ def deny(reason):
 
 
 def mix(call, prompt, folder):
-    """The hook's answer to a launch of the engineer in a project whose layers are in folder; None is silence."""
+    """The hook's answer to a launch of one of the two agents in a project whose layers are in folder; None is silence."""
     files = layer_files(folder)
-    layers = [f[:-len(SUFFIX)] for f in files if LAYER_NAME.fullmatch(f[:-len(SUFFIX)])]
-    misnamed = [f for f in files if f[:-len(SUFFIX)] not in layers]
+    named = [f[:-len(SUFFIX)] for f in files if LAYER_NAME.fullmatch(f[:-len(SUFFIX)])]
+    misnamed = [f for f in files if f[:-len(SUFFIX)] not in named]
+    reviewer = call["subagent_type"] == REVIEWER
+    layers = [layer for layer in named if (layer == REVIEW_LAYER) == reviewer]
     line = prompt.split("\n", 1)[0]
     name = line[len("Layer:"):].strip() if line.startswith("Layer:") else None
 
@@ -88,6 +96,9 @@ def mix(call, prompt, folder):
         block = f"## Project layer: {name}\n\n{SENTENCE}\n\n{text}"
         return None if block in prompt else allow(call, f"{prompt}\n\n{block}")
 
+    if reviewer and named and not layers:
+        return deny(f"The project has layers, but none for the reviewer: {os.path.join(folder, REVIEW_LAYER + SUFFIX)} "
+                    "is missing. Tell the user; do not start the reviewer without it or with another layer.")
     if layers:
         reason = ("Name one of the project's layers in the first line of the prompt, as `Layer: <name>`. "
                   f"The project's layers: {', '.join(layers)}.")
@@ -108,7 +119,7 @@ def decide(raw, env):
     """The hookSpecificOutput for one PreToolUse payload, or None for silence."""
     data = json.loads(raw)
     call = data.get("tool_input") if isinstance(data, dict) else None
-    if not isinstance(call, dict) or call.get("subagent_type") != ENGINEER:
+    if not isinstance(call, dict) or call.get("subagent_type") not in (ENGINEER, REVIEWER):
         return None
     project = find_project(env.get("CLAUDE_PROJECT_DIR") or data["cwd"])
     prompt = call.get("prompt")
