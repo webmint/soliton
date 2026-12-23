@@ -91,7 +91,6 @@ NOT_PORTED = {
     "scripts/check-task-evidence.py": "review, finalize",
     "scripts/hub-files.py": "plan",
     "scripts/nested-pending.py": "conduct",
-    "scripts/project-docs.py": "fix",
     "scripts/spec_lint.py": "specify",
     "hooks/conductor-start.py": "conduct",
     "hooks/push-guard.py": "conduct",
