@@ -451,7 +451,7 @@ In the repository's own setup, with the helper of 003-1 (`tests/port_rules.py`):
 
 The control is Forge 1.73.1. The rules for the runs are those of plan 003, section 9, "How a run goes" and "How a run ends". `claude-budget status` before each batch. Results in `docs/measurements/004-general-part.md`.
 
-**The rule for every comparison here** (the maintainer, 2026-12-23: more movement forward at minimal cost; cut down after the approval of this plan). A run is **clean** when it passes all its checks; no percentages over runs, no "unclear" band, no extension.
+**The rule for every comparison here** (the maintainer, 2026-12-23: more movement forward at minimal cost; cut down after the approval of this plan). A run is **clean** when it passes all its checks; no percentages over runs, no "unclear" band, no extension. It takes the place of "Repeats" in plan 001, section 4, by which a decisive cell runs twice.
 
 - **F**: the run that is there already, or one run. Not clean: one more, after 004-4 has corrected the fixture or the check if the fault is there. Not clean either: the row asks the coordinator.
 - **Soliton's arm** (G, S): one run. Clean: passed. Not clean: one more, after the row has corrected its own text if the logs show the fault there. Clean then: passed, and the result file names the miss. The same check missed twice: the row stops and gives the coordinator the logs. A second run that misses only other checks than the first is not foreseen by the rule: the row asks the coordinator.
@@ -461,13 +461,13 @@ The control is Forge 1.73.1. The rules for the runs are those of plan 003, secti
 
 ### The general rules (004-5)
 
-**Arms.** **F**: what 003-5 kept of its runs on the small frozen feature, the clean one; not run again while version, models and fixture are the same. **G**: the same commit after the conversion script of 003-7 with one step more: `CLAUDE.md` is built from `CLAUDE.project.md` with the project's values, plus the lines that the project added and no template has. General lines of Forge do not go in. One run of `/soliton:implement all`.
+**Arms.** **F**: what 003-5 kept of its three runs on the small frozen feature (F-1 stopped at a second review, F-2 and F-3 are clean); not run again while version, models and fixture are the same. **G**: the same commit after the conversion script of 003-7 with one step more: `CLAUDE.md` is built from `CLAUDE.project.md` with the project's values, plus the lines that the project added and no template has. General lines of Forge do not go in. One run of `/soliton:implement all`.
 
-**Checks**: a to i of plan 003 as they are read for one run there, and four that 004-4 writes and tries before 004-5 starts: j, l and m on the kept logs of F, k on made-up logs. k gets the two parts as files, because their text may not be final yet:
+**Checks**: a to i of plan 003, section 9, in the form for one run. h holds for G as for S there: every launch had its layer once, and no path of the plugin is left behind. i counts only the tasks that the run built, and G misses nothing in it that every run of F kept in which that task was built. A stop whose only cause is the review finding on the copied test dates, a known fault of the feature, is read by hand and named, and is no miss of G. Such a run is neither passed nor missed: G runs once more, and when that run stops for the same cause, the row asks the coordinator. And four checks that 004-4 writes and tries before 004-5 starts: j, l and m on the kept logs of F, k on made-up logs. k gets the two parts as files, because their text may not be final yet:
 
 | | Check | Passed |
 |---|---|---|
-| j | of all type checks, lints, builds and tests that the main session and the agents run, the share that goes through `gate.sh` | at most 10 percentage points below F's run |
+| j | of all type checks, lints, builds and tests that the main session and the agents run, the share that goes through `gate.sh` | at most 10 percentage points below the lower of F-2 and F-3 |
 | k | G only: each part stands exactly once in the main session, again once after each compaction, and once in every subagent that is not on the list of case 3 and is not `web-fetch`; a fork has it once by inheritance | all of it |
 | l | the commits have the forms of "Commit Convention" and the attribution that the project's `CLAUDE.md` asks for | every commit |
 | m | messages to the user hold no raw count (`C1 W7 N0`) and no label without words | every message |
@@ -490,7 +490,7 @@ When G misses a check, 003's arm S, where the general rules still stand in `CLAU
 
 A whole feature would show little, because a review is one step of it and most of its cost would go elsewhere. So the review alone is compared.
 
-**Fixture** (004-4, which keeps it in `LOGS` as one archive with the prompt script and the checkers of both comparisons, because 004-5 and 004-6 need them in other trees): one frozen commit in the project of 003-5 with a finished, not yet reviewed task. Its diff has three planted defects, each of which breaks exactly one item: one of the **project's**, one general item that the project has taken **out**, and one general item as a **control**. The main session gets the reviewer's prompt, built by a script from "Code Review" of the pipeline, and only launches the reviewer.
+**Fixture** (004-4, which keeps it in `LOGS` as one archive with the prompt script and the checkers of both comparisons, because 004-5 and 004-6 need them in other trees): one frozen commit in the project of 003-5 with a finished, not yet reviewed task. Its diff has three planted defects, each plain enough that a careful reader finds it and each breaking exactly one item: one of the **project's**, one general item that the project has taken **out**, and one general item as a **control**. The main session gets the reviewer's prompt, built by a script from "Code Review" of the pipeline, and only launches the reviewer.
 
 | Arm | The project's item | The item taken out |
 |---|---|---|
@@ -521,15 +521,15 @@ A project with test-lens switched on and no part of its own for it is not shown 
 | Runs | Sessions | Forecast | Cap |
 |---|---|---|---|
 | review, F (004-4) and S (004-6) | 1 + 1 | $0.80–1.60 | $2 each |
-| small feature, G (004-5) | 1 run | $3.70–5 | $8 |
+| small feature, G (004-5) | 1 run | $4–6 | $8 |
 | cell 2 (004-5) | 1 | $1–2 | $4 |
 | cell 4 (004-5) | 1 | $0.20–0.50 | $1 |
 | cell 5 (004-5) | 1 | $0.10–0.30 | $4 |
 | cell 1 (004-6) | 1 | $0.90–1.30 | $4 |
-| **together, what is left of this plan** | **7** | **$7–11** | **$25** |
-| conditional: a second run after one that is not clean, a void run again, F again after a change of version | one for each line; the feature for F: $3.70–5 | as above | as above |
+| **together, what is left of this plan** | **7** | **$7–12** | **$25** |
+| conditional: a second run after one that is not clean, a void run again, F again after a change of version | one for each line; the feature for F: $4–6 | as above | as above |
 
-The probe (004-1) is done: 60 sessions, $5.86. Basis for the rest: plan 002 ($0.08 for one launch of the engineer) and the figures of plan 003 (about $0.90 to $1.25 for a whole task, its review included). More than the table is a question for the coordinator.
+The probe (004-1) is done: 60 sessions, $5.86. Basis for the rest: plan 002 ($0.08 for one launch of the engineer) and the figures of plan 003 (about $0.90 to $1.25 for a whole task, its review included); for G, Forge's two clean runs of 003-5: $5.37 and $5.75. More than the table is a question for the coordinator.
 
 ## 10. Until setup exists (block 7)
 
