@@ -5,7 +5,7 @@ Referenced by `/soliton:specify` (spec-gate), `/soliton:plan` (plan-gate) and `/
 ## When It Runs
 
 - The gate runs unless the project's part of its checklist, `.claude/soliton/checklists/<gate>.local.md`, says `**Gate**: off`. No such file means on.
-- Otherwise skip it and write `Gate <gate>: off` in the HARD GATE summary.
+- When it is off, skip it and write `Gate <gate>: off` in the HARD GATE summary.
 - A structural spec (`**Type**: structural` in its header; see `/soliton:specify` → "Spec type") runs the spec-gate as usual, the plan-gate with the architect lens only (plus the security lens when it touches access control, privileged code, permissions or authentication), and no breakdown-gate: write `Gate breakdown-gate: skipped (structural spec)`, and `Gate plan-gate: <lens> lens skipped (structural spec)` for each lens not run, in the HARD GATE summary.
 - A change spec (`**Type**: change`) runs no gate: write `Gate spec-gate: skipped (change spec)` in the HARD GATE summary. In conductor mode its `specify` runner takes the gate-off path below, and section 4 of `_approval.md` re-gates nothing.
 - **Conductor mode** (a `/soliton:conduct` phase runner; the prompt's `Phase:` field decides). The breakdown-gate stays inside `/soliton:breakdown`. For the spec-gate and the plan-gate:

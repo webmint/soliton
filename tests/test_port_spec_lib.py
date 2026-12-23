@@ -15,6 +15,7 @@ STEP_FILES = {
                         "say `off`.",
                   "The gate runs unless the project's part of its checklist, "
                   "`.claude/soliton/checklists/<gate>.local.md`, says `**Gate**: off`. No such file means on."),
+        Departure("N2", "- Otherwise skip it and write", "- When it is off, skip it and write"),
         Departure("N2", " The checklists are project-owned: a project switches a gate off on that line (deleting the "
                         "file does not work: `update.sh` restores missing checklists).", ""),
         Departure("N3", "reads the gate's `**Gate**:` line at the gate step. When the gate is off (or its checklist is "
