@@ -416,4 +416,4 @@ The forecast takes the $0.06 per session of S1's stage 2 and two to five times t
 
 ## 12. Status
 
-`draft`, 2026-12-23.
+`approved`, 2026-12-23. The maintainer answered section 11 the same day: question 1, (a); question 2, the folder `.claude/soliton/`.
