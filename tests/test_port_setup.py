@@ -1,0 +1,303 @@
+"""The skill setup is Forge's setup-wizard where plans/009-setup.md, section 5, keeps it: PIECES holds Forge's file cut at
+the lines of that section's table. A kept piece is Forge's text with its departures (SW1 to SW24), a piece that is gone
+has its reason here, and between two kept pieces stands a new text, word for word the plan's block. So no line of Forge's
+gets lost in silence, and nothing stands in the skill that neither Forge nor the plan has. The other tests hold the skill to the files it names.
+
+Run: python3 -m unittest discover -s tests -t .
+"""
+import json
+import os
+import re
+import unittest
+
+from tests.port_rules import FORGE, PLUGIN, REPO, SKILL_LINE, Departure, port, read
+from tests.test_repo import exists, plugin_files
+
+SOURCE = ".claude/commands/frg/setup-wizard.md"
+SKILL = "skills/setup/SKILL.md"
+ROOT = "${CLAUDE_PLUGIN_ROOT}"
+PLACEHOLDER = re.compile(r"\{\{([A-Z_]+)\}\}")
+PROFILE = " --profile .claude/quality-profile.json"
+
+
+class Kept:
+    def __init__(self, first, last, *departures):
+        self.lines, self.departures = (first, last), departures
+
+
+class Gone:
+    def __init__(self, first, last, reason):
+        self.lines, self.reason = (first, last), reason
+
+
+class New:
+    """A text of the plan: the n-th block after the words `after` of section 5, or `text` as it stands here. A later plan
+    that changes it adds its departures here."""
+    lines = None
+
+    def __init__(self, id, after=None, n=1, text="", end="\n"):
+        self.id, self.after, self.n, self.text, self.end = id, after, n, text, end
+
+    def __str__(self):
+        if not self.after:
+            return self.text
+        plan = read(os.path.join(REPO, "plans", "009-setup.md")).split("\n### Section by section\n", 1)[1]
+        blocks = re.findall(r"^~~~~markdown\n(.*?)^~~~~\n", plan.split(self.after, 1)[1], re.M | re.S)
+        return self.text + blocks[self.n - 1] + self.end
+
+
+NOT_THERE_YET = ("\nWhen this session does not have a skill that a step names, say beside the step that it is not in this version "
+                 "of Soliton yet; without `/soliton:constitute`, that the user fills `constitution.md` by hand, because "
+                 "`/soliton:fix` and `/soliton:implement` stop until then.\n")
+PIECES = [
+    Kept(1, 4,
+         Departure("SW1", "for AIDevTeamForge.", "for Soliton."),
+         Departure("SW1", "and generate all configuration files.", "and write the project's own part.")),
+    New("SW2", "\nSW2, after", text=f"{SKILL_LINE}\n\n"),
+    Kept(5, 57, Departure("SW3", "When generating agents, use", "When writing layers, use")),
+    Kept(58, 200),
+    Gone(201, 219, "an agent of the plugin has its model in its file (P14); the context window is asked in SW7"),
+    New("SW7", "\nSW7, for"),
+    Gone(220, 255, "H1"),
+    Gone(256, 269, "H2"),
+    Kept(270, 270, Departure("SW10", "Pull Requests and Issue Tracker", "Issue Tracker")),
+    New("SW10", text="Used by `/soliton:research` (reads an issue the topic names).\n\n"),
+    Gone(271, 278, "H3"),
+    Kept(279, 285,
+         Departure("SW10, H4", " and, for `/soliton:decompose`, tools that create an issue, list a project's issue types, "
+                               "search issues (an epic's children), create an issue link and list link types", ""),
+         Departure("SW10, H3", "; with the GitHub preset, propose `in:title,body` in `PR_SEARCH_COMMAND` (PRs name issues "
+                               "in the description: `Closes #123`)", "")),
+    Gone(286, 290, "H4"),
+    Kept(291, 292, Departure("SW11", "Generate Configuration Files", "Write the Project's Part")),
+    Gone(293, 294, "what is written, and what happens to a file that is there, says S30"),
+    New("S30", "\nS30:"),
+    Kept(295, 334,
+         Departure("SW12", ".claude/templates/CLAUDE.template.md", f"{ROOT}/templates/CLAUDE.project.md"),
+         Departure("SW13", "- `{{AGENT_LIST}}` — list of agents generated for this project\n",
+                   "- `{{AGENT_LIST}}` — who works on this project's code, one line each: every layer of Question 7 "
+                   "(`` `soliton:engineer` (`Layer: frontend`) — pages, components and their styles ``), and every agent "
+                   "of the project's own in `.claude/agents/` with what it is for. The other agents of Soliton are not "
+                   "listed: Claude Code names them to every session by itself. When only one agent may touch certain "
+                   "folders, add the file-layer table below the list: a table `| Files in... | Agent |` with one row "
+                   "`| <dir> (isolated) | <agent> only |` for each. With no layer and no agent of the project's own: one line, "
+                   "`` `soliton:engineer` — all code ``\n"),
+         Departure("SW14", "- `{{WRAPPER_MODE_SECTION}}` — for wrapper projects, include the Wrapper Mode section (see "
+                           "below). For standalone projects, replace with empty string.\n", "")),
+    Gone(335, 350, "the template has no such placeholders; `_source-repo.md` and the general rules hold the wrapper's rules"),
+    Kept(351, 354,
+         Departure("SW15", "(in `project-config.json` and wherever they are substituted: `CLAUDE.md`, the agents' Project "
+                           "Paths)", "(`CLAUDE.md`, the layers' Project Paths)")),
+    New("S31", "\nS31, after"),
+    Gone(355, 363, "no baseline: an update of the plugin merges nothing"),
+    Gone(364, 403, "agents become layers; the conditions stand in SW7"),
+    New("S32", "\nS32, up to", end=""),
+    Kept(404, 405, Departure("SW17", "never replace template content", "never replace preset content")),
+    New("S32b", "\nS32, up to", n=2),
+    Gone(406, 416, "models (P14), baselines"),
+    Kept(417, 418),
+    Gone(419, 422, "SW18: the template's path and the merge say S33; no per-edit check is anywhere to be missed"),
+    New("S33", "\nS33 and S33b"),
+    Kept(423, 430,
+         Departure("SW18", "if the answer is **1M**, add `\"env\": { \"FORGE_CONTEXT_WINDOW\": \"1000000\" }` to "
+                           "`settings.json` (merge into an existing `env` object).",
+                   "write `\"env\": { \"SOLITON_CONTEXT_WINDOW\": \"400000\" }` for **1M** (Claude Code compacts such a "
+                   "session by itself near 400K tokens) and `\"1000000\"` for **1M with `/autocompact 1M`** (merge into an "
+                   "existing `env` object).")),
+    New("S33b", "\nS33 and S33b", n=2),
+    Gone(431, 432, "the plugin registers its hooks itself"),
+    Kept(433, 477,
+         Departure("SW19", ".claude/templates/memory.template.md", f"{ROOT}/templates/MEMORY.project.md"),
+         Departure("SW20", ".claude/templates/constitution.template.md", f"{ROOT}/templates/constitution.project.md")),
+    Kept(478, 479),
+    Gone(480, 528, "each key but seven repeated a value for the update that merged baselines"),
+    New("S38", "\nS38:"),
+    Kept(529, 535),
+    Gone(536, 545, "the same: the keys, and those of H1 to H4"),
+    Kept(546, 549,
+         Departure("SW21", 'quality_profile.py" init --integration-ref origin/<DEFAULT_BRANCH>`',
+                   f'quality_profile.py" init --integration-ref <ref>{PROFILE}`'),
+         Departure("SW21", 'quality_profile.py" validate`', f'quality_profile.py" validate{PROFILE}`'),
+         Departure("SW21", "(`origin/develop`).",
+                   "(`origin/develop`, or `develop` when the source has no remote). `<ref>` is the integration branch that "
+                   "exists: `origin/<DEFAULT_BRANCH>` when `git rev-parse --verify --quiet origin/<DEFAULT_BRANCH>` finds "
+                   "it, else the local `<DEFAULT_BRANCH>`. When neither is there, take the branch for both, `<ref>` and "
+                   "`DEFAULT_BRANCH`, from the user (\"Which branch is finished work merged into?\"), in a repository without "
+                   "a commit from `git symbolic-ref --short HEAD`. In wrapper mode both are branches of the workspace's own "
+                   "repository, not of the inner one."),
+         Departure("SW22, H5", "The audit gate is on by default, active from the first feature spec (an audit after every 3 "
+                               "merged feature specs), so a project is audited while its patterns are still cheap to fix.",
+                   "In the file it has just written, set `auditGate` to `{}`: the audit it asks for is not in this version "
+                   "of Soliton."),
+         Departure("SW23", " When `<scripts>` is not installed, write the same file by hand: a JSON object with every key "
+                           "of the validator set to `[]`, `{}` or `\"\"`.".replace("<scripts>", f"{ROOT}/scripts/"), "")),
+    New("S310", "\nS310:"),
+    Kept(550, 551, Departure("SW24", "(`<N>`, `<KEY>`, `<HEAD>` and the greenfield token are intended)",
+                             "(the greenfield token is intended)")),
+    Gone(552, 598, "the summary is written anew"),
+    New("S4, SW25", "\nS4:", end=NOT_THERE_YET),
+]
+
+# "What is held back": what brings it -> what the skill then says. Both or neither: whoever ports the target puts the
+# question back, in Forge's words, and its lines above from Gone to Kept.
+HELD_BACK = {
+    "H1": ("skills/verify/SKILL.md", ["### Question 8:", "AC_VERIFICATION", "chrome-devtools"]),
+    "H2": ("skills/conduct/SKILL.md", ["### Question 9:", "DELIVERY_MODE", "MERGE_MODE", "PUSH_REMOTE"]),
+    "H3": ("skills/review-pr/SKILL.md", ["Which commands show a pull request?", "PR_VIEW_COMMAND", "`<N>`"]),
+    "H4": ("skills/decompose/SKILL.md", ["### Question 11:", "RELATED_WORKSPACES", "/soliton:decompose"]),
+    "H6": ("agents/architect.md", ["`soliton:architect`"]),
+    "H7": ("agents/performance-analyst.md", ["`soliton:performance-analyst`"]),
+}
+AUDIT = ("skills/audit/SKILL.md", "In the file it has just written, set `auditGate` to `{}`")  # H5: this one goes when its skill comes
+
+# The keys that setup writes -> a file of the plugin that reads each.
+WRITTEN = {
+    "SOURCE_ROOT": "scripts/quality_profile.py",
+    "DEFAULT_BRANCH": "skills/research/SKILL.md",
+    "PROJECT_MODE": "skills/constitute/SKILL.md",  # comes with 009-7
+    "ISSUE_TRACKER": "skills/research/SKILL.md",
+    "ISSUE_KEY_PATTERN": "skills/research/SKILL.md",
+    "JIRA_MCP_SERVER": "skills/research/SKILL.md",
+    "JIRA_SITE": "skills/research/SKILL.md",
+}
+# The keys that a script or hook reads and setup does not write.
+NOT_WRITTEN = {
+    "DOCS_LAYOUT": "an option of the project, with a default",
+    "SOURCE_REPO_PUSH": "an option of the project, with a default",
+}
+# The keys that a held-back question brings into 3.8 with it.
+KEYS = {
+    "H1": ["AC_VERIFICATION", "AC_VERIFICATION_URL", "AC_VERIFICATION_API_BASE"],
+    "H2": ["DELIVERY_MODE", "DELIVERY_GATES", "MERGE_MODE", "REVIEW_PR_AFTER_OPEN", "ROADMAP_FILE", "PUSH_REMOTE",
+           "PUSH_BRANCH_PREFIXES"],
+    "H3": ["PR_VIEW_COMMAND", "PR_DIFF_COMMAND", "PR_SEARCH_COMMAND", "PR_HEAD_REF", "PR_REMOTE"],
+    "H4": ["RELATED_WORKSPACES"],
+}
+READS_A_KEY = re.compile(r"(?:\.get\(|text_value\(data, |json\.load\(handle\)\[|LAYOUT_KEY = )\"([A-Z]+(?:_[A-Z]+)+)\"")
+
+
+def forges(piece):
+    """A kept piece as it has to stand in the skill."""
+    first, last = piece.lines
+    text = "\n".join(read(os.path.join(FORGE, SOURCE)).split("\n")[first - 1:last]) + "\n"
+    if first == 1:
+        return port(text, SKILL, piece.departures)
+    head = "---\n"  # a skill without one is taken for a whole command and asked for its title
+    return port(head + text, SKILL, piece.departures)[len(head):]
+
+
+def section(text, start, end):
+    return text.split(start, 1)[1].split(end, 1)[0]
+
+
+class PortTest(unittest.TestCase):
+    maxDiff = None
+
+    def setUp(self):
+        self.text = read(os.path.join(PLUGIN, SKILL))
+
+    def test_every_line_of_forges_is_kept_or_gone_with_a_reason(self):
+        numbers = [n for piece in PIECES if piece.lines for n in range(piece.lines[0], piece.lines[1] + 1)]
+        self.assertEqual(numbers, list(range(1, len(read(os.path.join(FORGE, SOURCE)).splitlines()) + 1)))
+        self.assertEqual([piece.lines for piece in PIECES if isinstance(piece, Gone) and not piece.reason], [])
+
+    def test_the_skill_is_the_kept_pieces_and_the_plans_texts(self):
+        at = 0
+        for piece in PIECES:
+            if isinstance(piece, Gone):
+                continue
+            name = f"Forge's lines {piece.lines}" if isinstance(piece, Kept) else piece.id
+            expected = forges(piece) if isinstance(piece, Kept) else str(piece)
+            self.assertEqual(self.text[at:at + len(expected)], expected, name)
+            at += len(expected)
+        self.assertEqual(self.text[at:], "", "the skill ends with SW25")
+
+    def test_the_skill_stays_under_the_line_limit(self):
+        self.assertLess(len(self.text.splitlines()), 500)  # P8
+
+
+class FilesTest(unittest.TestCase):
+    """The skill and the files it names agree."""
+
+    def setUp(self):
+        self.text = read(os.path.join(PLUGIN, SKILL))
+
+    def test_question_7_names_every_preset_and_only_presets(self):
+        question = section(self.text, "### Question 7: Layers", "### Question 10:")
+        offered = re.findall(r"^\| [^|]+ \| `([a-z-]+)` \|$", question, re.M)
+        fixed = re.search(r"^- `([a-z-]+)` \(for the reviewer\) and `([a-z-]+)` \(for the test engineer\)", question, re.M)
+        self.assertEqual(sorted([*offered, *fixed.groups()]),
+                         sorted(name[:-len(".md")] for name in os.listdir(os.path.join(PLUGIN, "layers"))))
+
+    def explained(self):
+        return set(re.findall(r"^- `\{\{([A-Z_]+)\}\}`", section(self.text, "### 3.1: ", "### 3.2: "), re.M))
+
+    def test_step_3_1_names_exactly_the_placeholders_of_the_projects_claude_md(self):
+        """From Forge's test_project_templates.py."""
+        template = read(os.path.join(PLUGIN, "templates", "CLAUDE.project.md"))
+        self.assertEqual(self.explained(), set(PLACEHOLDER.findall(template)))
+
+    def test_every_placeholder_of_a_preset_is_explained(self):
+        known = self.explained() | set(PLACEHOLDER.findall(section(self.text, "### 3.2: ", "### 3.3: ")))
+        for name in os.listdir(os.path.join(PLUGIN, "layers")):
+            with self.subTest(name):
+                self.assertLessEqual(set(PLACEHOLDER.findall(read(os.path.join(PLUGIN, "layers", name)))), known)
+
+    def test_a_question_is_there_when_and_only_when_its_skill_or_agent_is(self):
+        for id, (target, texts) in HELD_BACK.items():
+            for text in texts:
+                with self.subTest(id, text=text):
+                    self.assertEqual(text in self.text, exists(target), f"{target} brings it back")
+        self.assertEqual(AUDIT[1] in self.text, not exists(AUDIT[0]), "H5: the audit gate goes on with the skill audit")
+
+    def test_the_marketplace_and_the_plugin_have_their_names(self):
+        market = json.loads(read(os.path.join(REPO, ".claude-plugin", "marketplace.json")))["name"]
+        plugin = json.loads(read(os.path.join(PLUGIN, ".claude-plugin", "plugin.json")))["name"]
+        settings = json.loads(read(os.path.join(PLUGIN, "templates", "settings.project.json")))
+        self.assertEqual(settings["enabledPlugins"], {f"{plugin}@{market}": True})
+        self.assertEqual(list(settings["extraKnownMarketplaces"]), [market])
+        repo = settings["extraKnownMarketplaces"][market]["source"]["repo"]
+        self.assertIn(f"the plugin `{plugin}` from the GitHub repository `{repo}`", self.text)
+        self.assertIn(f"`claude plugin install {plugin}@{market} --scope project`", self.text)
+
+    def test_every_key_of_the_project_config_has_a_reader(self):
+        block = section(self.text, "### 3.8: Write Project Config", "**Detecting DEFAULT_BRANCH**")
+        keys = json.loads(re.search(r"```json\n(.*?)```", block, re.S).group(1))
+        brought = [key for id, names in KEYS.items() if exists(HELD_BACK[id][0]) for key in names]
+        self.assertEqual(sorted(keys), sorted([*WRITTEN, *brought]))
+        for key, file in WRITTEN.items():
+            if exists(file):
+                self.assertIn(key, read(os.path.join(PLUGIN, file)), file)
+
+    def test_every_key_that_a_script_reads_is_written_or_on_the_list(self):
+        found = {key for path, text in plugin_files() if path.startswith(("scripts/", "hooks/")) and path.endswith(".py")
+                 for key in READS_A_KEY.findall(text) if not key.startswith(("CLAUDE_", "SOLITON_"))}
+        self.assertEqual(found & {"SOURCE_ROOT", "DOCS_LAYOUT", "PUSH_REMOTE"}, {"SOURCE_ROOT", "DOCS_LAYOUT", "PUSH_REMOTE"})
+        self.assertEqual(found - set(WRITTEN) - {key for names in KEYS.values() for key in names}, set(NOT_WRITTEN))
+
+
+class NameTest(unittest.TestCase):
+    def test_forges_name_of_the_skill_is_nowhere_in_the_plugin(self):
+        """The maintainer calls it setup (plans/003-first-skills.md, P4)."""
+        self.assertEqual([path for path, text in plugin_files() if "setup-wizard" in text], [])
+        self.assertFalse(exists("skills/setup-wizard"))
+
+    def test_the_rules_of_the_port_give_the_new_name(self):
+        for forge, soliton in (("`/frg:setup-wizard`", "`/soliton:setup`"), ("the skill frg:setup-wizard", "the skill soliton:setup"),
+                               ("frg/setup-wizard.md", "/soliton:setup"),
+                               (".claude/commands/frg/setup-wizard.md", "<PLUGIN>/skills/setup/SKILL.md")):
+            with self.subTest(forge):
+                self.assertEqual(port(forge, "lib/_a.md"), soliton)
+
+    def test_every_stop_for_a_project_without_soliton_names_setup(self):
+        """MS1."""
+        stop = "This project is not set up for Soliton: there is no `.claude/soliton/`."
+        stops = [(path, text.split(stop, 1)[1]) for path, text in plugin_files() if stop in text]
+        self.assertGreaterEqual(len(stops), 3)
+        for path, after in stops:
+            with self.subTest(path):
+                self.assertTrue(after.startswith(" Run `/soliton:setup` first, then "), after[:80])
+
+
+if __name__ == "__main__":
+    unittest.main()

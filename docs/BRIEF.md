@@ -113,7 +113,7 @@ Forge 1.73.1 sizes, measured on the snapshot:
 | 4 | Hooks | `hooks/hooks.json` with `${CLAUDE_PLUGIN_ROOT}`; the push guard's path checks; hook test fixtures (about 65 KB). Hooks must do nothing in a repository without the folder `.claude/soliton/`: exit code 0, no output (S3). | small–medium |
 | 5 | **Agent composition** | Base agents, layer presets, the mixing hook, tests; first part: `plans/002-union.md` | **large: the main design work** |
 | 6 | CLAUDE.md and checklists | Section 5, "The same pattern elsewhere": the mechanism is decided here; 8 files read checklists | medium |
-| 7 | Setup | Rewrite of `setup-wizard`: it writes layers and no agent files, no baselines; layer choice: generate from preset or write own; settings permissions and the two plugin keys (S4) | medium–large |
+| 7 | Setup | Rewrite of Forge's `setup-wizard` as the skill `setup` (`plans/009-setup.md`): it writes layers and no agent files, no baselines; layer choice: generate from preset or write own; settings permissions and the two plugin keys (S4) | medium–large |
 | 8 | Docs | README with the install command for a team and how to notice that it was not run (S4), `docs/` | small |
 | 9 | **Measurements** | Before/after runs against Forge 1.73.1 as control on recorded features | **the main cost** |
 
@@ -126,7 +126,7 @@ Measured on Claude Code 2.1.356, 2026-12-23; S5 is answered from the documentati
 1. **S1**: when a skill launches a general agent of the plugin, can the project's layer be mixed in at that moment, and does the agent follow it? **Yes**, with mechanism B (`docs/spike/S1.md`). Block 5 builds on it; S4 saw the mixing work for an installed plugin too.
 2. **S2**: do invoked skills come back after `/compact` the way commands did (Forge 1.66.0 measurement on Claude Code 2.1.352)? **Yes**, whole; but not when the session was resumed before compacting (one session), as with Forge's commands (`docs/spike/S2.md`). Forge's rule "After a Compaction" keeps its content and is not measured again. It names no file any more: the skill is loaded again with the Skill tool (`plans/004-general-part.md`, G9).
 3. **S3**: do plugin hooks stay silent in repositories that do not use Soliton, and does enabling at project scope keep them there? **Yes**, both (`docs/spike/S3.md`). Setup enables the plugin at project scope, and the check in each hook is the second barrier.
-4. **S4**: can a project's `settings.json` declare the marketplace and the enabled plugin so a team gets it without manual install? **Partly** (`docs/spike/S4.md`): after the trust dialog the marketplace is there, but new sessions load the plugin only after `claude plugin install <plugin>@<marketplace> --scope project`, once per clone on each machine and not again for its worktrees. (For one session, `/reload-plugins` loads it too, or `CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1` with `-p`.) Setup writes both keys, and setup and the README give the command. To repeat with the GitHub remote.
+4. **S4**: can a project's `settings.json` declare the marketplace and the enabled plugin so a team gets it without manual install? **Partly** (`docs/spike/S4.md`): after the trust dialog the marketplace is there, but new sessions load the plugin only after `claude plugin install <plugin>@<marketplace> --scope project`, once per clone on each machine and not again for its worktrees. (For one session, `/reload-plugins` loads it too, or `CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1` with `-p`.) Setup writes both keys, and setup and the README give the command. Repeated with the GitHub remote (`docs/spike/S8.md`): the same command; a new version comes with `claude plugin update <plugin>@<marketplace> --scope project`, and neither changes a file of the project.
 5. **S5**: is `claude plugin eval` usable for the before/after runs? **No** (`plans/001-spike.md`, section 9), and there is no field-compare harness either. `implement` is accepted provisionally on a small frozen feature, and a trial on a real project follows after setup is ported (`plans/003-first-skills.md`, sections 4 and 9).
 
 ## 8. Method
@@ -141,6 +141,6 @@ Measured on Claude Code 2.1.356, 2026-12-23; S5 is answered from the documentati
 1. License: none is chosen (Forge is MIT; Soliton may be closed). The repository is public, and a plugin reaches users as plain text in any case.
 2. Remote: settled on 2026-12-23 (section 2, item 12).
 3. Forge's future: freeze at 1.73.x with defect fixes only, or keep both alive to a set point.
-4. Which Forge commands not to port (candidates to check by use: `decompose`, `constitute`, `refresh-docs`).
-5. The role families for bases (section 5) and the stack families for layer presets.
+4. Which Forge commands not to port: settled on 2026-12-23, none is left out. `constitute` and `refresh-docs` come with `plans/009-setup.md`, `decompose` with the last step (`plans/003-first-skills.md`, section 4).
+5. The role families for bases (section 5): settled by the plans that port the roles, 002 to 008. The stack families for layer presets: settled by `plans/009-setup.md`, section 4: `frontend`, `backend`, `mobile`, `db`, `infra` and `migration`, beside the fixed layers `code-review` and `testing`.
 6. Skill or command: settled on 2026-12-23, every ported command becomes a skill.

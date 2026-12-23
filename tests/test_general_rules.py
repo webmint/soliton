@@ -45,9 +45,11 @@ RULES = [
 ]
 
 FLOW_TITLE = "# General rules, part 2: the workflow"
-MISSING_SKILLS = ("setup-wizard", "constitute", "onboard", "specify", "plan", "breakdown", "review",
+MISSING_SKILLS = ("constitute", "onboard", "specify", "plan", "breakdown", "review",
                   "verify", "finalize", "security", "audit", "review-pr", "decompose", "refresh-docs", "conduct")
 FLOW = [
+    Departure("X13", "`/soliton:setup` (re-run to regenerate the config files)",
+              "`/soliton:setup` (run it again to add what is missing)"),
     Departure("G2", "Each command is described in its own file under `.claude/commands/`.",
               "Each is a skill of this plugin. Not in this version yet: " +
               ", ".join(f"`{name}`" for name in MISSING_SKILLS) +
@@ -141,7 +143,8 @@ class TextsTest(unittest.TestCase):
 
     def test_the_skills_named_as_missing_are_those_without_a_folder(self):
         """Whoever ports a skill takes its name out of the sentence of G2 (X13)."""
-        named = set(re.findall(r"/frg:([a-z-]+)", "\n".join(forges_lines()[35:38])))
+        flow = port("\n".join(forges_lines()[35:38]), f"lib/{PARTS['2']}")
+        named = set(re.findall(r"/soliton:([a-z-]+)", flow))
         self.assertEqual(len(named), 19)
         self.assertEqual(sorted(MISSING_SKILLS),
                          sorted(name for name in named if not os.path.exists(os.path.join(PLUGIN, "skills", name))))

@@ -10,7 +10,7 @@ misspelled Soliton key is a problem. A script validates only the keys it reads, 
 stop the others.
 
 A key whose value is empty (`[]`, `{}` or `""`) is unset: its mechanism runs in its manual form, and the run report
-says so. `/soliton:setup-wizard` writes every key empty (`init`); `/soliton:constitute` and `/soliton:onboard` fill them.
+says so. `/soliton:setup` writes every key empty (`init`); `/soliton:constitute` and `/soliton:onboard` fill them.
 
 Binding consumers: `CONSUMERS` lists, per key, the harness files that read it. Each consumer names the binding file
 and the key at the step where it reads them, and scripts load the binding only through this module.
@@ -273,7 +273,7 @@ KNOWN_KEYS = {
 # Per-task agents (implementers, the per-task code reviewer) are not consumers: the runner that launches them resolves
 # `searchScopes` into the prompt, and they consult the registry through the lookup of check-canonical-sources.py
 # (`--concepts`, `--rows`), so they never read the binding file.
-# Files that only write a key (`/soliton:setup-wizard`, `/soliton:constitute`, `/soliton:onboard` fill the binding) are not consumers.
+# Files that only write a key (`/soliton:setup`, `/soliton:constitute`, `/soliton:onboard` fill the binding) are not consumers.
 # A key that nothing reads yet has an empty list.
 CONSUMERS: dict[str, list[str]] = {
     "searchScopes": [

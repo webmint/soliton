@@ -51,7 +51,7 @@ A document with none of the header fields is in free form (written by hand, or b
 problems and no stamp: `index` shows its title and first line, and `--for` finds it by the file names in its text, by
 the source it mirrors, or in a fixed place by its own name (`docs/features/auth.md` covers a file in a directory
 `auth/`; not the overview and the architecture). One with at least two headings of the
-formats Forge wrote before is printed as `free form, by an older Forge`; any other counts as written by hand. A placeholder of `/soliton:setup-wizard` is printed as `stub, not written yet`.
+formats Forge wrote before is printed as `free form, by an older Forge`; any other counts as written by hand. A placeholder of `/soliton:setup` is printed as `stub, not written yet`.
 
 Paths in a document are relative to the project root. In a wrapper project (`SOURCE_ROOT` in project-config.json) a path
 relative to the source root is accepted too, and git runs in the repository the source belongs to.

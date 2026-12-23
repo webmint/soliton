@@ -14,7 +14,7 @@ AGAIN = "then run `/soliton:fix` with the same arguments again."
 FIX = [
     Departure("FX1, P5, FX2", "## Shared Steps\n\n",
               "## Shared Steps\n\nFirst of all: when the project has no folder `.claude/soliton/`, STOP: \"This project "
-              "is not set up for Soliton: there is no `.claude/soliton/`. See the plugin's README, "
+              "is not set up for Soliton: there is no `.claude/soliton/`. Run `/soliton:setup` first, "
               f"{AGAIN}\" Autonomous mode: return `blocked` with `blockers: STOP 4 (not set up for Soliton)`.\n\n"
               f"{SKILL_LINE}\n\n{RULES_LINE}\n\n"),
     Departure("FX3", "`<AGENT>` the agent 2.3 selected;",
