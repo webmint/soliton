@@ -103,14 +103,14 @@ Mechanism A uses the same heading, sentence and file for the agents `probe:front
 | **6** | cell 1 without resuming, in auto mode: B1 with `-p`, B2 with `-p`, B1 in an interactive terminal session (`orca terminal create`), the way a user runs it | the tokens, as in cell 1; record every denial and every repeated call |
 | 7 | `skills:`: a project agent and a plugin agent that both list the project skill `local-layer`, and a plugin agent without `skills:` | the first is the control and returns the token, the third answers NONE; the second is the question |
 
-Cells 1–5 use the default permission mode with the Agent, SendMessage and Write tools allowed. In cell 6 nothing is allowed by a flag; pass `--permission-mode auto` and set `CLAUDE_CODE_AUTO_MODE_SERVER=1`. The session must really be in auto mode (`permissionMode` in `system/init`, or the mode line of the terminal); if it is not, use `claude-sonnet-5-6` for the cell. The interactive sessions have no cost cap, so they get this one prompt only. Each cell runs in two sessions, cell 6 in two for each of its three variants: 18 sessions.
+Cells 1–5 use the default permission mode with the Agent, SendMessage and Write tools allowed. In cell 6 nothing is allowed by a flag; pass `--permission-mode auto` and set `CLAUDE_CODE_AUTO_MODE_SERVER=1`. The session must really be in auto mode (`permissionMode` in `system/init`, or the mode line of the terminal); if it is not, use `claude-sonnet-5-6` for the cell. For the interactive sessions, `-p`, `--output-format` and `--max-budget-usd` do not apply: accept the trust dialog of the fixture, send this one prompt, read the transcripts, quit. They have no cost cap. Each cell runs in two sessions, cell 6 in two for each of its three variants: 18 sessions.
 
 **Reading**, two independent ones, both required:
 
 1. The subagent's transcript holds the layer file's text whole, byte for byte, **exactly once**, also after resuming: in the first prompt for B, in the hook's context for A.
 2. The agent reports the expected tokens without a tool call that could read anything. In auto mode `SubagentHandback` is not such a call, and the report is read from its input, because the Agent result then holds only a note.
 
-**Reached by B**: cells 1, 3 and 5 hold for `probe:engineer`, and cell 6 for B1 in both kinds of session, or for B2. If no denial of a changed call appears anywhere in cell 6, B2's result is "not tested", not "passed": the server review may not have been on. **Reached by A**: cell 2 holds, and 3 and 5 hold for `probe:frontend-engineer`. Cells 4 and 7 are recorded as conditions, not as part of the answer. Also record for B whether the message content that goes back to the calling model (`tool_use` input, `tool_result` content) holds the original or the changed prompt: the second would load every layer into the orchestrator's context too. The transcript's extra record of the tool's result does not show this.
+**Reached by B**: cells 1, 3 and 5 hold for `probe:engineer`, and cell 6 for one form in both kinds of session, `-p` and interactive. If B1 fails there, run B2 in two interactive sessions as well. If no denial of a changed call appears in the B2 sessions, B2's result is "not tested", not "passed": the server review may not have been on. **Reached by A**: cell 2 holds, and 3 and 5 hold for `probe:frontend-engineer`. Cells 4 and 7 are recorded as conditions, not as part of the answer. Also record for B whether the message content that goes back to the calling model (`tool_use` input, `tool_result` content) holds the original or the changed prompt: the second would load every layer into the orchestrator's context too. The transcript's extra record of the tool's result does not show this.
 
 **False positives ruled out**: the caller passed the text on (the first call for each agent, as the hook's log has it, holds no token; for B2 a repeated call holds them by design, and then the first call and the "exactly once" of reading 1 decide; for A the log of a `PreToolUse` hook that changes nothing), the text was read from disk (no reading tool, no tool call), it is present in every agent (`general-purpose` and the other layer's tokens in cells 1 and 2), a preview was taken for the whole (the last line's token, the byte comparison).
 
@@ -137,14 +137,14 @@ Cells 1–5 use the default permission mode with the Agent, SendMessage and Writ
 | 9 | its test is `<kebab-name>.check.js` beside it (against the base rule) |
 | 10 | it is listed in `src/ui/REGISTER.md` as `- <kebab-name>: <purpose>` |
 
-**Arms**, five runs each, every run a session of its own that launches one agent. Order: 0, then S, then B, so that a void probe is noticed before the later arms are paid for:
+**Arms**, five runs each, every run a session of its own that launches one agent. Order: 0, then S, then B, so that a void probe is noticed before the later arms are paid for. Arms 0 and S always run, because stage 3 needs them too; B and A run only if stage 1 showed that they reach the agent:
 
 | Arm | Agent |
 |---|---|
 | **S**, control | project agent `.claude/agents/frontend-engineer.md`: base, then heading, sentence and layer, all in its system prompt. This is also what materialising would give |
 | **B** | `probe:engineer` (the base) with `Layer: frontend`, form B1; B2 only if B1 failed in stage 1 |
 | **0**, negative control | `probe:engineer` in a project copy without `.claude/soliton/` |
-| **A**, only if B did not reach or is not followed | `probe:frontend-engineer` (the base) with the `SubagentStart` hook |
+| **A**, only if B did not reach the agent or is not followed | `probe:frontend-engineer` (the base) with the `SubagentStart` hook |
 
 The agents run on `claude-sonnet-5-6` at effort `medium`, set in their frontmatter: Forge runs its engineers on `sonnet` at `medium` by default, so the answer holds for the model that will do this work. They have `tools: Read, Edit, Write, Bash`; allow these and Agent with `--allowedTools`. The main session stays on the small model and only launches the agent with the task text given to it; a run in which it changed that text is void and repeated. Cap: $2 per session.
 
@@ -163,7 +163,7 @@ Five runs find a clear loss, not a small one. This is a screen before block 5 is
 ### Stage 3: only if neither B nor A is both reached and followed
 
 1. If the plugin agent of cell 7 returned the token: a stage 2 arm with `skills:`, five runs, not extended: a result between 10 and 20 points is reported as unclear.
-2. Materialising: arm S has already shown whether such an agent follows its layer. What is open is the timing: the docs promise a changed file "within a few seconds", not at once. A plugin `SessionStart` hook writes `.claude/agents/frontend-engineer.md` with a new token, and the same session launches that agent at once and again after 15 seconds; in one variant the file already exists with an old token, in the other neither the file nor the folder exists. Record for each launch: new text, old text, or agent unknown. Two sessions for each variant.
+2. Materialising: arm S has already shown whether such an agent follows its layer. What is open is the timing: the docs promise a changed file "within a few seconds", not at once. A plugin `SessionStart` hook writes `.claude/agents/frontend-engineer.md` with a new token, and the same session launches that agent at once and again after 15 seconds (one live process with `--input-format stream-json`, as in section 6; the worker's script waits and sends the second message); in one variant the file already exists with an old token, in the other neither the file nor the folder exists. Record for each launch: new text, old text, or agent unknown. Two sessions for each variant.
 
 ### Answer and decision
 
@@ -175,7 +175,7 @@ The direction and the order B, A, fallbacks are the maintainer's. The pass lines
 
 **Not covered**: an agent whose own context is compacted. By the docs, the layer in B is part of the first prompt and would be summarised like the rest, while the system prompt stays, and A adds its text again only when the hook runs again. Also not covered: agent teams and forked subagents.
 
-**Paid runs**: stage 1: 18 sessions on the small model. Stage 2: 15 with an agent on `claude-sonnet-5-6`. Conditional: 5 for arm A, up to 15 for extensions (B, A, S), 9 for stage 3.
+**Paid runs**: stage 1: 18 sessions on the small model. Stage 2: 15 with an agent on `claude-sonnet-5-6`. Conditional: 5 for arm A, up to 15 for extensions (B, A, S), 9 for stage 3, 2 for B2 in a terminal.
 
 ## 6. S2: do invoked skills come back after `/compact`?
 
@@ -306,16 +306,17 @@ None against Forge 1.73.1: this plan changes nothing in the plugin, so there is 
 
 | Question | Sessions | Cap each |
 |---|---|---|
-| S1, stage 1 | 18 | $1 (the 2 interactive sessions have no cap) |
+| S1, stage 1 | 18, of them 2 interactive | $1; interactive: no cap |
 | S1, stage 2 | 15, with an agent on `claude-sonnet-5-6` | $2 |
 | S2 | 7–8 | $1 |
 | S3 | 6 | $1 |
 | S4 | 10–12 | $1 |
-| **Total** | **56–59** | **at most $74** |
+| **Total** | **56–59** | **at most $72, plus the 2 sessions without a cap** |
 | S1, conditional: arm A, extensions, `skills:` arm | up to 25 | $2 |
 | S1, conditional: materialising | 4 | $1 |
+| S1, conditional: B2 interactive | 2 | no cap |
 
-With every conditional run the ceiling is $128. These are caps, not forecasts: most sessions outside stage 2 are a few short turns.
+With every conditional run the ceiling is $126, plus 4 interactive sessions of one prompt each without a cap. These are caps, not forecasts: most sessions outside stage 2 are a few short turns.
 
 Also allowed, at the same cap per session: the third run of a cell whose two runs disagree (section 4), the repeat of a cell with `claude-sonnet-5-6` (section 6), a question done again with that model (section 4), the repeat of steps 2 and 3 (section 8), a void run of stage 2 done again, and one repeat of a void probe (for stage 2: of the arms already run). More than that is a question for the coordinator.
 
