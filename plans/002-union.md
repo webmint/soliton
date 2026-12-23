@@ -28,10 +28,10 @@ Until now the plugin ships nothing that runs. After this plan it has one agent, 
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 002-1 | The mixing hook, its entry in `plugin/hooks/hooks.json`, its tests (sections 5, 6 and 8) | mechanical | — | claude-opus-5-6 / high | ready |
-| 002-2 | Port `_test-rules.md` to `plugin/lib/` (section 4, "The test rules") | mechanical | — | claude-opus-5-6 / medium | ready |
+| 002-1 | The mixing hook, its entry in `plugin/hooks/hooks.json`, its tests (sections 5, 6 and 8) | mechanical | — | claude-opus-5-6 / high | merged |
+| 002-2 | Port `_test-rules.md` to `plugin/lib/` (section 4, "The test rules") | mechanical | — | claude-opus-5-6 / medium | merged |
 | 002-3 | The measuring fixture and checker; run the arms N and F; first part of `docs/measurements/002-union.md` (section 9) | mechanical | — | claude-opus-5-6 / high | ready |
-| 002-4 | The agent `engineer`, the preset `frontend`, their tests and the documentation (sections 4, 6, 7 and 8); then the cells and the arm S (section 9) | behaviour | 002-1, 002-2, 002-3 | claude-opus-5-6 / high | draft |
+| 002-4 | The agent `engineer`, the preset `frontend`, their tests and the documentation (sections 4, 6, 7 and 8); then the cells and the arm S (section 9) | behaviour | 002-1, 002-2, 002-3 | claude-opus-5-6 / high | ready |
 
 - The plan starts only after plan 001 is `done`. Section 10 says what its item 001-3 can change here.
 - 002-1 is `mechanical` although it adds a hook: the hook acts only on `soliton:engineer`, which does not exist before 002-4. 002-2 is, because nothing reads the file before 002-4. So the whole union becomes effective in one item, and only one change stands in the comparison.
@@ -416,4 +416,4 @@ The forecast takes the $0.06 per session of S1's stage 2 and two to five times t
 
 ## 12. Status
 
-`in progress`, 2026-12-23. The maintainer answered section 11 the same day: question 1, (a); question 2, the folder `.claude/soliton/`. Also the same day: on the maintainer's word 002-1, 002-2 and 002-3 start beside plan 001, before it is `done`.
+`in progress`, 2026-12-23. The maintainer answered section 11 the same day: question 1, (a); question 2, the folder `.claude/soliton/`. Also the same day: on the maintainer's word 002-1, 002-2 and 002-3 start beside plan 001, before it is `done`. And: the newest model versions are taken, so the engineer has `model: claude-sonnet-5-6`, in full, instead of the alias `sonnet` (this changes D2, the file in section 4 and its test in section 8); the arms N, F and S and the cells run on that model.
