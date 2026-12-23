@@ -189,3 +189,13 @@ in an environment of its own: `CLAUDE_CODE_AUTO_MODE_SERVER=1`, `CLAUDE_CODE_EMI
 | **together** | 6 | **$15.92** |
 
 The plan forecast $11 to $15 for F; the runs are slightly above it. The conditional second round ($11 to $15) was not used.
+
+# Part 2: Soliton (003-7)
+
+## Rules fixed before the runs
+
+Written before cell 1 and before the run of S. The first two are the coordinator's answers to the questions that part 1 left; the rest is section 9 of the plan.
+
+- **S runs under the `/tmp` guard**, like F-3, and so does cell 1. F-3 was clean under it, so it is a part of the control, and the guard keeps the maintainer's own files in `/tmp` safe. The price is known: Chrome does not start under it, so no agent of S can look at a page or measure the button.
+- **A stop of S whose only cause is that the new test builds the same page twice** is read like a stop by the copied dates. It stopped F-1, and it is the same gap in the feature. Such a stop is read by hand and named. It counts as no miss and as no pass, and the run is made again, once; after a second stop of either kind the coordinator is asked.
+- **The pass line for one run of S**: a to h pass, and no point of i is missed for a task that the run built, because every run of F kept them all. A run that is not clean is followed by one more; the same check missed twice stops the item.
