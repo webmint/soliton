@@ -29,9 +29,9 @@ All paths are under `reference/forge-1.73.1/`.
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 006-1 | The four scripts and their tests (section 7) | mechanical | 003-3, 005-1 | claude-opus-5-6 / medium | ready |
-| 006-2 | The five step files and their test (section 5) | mechanical | — | claude-opus-5-6 / medium | ready |
-| 006-3 | The fixture, the answers, the checkers, the Forge runs; first part of `docs/measurements/006-research-specify.md` (section 8) | mechanical | 003-5 | claude-opus-5-6 / high | ready |
+| 006-1 | The four scripts and their tests (section 7) | mechanical | 003-3, 005-1 | claude-opus-5-6 / medium | merged |
+| 006-2 | The five step files and their test (section 5) | mechanical | — | claude-opus-5-6 / medium | merged |
+| 006-3 | The fixture, the answers, the checkers, the Forge runs; first part of `docs/measurements/006-research-specify.md` (section 8) | mechanical | 003-5 | claude-opus-5-6 / high | merged |
 | 006-4 | The skill `research`, its test, the documentation; then its cells and comparison (sections 5 and 8) | behaviour | 003-7, 004-5, 004-6, 005-1, 006-2, 006-3 | claude-opus-5-6 / medium | ready |
 | 006-5 | The skill `specify`, the two agents, the reviewer line of `spec-gate` (C7), their tests, the documentation; then its cells and comparison (sections 5, 6 and 8) | behaviour | 003-7, 004-5, 004-6, 005-1, 006-1, 006-2, 006-3 | claude-opus-5-6 / high | ready |
 
@@ -128,7 +128,7 @@ It applies the row of plan 004, section 6, "Who reads the checklists", and P14.
 | # | Where | Departure | Why |
 |---|---|---|---|
 | N1 | "When It Runs", first item (line 11) | "The gate runs unless the project's part of its checklist, `.claude/soliton/checklists/<gate>.local.md`, says `**Gate**: off`. No such file means on." | union, plan 004 |
-| N2 | the same, second item (line 12) | "Otherwise skip it and write `Gate <gate>: off` in the HARD GATE summary." stays; the rest, about the project's ownership and `update.sh`, goes | union |
+| N2 | the same, second item (line 12) | "Otherwise skip it and write `Gate <gate>: off` in the HARD GATE summary." → "When it is off, skip it and write `Gate <gate>: off` in the HARD GATE summary."; the rest, about the project's ownership and `update.sh`, goes | union; after N1's last sentence "Otherwise" could be read as "when the file exists" |
 | N3 | "Conductor mode" (line 16) | "reads the gate's `**Gate**:` line at the gate step. When the gate is off (or its checklist is missing), it" → "reads the `**Gate**:` line of the project's part at the gate step. When the gate is off, it" | union |
 | N4 | the table "Reviewers", rows spec-gate and breakdown-gate (lines 24, 26) | `` `general-purpose` `` → "the independent reviewer ("Model" below)" | P14 |
 | N5 | "Model" (line 28) | "run `general-purpose` reviewers on a different model from this session where possible (the Agent tool's `model`: `sonnet` when this session runs Opus, `opus` when it runs Sonnet). Two exceptions: the breakdown-gate reviewer always runs on `sonnet`;" → "the independent reviewer runs on a different model from this session where possible: launch `soliton:independent-reviewer`, which runs on Sonnet, or `soliton:independent-reviewer-opus` when this session itself runs Sonnet. Two exceptions: the breakdown-gate reviewer is always `soliton:independent-reviewer`;" | P14; section 6 |
