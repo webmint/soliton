@@ -408,5 +408,28 @@ class WorkflowWordingTests(unittest.TestCase):
                     self.assertNotIn("steward", text)
 
 
+# A checklist of the plugin (009-3)
+class GateFilesTests(RepoCase):
+    """An entry of `gateFiles` that begins with `$CLAUDE_PLUGIN_ROOT/` is looked up in the plugin (plan 009, EM2)."""
+
+    def problems(self, **entries: list) -> list[str]:
+        self.write("rules.md", "")
+        self.write("own.md", "")
+        section = {"doc": "rules.md", "heading": "## Map", "rulePattern": "(R)", "lintConfigs": ["own.md"],
+                   "gateFiles": ["own.md"], **entries}
+        return quality_profile.validate({"enforcementMap": section}, repo=self.repo)
+
+    def test_each_entry_is_looked_up_on_its_own_side(self) -> None:
+        nothing = ["enforcementMap.gateFiles: no pattern matches a file"]
+        for entry, found in (("own.md", []), ("$CLAUDE_PLUGIN_ROOT/checklists/*.md", []),
+                             ("$CLAUDE_PLUGIN_ROOT/own.md", nothing), ("checklists/*.md", nothing)):
+            with self.subTest(entry):
+                self.assertEqual(self.problems(gateFiles=[entry]), found)
+
+    def test_a_lint_configuration_is_a_file_of_the_project(self) -> None:
+        self.assertEqual(self.problems(lintConfigs=["$CLAUDE_PLUGIN_ROOT/checklists/*.md"]),
+                         ["enforcementMap.lintConfigs: no pattern matches a file"])
+
+
 if __name__ == "__main__":
     unittest.main()
