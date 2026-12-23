@@ -4,7 +4,7 @@ A spec-driven development harness for Claude Code. It takes a request from resea
 
 Status: early. Two skills, `/soliton:report-bug` and `/soliton:implement`, three agents, `soliton:engineer`, `soliton:code-reviewer` and `soliton:explorer`, two layer presets, `frontend` and `code-review`, and the general rules for every session ship; no setup yet.
 
-## The general rules and the project's `CLAUDE.md`
+## The general rules, the checklists and the project's `CLAUDE.md`
 
 The plugin brings general rules of work: how to talk to you, how to prompt agents, the key rules, the commit forms, the gates, what to do after a compaction. In a project with the folder `.claude/soliton/` a hook gives them to every session and to nearly every agent, and an update of the plugin changes them at once. They are in `lib/_session-rules.md` and `lib/_session-flow.md`. The project's `CLAUDE.md` holds only what is its own; where both speak about the same thing, the project's text holds.
 
@@ -26,6 +26,7 @@ Until setup exists, by hand:
    | `{{COMMIT_ATTRIBUTION}}` | whether commits name Claude or another AI, in a sentence |
 
 3. Do not copy a general rule into `CLAUDE.md`. Write there only what is different.
+4. For checklist items of your own, or to switch something off: copy `templates/checklist.local.md` of this plugin to `.claude/soliton/checklists/<gate>.local.md`, with the gate's name in the first line: `task-review`, `test-lens`, `spec-gate`, `plan-gate` or `breakdown-gate`. For `plan-gate` also put in the three headings that the template names. Commit the file.
 
 What to know about it:
 
@@ -36,6 +37,13 @@ What to know about it:
 - **An agent that compacted itself and is then resumed** may hold them twice.
 
 `soliton:explorer` finds where something is in a large codebase. The general rules send a search across more than about five files to it; it runs on a light model and changes nothing.
+
+What to know about the checklists:
+
+- **Two parts**: the general items come with the plugin, in `checklists/`, and an update replaces them. The project's part adds items with ids from 501, takes out a general item with a reason (`- **TR-NN** off: <reason>`), or switches the whole checklist off (`**Gate**: off`). Without this file the checklist is on and has only the general items.
+- **The end of an item**, after the dash, says where it comes from. For an item of your own a few words are enough, for example `our release review, March`.
+- **Taking an item out** removes that item only. A check that the reviewer or the skill also makes by itself stays, such as the one on code comments (TR-27, TR-28).
+- **Who reads them now**: the code review of `/soliton:implement`, `task-review` and `test-lens`. The other three belong to `/soliton:specify`, `/soliton:plan` and `/soliton:breakdown`, which do not exist yet.
 
 ## Filing a bug
 

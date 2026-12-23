@@ -131,7 +131,8 @@ REDEFINITIONS = {
     "definition": str,
 }
 
-# enforcementMap: where the rule table is and where its `lint:` and `gate:` references must resolve.
+# enforcementMap: where the rule table is and where its `lint:` and `gate:` references must resolve. An entry of
+# `gateFiles` that begins with `$CLAUDE_PLUGIN_ROOT/` names files of the plugin (`gate_glob`).
 ENFORCEMENT_MAP = {
     "doc": str,
     "heading": str,
@@ -728,6 +729,16 @@ def _validate_redefinitions(section: dict, where: str) -> list[str]:
     return problems
 
 
+PLUGIN_ENTRY = "$CLAUDE_PLUGIN_ROOT/"
+
+
+def gate_glob(repo: str, entry: str) -> str:
+    """The glob of a `gateFiles` entry: the plugin's folder in place of `$CLAUDE_PLUGIN_ROOT`, else a path of the project."""
+    if entry.startswith(PLUGIN_ENTRY):
+        return os.path.join(glob.escape(HARNESS), entry[len(PLUGIN_ENTRY):])
+    return os.path.join(repo, entry)
+
+
 def _validate_enforcement_map(profile: dict, repo: str) -> list[str]:
     problems: list[str] = []
     section = profile.get("enforcementMap")
@@ -757,7 +768,8 @@ def _validate_enforcement_map(profile: dict, repo: str) -> list[str]:
         if isinstance(patterns, list):
             if not _is_str_list(patterns):
                 problems.append(f"enforcementMap.{key}: must be a non-empty list of strings")
-            elif not any(glob.glob(os.path.join(repo, p), recursive=True) for p in patterns):
+            elif not any(glob.glob(gate_glob(repo, p) if key == "gateFiles" else os.path.join(repo, p), recursive=True)
+                         for p in patterns):
                 problems.append(f"enforcementMap.{key}: no pattern matches a file")
     return problems
 
