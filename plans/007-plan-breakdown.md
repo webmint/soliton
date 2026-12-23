@@ -2,7 +2,7 @@
 
 Blocks 2 and 3 of `docs/BRIEF.md`, step 4 of the order in plan 003, section 4: from an approved spec to approved tasks. Ordered by the maintainer on 2026-12-23, to be written while plans 003 to 006 are running. The authority is section 2 of the brief, items 8 to 13.
 
-**The rules are those of plan 003, section 5, P1 to P15.** They hold here and are not repeated. One of them, P9, does not fit two agents of this plan; that is question 1 (section 11), and the plan is written in the recommended form. "P…" is one of those rules; "I…" and "L…" are plan 003's departures, "G…" and "C…" plan 004's, "FX…", "AA…", "IM…" and "PL…" plan 005's, "N…" plan 006's.
+**The rules are those of plan 003, section 5, P1 to P15.** They hold here and are not repeated. One of them, P9, does not fit two agents of this plan; that was question 1 (section 11); the maintainer chose the recommended form, in which the plan is written. "P…" is one of those rules; "I…" and "L…" are plan 003's departures, "G…" and "C…" plan 004's, "FX…", "AA…", "IM…" and "PL…" plan 005's, "N…" plan 006's.
 
 **In scope**: the commands `plan` and `breakdown`; the step file `_plan-templates`; the script `hub-files.py`; the agents of the plan-gate that no earlier plan brings, and the architect as an agent for tasks; what these change in `_independent-gate`, `_agent-assignment`, the two gate checklists, `implement` and the pipeline. **Not in scope**: the other agents that the assignment table names (`api-designer`, `design-auditor`, `performance-analyst`), autonomous mode, setup.
 
@@ -29,10 +29,10 @@ All paths are under `reference/forge-1.73.1/`.
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 007-1 | `hub-files.py` with its tests, the step file `_plan-templates` with its test (sections 5 and 7) | mechanical | — | claude-opus-5-6 / medium | draft |
-| 007-2 | The start for both skills, the answers, the checker, Forge's two runs; first part of `docs/measurements/007-plan-breakdown.md` (section 8) | mechanical | 006-3 (merged) | claude-opus-5-6 / high | draft |
-| 007-3 | The skill `plan`, the agents `architect-lens` and `security-reviewer`, the plan-gate's part of `_independent-gate` and `plan-gate`, the documentation; then its run (sections 5, 6 and 8) | behaviour | 003-7, 004-5, 004-6, 005-4, 006-5, 007-1, 007-2 | claude-opus-5-6 / high | draft |
-| 007-4 | The skill `breakdown`, the agent `architect`, the assignment table, `breakdown-gate`, what changes in `implement` and the pipeline, the documentation; then its cells and its run (sections 5 to 8) | behaviour | 007-3 | claude-opus-5-6 / high | draft |
+| 007-1 | `hub-files.py` with its tests, the step file `_plan-templates` with its test (sections 5 and 7) | mechanical | — | claude-opus-5-6 / medium | ready |
+| 007-2 | The start for both skills, the answers, the checker, Forge's two runs; first part of `docs/measurements/007-plan-breakdown.md` (section 8) | mechanical | 006-3 (merged) | claude-opus-5-6 / high | ready |
+| 007-3 | The skill `plan`, the agents `architect-lens` and `security-reviewer`, the plan-gate's part of `_independent-gate` and `plan-gate`, the documentation; then its run (sections 5, 6 and 8) | behaviour | 003-7, 004-5, 004-6, 005-4, 006-5, 007-1, 007-2 | claude-opus-5-6 / high | ready |
+| 007-4 | The skill `breakdown`, the agent `architect`, the assignment table, `breakdown-gate`, what changes in `implement` and the pipeline, the documentation; then its cells and its run (sections 5 to 8) | behaviour | 007-3 | claude-opus-5-6 / high | ready |
 
 - **Before 006-5 is merged** two rows can start, 007-1 and 007-2, both at once after the approval: what they need is merged. They may run side by side and beside every row of plans 003 to 006. Both are `mechanical`: nothing in the plugin reads or runs what they add before 007-3. The paid runs of 007-2 wait for the lock like all others.
 - **The two behaviour rows go one after the other**, and neither while a behaviour row of another plan is in flight. `plan` first: `breakdown` needs an approved plan. 006-4 (`research`) may come before or after them: `plan` works without a report.
@@ -344,7 +344,9 @@ Basis: Forge's changelog gives $1.76 to $2.22 for `plan` on a small spec with th
 - **block 7 (setup)**: which projects get `soliton:architect` under "Available Agents", by Forge's table; rows of the file-layer table; the values for the README of section 5; `MODEL_THINK` and `MODEL_ARCHITECT_LENS`.
 - **the agents `api-designer`, `design-auditor`, `performance-analyst`**: until a plan ports them, the table names them without the prefix, and a project without them gets the fallback, as in Forge.
 
-## 11. Open questions for the maintainer
+## 11. Questions for the maintainer
+
+**Answered on 2026-12-23: 1 (a)**, no layer for the architect and none for the security reviewer. The points settled below stand.
 
 1. **Do the architect and the security reviewer get a file of the project's own, a layer, as the code reviewer and the test engineer have?** P9 and the rule for a single template say yes, and plan 006 (section 10) expected it of this plan. It is written with no.
    - (a) No. They take the framework, the architecture, the error handling, the test framework and the type rules from the project's `CLAUDE.md` and `constitution.md`, as the documentation writer and the debugger do since your decision on plan 005. **Recommended**: everything the layer would hold stands there already; a project keeps two files less; nothing new can be missing, so the review of a plan is never refused for it; the hook stays as it is. The price: a project cannot tell only its architect something. What it writes in `CLAUDE.md` reaches every agent.
@@ -361,4 +363,4 @@ Basis: Forge's changelog gives $1.76 to $2.22 for `plan` on a small spec with th
 
 ## 12. Status
 
-`draft`, 2026-12-23. The Model column is a proposal.
+`approved`, 2026-12-23, with answer (a) to question 1. The maintainer's word to the coordinator's recommendations on plans 007, 008 and 009 was "так на все" (yes to all). Every row starts when what it depends on is merged; the behaviour rows of plan 009 come before those of this plan.
