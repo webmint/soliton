@@ -16,7 +16,7 @@ Check first, in this order, and STOP at the first that fails. Before that, ask a
 
 ## A Further Run
 
-When `.claude/soliton/` exists, setup ran before, was cut off, or the folder was made by hand. What the project has is then the answer to its question: read the values from `CLAUDE.md`, the layers, `.claude/project-config.json` and `.claude/settings.json` (no `SOLITON_CONTEXT_WINDOW` there: 200k), and ask nothing they answer. Go through the steps below and offer only:
+When `.claude/soliton/` exists, setup ran before, was cut off, or the folder was made by hand. What the project has is then the answer to its question: read the values from `CLAUDE.md`, the layers, `.claude/project-config.json` and `.claude/settings.json` (no key there that begins with `SOLITON_CONTEXT_`: 200k), and ask nothing they answer. Go through the steps below and offer only:
 
 - a layer for a kind of code that STEP 1 finds and that has neither a layer nor an agent of the project's own (Question 7);
 - a file, section, field, key or line that STEP 3 writes and that is missing;
@@ -243,7 +243,20 @@ Then:
 - When `.claude/agents/` holds an agent of the project's own for one of these kinds of code, ask instead: keep that agent and write no layer (recommended), or write the layer, which then goes before the agent. The agent's file stays as it is either way.
 - `code-review` (for the reviewer) and `testing` (for the test engineer) are not asked for. With at least one layer from above both are written, from their presets: Soliton refuses these two agents in a project that has layers but not theirs. With none, no layer is written at all, and every agent works with the general rules and `CLAUDE.md`.
 
-Then ask: "Which context window does your main session use?" — **200k** (default), **1M**, or **1M with `/autocompact 1M`**. The context guard warns at 75 % and asks for a stop at 85 % of the value recorded in `settings.json` (step 3.3); with a wrong value it stops a 1M session far too early, or warns a 200k session too late.
+Then ask: "Agents are grouped into three tiers based on the reasoning they require. Which model and which effort should each tier use?"
+
+| Tier | Soliton's own | Agents | Purpose |
+|------|---------------|--------|---------|
+| **Think** | Opus, `high` | architect, security reviewer | Design decisions, interface contracts, security analysis — requires deep reasoning |
+| **Do** | Sonnet, `medium` | engineer, runtime debugger, performance analyst | Building code following established patterns — benefits from speed |
+| **Verify** | Sonnet, `medium` | code reviewer, test engineer, acceptance-criteria verifier | Code review, AC verification, test generation — needs to understand intent but not design from scratch |
+
+- **Soliton's own** (default): every agent keeps the exact model version and the effort that Soliton ships
+- **My own choice**: for each tier a model (`opus`, `sonnet`, `haiku`, `fable`), an effort (`low`, `medium`, `high`, `xhigh`, `max`), both or neither → `MODEL_THINK`, `MODEL_DO`, `MODEL_VERIFY`, `EFFORT_THINK`, `EFFORT_DO`, `EFFORT_VERIFY`. Say with the question: such a model is an alias. When the session runs on a model of the same family, the agent takes the session's version. Otherwise Claude Code decides which version the alias stands for, and that can be an older one than Soliton's own; `ANTHROPIC_DEFAULT_SONNET_MODEL` and its siblings fix it
+
+On a first run in a project whose `.claude/project-config.json` has such values already, offer first to keep those that are right. The writer of `/soliton:onboard` and the runners of `/soliton:conduct`, except the one for a wave, follow the model of Think or Do; the architect as a reviewer of plans follows the model of Do and the effort of Think. The writer of all other documents, the independent reviewers and the search agent keep Soliton's own.
+
+Then ask, unless `env` in `.claude/settings.json` has a key that begins with `SOLITON_CONTEXT_`: "Which context window does your main session use?" — **200k** (default) or **1M**. The context guard asks to wind down and then to stop: at 150K and 170K tokens for 200k, at 200K and 250K for 1M (step 3.3). That is far below 1M on purpose: every turn reads the whole context again, so a smaller one costs less. With a wrong answer it stops a 1M session too early, or never speaks in a 200k session.
 
 ### Question 10: Issue Tracker
 Used by `/soliton:research` (reads an issue the topic names).
@@ -334,7 +347,7 @@ One file for each layer of Question 7, plus `code-review` and `testing` when the
 
 Read `${CLAUDE_PLUGIN_ROOT}/templates/settings.project.json` and write `.claude/settings.json`. An existing file is merged, object by object: inside `permissions`, `env`, `enabledPlugins` and `extraKnownMarketplaces` too, only the missing keys are added, and each missing rule goes to the end of `permissions.allow`. Ask the user only where the same key already has another value.
 
-**Context window** (Question 7): write `"env": { "SOLITON_CONTEXT_WINDOW": "400000" }` for **1M** (Claude Code compacts such a session by itself near 400K tokens) and `"1000000"` for **1M with `/autocompact 1M`** (merge into an existing `env` object). For 200k, add nothing.
+**Context window** (Question 7): write `"env": { "SOLITON_CONTEXT_WARN": "200000", "SOLITON_CONTEXT_STOP": "250000" }` for **1M**, with or without `/autocompact 1M` (merge into an existing `env` object). For 200k, add nothing. When `env` already has a key that begins with `SOLITON_CONTEXT_`, it stays as it is and none is added: that is the project's answer.
 
 **Commit attribution** (Question 6): if the answer is **No**, also add this key to `settings.json`, so Claude Code itself stops adding attribution and no longer contradicts the CLAUDE.md rule:
 ```json
@@ -398,6 +411,8 @@ Write `.claude/project-config.json` with the values that Soliton's skills and sc
   "SOURCE_ROOT": ".",
   "DEFAULT_BRANCH": "main",
   "PROJECT_MODE": "existing",
+  "MODEL_THINK": "", "MODEL_DO": "", "MODEL_VERIFY": "",
+  "EFFORT_THINK": "", "EFFORT_DO": "", "EFFORT_VERIFY": "",
   "ISSUE_TRACKER": "none",
   "ISSUE_KEY_PATTERN": "",
   "JIRA_MCP_SERVER": "",
@@ -405,7 +420,7 @@ Write `.claude/project-config.json` with the values that Soliton's skills and sc
 }
 ```
 
-`PROJECT_MODE` is `greenfield` or `existing` (STEP 0.5). Every value is a JSON string; a key of Question 10 that is skipped or does not apply is `""`. The other keys of an existing file stay.
+`PROJECT_MODE` is `greenfield` or `existing` (STEP 0.5). Every value is a JSON string; a key of Question 7 or 10 that is skipped or does not apply is `""`. The other keys of an existing file stay.
 
 **Detecting DEFAULT_BRANCH**: Use this cascade during Step 1:
 1. `git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null` → parse branch name

@@ -34,6 +34,12 @@ MODEL_ALIAS = re.compile(r"(?<![\w-])(?:opus|sonnet|haiku|fable)\b")
 MODEL_LINE = re.compile(r"^model:[ \t]*(.*?)[ \t]*$", re.M)
 PRICES = "scripts/model-prices.json"
 MODELS_NOT_CHECKED = {PRICES: "the price table names older versions too"}
+# Where an alias may stand: the project's choice is one, because the Agent tool takes nothing else (plans/011-agent-models.md).
+ALIASES_ALLOWED = {
+    "skills/setup/SKILL.md": "Question 7 offers them",
+    "hooks/mix-layer.py": "the hook knows which words a launch takes",
+    "README.md": "it says what the keys of the choice take",
+}
 
 # Where the name of the variable may stand without braces (P5, P6).
 BARE_VARIABLE = {
@@ -109,7 +115,7 @@ def model_names(path, text):
     for match in MODEL_ID.finditer(text):
         if match.group().rstrip(".-") not in MODELS.values():
             yield match.start(), f"{match.group()} is not in MODELS"
-    for match in MODEL_ALIAS.finditer(text):
+    for match in MODEL_ALIAS.finditer(text) if path not in ALIASES_ALLOWED else ():
         yield match.start(), f"the alias {match.group()} instead of a full id"
     for match in MODEL_LINE.finditer(text):
         if match.group(1).strip("\"'") not in MODELS.values():
@@ -274,6 +280,9 @@ class RulesTest(unittest.TestCase):
         self.assert_clean(model_names, "lib/_a.md", "It runs claude-opus-5-6.", "when this session runs Opus",
                           "`claude -p`", "claude-code")
         self.assert_clean(model_names, PRICES, "claude-opus-4-6")
+        for path in ALIASES_ALLOWED:
+            self.assert_clean(model_names, path, "`opus`, `sonnet`, `haiku` or `fable`")
+            self.assert_found(model_names, path, "`opus` or claude-opus-5-5", "model: sonnet\n")
 
     def test_plugin_folder(self):
         root = "${CLAUDE_PLUGIN_ROOT}"
