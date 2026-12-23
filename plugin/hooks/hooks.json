@@ -11,6 +11,41 @@
             "onFailure": "continue"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/task-review-guard.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/task-review-guard.py\"",
+            "timeout": 30,
+            "onFailure": "continue"
+          }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/allow-plugin-read.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/allow-plugin-read.py\"",
+            "timeout": 10,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/context-guard.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/context-guard.py\"",
+            "timeout": 10,
+            "onFailure": "continue"
+          }
+        ]
       }
     ]
   }
