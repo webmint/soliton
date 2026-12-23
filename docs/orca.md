@@ -31,7 +31,7 @@ Done on 2026-12-23 through the CLI: step 0 (commit `872c0bb`), step 1 (repo id `
 - The coordinator pushes the branch and opens the pull request (the steps: `.claude/harness/coordinator.md`, wake step 3). It merges the pull request itself, with a merge commit and not a squash, when all of these hold:
   - `scripts/dev/check.sh` exits 0;
   - the independent review left no must-fix, where the worker role requires one;
-  - no question for the maintainer is open;
+  - no question for the maintainer about the pull request's item is open;
   - it brings no plan to approve, and its item is not of Kind `behaviour`: these two always wait for the maintainer's word.
 - Everything else waits for the maintainer's word too. The maintainer tells the coordinator ("merge <id>"), because nothing on GitHub wakes it. Review comments go the same way: "review <id>: …".
 - After a merge, the coordinator removes the worker's tree and the remote branch, and only when all of these hold:
@@ -39,7 +39,7 @@ Done on 2026-12-23 through the CLI: step 0 (commit `872c0bb`), step 1 (repo id `
   - the dispatch is released;
   - the path is inside the worktree base path;
   - `git -C <tree> status --short` is empty.
-- Measurement logs and fixtures never stay in a worker tree. Fixtures go in the session scratchpad, logs in a folder outside every worktree that the maintainer names.
+- Measurement logs and fixtures never stay in a worker tree. Fixtures go in a folder of their own from `mktemp -d` under `$TMPDIR`, outside every worktree and outside the session scratchpad (`CLAUDE.md`, "Running the plugin"); logs go in a folder outside every worktree that the maintainer names.
 
 ## By hand
 

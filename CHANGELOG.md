@@ -9,8 +9,8 @@
 - Orca IDE setup: the `orca.yaml` setup hook, the coordinator and worker roles, and the `/coordinator` command.
 - The brief (`docs/BRIEF.md`) and the plan conventions (`plans/README.md`).
 - The fixture and checker that compare the plugin's engineer with Forge's, and the control runs (`docs/measurements/002-union.md`).
-- The test rules (`plugin/lib/_test-rules.md`): six rules that say what a test must prove, ported from Forge 1.73.1. Nothing reads the file yet.
-- The hook that mixes a project's layer into the plugin's engineer at launch (`plugin/hooks/mix-layer.py`). It acts only on `soliton:engineer`, which does not ship yet, so nothing changes until it does.
+- The test rules (`plugin/lib/_test-rules.md`): six rules that say what a test must prove, ported from Forge 1.73.1. `soliton:engineer` follows them when it writes tests.
+- The hook that mixes a project's layer into the plugin's engineer at launch (`plugin/hooks/mix-layer.py`). It acts only on `soliton:engineer`.
 - The first agent, `soliton:engineer`, and the first layer preset, `frontend`: Forge 1.73.1's frontend engineer, divided into general rules and a project's part. A project that keeps `.claude/soliton/agents/frontend.local.md` gets a frontend engineer by launching the agent with `Layer: frontend`; with it the hook and the test rules above take effect.
 - The rules of the port as a test helper (`tests/port_rules.py`): a file ported from Forge 1.73.1 may differ from it only by the common replacements and the departures its plan names. The repository tests now also check every plugin file for names of Forge and of the development setup, for models outside the one list, and for references that lead nowhere.
 - The first skill, `/soliton:report-bug`: it files a bug in `bugs/` for later, as Forge 1.73.1's command does. The skills its closing message names, `/soliton:fix` and `/soliton:specify`, do not exist yet.
