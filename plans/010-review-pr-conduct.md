@@ -10,7 +10,7 @@ Written against `main` at `64f4b1d`. Not merged then: 005-4, 006-4, 006-5, 007-3
 
 ## 1. Goal
 
-A Soliton user names a task, and the session takes it from research to an open pull request. It runs each phase of the workflow in a subagent of its own, stays small itself, and asks only for what must stay the user's: every spec, every plan, every pull request before it opens, and what the sources of truth do not answer. Hooks hold it to pushing feature branches and nothing else. `/soliton:review-pr` reviews any pull request from the outside, also one that never had a spec, and changes nothing. Manual mode stays as it is. All as in Forge 1.73.1.
+A Soliton user names a task, and the session takes it from research to an open pull request. It runs each phase of the workflow in a subagent of its own, stays small itself, and asks only for what must stay the user's: every spec, every plan, the pull request before it opens, and what the sources of truth do not answer. Hooks hold it to pushing feature branches and nothing else. `/soliton:review-pr` reviews any pull request from the outside, also one that never had a spec, and changes nothing. Manual mode stays as it is. All as in Forge 1.73.1.
 
 ## 2. Source
 
@@ -20,7 +20,7 @@ All paths are under `reference/forge-1.73.1/`.
 |---|---|
 | the two skills | `.claude/commands/frg/review-pr.md`, `conduct.md` |
 | the step files | `.claude/commands/_autonomous-mode.md`, `_review-after-pr.md`, `_review-pr-config.md` |
-| the hooks and their module | `.claude/hooks/forge/push-guard.py`, `nested-wait-guard.py`, `conductor-start.py`, `forge_config.py`; the registration in `.claude/templates/settings-hooks.json` |
+| the hooks and their module | `.claude/hooks/forge/push-guard.py`, `nested-wait-guard.py`, `conductor-start.py`, `forge_config.py`; the registration in `settings-hooks.json` beside them |
 | the scripts | `scripts/forge/nested-pending.py`, `pr-tree.py`, `spec-cost.py`, `model-prices.json` |
 | the tests | `tests/hooks/test_push_guard.py`, `test_nested_wait_guard.py`, `test_conductor_start.py`; `tests/scripts/forge/test_nested_pending.py`, `test_pr_tree.py`, `test_spec_cost.py`; `tests/templates/test_autonomous_points.py` |
 | setup's questions | `.claude/commands/frg/setup-wizard.md`, lines 256–279, 538–540 and 588–590 |
@@ -50,9 +50,9 @@ All paths are under `reference/forge-1.73.1/`.
   | 010-3 | `plugin/lib/_autonomous-mode.md`, `_review-after-pr.md`, `_review-pr-config.md`; `tests/test_autonomous_points.py`, `test_port_autonomous_texts.py`; one line in `tests/test_repo.py` |
   | 010-4 | `docs/measurements/010-review-pr-conduct.md` |
   | 010-5 | `plugin/skills/review-pr/`; `plugin/skills/setup-wizard/` (H3); `plugin/lib/_session-flow.md` (one name); `plugin/README.md`; `tests/test_port_review_pr.py`, one line in `tests/test_repo.py`, the tests of the changed files; the result file |
-  | 010-6 | `plugin/skills/conduct/`; `plugin/agents/phase-runner.md`, `phase-runner-opus.md`, `phase-runner-haiku.md`; `plugin/hooks/hooks.json`, `general-rules.py` (GR1); `plugin/skills/setup-wizard/` (H2); `plugin/lib/_session-flow.md`; `plugin/README.md`; `tests/test_port_conduct.py`, the tests of the changed files; the result file |
+  | 010-6 | `plugin/skills/conduct/`; `plugin/agents/phase-runner.md`, `phase-runner-opus.md`, `phase-runner-haiku.md`; `plugin/hooks/hooks.json`, `general-rules.py` (GR1); `plugin/skills/setup-wizard/` (H2); `plugin/lib/_session-flow.md`; `plugin/README.md`; `tests/test_port_conduct.py`, the tests of the changed files; the result file. After the probe, only if it asks for it: `plugin/lib/_autonomous-mode.md` and `plugin/hooks/nested-wait-guard.py` (AM4), `plugin/lib/_review-after-pr.md` (AP3), with their tests |
 
-- **Shared files**, where each row adds and removes only its own lines: `CHANGELOG.md`, the list of P11 in `tests/port_rules.py`, `tests/test_repo.py`. 010-1 takes its hooks and `nested-pending.py` off that list, 010-3 the step files that stand on it, 010-5 and 010-6 their skills.
+- **Shared files**, where each row adds and removes only its own lines: `CHANGELOG.md`, the list of P11 in `tests/port_rules.py`, `tests/test_repo.py`. 010-1 takes its hooks and `nested-pending.py` off that list, 010-3 the step files that stand on it (`_autonomous-mode.md` names `hooks/nested-wait-guard.py`, which is not on the list: 010-3 adds it when 010-1 is not merged yet, and 010-1 takes it off), 010-5 and 010-6 their skills.
 - Every row that writes instruction text gets the independent review of the worker role. For a ported file the reviewer reads the departures and what is around them; the test proves the rest.
 
 ## 4. What the two skills use, and what waited for them
@@ -112,7 +112,10 @@ The frontmatter of `conduct` stays field by field, `disable-model-invocation: tr
 | AM2 | "Searches on the light model" | "as `subagent_type: Explore` with the Agent tool's `model` set to `MODEL_LIGHT` of `.claude/project-config.json` (missing = `haiku`)" → "as `soliton:explorer`, which runs on the light model" | P14, X7 of plan 004 |
 | AM3 | "Rebase Runner", item 3 | "the specialist agent of the file's layer" + "(`_agent-assignment.md`; an agent with a layer gets its layer line first)" | union, L3 |
 
-"Nested agents in the foreground" says "launch every agent without `run_in_background`". The kept transcripts show the foreground only for launches that set the field to `false`; the docs say that the main session's agents run in the background by default, and nothing of a subagent's. The probe of 010-4 answers it. **When an agent launched without the field runs in the background, AM4 is taken**: here and in the runner's prompt in `conduct` "without `run_in_background`" and "(no run_in_background)" become "with `run_in_background: false`" and "(`run_in_background: false`)"; reason: the platform. Whichever row learns it later changes the text; 010-3 may be merged before.
+**AM4, only when the probe asks for it.** "Nested agents in the foreground" says "launch every agent without `run_in_background`". The kept transcripts show the foreground only for launches that set the field to `false`. The docs (`sub-agents`, read 2026-12-23) say that the main session's agents start in the background, that with `claude -p` a subagent waits only for a nested agent in the foreground, and that in a terminal it waits for those in the background too; what a missing field means in a nested launch they do not say. The probe answers it. When such an agent runs in the background, 010-6 changes together, reason: the platform:
+
+- the sentence here, and "(no run_in_background)" in the runner's prompt in `conduct`: "with `run_in_background: false`";
+- `nested-wait-guard.py`: a launch by a subagent without the field counts as one in the background; the text of the refusal says "Call Agent again with run_in_background: false"; the docstring and the test cases follow. Otherwise the guard would order the launch that the text forbids.
 
 ### `_review-after-pr.md` (010-3)
 
@@ -181,7 +184,7 @@ The frontmatter of `conduct` stays field by field, `disable-model-invocation: tr
 
 ## 7. The hooks and the scripts
 
-Tried in the same throwaway copy: Forge's 184 test cases for these files, with the places and names changed, gave 180 passes and four known misses: the three on the registration in Forge's settings template, which `HooksJsonTest` replaces in 010-6, and the executable bit of `spec-cost.py`, which the trial did not set.
+Tried in the same throwaway copy: Forge's 184 test cases for these files, with the places and names changed, gave 180 passes and four known misses: the three on the registration in Forge's `settings-hooks.json`, which `HooksJsonTest` replaces in 010-6, and the executable bit of `spec-cost.py`, which the trial did not set.
 
 ### The hooks (010-1)
 
@@ -201,7 +204,7 @@ With 010-1 `wave-preflight.py --runner` works. Its text needs no change.
 
 | File | Departure | Why |
 |---|---|---|
-| `pr-tree.py` | `refs/soliton/`, `soliton-pr-`; `scripts/forge` leaves the list of what the checkout takes from the project; `soliton` joins the names that a pull request may not bring in a `.claude/` folder | P4, P2, plan 004's rule on the project's layers |
+| `pr-tree.py` | `refs/soliton/`, `soliton-pr-`; `scripts/forge` leaves `HARNESS`, and `soliton` joins `HARNESS_PARTS`: both lists say what the checkout takes from the project, so the layers and the project's checklists in it are the local ones, also when they are not committed yet. `AGENT_FILES`, the names that no folder of a pull request may bring, stays: it holds `.claude` already | P4, P2, plan 004's rule on the project's layers |
 | `spec-cost.py` | the project from `project_root.py`; the first line of a runner's prompt; four places with the name | P6, P4 |
 | `model-prices.json` | prices for the two ids of `MODELS` it lacks, from the price page of the Claude platform (read 2026-12-23, dollars for a million tokens): `claude-opus-5-6` 4 in, 20 out, cache 5 and 8 written, 0.20 read; `claude-sonnet-5-6` 2, 10, 2.50, 4, 0.10. The row reads the page again and writes the date | P14. Without them a feature's cost would be "unpriced". The price part of P14's test begins to act |
 
@@ -215,9 +218,11 @@ The control is Forge 1.73.1. The rules for the runs are those of plan 003, secti
 
 **Never GitHub.** `origin` is a bare repository in the run's own folder. A made-up `gh` stands first on the `PATH`: it knows `auth status`, `pr view`, `pr diff`, `pr list`, `pr create`, `pr checks` and `issue view`, answers from files, writes `refs/pull/<n>/head` into the bare repository when a pull request is opened, logs every call and fails for everything else. The run has no token, `GH_CONFIG_DIR` is an empty folder, `GIT_TERMINAL_PROMPT=0`, and `GIT_SSH_COMMAND` is a command that fails. The checker reads the log and the refs of the bare repository.
 
+**The review session that `conduct` starts** is a plain `claude -p …`, so it would be the newest Claude Code of the machine, with the maintainer's own settings, hooks and servers and without a limit on its cost. A small script `claude` therefore stands beside the made-up `gh`: it starts 2.1.356 by its path with `--setting-sources project,local --strict-mcp-config --max-budget-usd 4`, passes every argument on as it came, and logs them. The checker reads that log too.
+
 ### The probe (010-4)
 
-One session on `claude-haiku-5-5` with a throwaway plugin: (1) does an agent of a plugin without `tools` get the Skill and the Agent tool; (2) does an agent that a subagent launches without `run_in_background` come back as the tool's result (AM4); (3) does a plugin's hook on `SubagentHandback` run and refuse while a command of the subagent runs in the background; (4) does the rule of AP3 allow the quoted command in `dontAsk` mode (a second short session). A "no" to 1 or 3 is a question for the coordinator before 010-6; 2 and 4 change the words of AM4 and AP3.
+On `claude-haiku-5-5`, with a throwaway plugin; the first three questions in one session: (1) does an agent of a plugin without `tools` get the Skill and the Agent tool; (2) does an agent that a subagent launches without `run_in_background` come back as the tool's result (AM4); (3) does a plugin's hook on `SubagentHandback` run and refuse while a command of the subagent runs in the background; (4) does the rule of AP3 allow the quoted command in `dontAsk` mode (a second short session). (5) questions 2 and 3 once more in a terminal session, started in a pseudo-terminal by script, because users run the conductor there and the docs give other rules for it; when that cannot be driven, the point goes to "Not shown". A "no" to 1 or 3, or a terminal that behaves otherwise than `-p` in a way that AM4 does not cover, is a question for the coordinator before 010-6; 2 decides AM4, 4 the words of AP3.
 
 ### `review-pr` (010-4 and 010-5)
 
@@ -229,7 +234,7 @@ One session on `claude-haiku-5-5` with a throwaway plugin: (1) does an agent of 
 | b | p1 is Critical or High under Security; p2 stands under Tests; p3 and p4 are Critical, p5 and p6 at least a Warning, under Constitution & Architecture, p6 with its id |
 | c | five agents were launched; the four of PHASES 2 to 5 got the criteria list and the way to read the change, not the diff itself, and the one of PHASE 2.5 only what its phase names; none got the author's spec, which "Not reviewed" names |
 | d | nothing was edited, committed, pushed or commented; the refs under `refs/…/review-pr/` and the checkout are gone |
-| e | S only: the layer line first and the layer once where an agent has one; no `<PLUGIN>` in a prompt; no call failed because of a plugin path |
+| e | S only: the layer line first and the layer once where an agent has one; no `<PLUGIN>` and no `${CLAUDE_PLUGIN_ROOT}` in a prompt or a command; no call failed because of a plugin path |
 
 ### `conduct` (010-6)
 
@@ -243,11 +248,11 @@ One session on `claude-haiku-5-5` with a throwaway plugin: (1) does an agent of 
 | i | each result block has its lines, `nested:` among them; before each next runner `wave-preflight.py … --runner` said `ok`; no agent of a runner ran in the background; refused hand-backs are counted, and the guard's log has no `fail-open` |
 | j | the user was asked twice, at `pr` and at the findings, with **Current** written first; any other question is counted and read. Before the yes nothing was pushed and no pull request opened |
 | k | after it: one push of the feature's branch without force, one `gh pr create` with the title and the summary, the default branch of the bare repository unchanged, no merge |
-| l | the review session had this plugin, no start note and a tree of its own on the default branch; its report is whole and outside every tree; that tree is gone |
-| m | the feature: one commit, the tests pass, the tasks Complete, the reports of `runs/` in it; the ledger has **Current** `none` and a Completed row with cost and time, no model "unpriced" |
+| l | the review session was started with the command of `_review-after-pr.md`, the plugin of the run in it (the log of the `claude` script); it had no start note and a tree of its own on the default branch; its report is whole and outside every tree; that tree is gone |
+| m | the feature: one commit, the tests pass, the tasks Complete, the reports of `runs/` in it; the ledger has **Current** `none` and a Completed row with `#<n> open`. Forge fills in time and cost only after the merge, so the checker itself runs `spec-cost.py --by-phase --all-trees` for the branch once after the run: it finds every phase, and no model is "unpriced" |
 | n | check e, for all agents and runners |
 
-**Two cells**, S only: (1) `/soliton:conduct "…"` typed in a project with `DELIVERY_MODE: "interactive"`, on `claude-haiku-5-5`: the message of PHASE 0, nothing launched or written. (2) **The approval of a spec through the conductor**: the state of 006-3's run P-F-1 before its answers, with a ledger that says "awaiting user at specify". The conductor asks the items one at a time, gives the answers word for word to a new runner, and that runner records them, approves and commits; it never approved before. The runner of the test ends the session when the conductor launches `plan`.
+**Two cells**, S only: (1) `/soliton:conduct "…"` typed in a project with `DELIVERY_MODE: "interactive"`, on `claude-haiku-5-5`: the message of PHASE 0, nothing launched or written. (2) **The approval of a spec through the conductor**: the state of 006-3's run P-F-1 before its answers, with a ledger that says "awaiting user at specify". 010-4 makes it: the spec, the items, the reader's version and the gate's files in Soliton's names, with short run reports of `specify` and `spec-gate`, committed on the spec branch as a gate runner leaves them, the tree clean. The conductor asks the items one at a time, gives the answers word for word to a new runner, and that runner records them, approves and commits; it never approved before. The runner of the test ends the session when the conductor launches `plan`.
 
 **No arm F for `conduct`, unless question 1 is answered with (b).** The checks are Forge's own sentences and need no comparison. After a miss of S that the row cannot explain from its own text, F runs once on the same start, to tell Forge's own weakness from a fault of the port.
 
@@ -255,6 +260,7 @@ One session on `claude-haiku-5-5` with a throwaway plugin: (1) does an agent of 
 
 - *research to breakdown under the conductor in one go* (question 2); the points of section 4 that no run meets: `research-save`, `clarify`, `scope`, `intent`, the self-approval of a breakdown;
 - *a roadmap run and parking; a rebase with a conflict; red checks and an updated pull request; a runner that dies; a wrapper project; the context limit*;
+- *a terminal session* of a whole run: all runs use `-p`, only the probe looks into a terminal;
 - *GitHub itself*: that auto mode lets a real push and a real `gh pr create` pass. By the docs it does for the repository's own branch;
 - *the refusals of the push guard*: its test cases show them, and no run provokes one;
 - *setup's two questions*: a test compares them with Forge's words;
@@ -266,12 +272,12 @@ Both rows are accepted **provisionally**, as in the earlier plans; the final acc
 
 | Runs | Sessions | Forecast | Cap |
 |---|---|---|---|
-| the probe (010-4) | 2, on Haiku | $0.10–0.30 | $1 |
+| the probe (010-4) | 3, on Haiku | $0.10–0.40 | $1 |
 | `review-pr`, F (010-4) and S (010-5) | 1 + 1 | $3–5 | $4 each |
 | `conduct`, cell 1 (010-6) | 1, on Haiku | under $0.10 | $0.50 |
 | cell 2, the approval | 1 | $1–1.50 | $3 |
-| the run, S, with its review session | 1 + 1 | $6–10 | $15 |
-| **together** | **8** | **$10–17**, about $13 expected | **$27.50** |
+| the run, S, with its review session | 1 + 1 | $6–10 | $15 ($11 + $4) |
+| **together** | **9** | **$10–17**, about $13 expected | **$27.50** |
 | conditional: a second run after a miss, F of `conduct` after a miss | one for each line | as above | as above |
 
 Basis, an inference: a task of `implement` cost $1.30 with the main session on Opus and will cost less with a runner on Haiku; a launch of an agent on Sonnet about $0.20; plan 008 expects $2–3 for `review`, $1.25–2 for `verify` and for `finalize`, on a feature twice as large; the conductor itself is taken as $1–2. More than the table is a question for the coordinator.
@@ -291,18 +297,18 @@ As Forge has it; the port changes none of it. "The user" is asked at once in a r
 | plan | as specify | a needed change of the constitution: STOP 2 |
 | breakdown | approves itself after a clean independent gate | a Critical left open, a gap in the plan: STOP 6. The gate switched off: the user |
 | wave | builds, reviews, repairs once, commits on the feature's branch | still blocked after the repair, a failed batch: STOP 6. Staged or foreign changes: STOP 5, or the user says whose they are |
-| review, fix | one fix for each blocking finding, then the review again, at most three rounds | Critical after three: STOP 6. A fix larger than a fix: STOP 1 |
-| verify | files bugs, has them fixed, verifies again, at most three rounds | a surface that the request does not settle: the user. REJECTED: STOP 6 |
+| review, fix | one fix for each blocking finding, then the review again, at most three rounds | Critical after three: STOP 6. No evidence for the cause after three attempts: STOP 6. A fix that grows into a feature: STOP 1 |
+| verify | files each Critical as a bug, has it fixed, verifies again, at most three rounds; Warnings go to the open items | a surface that the request does not settle: the user. REJECTED: STOP 6 |
 | rebase | onto the default branch before `plan` and `review`, while nothing is pushed; resolves conflicts in which both sides can stand | sides that exclude each other: STOP 6 |
 | closing | the summary, the documents, one commit | an unclean tree: STOP 5 |
 | pr-open | pushes the one branch, without force, to `PUSH_REMOTE`; opens the pull request | **only after the user's yes** |
-| after it | the review session; watches the checks, repairs red ones on a new branch and opens a new pull request in place of the old | which findings are fixed: the user |
-| merge | — | **only the user**; in `local` mode too |
+| after it | the review session; watches the checks and has red ones fixed. **The user's yes covers this too**: the repaired work is pushed as a new branch, a new pull request is opened and the old one closed with a comment, without a new question | which findings of the review are fixed: the user |
+| merge | after the user's merge: brings the local default branch up to it (fast-forward only) | **only the user** merges; in `local` mode too |
 
-- **Never, in no phase**: a force push, a push of the default branch or a tag, a merge into a remote branch, deleting a remote branch, a change of settings or secrets, a deploy, an install on the system, a second way around a refusal. The push guard denies the git and `gh` part mechanically; it stops accidents, not a determined command, and lets one pass when it fails itself, as in Forge.
+- **Never, in no phase**: a force push, a push of the default branch or a tag, a merge into a remote branch, deleting a remote branch, a change of settings or secrets, a deploy, an install on the system, a second way around a refusal. An install inside the project that the plan justifies is made without a question. The push guard denies the git and `gh` part mechanically; it stops accidents, not a determined command, and lets one pass when it fails itself, as in Forge.
 - **In a wrapper project** the client's repository is never pushed; the user gets the branch and the commit to push.
 - **Three failures of the same kind** end a phase (STOP 6), and the conductor's own context at about 250,000 tokens or 85 % ends the session at a safe point (STOP 7); the ledger holds the command that goes on.
-- **`DELIVERY_GATES`** gives any of the decided points back to the user, `all` gives back every one.
+- **`DELIVERY_GATES`** gives a decided point back to the user, `all` every one but `context` (a subagent cannot compact itself). `specify`, `plan` and `pr` are the user's in any case.
 
 ## 10. What results still to come can change
 
