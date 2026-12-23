@@ -396,6 +396,8 @@ Basis: no run of these commands has been measured, so the forecast is an inferen
 
    Points 3 (for `docs/`), 4 and 6 of section 6 are then closed, but for a file that both changed. In arm S check h also asks that the open edit in a document is not in the commit, and that the closing message names the head before the squash and the right number of commits.
 
+   2026-12-23, from 008-3: "nothing asks" (section 6, point 1) does not hold for the session, which asked about the user's own commit in every F run of `finalize`: `docs/measurements/008-review-verify-finalize.md`, "Finding: `finalize` asks about the user's own commit".
+
 **Settled here, for the maintainer to overrule:**
 
 1. One plan with six rows, not two plans: the four commands need only two new agents and three scripts, because plans 005 to 007 bring the rest.
