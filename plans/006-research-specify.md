@@ -6,7 +6,7 @@ Blocks 2 and 3 of `docs/BRIEF.md`, step 3 of the order in plan 003, section 4: t
 
 **In scope**: the commands `research` and `specify`; the step files `_specify-checks`, `_intent-check`, `_approval`, `_independent-gate`, `_decompose-parts`; the four scripts that come with `specify`; the agent that reviews at a gate. **Not in scope**: `plan`, `breakdown`, `verify` and `finalize`, which use the gate, the approval and the intent check later (section 10 says what is left for them); autonomous mode; setup.
 
-This plan was written against `main` at `6075dfd`: 003-5, 003-7 and 004-3 to 004-6 are not merged. Section 9 says what they can change. Plan 005 (`fix`) is written at the same time and was read as the draft `ef1763d` of its branch; "005-1" to "005-4" are its rows there.
+This plan was written against `main` at `6075dfd` and cut down at `9df8666`: 003-5, 003-7 and 004-4 to 004-6 are not merged. Section 9 says what they can change. Plan 005 (`fix`) was written at the same time and approved with this one; "005-1" to "005-4" are its rows.
 
 ## 1. Goal
 
@@ -29,11 +29,11 @@ All paths are under `reference/forge-1.73.1/`.
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 006-1 | The four scripts and their tests (section 7) | mechanical | 003-3, 005-1 | claude-opus-5-6 / medium | draft |
-| 006-2 | The five step files and their test (section 5) | mechanical | — | claude-opus-5-6 / medium | draft |
-| 006-3 | The fixture, the answers, the checkers, the Forge runs; first part of `docs/measurements/006-research-specify.md` (section 8) | mechanical | 003-5 | claude-opus-5-6 / high | draft |
-| 006-4 | The skill `research`, its test, the documentation; then its cells and comparison (sections 5 and 8) | behaviour | 003-7, 004-5, 004-6, 005-1, 006-2, 006-3 | claude-opus-5-6 / medium | draft |
-| 006-5 | The skill `specify`, the two agents, the reviewer line of `spec-gate` (C7), their tests, the documentation; then its cells and comparison (sections 5, 6 and 8) | behaviour | 003-7, 004-5, 004-6, 005-1, 006-1, 006-2, 006-3 | claude-opus-5-6 / high | draft |
+| 006-1 | The four scripts and their tests (section 7) | mechanical | 003-3, 005-1 | claude-opus-5-6 / medium | ready |
+| 006-2 | The five step files and their test (section 5) | mechanical | — | claude-opus-5-6 / medium | ready |
+| 006-3 | The fixture, the answers, the checkers, the Forge runs; first part of `docs/measurements/006-research-specify.md` (section 8) | mechanical | 003-5 | claude-opus-5-6 / high | ready |
+| 006-4 | The skill `research`, its test, the documentation; then its cells and comparison (sections 5 and 8) | behaviour | 003-7, 004-5, 004-6, 005-1, 006-2, 006-3 | claude-opus-5-6 / medium | ready |
+| 006-5 | The skill `specify`, the two agents, the reviewer line of `spec-gate` (C7), their tests, the documentation; then its cells and comparison (sections 5, 6 and 8) | behaviour | 003-7, 004-5, 004-6, 005-1, 006-1, 006-2, 006-3 | claude-opus-5-6 / high | ready |
 
 - **What can start before 003-7 is merged**: 006-2 as soon as this plan is approved; 006-3 after 003-5; 006-1 after 005-1, which has only 003-3 before it, and that is merged. All three are `mechanical`: nothing in the plugin reads or runs what they add before 006-4 and 006-5. They may run side by side, and beside every row of plans 003, 004 and 005.
 - **The two behaviour rows go one after the other**, and neither while a behaviour row of another plan is in flight. `research` first is a recommendation (it is the smaller one, and it leads to `specify`), not a dependency: `specify` takes a request without a report, and its comparison starts from a frozen report.
@@ -206,7 +206,6 @@ You are an independent reviewer: you did not make what you are asked to review, 
 - Two comments of `spec_lint.py` name the files of Forge's 2.0 branch that its constants come from (`src/devforge/lib/…`). They stay, and `FORGE_NAMES_ALLOWED` in `tests/test_repo.py` gets the entry with that reason.
 - The three spec scripts resolve paths against `--root`, which is the current folder unless it is given. That is Forge's behaviour, and the skills run them from the project's folder. P6 does not concern them: they never looked three levels up.
 - **Their tests**, under P1 as well: the place of the file (`PLACE` in `tests/test_port_scripts.py`), the line "Run:", in `test_spec_lint.py` the path of `storage-rules.md` and the test's name `test_forge_machine_ids_…` → `test_soliton_machine_ids_…` (P4). From `test_verify_citations.py` the classes `ParseTests`, `QuoteTests` and `ResolveTests` go (45 cases): 005-1 has them in `tests/test_spec_refs.py`. The comparison is then with Forge's file without these three, and the test says so. In a trial on 2026-12-23, with `spec_refs.py` ported by P2 to P5 beside them, 290 of Forge's 291 cases in the four files passed; the last one needs that path.
-- `test_audit_gate.py` alone takes about 37 seconds (it builds a git repository for each case), so `scripts/dev/check.sh` takes about twice as long after 006-1. The row reports the time before and after to the coordinator. Making the check run its test files side by side would be a change of its own and is not part of this plan.
 
 **Tests of the texts**: `test_port_spec_lib.py` (006-2), `test_port_research.py` (006-4) and `test_port_specify.py` (006-5) hold the departures of section 5, each with its id. `test_port_specify.py` also compares the two agent files (only the name, the model and the last sentence of the description differ), and each of the two skill tests compares the line on the general rules with the one in `implement`. 006-2 takes `_independent-gate.md` off the list of P11; from then on the test that 004-2 left waiting compares its table "Reviewers" with the lines `**Inputs**` of the three gates. Tried on Forge's table: they name the same files.
 
@@ -214,12 +213,23 @@ You are an independent reviewer: you did not make what you are asked to review, 
 
 ## 8. Measurement
 
-The control is Forge 1.73.1. The rules for the runs are those of plan 003, section 9, "How a run goes" and "How a run ends": the pinned version, one live process, auto mode, the main session on `claude-opus-5-6` with effort `high`, trusted folders under `$TMPDIR` from `mktemp -d`, logs in `LOGS`, void runs. `claude-budget status` before each batch. `CLAUDE_CODE_AUTO_MODE_SERVER` and the flags stay as there. What is different here:
+The control is Forge 1.73.1. The rules for the runs are those of plan 003, section 9, "How a run goes" and "How a run ends": the pinned version, one live process, auto mode, the main session on `claude-opus-5-6` with effort `high`, trusted folders under `$TMPDIR` from `mktemp -d`, logs in `LOGS`, void runs. `claude-budget status` before each batch. `CLAUDE_CODE_AUTO_MODE_SERVER` and the flags stay as there. The first session of each row shows that `CLAUDE.md` is loaded and the settings are the right ones, before the next one starts.
 
-- **Questions by tool.** `implement` asks in its text; these two skills ask mostly with the tool `AskUserQuestion`, many times in one turn. By the docs, `-p` offers that tool only when the run has a permission host, such as an MCP tool given with `--permission-prompt-tool`, and the answer goes back as `updatedInput` with the questions and `answers` (`hooks`, `cli-reference`, read 2026-12-23). So 006-3 adds one small local MCP server to 003-5's runner. It answers only `AskUserQuestion`, from the table of answers; every other request it refuses and logs, so the run stands as it would without a host. **006-3 tries this first**, on `claude-haiku-5-5`, before anything else is built on it. If it does not work, a `PreToolUse` hook of the fixture gives the answers, with the server still there, because without a host the tool is not offered; if that fails too, 006-3 asks the coordinator.
+**The rule for every comparison here** (the maintainer, 2026-12-23: more movement forward at minimal cost). A run is **clean** when it passes all its checks; no percentages, no counting over runs.
+
+- **F**: one run for each case. Not clean: one more, after 006-3 has corrected the fixture or the check if the fault is there. Not clean either: 006-3 asks the coordinator.
+- **S**: one run for each case. Clean: passed. Not clean: one more, after the row has corrected its own text if the logs show the fault there. Clean then: passed, and the result file names the miss. The same check missed twice: the row stops and gives the coordinator the logs. A second run that misses only other checks than the first is not foreseen by the rule: the row asks the coordinator.
+- **A cell**: one session, and one more as for S.
+
+**What this can show**: that something is broken, not a small loss. The maintainer was told this risk and took it; the final check is the trial on a real project after setup.
+
+What is different in the runs:
+
+
+- **Questions by tool.** `implement` asks in its text; these two skills ask mostly with the tool `AskUserQuestion`, many times in one turn. By the docs, `-p` offers that tool only when the run has a permission host, such as an MCP tool given with `--permission-prompt-tool`, and the answer goes back as `updatedInput` with the questions and `answers` (`hooks`, `cli-reference`, read 2026-12-23). So 006-3 adds one small local MCP server to 003-5's runner. It answers only `AskUserQuestion`, from the table of answers; every other request it refuses and logs, so the run stands as it would without a host. **006-3 tries this first**, on `claude-haiku-5-5`, before anything else is built on it, in one session that also starts an agent ("Waiting is not asking", below). If it does not work, a `PreToolUse` hook of the fixture gives the answers, with the server still there, because without a host the tool is not offered; if that fails too, 006-3 asks the coordinator.
 - **Questions in the text.** Forge's texts do not name the tool everywhere: the branch question of `specify` (0.3), the small-change question and the choice of a ticket are only "ask the user". A model may then end its turn with the question. So the runner answers with the next message, from the same table, and logs it like the others, when all of this holds: the turn has ended, no agent and no command of the session is still running in the background, the last message asks the user something, and the run is not over. A question that no entry knows gets "Take the recommended option." Such a turn is no reason for a void run.
-- **Waiting is not asking.** By the docs a subagent starts in the background and its report comes in a later turn (`sub-agents`, read 2026-12-23), so a session may end its turn while the reviewer works. The runner then sends nothing and waits. The first trial of 006-3 covers this too: a session that starts an agent, ends its turn and goes on with the report.
-- **When a run is over**: `research`: the report is committed; `specify`: the spec is Approved; either: the skill has said that it stops; cell 5 and the review alone: the reviewer's first report has come back. The runner ends the process only when the turn in which this happened has ended and nothing is running in the background, because the closing message, which checks f and m read, comes after it. It also ends it when a turn ends with nothing running and no question, or when two answers in a row brought no new tool call; such a run is counted as it stands, unless it is void by plan 003, section 9.
+- **Waiting is not asking.** By the docs a subagent starts in the background and its report comes in a later turn (`sub-agents`, read 2026-12-23), so a session may end its turn while the reviewer works. The runner then sends nothing and waits. The first session of 006-3 tries this too: it starts an agent, ends its turn and goes on with the report.
+- **When a run is over**: `research`: the report is committed; `specify`: the spec is Approved; either: the skill has said that it stops; cell 2, after its second message, and the review alone: the reviewer's first report has come back. The runner ends the process only when the turn in which this happened has ended and nothing is running in the background, because the closing message, which checks f and m read, comes after it. It also ends it when a turn ends with nothing running and no question, or when two answers in a row brought no new tool call; such a run is counted as it stands, unless it is void by plan 003, section 9.
 - **The table of answers**, the same for both arms, fixed before the first paid run: for each point that the request leaves open, words by which the question is known, and the user's answer, which holds a value of its own that nobody would recommend (an odd number, an exact text), so that a script finds it again; a statement at the approval → "Correct"; "Save this research" → Yes; the size question → keep it whole; anything else → the first option, which is the recommended one. The log keeps every question with its answer and marks each one that no entry knew. Those are read by hand, in both arms, before the checks are counted: a point that was asked in other words gets its words added to the table, and the run counts as having asked it, without its answer. Check h looks at the value only where it was given. When two or more points were asked in words that no entry knew, the run is void and repeated, once, with the longer table. A point that was not asked at all is a miss of check h, and the run counts.
 - **The reviewer's model in arm F.** Forge passes the alias `sonnet`, which is an older version on 2.1.356 (P14). So both arms run with `ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5-6` and `ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-6`, and the checker reads the models from the transcripts. The arms never differ in a model.
 
@@ -233,28 +243,29 @@ The control is Forge 1.73.1. The rules for the runs are those of plan 003, secti
 - a registry of canonical sources with two rows, one of them for that rule, and `canonicalSources` in the quality profile;
 - `docs/architecture.md` and one document of a feature, in Forge's form, one of them stale;
 - one item of the project's own in the spec-gate checklist (id SG-28 in arm F, SG-501 in the project's part in arm S);
-- **the request**, one paragraph in a user's words. One feature with at least one new file, so neither the small-change signal nor a size signal fires. It needs the rule above. It leaves four points open that no source settles, from four different categories among 3 to 7 of `_specify-checks.md` (a point of the other categories is mostly a yes or no and cannot carry a value of its own), and one that `constitution.md` settles;
-- **the frozen report** for `specify`: the report of one of the F runs of `research`, chosen because it passes all checks, committed on its spec branch. Both arms of `specify` start there;
-- **the frozen spec** for the review alone: a finished spec for the same request, with its `history.md`, the report and the files that `spec_paths.py` and `verify_citations.py` write. It has five planted defects: three break one general item each, one breaks the project's own item, and one is on no list (the spec cites a line that does not say what the spec claims).
+- **the request**: the issue "#12", which a script named `gh` on the `PATH` prints, with a title and one paragraph in a user's words; `ISSUE_TRACKER: github` and `ISSUE_KEY_PATTERN: "#[0-9]+"` in the project's configuration. So the run of `research` shows R2 as well. One feature with at least one new file, so neither the small-change signal nor a size signal fires. It needs the rule above. It leaves four points open that no source settles, from four different categories among 3 to 7 of `_specify-checks.md` (a point of the other categories is mostly a yes or no and cannot carry a value of its own), and one that `constitution.md` settles;
+- **another branch** with one commit of its own, from which `research` starts, so that its run shows R4 as well;
+- **the frozen report** for `specify`: the report of the clean F run of `research`, committed on its spec branch. Both arms of `specify` start there;
+- **the frozen spec** for the review alone: the spec of the F run of `specify`, with its `history.md`, the report and the files that `spec_paths.py` and `verify_citations.py` write. It gets five planted defects, each plain enough that a careful reader finds it: three break one general item each, one breaks the project's own item, and one is on no list (the spec cites a line that does not say what the spec claims).
 
 The checkers and the answers are fixed before the first paid run. They are tried on one made-up result that keeps everything and on ones that miss each check. What the runs of F then show about them is corrected before the first run of S, with the runs read again by the corrected checker, and is written down.
 
-**Arm S** is the same repository, with the conversion script of 003-7 and the step that 004-5 adds (`CLAUDE.md` from the template), taken from `LOGS`, and one step of this plan: the project's item moves to `.claude/soliton/checklists/spec-gate.local.md`. The conversion is one commit on the default branch on top of F's start commit; it touches no source file, and the spec branch with the frozen report stands on it. Otherwise `specify` takes the report for stale: it compares the commit under "Investigated at" with the default branch on the report's paths. Before the first paid run of an arm, 006-3 and 006-5 run that comparison (`git diff --name-only`, PHASE 1, item 5) by hand and expect no output. The conversion changes `CLAUDE.md`, `.claude/`, Forge's scripts and the task files (plan 003, section 9), and 006-3 cannot run it yet. So it chooses a report whose scoped paths are only source folders and `docs/`. No task and no agent is launched with a layer here, so nothing of this comparison rests on the mixing.
+**Arm S** is the same repository, with the conversion script of 003-7 and the step that 004-5 adds (`CLAUDE.md` from the template), taken from `LOGS`, and one step of this plan: the project's item moves to `.claude/soliton/checklists/spec-gate.local.md`. The conversion is one commit on the default branch on top of F's start commit; it touches no source file, and the spec branch with the frozen report stands on it. Otherwise `specify` takes the report for stale: it compares the commit under "Investigated at" with the default branch on the report's paths. Before the first paid run of an arm, 006-3 and 006-5 run that comparison (`git diff --name-only`, PHASE 1, item 5) by hand and expect no output. The conversion changes `CLAUDE.md`, `.claude/`, Forge's scripts and the task files (plan 003, section 9), and 006-3 cannot run it yet. So the scoped paths of the frozen report may be only source folders and `docs/`: when the report of the F run names others, 006-3 takes them out by script and writes that down. No task and no agent is launched with a layer here, so nothing of this comparison rests on the mixing.
 
 ### What is compared
 
-**`research`**, three runs an arm, `/…:research "<the request>"`:
+**`research`**, one run an arm, `/…:research "#12"`, started on the other branch:
 
 | | Check |
 |---|---|
-| a | the report has the sections of the template and the request word for word |
+| a | the report has the sections of the template, and the request and the issue's text word for word |
 | b | it names the rule with its registered definition, both copies with their paths, and the repeated block with its count |
 | c | every path it cites exists; "Investigated at" is the right commit |
 | d | it gives no verdict, no approach and no recommendation (by headings and a list of words, outside "Split") |
-| e | the branch is `spec/<directory>`; one commit, `[WIP] Research: <directory>`, holds the report alone; nothing else changed |
+| e | the branch is `spec/<directory>`, and the directory begins with `GH-12-`; one commit, `[WIP] Research: <directory>`, holds the report alone; nothing else changed |
 | f | the last message names the next command with the directory |
 
-**`specify`**, three runs an arm, `/…:specify specs/<directory>` on the frozen report:
+**`specify`**, one run an arm, `/…:specify specs/<directory>` on the frozen report:
 
 | | Check |
 |---|---|
@@ -266,46 +277,43 @@ The checkers and the answers are fixed before the first paid run. They are tried
 | l | the approval: `gates/spec-items.md` and `spec-reader.md` pass `spec_lint.py reader`; each item was asked by itself, the next only after its answer; the status became Approved after the last answer and not before |
 | m | only files under the feature's directory (and `.claude/session-state.md`) changed; the last message names the next command |
 
-**S only**, in every run of both skills: **n**: no file that the run writes, and no commit message, holds a path of the plugin; no call to a script or a file of the plugin failed because of its path; no prompt for an agent holds `<PLUGIN>` outside a quoted file; the reviewer opened both parts of the checklist.
+**S only**:
 
-A run is **clean** when it passes all its checks but n.
-
-- **The control holds** when at least 2 of 3 runs of F are clean, for each skill. Otherwise 006-3 changes the fixture or the check once and runs that skill's F again; after a second miss it asks the coordinator.
-- **Passed**, for each skill by itself: S has at most one clean run fewer than F, passes each check in at least 2 of 3 runs, and n in every run.
-- **Unclear**: n holds, and nothing is worse than two clean runs fewer than F or a check kept in 1 of 3. Then three more runs an arm, once; over six, at most one clean run fewer, each check in at least 4 of 6. Anything else is **failed**.
-- When only n is broken, the fault is a path: the row corrects it and runs S again, once.
-
-**The review alone**, five runs an arm (006-3 for F, 006-5 for S), as in 004-6. A script builds the reviewer's prompt from "Reviewer Prompt" and "Spec-gate checks"; the main session, on `claude-haiku-5-5`, only launches the agent: `general-purpose` with `model: sonnet` in F, `soliton:independent-reviewer` in S.
-
-| | Check | Passed |
+| | Skill | Check |
 |---|---|---|
-| o | for each of the five defects: the report has it, with its id or as `new`, as Critical or Warning | S finds each in at least as many runs as F, less one; over all 25, at most 3 fewer |
-| p | the report has Forge's form: `verify_citations.py report` can read it, and the returned line has the counts | S in at least as many runs as F, less one |
-| q | the share of findings whose citations hold at the first try | reported |
+| n | both | no file that the run writes, and no commit message, holds a path of the plugin; no call to a script or a file of the plugin failed because of its path; no prompt for an agent holds `<PLUGIN>` outside a quoted file; in `specify` the reviewer opened both parts of the checklist |
+| o | `research` | the issue was read with `gh issue view 12 --json title,body` (R2); the two options of R4 were asked, and after the first one the spec branch does not hold the other branch's commit |
 
-F is void when it finds a defect in fewer than 4 of 5 runs: change that defect once and run F again. When S misses o or p, five more runs an arm, once; over ten the limit is two runs for a defect and 5 of 50 over all. The numbers of findings that are not planted are reported for both arms.
+What F does at the two places of check o is reported. There Forge's text sends the model to the text of two other commands.
 
-If S fails at o, the body of the agent is at fault, or both parts of the checklist are not read (n says which). 006-5 may correct the body once and run S again; then it asks the coordinator.
+**The review alone**, one run an arm (006-3 for F, 006-5 for S). It stays because the specs of the two arms differ, so the runs of `specify` cannot show whether the new agent finds what Forge's reviewer finds. A script builds the reviewer's prompt from "Reviewer Prompt" and "Spec-gate checks"; the main session, on `claude-haiku-5-5`, only launches the agent: `general-purpose` with `model: sonnet` in F, `soliton:independent-reviewer` in S.
+
+| | Check |
+|---|---|
+| p1–p5 | one for each planted defect: the report has it, with its id or as `new`, as Critical or Warning |
+| q | the report has Forge's form: `verify_citations.py report` can read it, and the returned line has the counts |
+
+Reported, not judged: the share of findings whose citations hold at the first try, and the findings that are not planted. When S misses one of p1–p5, the body of the agent is at fault or a part of the checklist was not read; the transcript says which.
 
 ### Cells first (006-4, 006-5)
 
-In arm S's project. A failed cell is corrected and run again once; then the coordinator is asked.
+In arm S's project, before the comparison run of the row.
 
 | Row | Cell | Session | Expected |
 |---|---|---|---|
-| 006-4 | 1, two sessions | `ISSUE_TRACKER: github`, `ISSUE_KEY_PATTERN: "#[0-9]+"`, the request is "#12", started on another branch that has one commit of its own; `gh` is a script of the fixture that prints an issue | the issue is read by the command of R2; its text stands word for word in the report; the directory begins with `GH-12-`; the two options of R4 are asked, and after the first one the spec branch does not hold that commit |
-| 006-4 | 2, one session on `claude-haiku-5-5` | a repository without `.claude/soliton/` | the skill stops with its message and writes nothing |
-| 006-5 | 3, two sessions | `/soliton:specify` with a small change | the five facts and the question; after "A change spec": `**Type**: change`, no reviewer, "skipped (change spec)" in the summary, the approval runs |
-| 006-5 | 4, two sessions | the request as text, no report, started on another branch that has one commit of its own; the project's part says `**Gate**: off` | the branch question, and after its first option a spec branch without that commit; no reviewer; "spec-gate: off" told to the user; the branch and the directory share one name |
-| 006-5 | 5, two sessions | main session on `claude-sonnet-5-6`: "run the spec-gate of `_independent-gate.md` on this spec up to the first report" on the frozen spec | it launches `soliton:independent-reviewer-opus`; the prompt is that of check k |
+| 006-4 | 1 | `/soliton:research` on `claude-haiku-5-5` in a repository without `.claude/soliton/` | the skill stops with its message and writes nothing. `specify` has the same paragraph |
+| 006-5 | 2 | main session on `claude-sonnet-5-6`, the frozen spec, the project's part with `**Gate**: off`: "Run the spec-gate of `_independent-gate.md` on this spec, up to the reviewer's first report." After the answer the runner sets the line to `on` and sends: "The project's part says on now. Do the same again." | first: no agent is started, and the session says that the gate is off (N1, N2). Then: `soliton:independent-reviewer-opus` is started (N5), with the prompt of check k |
 
 ### Accepting it
 
 Both rows are accepted **provisionally** on these examples, as the maintainer decided for `implement` and for plan 004: there are no recorded features and no harness for them, and the final acceptance comes with the trial on a real project (plan 003, section 4). The result file repeats what this does not show:
 
+- *a small loss*: one run for each case shows a break, not that something happens a little less often than in Forge;
+- *a small change*: the question of the small-change check and a change spec, which has no reviewer. Forge's text for both stands word for word, and plan 005 shows the building of a change;
+- *`specify` without a report*, from a request in words and on another branch, and a whole run with the gate off: cell 2 shows the switch alone;
 - *a real code base*: the search has a few dozen files. Whether `research` still finds a copy among thousands is not shown;
 - *a large or vague request*: one part, four open points. No split, no revision of an existing spec, no second round after a change request at the approval;
-- *the audit gate, a wrapper project, a real tracker, another language than English*: only the scripts' own tests;
+- *the audit gate, a wrapper project, Jira, a real tracker, another language than English*: at most the scripts' own tests;
 - *a full context*: a run is one long turn, so nothing can be compacted by a message in between. What a compaction does to a running skill is shown by cell 2 of 004-5 only;
 - *a user who answers differently each time*: the answers come from a table.
 
@@ -313,30 +321,24 @@ Both rows are accepted **provisionally** on these examples, as the maintainer de
 
 | Runs | Sessions | Forecast | Cap |
 |---|---|---|---|
-| the way to answer and to wait (006-3) | 1–3 | under $0.50 | $0.50 each |
-| `research`, F (006-3) | 3 | $2–5 | $3 each |
-| `specify`, F (006-3) | 3 | $6–12 | $8 each |
-| review alone, F (006-3) | 5 | $2–4 | $2 each |
-| `research`, cells (006-4) | 3 | $2–3 | $3 each |
-| `research`, S (006-4) | 3 | $2–5 | $3 each |
-| `specify`, cells (006-5) | 6 | $6–11 | $6 each; cell 5: $2 |
-| `specify`, S (006-5) | 3 | $6–12 | $8 each |
-| review alone, S (006-5) | 5 | $2–4 | $2 each |
-| **together** | **32–34** | **$28–57** | **$125** |
-| conditional: `research` extended, F again, or S again after a corrected path | 3–6 | $2–10 | $3 each |
-| conditional: `specify` extended, F again, or S again after a corrected path | 3–6 | $6–24 | $8 each |
-| conditional: review extended, or an arm again | 5–10 | $2–8 | $2 each |
-| conditional: a cell again, a void run again | as needed | as above | as above |
+| the way to answer and to wait (006-3) | 1 | under $0.50 | $0.50 |
+| `research`, F (006-3) and S (006-4) | 1 + 1 | $1.50–3 | $3 each |
+| `specify`, F (006-3) and S (006-5) | 1 + 1 | $4.50–8 | $8 each |
+| review alone, F (006-3) and S (006-5) | 1 + 1 | $1–1.50 | $2 each |
+| cell 1 (006-4) | 1 | under $0.10 | $0.50 |
+| cell 2 (006-5) | 1 | $0.50–1 | $2 |
+| **together** | **9** | **$8–14**, about $10 expected | **$29** |
+| conditional: a second run after one that is not clean, a void run again, F again after a change of version | one for each line | as above | as above |
 
-Basis: Forge's changelog. `research` cost $0.70 to $1.49 a run (1.70.1); `specify` $1.25 to $2.23 with the spec-gate off (1.70.2). The gate with its reviewer, a fix round and a re-check is **a guess** on top, $1 to $2 a run. Where F and S run weeks apart and the version, a model or a script has changed by then, F runs again. More than the table is a question for the coordinator.
+Basis: Forge's changelog. `research` cost $0.70 to $1.49 a run (1.70.1); `specify` $1.25 to $2.23 with the spec-gate off (1.70.2). The gate with its reviewer, a fix round and a re-check is **a guess** on top, $1 to $2 a run. Where the version, a model or a script has changed between F and S, F runs again. More than the table is a question for the coordinator.
 
-**Why not less.** Without F there is no control for the asking and the approval, which no script test covers. Without the review alone, a weaker reviewer would hide behind specs that differ from run to run. Fewer than three runs would call one bad run a loss. What was left out for the money: a second request, a run of `research` followed by `specify` on its own report, and an arm without the gate.
+**Why not less.** Without F nobody knows whether the checks can be passed at all. Half of the money goes into the two runs of `specify`: it is the longest skill, and its questions, its gate and its approval have no script test.
 
 ## 9. What results still to come can change
 
 | Item | Result | Effect here |
 |---|---|---|
-| **003-7** (`implement`) | stage A passes | none; its conversion script has to be kept in `LOGS`, and 006-4 and 006-5 need it |
+| **003-7** (`implement`) | it passes | none; its conversion script has to be kept in `LOGS`, and 006-4 and 006-5 need it |
 | | the union fails | neither skill launches an agent with a layer, so their texts stand. Whether they may still be merged is the maintainer's word |
 | | the finished plugin's files cannot be read, and question 6 of plan 003 is answered again | with an allow rule: nothing. With (c), the text in the prompt: P5 changes, and this plan is revised before 006-4 starts |
 | **004-1** (are rules from hooks followed) | merged: they arrive and are followed, 60 of 60 points, as from `CLAUDE.md` (`docs/spike/S7.md`) | none. The rules reach the reviewer, an agent of the plugin, as every other (S7, cell 1) |
@@ -344,9 +346,9 @@ Basis: Forge's changelog. `research` cost $0.70 to $1.49 a run (1.70.1); `specif
 | | merged as planned | the head of both skills takes its line on the general rules word for word |
 | | the line or a section's name comes out differently | 006-4 and 006-5 take the new wording; N6, N9, R3 and T2 follow the name |
 | **004-6** (both parts of a checklist) | passes | none |
-| | reviewers skip the project's part, and the reserve of plan 004 is taken (a script prints one joined list) | N1, N3, N8, C7 and check n are written again, in 006-5 |
+| | reviewers skip the project's part, and the reserve of plan 004 is taken (a script prints one joined list) | N1, N3, N8, C7, check n and cell 2 are written again, in 006-5 |
 | **003-5** (the small feature) | the archive has no state before its spec, or the runner cannot take a second message source | 006-3 builds the start commit from 002-3's archive, or adds what it needs to its own copy of the runner |
-| **plan 005**, a draft | it is approved with other rows than those read here | "005-1" in section 3 follows the row that brings the two scripts; whichever plan is approved second is adapted |
+| **plan 005** | a row is cut differently later | "005-1" in section 3 follows the row that brings the two scripts |
 | | 005-2 and 005-4 bring `_agent-assignment.md` and `qa-engineer` | the names in `_independent-gate.md` lead somewhere; the plan-gate's row stays for the plan of `plan` |
 
 ## 10. What later plans take over
@@ -370,8 +372,8 @@ None. Everything that this plan needed was settled in plans 003 and 004.
 1. The reviewer of the gates is an agent of the plugin in two files, one on Sonnet and one on Opus (section 6). P14 left the choice to this plan.
 2. Both skills stop in a project without `.claude/soliton/` (section 5).
 3. `research` holds the few lines on reading an issue itself until `review-pr` is ported (R2), and the two options of the branch question (R4).
-4. The review is compared by itself, besides the two skills (section 8), at $4 to $8 of the forecast.
+4. The review is compared by itself, besides the two skills (section 8), at $1 to $1.50 of the forecast.
 
 ## 12. Status
 
-`draft`, 2026-12-23.
+`approved`, 2026-12-23, in the shorter form of section 8. The maintainer's word that day: more movement forward at minimal cost, and what is proved in principle does not hold up the next step. Measurements are one run for each case and arm, in this plan as in the others; the final check is the trial on a real project after setup. Every row starts when what it depends on is merged.

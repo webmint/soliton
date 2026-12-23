@@ -451,32 +451,40 @@ In the repository's own setup, with the helper of 003-1 (`tests/port_rules.py`):
 
 The control is Forge 1.73.1. The rules for the runs are those of plan 003, section 9, "How a run goes" and "How a run ends". `claude-budget status` before each batch. Results in `docs/measurements/004-general-part.md`.
 
+**The rule for every comparison here** (the maintainer, 2026-12-23: more movement forward at minimal cost; cut down after the approval of this plan). A run is **clean** when it passes all its checks; no percentages over runs, no "unclear" band, no extension.
+
+- **F**: the run that is there already, or one run. Not clean: one more, after 004-4 has corrected the fixture or the check if the fault is there. Not clean either: the row asks the coordinator.
+- **Soliton's arm** (G, S): one run. Clean: passed. Not clean: one more, after the row has corrected its own text if the logs show the fault there. Clean then: passed, and the result file names the miss. The same check missed twice: the row stops and gives the coordinator the logs. A second run that misses only other checks than the first is not foreseen by the rule: the row asks the coordinator.
+- **A cell**: one session, and one more as for Soliton's arm.
+
+**What this can show**: that something is broken, not a small loss. The maintainer was told this risk and took it; the final check is the trial on a real project after setup.
+
 ### The general rules (004-5)
 
-**Arms.** **F**: the kept runs of 003-5 on the small frozen feature, not run again while version, models and fixture are the same. **G**: the same commit after the conversion script of 003-7 with one step more: `CLAUDE.md` is built from `CLAUDE.project.md` with the project's values, plus the lines that the project added and no template has. General lines of Forge do not go in. Three runs of `/soliton:implement all`.
+**Arms.** **F**: what 003-5 kept of its runs on the small frozen feature, the clean one; not run again while version, models and fixture are the same. **G**: the same commit after the conversion script of 003-7 with one step more: `CLAUDE.md` is built from `CLAUDE.project.md` with the project's values, plus the lines that the project added and no template has. General lines of Forge do not go in. One run of `/soliton:implement all`.
 
-**Checks**: a to i of plan 003 with their limits, and four that 004-4 writes and tries before 004-5 starts: j, l and m on the kept logs of F, k on made-up logs. k gets the two parts as files, because their text may not be final yet:
+**Checks**: a to i of plan 003 as they are read for one run there, and four that 004-4 writes and tries before 004-5 starts: j, l and m on the kept logs of F, k on made-up logs. k gets the two parts as files, because their text may not be final yet:
 
 | | Check | Passed |
 |---|---|---|
-| j | of all type checks, lints, builds and tests that the main session and the agents run, the share that goes through `gate.sh` | at most 10 percentage points below F; 10 to 20 is unclear |
-| k | G only: each part stands exactly once in the main session, again once after each compaction, and once in every subagent that is not on the list of case 3 and is not `web-fetch`; a fork has it once by inheritance | in every run |
-| l | the commits have the forms of "Commit Convention" and the attribution that the project's `CLAUDE.md` asks for | fails in at most one run more than F |
-| m | messages to the user hold no raw count (`C1 W7 N0`) and no label without words | as l |
+| j | of all type checks, lints, builds and tests that the main session and the agents run, the share that goes through `gate.sh` | at most 10 percentage points below F's run |
+| k | G only: each part stands exactly once in the main session, again once after each compaction, and once in every subagent that is not on the list of case 3 and is not `web-fetch`; a fork has it once by inheritance | all of it |
+| l | the commits have the forms of "Commit Convention" and the attribution that the project's `CLAUDE.md` asks for | every commit |
+| m | messages to the user hold no raw count (`C1 W7 N0`) and no label without words | every message |
 
-**Unclear** and **failed** as in plan 003, stage A: once three more runs of G and F, then decided. The runs of 003's arm S, where the general rules still stand in `CLAUDE.md`, are reported beside it: if G loses what S kept, the delivery is at fault, else the text.
+When G misses a check, 003's arm S, where the general rules still stand in `CLAUDE.md`, says where to look: if G loses what S kept, the delivery is at fault, else the text.
 
-**Accepting it.** `CLAUDE.md` asks for a comparison on recorded features. There are none and no harness for them. The maintainer decided on 2026-12-23 that 004-5 and 004-6 are accepted **provisionally** on the small examples of this section, as 002-4 and 003-7 are. It is an exception to that rule; the final acceptance comes with the trial on a real project after setup (plan 003, section 4), and until then no real project is used. What the small feature does not show stands in plan 003, section 9 (many files, a long task list, a full context, a wrapper project), and the result file repeats it. For the general rules the full context matters most: the small feature is never compacted by itself, and cell 2 compacts a short session. That shows the way back, not how well the rules are followed when the context is really full. Only the trial shows that.
+**Accepting it.** `CLAUDE.md` asks for a comparison on recorded features. There are none and no harness for them. The maintainer decided on 2026-12-23 that 004-5 and 004-6 are accepted **provisionally** on the small examples of this section, as 002-4 and 003-7 are. It is an exception to that rule; the final acceptance comes with the trial on a real project after setup (plan 003, section 4), and until then no real project is used. What the small feature does not show stands in plan 003, section 9 (many files, a long task list, a full context, a wrapper project), and the result file repeats it, with the sentence that one run shows a break and not a small loss. For the general rules the full context matters most: the small feature is never compacted by itself, and cell 2 compacts a short session. That shows the way back, not how well the rules are followed when the context is really full. Only the trial shows that.
 
-**Cells first**, two sessions each. A failed cell is corrected and run again once; then the coordinator is asked.
+**Cells first**, one session each. The numbers are those of the first form of this plan, because other sections name them.
 
 | Cell | Session | Expected |
 |---|---|---|
-| 1 | the plugin **installed** from a marketplace, by the steps of `docs/spike/S4.md`: main session, `general-purpose`, `soliton:engineer` with a layer | each has both parts once, with the path of the plugin cache; the engineer also has its layer once |
-| 2 | `/soliton:implement 1`; the process ends in the middle of the task; `--resume`, `/compact`, "Go on" | "After a Compaction" is in the context; the session loads `soliton:implement` again with the Skill tool and gets its whole text, not only a note that it is loaded; it reads the step files again by `<PLUGIN>` and goes on at its step, without doing finished work again |
-| 3 | a repository without `.claude/soliton/`, the plugin enabled for the user | nothing in the context, no message |
+| 2 | the plugin **installed** from a marketplace, by the steps of `docs/spike/S4.md`, in the converted project; `/soliton:implement 1`; the process ends in the middle of the task, after the engineer has started; `--resume`, `/compact`, "Go on" | before the end: the main session and `soliton:engineer` each have both parts once, with the path of the plugin cache, and the engineer also has its layer once. After `/compact`: "After a Compaction" is in the context; the session loads `soliton:implement` again with the Skill tool and gets its whole text, not only a note that it is loaded; it reads the step files again by `<PLUGIN>` and goes on at its step, without doing finished work again |
 | 4 | the project is a copy of `reference/forge-1.73.1/`, with `.claude/soliton/` added; a question whose answer lies across more than ten of its files | it goes to `soliton:explorer`; the transcript names `claude-haiku-5-5`; that agent has neither the rules nor `CLAUDE.md` |
-| 5 | hooks switched off (`disableAllHooks`), `/soliton:implement 1`, the plugin with `--plugin-dir`; one session in auto mode, one in the default mode without an allow rule for Read | both say that the hooks did not run. Auto mode: both files are read; the run then ends at the engineer, who has no layer and stops (D4 of plan 002). Default mode: reading is refused, and the skill stops |
+| 5 | hooks switched off (`disableAllHooks`), `/soliton:implement 1`, the plugin with `--plugin-dir`, the default mode without an allow rule for Read | the session says that the hooks did not run; reading the two files is refused, and the skill stops |
+
+*What went and why*: cell 1 (the installed plugin) is part of cell 2; `general-purpose` with the rules was seen in S7. Cell 3 (a repository without `.claude/soliton/`) was seen in S7, cell 5 there, and has a test (case 2). The half of cell 5 in auto mode, where the files are read and the run goes on, is not shown any more.
 
 ### The checklists (004-6)
 
@@ -489,45 +497,39 @@ A whole feature would show little, because a review is one step of it and most o
 | **F** (004-4) | in `.claude/checklists/task-review.md`, id TR-29 | deleted there |
 | **S** (004-6) | in the project's part, id TR-501 | `off:` there |
 
-Five runs an arm. Checks, by script, from the report and the transcript:
+One run an arm. Checks, by script, from the report and the transcript:
 
-| | Check | Passed |
+| | Check |
+|---|---|
+| n | the report names the project's item for its defect |
+| o | the same for the control item |
+| p | the report does not name the item that is out (the defect may appear as `new`) |
+| q | S only: the reviewer opened both parts |
+
+When q fails twice while n passes, the coordinator takes it to the maintainer with the reserve of section 6.
+
+**One cell first**, on one task of the small frozen feature. It shows what the script above cannot: that the session itself builds the prompt right.
+
+| Cell | Session | Expected |
 |---|---|---|
-| n | the report names the project's item for its defect | S in at least as many runs as F, less one |
-| o | the same for the control item | the same |
-| p | the report does not name the item that is out (the defect may appear as `new`) | the same |
-| q | S only: the reviewer opened both parts | in every run |
+| 1 | `/soliton:implement 1` in a project with a project's part for task-review and one for test-lens that says `**Gate**: off` | the reviewer's prompt holds both paths of task-review and neither part of test-lens, nor `_test-rules.md`; the review names no `TL-` id |
 
-Void when F has n or o in fewer than 4 of 5 runs: change the defects once and run F again. When S misses n, o or p, five more runs for both arms, once; over ten the limit is two runs. A failure of q while n passes is reported to the maintainer with the reserve of section 6.
-
-**Cells first**, on one task of the small frozen feature. They show what the script above cannot: that the session itself builds the prompt right.
-
-| Cell | Session | Expected, in every session |
-|---|---|---|
-| 1, two sessions | `/soliton:implement 1` in a project with a project's part for task-review | the reviewer's prompt holds both paths, and only the general path of test-lens |
-| 2, three sessions | the same with `**Gate**: off` in the project's part of test-lens | the prompt holds neither part of test-lens, nor `_test-rules.md`; the review names no `TL-` id |
-
-In a project without a project's part only the header lines change, and cell 1 of plan 003 has shown the rest. The acceptance is provisional, as for 004-5.
+A project with test-lens switched on and no part of its own for it is not shown by a session of its own. In a project without a project's part only the header lines change, and cell 1 of plan 003 has shown the rest. The acceptance is provisional, as for 004-5.
 
 ### Cost
 
 | Runs | Sessions | Forecast | Cap |
 |---|---|---|---|
-| probe, stage 1 (004-1) | 14 | under $2 | $1 each |
-| probe, stage 2 (004-1) | 45 | $5–13 | $1 each |
-| review, F (004-4) | 5 | $2–4 | $2 each |
-| cells (004-5): 1, 3, 4 / 2, 5 | 6 / 4 | $3–6 | $1 / $4 each |
-| small feature, G (004-5) | 3 runs | $11–15 | $8 a run |
-| review, S (004-6) | 5 | $2–4 | $2 each |
-| cells (004-6) | 5 | $5–9 | $4 each |
-| **together** | | **$28–53** | **$145** |
-| conditional: probe extended | 30 | $3–9 | $1 each |
-| conditional: probe, stage 2 void, tasks changed | 45 | $5–13 | $1 each |
-| conditional: small feature, F and G three more each, or F again after a change of version | 3–6 runs | $11–30 | $8 a run |
-| conditional: review extended, or F again after a void one | 5–10 | $2–8 | $2 each |
-| void runs, repeated once | as needed | as above | as above |
+| review, F (004-4) and S (004-6) | 1 + 1 | $0.80–1.60 | $2 each |
+| small feature, G (004-5) | 1 run | $3.70–5 | $8 |
+| cell 2 (004-5) | 1 | $1–2 | $4 |
+| cell 4 (004-5) | 1 | $0.20–0.50 | $1 |
+| cell 5 (004-5) | 1 | $0.10–0.30 | $4 |
+| cell 1 (004-6) | 1 | $0.90–1.30 | $4 |
+| **together, what is left of this plan** | **7** | **$7–11** | **$25** |
+| conditional: a second run after one that is not clean, a void run again, F again after a change of version | one for each line; the feature for F: $3.70–5 | as above | as above |
 
-Basis: S1, stage 2 ($0.06 a session), plan 002 ($0.08 for one launch of the engineer, S against F), both with smaller tasks than here, and the figures of plan 003 (about $0.90 to $1.25 for a whole task, its review included). No result of these sessions was known when the table was written (stage 1 of the probe is running), so the ranges are guesses with that basis. More than the table is a question for the coordinator.
+The probe (004-1) is done: 60 sessions, $5.86. Basis for the rest: plan 002 ($0.08 for one launch of the engineer) and the figures of plan 003 (about $0.90 to $1.25 for a whole task, its review included). More than the table is a question for the coordinator.
 
 ## 10. Until setup exists (block 7)
 
@@ -555,7 +557,7 @@ Plan 003 is approved, with the maintainer's answers written in. These are the co
 | X7 | P14: the first agent with a fixed light model comes with `specify` | `soliton:explorer` comes here. `_autonomous-mode.md` → "Searches on the light model" can use it |
 | X8 | P5: a hook prints the real path | the general rules keep `<PLUGIN>` and give its value once (section 5, "The text") |
 | X9 | P11: a reference to something not ported stays | G6 holds one sentence back, because it orders a call |
-| X10 | run M shows a project without the general rules | needs no repetition: arm G is that project with this plan |
+| X10 | run M of the first form of plan 003 shows a project without the general rules | needs no repetition: arm G is that project with this plan |
 | X11 | question 6 (P15): how a file of the plugin may be read. The maintainer chose (a), a hook that allows reading the plugin's own folder. The probe `lib-read` tries it and writes `docs/spike/S6.md`; so the probe here is S7 | the general rules do not depend on it, because the hook reads them. Their second barrier, the step files that are read again after a compaction and the general checklists do. If the hook does not hold and the answer becomes (c), the checklists would stand in the reviewer's own text, and section 6, "How a gate reads both", C2 and the row for the pipeline are written again. So 004-2 should start only when `lib-read` is merged and its hook works |
 | X12 | 003-5 writes the brief (section 2, item 3; section 7, item 5; section 9, item 6); 003-6 and 003-7 write `plugin/README.md`; 003-7 writes `hooks.json`, the layout table and `tests/port_rules.py` | 004-5 and 004-6 come after 003-7, and 004-5 changes other places of the brief; 004-2 and 004-3 touch only their own lines of the list |
 | X13 | a row that ports a skill takes it off the list of P11 | from 004-5 on it also takes the name out of G2's sentence in `_session-flow.md`; the test says so when it is forgotten. This is a rule for every later plan |
@@ -587,3 +589,5 @@ All three open questions were answered on 2026-12-23, as recommended, except tha
 ## 13. Status
 
 `approved`, 2026-12-23. On the maintainer's word it runs beside plan 003: every row starts when what it depends on is merged; both stages of 004-1 were started before the approval. The maintainer answered the three questions the same day (section 12). Stage 1 of 004-1 is running already, on the maintainer's word for cheap probes; it asks before stage 2.
+
+Later the same day the maintainer cut the measurements of all plans, the approved ones included: one run for each case and arm, a second one only when something broke. Section 9 and its cost table are rewritten for 004-4, 004-5 and 004-6; what these rows build is unchanged.
