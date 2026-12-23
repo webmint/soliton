@@ -1,5 +1,7 @@
 """The skill implement, the agent code-reviewer and the preset `code-review` are Forge's, ported by the rules of
-plans/003-first-skills.md, section 5, with the departures of its section 6 (I1 to I6, `code-reviewer`), listed here.
+plans/003-first-skills.md, section 5, with the departures of its section 6 (I1 to I6, `code-reviewer`), listed here. In
+place of I2 stands the line on the general rules of plans/004-general-part.md, section 4, and the first point of I4
+stands before it, as in plans/005-fix.md (FX1): without the folder the hook that brings the rules is silent by design.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -10,12 +12,16 @@ import unittest
 from tests.port_rules import AGENT_LINE, FORGE, MODELS, PLUGIN, SKILL_LINE, Departure, check, port, read
 
 AGAIN = "then run `/soliton:implement` with the same arguments again."
+NOT_SET_UP = ("First of all: when the project has no folder `.claude/soliton/`, STOP: \"This project is not set up for "
+              f"Soliton: there is no `.claude/soliton/`. See the plugin's README, {AGAIN}\" Autonomous mode: return "
+              "`blocked` with `blockers: STOP 4 (not set up for Soliton)`.")
+RULES_LINE = ("The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a "
+              "session, as \"General rules, part 1\" and \"part 2\". If they are not there, the plugin's hooks did not "
+              "run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md` and "
+              "`${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` now. If you may not read them, stop.")
 IMPLEMENT = [
-    Departure("I1", "## Shared Steps\n\n", f"## Shared Steps\n\n{SKILL_LINE}\n\n"),
-    Departure("I2", "`<RECORD>` yes.\n",
-              "`<RECORD>` yes. Read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md` now as well: it holds for the whole "
-              "run.\n"),
-    Departure("I2", "read both parts again (", "read these parts again ("),
+    Departure("I4, I1, general rules", "## Shared Steps\n\n",
+              f"## Shared Steps\n\n{NOT_SET_UP}\n\n{SKILL_LINE}\n\n{RULES_LINE}\n\n"),
     Departure("I3", "`<AGENT>` the task's agent;",
               "`<AGENT>` the task's agent, launched as 3.1 says, with its layer line;"),
     Departure("P4", "from before 1.70.8", "from before Forge 1.70.8"),
@@ -25,8 +31,6 @@ IMPLEMENT = [
         f"`[name]`, which is not in `.claude/agents/`. Correct the task's Agent field, {AGAIN}\" Autonomous mode: return "
         "`blocked` with `blockers: STOP 4 (agent [name] missing)`.\n",
         "5. Every queued task can be launched. Check in this order, and STOP at the first that fails:\n"
-        "   - the project has the folder `.claude/soliton/`; otherwise: \"This project is not set up for Soliton: there "
-        f"is no `.claude/soliton/`. See the plugin's README, {AGAIN}\"\n"
         "   - the task's \"Agent\" is `soliton:engineer` or has a file in `.claude/agents/`; otherwise: \"Task [N] names "
         "agent `[name]`, which is neither Soliton's nor in `.claude/agents/`. Correct the task's Agent field, "
         f"{AGAIN}\"\n"
@@ -40,8 +44,8 @@ IMPLEMENT = [
         f"layer, and this project has some: [names]. Correct the task's Agent field, {AGAIN}\" or \"This project has "
         "layers but none for the review: `.claude/soliton/agents/code-review.local.md` is missing. Add the layer, "
         f"{AGAIN}\"\n\n"
-        "   Autonomous mode: return `blocked` with `blockers: STOP 4 (agent [name] missing)`, `(layer [name] missing)` "
-        "or `(not set up for Soliton)`.\n"),
+        "   Autonomous mode: return `blocked` with `blockers: STOP 4 (agent [name] missing)` or `(layer [name] "
+        "missing)`.\n"),
     Departure("I5", "or \"trivial\" work. You are the orchestrator: you delegate, verify, and coordinate; agents write "
                     "the code.\n",
               "or \"trivial\" work. You are the orchestrator: you delegate, verify, and coordinate; agents write the "

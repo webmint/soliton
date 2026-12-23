@@ -1,5 +1,5 @@
-"""The general rules of plans/004-general-part.md: which line of Forge's CLAUDE.md goes where, part 2 and the project's
-template (section 4), and the hook that delivers the parts (section 5).
+"""The general rules of plans/004-general-part.md: which line of Forge's CLAUDE.md goes where, the two parts and the
+project's template (section 4), and the hook that delivers the parts (section 5).
 
 The hook is started as a process, as Claude Code does: JSON on stdin, CLAUDE_PROJECT_DIR in the environment.
 
@@ -14,19 +14,35 @@ import sys
 import tempfile
 import unittest
 
-from tests.port_rules import FORGE, NOT_PORTED, PLUGIN, REPO, Departure, port, read
+from tests.port_rules import FORGE, PLUGIN, REPO, Departure, port, read
 from tests.test_mix_layer import snapshot
 
 PARTS = {"1": "_session-rules.md", "2": "_session-flow.md"}
 TEMPLATE = "templates/CLAUDE.project.md"
 
-# The table of section 4: the lines of Forge's template, first and last, in the order of each file. Part 1 is written by
-# 004-5; until then its lines stand here only so that none is forgotten.
+# The table of section 4: the lines of Forge's template, first and last, in the order of each file.
 RULES_LINES = [(70, 103), (105, 115), (120, 124)]
 FLOW_LINES = [(36, 38), (40, 40), (44, 68), (126, 149)]
 PROJECT_LINES = [(1, 15), (19, 34), (40, 40), (42, 42), (105, 105), (117, 118), (151, 155)]
 IN_BOTH = {40, 105}  # a heading whose content is divided
 WRAPPER_LINE = 17  # stands for the Wrapper Mode text of the setup wizard, which goes into part 1 (G1)
+WRAPPER_TEXT = (340, 348)  # its lines in the setup wizard
+
+RULES_TITLE = "# General rules, part 1: how to work"
+# G6 is no departure any more: the script that its sentence calls came with 005-1, before this text took effect.
+RULES = [
+    Departure("G1", "## Wrapper Mode\n",
+              "## Wrapper Mode\n\nThis section holds only when the project's `CLAUDE.md` names a Source Root other than "
+              "`.`. When it is `.` or not given, skip the section, its rules included.\n"),
+    Departure("G1", "`{{SOURCE_ROOT}}/`", "the Source Root", 3),
+    Departure("G1", "`{{SOURCE_ROOT}}/src/components/Button.tsx`", "`<Source Root>/src/components/Button.tsx`"),
+    Departure("G4", "This file reaches", "This text reaches"),
+    Departure("P4", "Forge's machine ids", "Soliton's machine ids"),
+    Departure("G5", "a Forge command gives", "a Soliton skill gives"),
+    Departure("G7", "goes to Explore subagents (the Agent tool's `model`: `MODEL_LIGHT` of "
+                    "`.claude/project-config.json`, missing = `haiku`), in parallel",
+              "goes to `soliton:explorer` agents, in parallel"),
+]
 
 FLOW_TITLE = "# General rules, part 2: the workflow"
 MISSING_SKILLS = ("setup-wizard", "constitute", "onboard", "research", "specify", "plan", "breakdown", "review",
@@ -71,6 +87,11 @@ def forges_lines():
     return read(os.path.join(FORGE, ".claude", "templates", "CLAUDE.template.md")).split("\n")
 
 
+def wrapper_text():
+    wizard = read(os.path.join(FORGE, ".claude", "commands", "frg", "setup-wizard.md")).split("\n")
+    return "\n".join(wizard[WRAPPER_TEXT[0] - 1:WRAPPER_TEXT[1]])
+
+
 def joined(ranges):
     """The pieces of Forge's template, with an empty line between two."""
     lines = forges_lines()
@@ -97,6 +118,12 @@ class TextsTest(unittest.TestCase):
         self.assertEqual({n for n in used if used.count(n) > 1 and lines[n - 1]}, IN_BOTH)
         self.assertEqual(lines[WRAPPER_LINE - 1], "{{WRAPPER_MODE_SECTION}}")
 
+    def test_part_1_is_forges(self):
+        text = wrapper_text()
+        self.assertEqual([text.split("\n")[0], text.split("\n")[-1][:3]], ["## Wrapper Mode", "4. "])
+        self.assertEqual(read(os.path.join(PLUGIN, "lib", PARTS["1"])),
+                         RULES_TITLE + "\n\n" + port(text + "\n\n" + joined(RULES_LINES), f"lib/{PARTS['1']}", RULES))
+
     def test_part_2_is_forges(self):
         self.assertEqual(read(os.path.join(PLUGIN, "lib", PARTS["2"])),
                          FLOW_TITLE + "\n\n" + port(joined(FLOW_LINES), f"lib/{PARTS['2']}", FLOW))
@@ -112,15 +139,28 @@ class TextsTest(unittest.TestCase):
         for name in PARTS.values():
             self.assertNotIn("{{", read(os.path.join(PLUGIN, "lib", name)), name)
 
-    def test_the_skills_named_as_missing_are_all_of_the_line_but_two(self):
+    def test_the_skills_named_as_missing_are_those_without_a_folder(self):
+        """Whoever ports a skill takes its name out of the sentence of G2 (X13)."""
         named = set(re.findall(r"/frg:([a-z-]+)", "\n".join(forges_lines()[35:38])))
-        self.assertEqual(sorted(MISSING_SKILLS), sorted(named - {"report-bug", "implement"}))
-        self.assertEqual([name for name in MISSING_SKILLS if f"skills/{name}/SKILL.md" not in NOT_PORTED], [])
+        self.assertEqual(len(named), 19)
+        self.assertEqual(sorted(MISSING_SKILLS),
+                         sorted(name for name in named if not os.path.exists(os.path.join(PLUGIN, "skills", name))))
 
     def test_each_part_fits_into_one_string_of_a_hook(self):
         for part, name in PARTS.items():
             text = INTRO.format(part, name, "/" * PLUGIN_PATH_LENGTH) + "\n\n" + read(os.path.join(PLUGIN, "lib", name))
             self.assertLessEqual(len(text), LONGEST, name)
+
+
+class ExplorerTest(unittest.TestCase):
+    """The agent that Always 11 sends a wide search to: an invention, so the plan is what it is compared with. A
+    later plan that changes the agent on purpose changes this test."""
+
+    def test_the_agent_is_the_one_of_the_plan(self):
+        plan = read(os.path.join(REPO, "plans", "004-general-part.md"))
+        text = plan.split("### `soliton:explorer`\n", 1)[1].split("~~~~markdown\n", 1)[1].split("~~~~\n", 1)[0]
+        self.assertTrue(text.startswith("---\nname: explorer\n"))
+        self.assertEqual(read(os.path.join(PLUGIN, "agents", "explorer.md")), text)
 
 
 class HookCase(unittest.TestCase):

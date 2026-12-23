@@ -397,8 +397,12 @@ class ProjectFolderTest(HookCase):
 
 
 class HooksJsonTest(HookCase):
-    # (event, matcher) -> script, timeout
+    # (event, matcher; for the general rules, which have none, their part) -> script, timeout
     REGISTERED = {
+        ("SessionStart", "1"): ("general-rules.py", 10),
+        ("SessionStart", "2"): ("general-rules.py", 10),
+        ("SubagentStart", "1"): ("general-rules.py", 10),
+        ("SubagentStart", "2"): ("general-rules.py", 10),
         ("PreToolUse", "Agent"): ("mix-layer.py", 10),
         ("PreToolUse", "Bash"): ("task-review-guard.py", 30),
         ("PreToolUse", "Read"): ("allow-plugin-read.py", 10),
@@ -412,9 +416,10 @@ class HooksJsonTest(HookCase):
         self.handlers = {}
         for event, entries in json.loads(self.text)["hooks"].items():
             for entry in entries:
-                handler, = entry["hooks"]
-                self.assertNotIn((event, entry["matcher"]), self.handlers)
-                self.handlers[event, entry["matcher"]] = handler
+                for handler in entry["hooks"]:
+                    key = event, entry.get("matcher") or handler["command"].rsplit(" ", 1)[1]
+                    self.assertNotIn(key, self.handlers)
+                    self.handlers[key] = handler
         self.plugin = os.path.join(self.root, "a plugin")
 
     def copy_plugin(self):
@@ -455,6 +460,20 @@ class HooksJsonTest(HookCase):
         for key in self.handlers:
             with self.subTest(key):
                 self.assertEqual(self.run_command(key, data), (0, b"", b""))
+
+    def test_each_part_of_the_general_rules_is_given_through_its_command(self):
+        self.copy_plugin()
+        os.makedirs(os.path.join(self.project, ".claude", "soliton"))
+        for event, more in (("SessionStart", {"source": "startup"}), ("SubagentStart", {"agent_type": "a"})):
+            for part, name in (("1", "_session-rules.md"), ("2", "_session-flow.md")):
+                with self.subTest(event=event, part=part):
+                    data = {"hook_event_name": event, "cwd": self.project, **more}
+                    code, out, err = self.run_command((event, part), data)
+                    self.assertEqual((code, err), (0, b""))
+                    given = json.loads(out)["hookSpecificOutput"]
+                    self.assertEqual(given["hookEventName"], event)
+                    with open(os.path.join(PLUGIN, "lib", name), encoding="utf-8", newline="") as handle:
+                        self.assertTrue(given["additionalContext"].endswith("\n\n" + handle.read()))
 
     def test_the_mixing_hook_runs(self):
         self.copy_plugin()
