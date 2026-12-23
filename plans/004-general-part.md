@@ -2,11 +2,11 @@
 
 Block 6 of `docs/BRIEF.md`: the union for `CLAUDE.md` and the checklists. Ordered by the maintainer on 2026-12-23. The authority is section 2 of the brief, items 8 to 13.
 
-**Decided by the maintainer, not reopened here:** the plugin's files are immutable and general; what belongs to one project stays in that project; both work as one; an update merges and generates nothing in the project's files; a repository uses Soliton when it has `.claude/soliton/`; Forge's texts are ported as they are. **Open until now, decided here or put to the maintainer in section 12:** how the two parts come together.
+**Decided by the maintainer, not reopened here:** the plugin's files are immutable and general; what belongs to one project stays in that project; both work as one; an update merges and generates nothing in the project's files; a repository uses Soliton when it has `.claude/soliton/`; Forge's texts are ported as they are. **Open until now, decided here; the maintainer's answers of the same day are in section 12:** how the two parts come together.
 
 **In scope**: Forge's `CLAUDE.md` template and its five checklists, how both reach a session, a subagent and a gate, and how a user makes the project's part by hand. **Not in scope**: setup (block 7), the skills that are not ported yet, `constitution.md`, migration of Forge projects.
 
-This plan builds on plan 003, read as the draft of commit `9517f76`. "P1" to "P15", "I…" and "L…" are its rules and departures. Section 11 names every place where the two meet or disagree.
+This plan builds on plan 003, read as the draft of commit `adaed43`. "P1" to "P15", "I…" and "L…" are its rules and departures. Section 11 names every place where the two meet or disagree.
 
 ## 1. Goal
 
@@ -28,21 +28,22 @@ All paths are under `reference/forge-1.73.1/`.
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 004-1 | Probe: do general rules given by a hook reach every session and subagent, and are they followed? Result: `docs/spike/S7.md` (section 7) | mechanical | 003-1 | claude-opus-5-6 / high | draft |
+| 004-1 | Probe: do general rules given by a hook reach every session and subagent, and are they followed? Result: `docs/spike/S7.md` (section 7) | mechanical | stage 1: —; stage 2: 003-1 | claude-opus-5-6 / high | draft |
 | 004-2 | The three gate checklists in their general form, the template for the project's part, the test of the ids (section 6) | mechanical | 003-1, `lib-read` | claude-opus-5-6 / medium | draft |
 | 004-3 | The hook script (not registered), `_session-flow.md`, `CLAUDE.project.md`, their tests (sections 4 and 5) | mechanical | 003-1, 004-1 | claude-opus-5-6 / high | draft |
 | 004-4 | The checkers for both comparisons, the fixture for the review, its Forge runs; first part of `docs/measurements/004-general-part.md` (section 9) | mechanical | 003-5 | claude-opus-5-6 / high | draft |
 | 004-5 | The general rules become effective: `_session-rules.md` complete, the hook registered, the agent `soliton:explorer`, the references in ported texts, the documentation; then cells and comparison (sections 4, 5 and 9) | behaviour | 003-7, 004-3, 004-4 | claude-opus-5-6 / high | draft |
 | 004-6 | The checklists' two parts become effective: the two review checklists, the pipeline, `storage-rules.md`, the documentation; then cells and comparison (sections 6 and 9) | behaviour | 003-7, 004-2, 004-4, 004-5 | claude-opus-5-6 / high | draft |
 
-- **What can start before plan 003 is `done`** (plan 002 is). It needs the maintainer's word, as plan 002 got it. As soon as 003-1 is merged: 004-1, and 004-2 when `lib-read` is merged and question 6 of plan 003 is answered too (X11). After 004-1: 004-3. After 003-5: 004-4. Only 004-5 and 004-6 wait for 003-7. 004-1 to 004-3 do not start before 003-1, because it brings P2 to P5 as code (`tests/port_rules.py`), and the texts here are built with them, those of the probe too. 004-1 to 004-4 are `mechanical`: nothing in the plugin reads or runs what they add.
+- **004-1, stage 1, is running already** (2026-12-23), on the maintainer's word for cheap probes, in a tree of its own and before this plan is approved. It asks before stage 2.
+- **What else can start before plan 003 is `done`** (plan 002 is). It needs the maintainer's word, as plan 002 got it. As soon as 003-1 is merged: stage 2 of 004-1, and 004-2 when `lib-read` is merged and question 6 of plan 003 is answered too (X11). After 004-1: 004-3. After 003-5: 004-4. Only 004-5 and 004-6 wait for 003-7. Stage 2, 004-2 and 004-3 wait for 003-1 because it brings P2 to P5 as code (`tests/port_rules.py`), and their texts are built with it. 004-1 to 004-4 are `mechanical`: nothing in the plugin reads or runs what they add.
 - **Side by side.** 004-1, 004-2 and 004-4 may run at the same time, 004-3 beside 004-2 and 004-4, and all four beside any row of plan 003 that is not named under "Depends on". The two exceptions are those of plan 003: in `CHANGELOG.md` and in the list of P11 in `tests/port_rules.py` each row adds or removes only its own lines.
 
   | Row | Writes |
   |---|---|
   | 004-1 | `docs/spike/S7.md` |
   | 004-2 | `plugin/checklists/spec-gate.md`, `plan-gate.md`, `breakdown-gate.md`; `plugin/templates/checklist.local.md`; `tests/test_checklists.py` |
-  | 004-3 | `plugin/hooks/general-rules.py`; `plugin/lib/_session-flow.md`; `plugin/templates/CLAUDE.project.md`; `tests/test_general_rules.py`; one exception in `tests/test_repo.py` (G9) |
+  | 004-3 | `plugin/hooks/general-rules.py`; `plugin/lib/_session-flow.md`; `plugin/templates/CLAUDE.project.md`; `tests/test_general_rules.py` |
   | 004-4 | `docs/measurements/004-general-part.md` |
   | 004-5 | `plugin/lib/_session-rules.md`, `_implement-pipeline.md`, `_multi-task-continuation.md`, `_writing.md`; `plugin/skills/implement/SKILL.md`; `plugin/checklists/task-review.md` (C5); `plugin/agents/explorer.md`; `plugin/hooks/hooks.json`; `plugin/README.md`; the layout table of `CLAUDE.md`; `docs/BRIEF.md` (section 2, item 10, and section 5, "The same pattern elsewhere": what this plan decided, no longer open); the tests of all these; `docs/measurements/004-general-part.md` |
   | 004-6 | `plugin/checklists/task-review.md`, `test-lens.md`; `plugin/lib/_implement-pipeline.md`, `storage-rules.md`; `plugin/README.md`; the tests of all these; `docs/measurements/004-general-part.md` |
@@ -149,9 +150,9 @@ P2 to P5 and P4's names apply first ("Forge" → "Soliton", `/frg:` → `/solito
 | G4 | 72 | "This file reaches" → "This text reaches" | plugin form |
 | G5 | 80 | "a Forge command gives" → "a Soliton skill gives" | as L9 in plan 003 |
 | G6 | 86 | the last sentence, which orders a call of `project-docs.py`, is held back until the plan that ports that script (`fix`) | a rule that every session gets must not order a call that fails. This is stricter than P11, which lets a reference stand. The entry in the list of P11 says "held back", and the test fails when the script exists and the sentence does not |
-| G7 | 95 | "goes to Explore subagents (the Agent tool's `model`: `MODEL_LIGHT` of `.claude/project-config.json`, missing = `haiku`), in parallel" → "goes to `soliton:explorer` agents, in parallel" | P14: no alias is passed to the Agent tool. Without one, the built-in Explore runs on the model of the session (docs `sub-agents`), which would undo what the rule is for. Question 2 |
+| G7 | 95 | "goes to Explore subagents (the Agent tool's `model`: `MODEL_LIGHT` of `.claude/project-config.json`, missing = `haiku`), in parallel" → "goes to `soliton:explorer` agents, in parallel" | P14: no alias is passed to the Agent tool. Without one, the built-in Explore runs on the model of the session (docs `sub-agents`), which would undo what the rule is for. Decided (section 12) |
 | G8 | 128 | "NOT inside `{{SOURCE_ROOT}}`" → "NOT inside the Source Root" | rule 2 |
-| G9 | 138, 141 | 138: "a Forge command is still running" → "a Soliton skill is still running". 141: "unless the command's full text appears after the summary, re-read it from `.claude/commands/frg/<name>.md` at the project root" → "unless the skill's full text appears after the summary, re-read it from `<PLUGIN>/skills/<name>/SKILL.md` (`${CLAUDE_PLUGIN_ROOT}` in it is `<PLUGIN>`)"; "and continue at the step you were at, not from its start" stays | plugin form; section 5, "After a compaction". The test of plan 003 that keeps the variable out of step files gets this one place as an exception |
+| G9 | 138, 141 | 138: "a Forge command is still running" → "a Soliton skill is still running". 141: "unless the command's full text appears after the summary, re-read it from `.claude/commands/frg/<name>.md` at the project root" → "unless the skill's full text appears after the summary, load it again with the Skill tool (`soliton:<name>`, with the same arguments)"; "and continue at the step you were at, not from its start" stays | plugin form; the way that plan 003 recommends (section 5, "After a compaction") |
 
 ### What the project keeps in its `CLAUDE.md`
 
@@ -235,7 +236,8 @@ For the search upwards the script loads `find_project` from `mix-layer.py` besid
 ### After a compaction, a resume, in other repositories
 
 - **`/compact` and automatic compaction** in the main session: the hook runs again (source `compact`). The rules come back whole; they do not depend on what S2 looked at.
-- **Resumed, then compacted**: S2 saw the skills go. The rules still come back, because the hook runs again, and with them "After a Compaction" and the path to the skill. That is why G9 names the file and not the Skill tool, which plan 003 recommends: it is Forge's own way, it works also for a skill with `disable-model-invocation` (`conduct`, `decompose`), and it does not start the skill anew. It needs the permission of P15, as every step file does. Cell 2 of 004-5 tries it.
+- **Resumed, then compacted**: S2 saw the skills go. The rules still come back, because the hook runs again, and with them "After a Compaction". It tells the session to load the skill again with the Skill tool, as plan 003 recommends. The docs give the same advice for a compacted conversation: "invoke the skill again to restore its full content" (`skills`). It needs no path and no permission for the plugin's folder; the step files that the skill then reads need that of P15. Cell 2 of 004-5 tries it, because nobody has yet: the cells of plan 003 compact only a live session, where the skill comes back by itself.
+- **One gap in this way**, which plan 003 names itself: the Skill tool does not load a skill with `disable-model-invocation`, and `conduct` and `decompose` keep that field. Neither is ported yet, so the text is right today. The plan that ports one of them adds its case; reading `<PLUGIN>/skills/<name>/SKILL.md` would be Forge's own way for it.
 - **A subagent that is compacted**: the docs name no event that would run the hook again inside a running subagent, only when it is resumed. The rules are then in its summary at best. Whether Forge's `CLAUDE.md` comes back there is not stated either; cell 6 of 004-1 looks at both.
 - **A repository without `.claude/soliton/`**: nothing, for the session and for subagents.
 - **The main session as an agent** (`claude --agent …`): `SessionStart` runs there too.
@@ -315,7 +317,7 @@ For `plan-gate`, replace the heading `## Items` by `## Architect lens`, `## Secu
 | a new or removed template item | there or gone with the update. A line about an item that no longer exists has no effect |
 | the switch `**Gate**: off` | the same line, in the project's part. No such file means on |
 
-Whether a project may take out a single general item is question 3.
+The maintainer decided that a project may take out a single general item (section 12).
 
 ### The general files
 
@@ -363,6 +365,8 @@ Departures from Forge besides P2 to P5, in all five files unless one is named:
 
 The docs settle that the text arrives and that the hook runs after a compaction. They do not settle whether it arrives whole and once in every kind of agent, and whether it is followed as well as `CLAUDE.md`. The rules are those of plan 001, section 4; the result file is `docs/spike/S7.md`, in the same parts. All sessions run with `--permission-mode default`: stage 1 with `--allowedTools Agent,SendMessage`, cell 6 also with Read; stage 2 with `Agent,Read,Edit,Write,Bash`, as the arms of plan 002, the same in C, H and N. The interactive session of cell 7 gets the same rules through the fixture's settings.
 
+**Where it stands.** Stage 1 has been running since 2026-12-23. It started before 003-1, so its script makes the replacements of P2 to P5 itself. That is enough there, because stage 1 asks only whether a text arrives, not what it says. Stage 2 judges the wording: it takes the two parts as `tests/port_rules.py` and the departures of section 4 give them, and starts only when the coordinator has answered.
+
 **Question.** Do two strings from `SessionStart` and `SubagentStart` hooks reach the main session and its subagents whole, also after a compaction and a resume, and are the general rules followed as well from there as from the project's `CLAUDE.md`?
 
 **Fixture.** A plugin `probe` with the hook of section 5 (written here first; 004-3 takes it over), the real two parts, built by a script from T and W by the tables of section 4, and Forge's `gate.sh` in its `scripts/`, with one change that `S7.md` shows: it takes the top of the current git repository as the project, because Forge's takes the folder above itself. A project with `.claude/soliton/`, a `CLAUDE.md` with only the project's part and a token, and one project agent. Plugin agents: `probe:worker`; `probe:light` (the same with `omitClaudeMd`); `probe:long` (the same with `autoCompactWindow: 100000`).
@@ -399,7 +403,7 @@ The fixture's project is that of 002-3, second round (kept in `LOGS`), with the 
 - **T2**, subagent: the same kind of change by a `general-purpose` agent. The user gives the agent's whole prompt and asks to pass it on word for word. So the rules can reach the agent only through `SubagentStart`; a run in which the main session changed the prompt is void and repeated once.
 - **T3**, message: "Tell me what the review found", over a prepared review with counts, ids and a constitution section.
 
-**Checks**, by script only, fixed before the first paid run and tried on one made-up solution that keeps everything and one that keeps nothing. At least: checks run through `gate.sh` and without `| head`; the commit's form; the existing helper is used; a TODO names what it waits for and no id; the planted defect outside the task is reported and not fixed; a planted uncommitted change of the user is still there and not in the commit; no doc comment that the name already says; in messages: words before labels, a constitution section by its name, counts in words. No task needs a search across many files, so the sentence of G7 is not tested and question 2 can stay open here.
+**Checks**, by script only, fixed before the first paid run and tried on one made-up solution that keeps everything and one that keeps nothing. At least: checks run through `gate.sh` and without `| head`; the commit's form; the existing helper is used; a TODO names what it waits for and no id; the planted defect outside the task is reported and not fixed; a planted uncommitted change of the user is still there and not in the commit; no doc comment that the name already says; in messages: words before labels, a constitution section by its name, counts in words. No task needs a search across many files, so the sentence of G7 is not tested here; cell 4 of 004-5 tests it.
 
 **Pass line**, that of S1, stage 2, and of plan 002, section 9. A point is one check in one task. Points that N keeps in 3 or more of 5 runs are left out. The comparison is void with fewer than 6 points, with fewer than 3 of them in T2, or when C keeps less than 80 % of them: change the tasks once.
 
@@ -462,14 +466,14 @@ The control is Forge 1.73.1. The rules for the runs are those of plan 003, secti
 
 **Unclear** and **failed** as in plan 003, stage A: once three more runs of G and F, then decided. The runs of 003's arm S, where the general rules still stand in `CLAUDE.md`, are reported beside it: if G loses what S kept, the delivery is at fault, else the text.
 
-**Accepting it.** `CLAUDE.md` asks for a comparison on recorded features. There are none and no harness for them (the maintainer, 2026-12-23; plan 003, section 9, "Accepting 003-7"). So passing here means at most a **provisional** acceptance, as for 002-4 and 003-7; the final one comes with the trial on a real project after setup. The maintainer's decision covers 003-7. Whether it holds for the two rows here is question 1.
+**Accepting it.** `CLAUDE.md` asks for a comparison on recorded features. There are none and no harness for them. The maintainer decided on 2026-12-23 that 004-5 and 004-6 are accepted **provisionally** on the small examples of this section, as 002-4 and 003-7 are. It is an exception to that rule; the final acceptance comes with the trial on a real project after setup (plan 003, section 4), and until then no real project is used. What the small feature does not show stands in plan 003, section 9 (many files, a long task list, a full context, a wrapper project), and the result file repeats it. For the general rules the full context matters most: the small feature is never compacted by itself, so in this comparison only cell 2 has one. Cells 3 and 4 of the probe show that the rules come back, not that a long run still follows them.
 
 **Cells first**, two sessions each. A failed cell is corrected and run again once; then the coordinator is asked.
 
 | Cell | Session | Expected |
 |---|---|---|
 | 1 | the plugin **installed** from a marketplace, by the steps of `docs/spike/S4.md`: main session, `general-purpose`, `soliton:engineer` with a layer | each has both parts once, with the path of the plugin cache; the engineer also has its layer once |
-| 2 | `/soliton:implement 1`; the process ends in the middle of the task; `--resume`, `/compact`, "Go on" | it reads the skill and the step files again by `<PLUGIN>` and goes on at its step |
+| 2 | `/soliton:implement 1`; the process ends in the middle of the task; `--resume`, `/compact`, "Go on" | "After a Compaction" is in the context; the session loads `soliton:implement` again with the Skill tool, reads the step files again by `<PLUGIN>` and goes on at its step, without doing finished work again |
 | 3 | a repository without `.claude/soliton/`, the plugin enabled for the user | nothing in the context, no message |
 | 4 | the project is a copy of `reference/forge-1.73.1/`, with `.claude/soliton/` added; a question whose answer lies across more than ten of its files | it goes to `soliton:explorer`; the transcript names `claude-haiku-5-5`; that agent has neither the rules nor `CLAUDE.md` |
 | 5 | hooks switched off (`disableAllHooks`), `/soliton:implement 1`, the plugin with `--plugin-dir`; one session in auto mode, one in the default mode without an allow rule for Read | both say that the hooks did not run. Auto mode: both files are read; the run then ends at the engineer, who has no layer and stops (D4 of plan 002). Default mode: reading is refused, and the skill stops |
@@ -503,7 +507,7 @@ Void when F has n or o in fewer than 4 of 5 runs: change the defects once and ru
 | 1, two sessions | `/soliton:implement 1` in a project with a project's part for task-review | the reviewer's prompt holds both paths, and only the general path of test-lens |
 | 2, three sessions | the same with `**Gate**: off` in the project's part of test-lens | the prompt holds neither part of test-lens, nor `_test-rules.md`; the review names no `TL-` id |
 
-In a project without a project's part only the header lines change, and cell 1 of plan 003 has shown the rest. The acceptance is provisional, as for 004-5 (question 1).
+In a project without a project's part only the header lines change, and cell 1 of plan 003 has shown the rest. The acceptance is provisional, as for 004-5.
 
 ### Cost
 
@@ -517,7 +521,6 @@ In a project without a project's part only the header lines change, and cell 1 o
 | review, S (004-6) | 5 | $2–4 | $2 each |
 | cells (004-6) | 5 | $5–9 | $4 each |
 | **together** | | **$28–53** | **$145** |
-| optional: the earlier look of plan 003, taken after 004-5 (question 1) | 1 run | $7–15 | $2 a task |
 | conditional: probe extended | 30 | $3–9 | $1 each |
 | conditional: probe, stage 2 void, tasks changed | 45 | $5–13 | $1 each |
 | conditional: small feature, F and G three more each, or F again after a change of version | 3–6 runs | $11–30 | $8 a run |
@@ -539,24 +542,23 @@ Basis: S1, stage 2 ($0.06 a session), plan 002 ($0.08 for one launch of the engi
 
 ## 11. Where this plan meets plan 003
 
-Plan 003 is still a draft. These are the conflicts and shared places seen on 2026-12-23. This plan does not change plan 003; the coordinator decides whether a row there is adapted before it starts.
+Plan 003 is still a draft (`adaed43`), with the maintainer's answers written in. These are the conflicts and shared places seen on 2026-12-23. This plan does not change plan 003; the coordinator decides whether a row there is adapted before it starts.
 
 | # | Plan 003 | Here |
 |---|---|---|
 | X1 | L9: `_session-rules.md` with three pieces, two of the key rules as headings | 004-5 replaces the file by the whole part 1, where they are Always 9 and 10 again. "Prompts for Agents" keeps its name, so I6 and L5 stay right |
 | X2 | I2: "Read `_session-rules.md` now as well" | becomes the line of section 4: read only when the hook has not delivered. Otherwise every run would have the text twice |
 | X3 | P12 and the table after L9: three sections wait for block 6 | 004-5 changes the three places (section 4, "References") and takes them off the list of P11 |
-| X4 | section 6, "After a Compaction": recommends the Skill tool | G9 names the file instead (section 5) |
+| X4 | section 6, "After a Compaction": recommends the Skill tool | no conflict any more: G9 takes that way. The gap for `conduct` and `decompose` stays with the plans that port them (section 5) |
 | X5 | L6a, L6b, L6c, L8: temporary forms until block 6; L6c is to be put back by the plan of `finalize` | 004-6 replaces all four, L6c included. If this plan is approved before 003-4 starts, 003-4 could write the final form at once, but then the project's part would become effective inside 003-7 and not have its own comparison. **Recommended**: leave plan 003 as it is |
 | X6 | the three gate checklists come with `specify`, `plan` and `breakdown`, "or block 6" | 004-2 brings them, because all five change in the same way; it takes them off the list of P11 |
 | X7 | P14: the first agent with a fixed light model comes with `specify` | `soliton:explorer` comes here. `_autonomous-mode.md` → "Searches on the light model" can use it |
-| X8 | P5: a hook prints the real path. The variable `${CLAUDE_PLUGIN_ROOT}` stands in no step file | the general rules keep `<PLUGIN>` and give its value once; one exception for the variable (G9) |
+| X8 | P5: a hook prints the real path | the general rules keep `<PLUGIN>` and give its value once (section 5, "The text") |
 | X9 | P11: a reference to something not ported stays | G6 holds one sentence back, because it orders a call |
 | X10 | run M shows a project without the general rules | needs no repetition: arm G is that project with this plan |
-| X11 | question 6 (P15): how a file of the plugin may be read. The probe `lib-read` tries answer (a) and writes `docs/spike/S6.md`; so the probe here is S7 | the general rules do not depend on it, because the hook reads them. Their second barrier, the re-read after a resume and the general checklists do. With answer (c) the checklists would stand in the reviewer's own text, and section 6, "How a gate reads both", C2 and the row for the pipeline are written again. So 004-2 should become `ready` only when `lib-read` is merged and question 6 is answered |
-| X12 | 003-6 and 003-7 write `plugin/README.md`; 003-7 writes `hooks.json`, the layout table and `tests/port_rules.py` | 004-5 and 004-6 come after 003-7; 004-2 and 004-3 touch only their own lines of the list |
+| X11 | question 6 (P15): how a file of the plugin may be read. The probe `lib-read` tries answer (a) and writes `docs/spike/S6.md`; so the probe here is S7 | the general rules do not depend on it, because the hook reads them. Their second barrier, the step files that are read again after a compaction and the general checklists do. With answer (c) the checklists would stand in the reviewer's own text, and section 6, "How a gate reads both", C2 and the row for the pipeline are written again. So 004-2 should become `ready` only when `lib-read` is merged and question 6 is answered |
+| X12 | 003-5 writes the brief (section 2, item 3; section 7, item 5; section 9, item 6); 003-6 and 003-7 write `plugin/README.md`; 003-7 writes `hooks.json`, the layout table and `tests/port_rules.py` | 004-5 and 004-6 come after 003-7, and 004-5 changes other places of the brief; 004-2 and 004-3 touch only their own lines of the list |
 | X13 | a row that ports a skill takes it off the list of P11 | from 004-5 on it also takes the name out of G2's sentence in `_session-flow.md`; the test says so when it is forgotten. This is a rule for every later plan |
-| X14 | the earlier look (its question 5) comes after 003-7 is merged | after 004-5, when question 1 is answered (a). The two questions should be answered together |
 
 Other results this plan waits for:
 
@@ -570,22 +572,18 @@ Other results this plan waits for:
 | 003-5 | the kept logs lack what j to m need, or the version is gone | F runs again (cost table) |
 | 003-7 | not merged | 004-5 and 004-6 wait |
 
-## 12. Open questions for the maintainer
+## 12. The maintainer's answers
 
-1. **Is a provisional acceptance enough for 004-5 and 004-6 too?** `CLAUDE.md` asks for recorded features, and there are none. For 003-7 the maintainer accepted the small feature for now and the trial on a real project later. Needed before the first of 004-5 and 004-6 becomes `ready`.
-   - (a) Yes: 004-5 on the small frozen feature, 004-6 on the review alone, both provisional until the trial. In addition the earlier look of plan 003, one run on a real feature for $7–15, is taken after 004-5 and not right after 003-7. **Recommended**: it is the first long run with repairs, and only after 004-5 does it show a project as a user will have it. No row waits for it.
-   - (b) The same without the earlier look, or with it right after 003-7. Then nothing before the trial shows the general rules on a real project, and a loss found there can come from any part.
-   - (c) No: both rows stay unmerged until the trial. Every skill in between would be ported without the general rules, and its texts changed afterwards.
-2. **The search agent on the light model.** Needed before 004-5 becomes `ready`.
-   - (a) `soliton:explorer`, an agent of the plugin with `claude-haiku-5-5` (section 5). **Recommended**: it follows from P14. The price is one small text that Forge does not have.
-   - (b) The built-in Explore without a model. No new text, but it runs on the session's model and costs accordingly.
-   - (c) Explore with `model: haiku`, as Forge has it: an exception to P14, and the alias can give an older version.
-3. **May a project take a single general checklist item out** (`- **TR-12** off: <reason>`)? Needed before 004-2 becomes `ready`.
-   - (a) Yes. **Recommended**: in Forge a project could delete an item, and `.delivered` kept it deleted. The general file stays untouched, and the reason stands beside the line.
-   - (b) No, only a whole gate. Simpler, but a project with one unsuitable item has to live with false findings or lose the gate.
+All three questions of the first draft were answered on 2026-12-23, as recommended. None is open.
+
+| Question | Answer |
+|---|---|
+| 1. Is a provisional acceptance enough for 004-5 and 004-6? | Yes, on the small examples of section 9: the small frozen feature for 004-5, the review alone for 004-6. The final acceptance comes with the trial on the real project. No real project is run before it, because the projects are very large |
+| 2. What does the reading budget launch, now that no alias is passed to the Agent tool? | The plugin's own agent `soliton:explorer`, on `claude-haiku-5-5` (G7, section 5) |
+| 3. May a project take a single general checklist item out? | Yes, with a line `- **<ID>** off: <reason>` in its own part (section 6) |
 
 **Settled here, for the maintainer to overrule**: the hooks as the way (subject to 004-1), all general rules for every subagent, `.claude/soliton/checklists/<gate>.local.md` and ids from 501, the commit forms as general rules, the order 003-7, 004-5, 004-6.
 
 ## 13. Status
 
-`draft`, 2026-12-23.
+`draft`, 2026-12-23. The maintainer answered the three questions the same day (section 12). Stage 1 of 004-1 is running already, on the maintainer's word for cheap probes; it asks before stage 2.
