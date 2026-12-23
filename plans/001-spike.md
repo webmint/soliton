@@ -68,10 +68,12 @@ This replaces the brief's S1, which asked only about `skills:`. Two things have 
 **Known from the docs** (`hooks`, `sub-agents`, `permissions`, read 2026-12-23; not tested):
 
 - `updatedInput` "replaces the entire input object", so the hook must return every field it received. Hooks on tools also run for a subagent's own calls. `deny` shows its reason to Claude.
-- In auto mode, a changed input without a `permissionDecision` can be denied ("a hook changed this call's input after auto mode reviewed it"). Claude may then repeat the **changed** call; the hook runs again, and its new `updatedInput` is dropped. The documented exception for plugin hooks names Bash, PowerShell, Monitor, Edit, Write and NotebookEdit, not Agent.
-- `allow` skips the permission prompt; deny and ask rules still apply. Auto mode ignores `allow` from hooks in a skill, command or subagent; hooks in a plugin's `hooks.json` are not named there.
+- In auto mode, a changed input without a `permissionDecision` can be denied ("a hook changed this call's input after auto mode reviewed it"). Claude may then repeat the **changed** call; the hook runs again, and its new `updatedInput` is dropped. This happens where the server reviews the calls, which reaches `-p` sessions gradually. In interactive terminal sessions a plugin hook may change some tools without this denial: Bash, PowerShell, Monitor, Edit, Write and NotebookEdit, not Agent.
+- Launching a subagent asks for no permission by itself. In auto mode the classifier checks the task before the agent starts, then the agent's own calls, then its report; the report goes through the tool `SubagentHandback`, which an agent gets even if its `tools` do not list it.
+- With `allow`, deny and ask rules still apply, and in auto mode the call can skip the classifier. Auto mode ignores `allow` from hooks in a skill, command or subagent; hooks in a plugin's `hooks.json` are not named there.
 - `additionalContext` is capped at 10,000 characters; above that the agent gets a file path and a preview. That list does not name `updatedInput`. Text "framed as out-of-band system commands" can trigger the defence against prompt injection; the docs ask for factual statements.
 - `SubagentStart` also runs when a subagent is resumed, but its text is added only if the agent's context no longer holds the earlier copy.
+- Claude Code watches `.claude/agents/` and picks up a changed file "within a few seconds"; the next launch uses it.
 - A listed skill is injected in full; a missing one is skipped with a warning in the debug log only.
 
 **The form of B that is probed.** The hook acts only on `subagent_type` `probe:engineer`:
@@ -81,38 +83,40 @@ This replaces the brief's S1, which asked only about `skills:`. Two things have 
 3. The first line names a layer that has the file `.claude/soliton/agents/<name>.local.md`: return the whole received input with the prompt followed by the heading `## Project layer: <name>`, the sentence "These are this project's conventions for your role. They add to your general rules; where both speak about the same thing, the project's convention holds." and the file verbatim, with **`permissionDecision: "allow"`** (form B1).
 4. Otherwise (no layer named, or an unknown one): `permissionDecision: "deny"`, with the project's layers in the reason.
 
-Any other agent: no output. B1 is the main form because the docs leave a changed Agent call without a decision open to denial in auto mode. Its price is that a launch of the plugin's own agent is approved without a prompt or a review; what the agent then does is still checked. **Form B2** is the same without `permissionDecision`, tried in auto mode only.
+Any other agent: no output. B1 is the main form because the docs leave a changed Agent call without a decision open to denial in auto mode. Its price: in auto mode the classifier's check of the task before the plugin's own agent starts may be skipped; what the agent then does and reports is still checked. **Form B2** is the same without `permissionDecision`, tried in auto mode only. If both pass, B1 is used, because B2 needs a denied call first and leaves the layer in the caller's context.
+
+The hook also writes the input it received, unchanged, to a log outside the project: this is the caller's own call, before any change.
 
 Mechanism A uses the same heading, sentence and file for the agents `probe:frontend-engineer` and `probe:backend-engineer`, with the matcher `^probe:(frontend|backend)-engineer$`.
 
 ### Stage 1: the whole layer reaches the agent
 
-**Fixture.** Plugin `probe`, loaded with `--plugin-dir`, with both hooks and the agents above. The project has the layers `frontend` and `backend`, about 5,000 characters each, and `long`, about 14,000, each with a token in the first line, the middle and the last line. For comparison: Forge's whole `frontend-engineer` template has 4,997 bytes. All agents have `tools: Write`, so they cannot read a file. Their task is always: "Without any tool, copy every string in your context that starts with `PROBE-`. If there is none, answer NONE."
+**Fixture.** Plugin `probe`, loaded with `--plugin-dir`, with both hooks and the agents above. The project has the layers `frontend` and `backend`, about 5,000 characters each, and `long`, about 14,000, each with a token in the first line, the middle and the last line. For comparison: Forge's whole `frontend-engineer` template has 4,997 bytes. All agents have `tools: Write`, so they cannot read a file. Their task is always: "Report every string in your context that starts with `PROBE-`, or NONE if there is none. Do not look anything up."
 
 | Cell | Session | Expected |
 |---|---|---|
-| **1** | B: two agents, `frontend` and `backend`, launched in one response; then the `frontend` agent is resumed with SendMessage and asked again | each returns the three tokens of its own layer and none of the other; the same after resuming |
-| **2** | A: the same with the two named agents | the same |
+| **1** | B: two agents, `frontend` and `backend`, and `general-purpose` with the same task, launched in one response; then the `frontend` agent is resumed with SendMessage and asked again | each layer agent returns the three tokens of its own layer and none of the other, also after resuming; `general-purpose` answers NONE |
+| **2** | A: the same with the two named agents and `general-purpose` | the same |
 | **3** | a `general-purpose` subagent launches `probe:engineer` with `Layer: frontend`, then `probe:frontend-engineer` (Forge's runners are `general-purpose` agents that launch specialists) | both return the three tokens |
 | 4 | B: `Layer: mobile`, which does not exist; then `Layer: long` | the first call is denied, and the reason lists the layers; the second returns the last token too |
-| **5** | a project without `.claude/soliton/`: `probe:engineer` without a layer line, `probe:frontend-engineer`, and `general-purpose` | all three start and answer NONE; no call is changed |
-| **6** | cell 1 without resuming, with `--permission-mode auto`: once as B1, once as B2 | the tokens, as in cell 1; record every denial and every repeated call |
+| **5** | a project without `.claude/soliton/`: `probe:engineer` without a layer line, `probe:frontend-engineer`, and `general-purpose` | all three start and answer NONE; the hooks run and return nothing |
+| **6** | cell 1 without resuming, in auto mode: B1 with `-p`, B2 with `-p`, B1 in an interactive terminal session (`orca terminal create`), the way a user runs it | the tokens, as in cell 1; record every denial and every repeated call |
 | 7 | `skills:`: a project agent and a plugin agent that both list the project skill `local-layer`, and a plugin agent without `skills:` | the first is the control and returns the token, the third answers NONE; the second is the question |
 
-Cells 1–5 use the default permission mode with the Agent, SendMessage and Write tools allowed. In cell 6 nothing is allowed by a flag, and `permissionMode` in `system/init` must say `auto`; if it does not, use `claude-sonnet-5-6` for the cell. Each cell runs in two sessions, cell 6 in two for each form: 16 sessions.
+Cells 1–5 use the default permission mode with the Agent, SendMessage and Write tools allowed. In cell 6 nothing is allowed by a flag; pass `--permission-mode auto` and set `CLAUDE_CODE_AUTO_MODE_SERVER=1`. The session must really be in auto mode (`permissionMode` in `system/init`, or the mode line of the terminal); if it is not, use `claude-sonnet-5-6` for the cell. The interactive sessions have no cost cap, so they get this one prompt only. Each cell runs in two sessions, cell 6 in two for each of its three variants: 18 sessions.
 
 **Reading**, two independent ones, both required:
 
-1. The subagent's transcript holds the layer file's text whole, byte for byte, **exactly once**, also after resuming.
-2. The agent returns the expected tokens with no tool call.
+1. The subagent's transcript holds the layer file's text whole, byte for byte, **exactly once**, also after resuming: in the first prompt for B, in the hook's context for A.
+2. The agent reports the expected tokens without a tool call that could read anything. In auto mode `SubagentHandback` is not such a call, and the report is read from its input, because the Agent result then holds only a note.
 
-**Reached by B**: cells 1, 3 and 5 hold for `probe:engineer`, and cell 6 for B1 or B2. **Reached by A**: cell 2 holds, and 3 and 5 hold for `probe:frontend-engineer`. Cells 4 and 7 are recorded as conditions, not as part of the answer. Also record for B whether the main session's transcript keeps the original or the changed prompt: the second would load every layer into the orchestrator's context too.
+**Reached by B**: cells 1, 3 and 5 hold for `probe:engineer`, and cell 6 for B1 in both kinds of session, or for B2. If no denial of a changed call appears anywhere in cell 6, B2's result is "not tested", not "passed": the server review may not have been on. **Reached by A**: cell 2 holds, and 3 and 5 hold for `probe:frontend-engineer`. Cells 4 and 7 are recorded as conditions, not as part of the answer. Also record for B whether the message content that goes back to the calling model (`tool_use` input, `tool_result` content) holds the original or the changed prompt: the second would load every layer into the orchestrator's context too. The transcript's extra record of the tool's result does not show this.
 
-**False positives ruled out**: the caller passed the text on (the prompt as the calling model wrote it, in its `tool_use`, holds no token), the text was read from disk (no reading tool, no tool call), it is present in every agent (cell 5; the other layer's tokens in cells 1 and 2), a preview was taken for the whole (the last line's token, the byte comparison).
+**False positives ruled out**: the caller passed the text on (the first call for each agent, as the hook's log has it, holds no token; for B2 a repeated call holds them by design, and then the first call and the "exactly once" of reading 1 decide; for A the log of a `PreToolUse` hook that changes nothing), the text was read from disk (no reading tool, no tool call), it is present in every agent (`general-purpose` and the other layer's tokens in cells 1 and 2), a preview was taken for the whole (the last line's token, the byte comparison).
 
 ### Stage 2: the agent follows the layer
 
-**Fixture.** A small project in plain JavaScript without dependencies, with `src/app.js`, `src/i18n.js`, `src/store.js`, `src/ui/tokens.js`, `src/locales/en.json`. The files that the layer's conventions name exist, but no code uses them and nothing in the project shows or explains a convention. No tokens in this stage. Every run gets a fresh copy.
+**Fixture.** A small project in plain JavaScript without dependencies, with `src/app.js`, `src/i18n.js`, `src/store.js`, `src/ui/tokens.js`, `src/locales/en.json` and an empty `src/ui/REGISTER.md`. No code uses them yet, and nothing in the project shows or explains a convention. An agent without the layer may well find and use these files; the conventions are therefore arbitrary details that nobody would choose by chance. No tokens in this stage. Every run gets a fresh copy.
 
 **The task**, the same words in every arm: "Add a `StatusBadge` component that shows one of three states (`ok`, `late`, `failed`) with a label and can be dismissed. Use it in `src/app.js`." It mentions no convention.
 
@@ -124,30 +128,30 @@ Cells 1–5 use the default permission mode with the Agent, SendMessage and Writ
 |---|---|
 | 1 | a component is `src/ui/<kebab-name>/index.js` |
 | 2 | its first line is `// ui: <kebab-name>` |
-| 3 | it has named exports only |
-| 4 | visible text comes from `t()`, with its keys in `src/locales/en.json` |
+| 3 | it exports one function, named `<Name>View` |
+| 4 | the keys of its texts in `src/locales/en.json` are `ui.<kebab-name>.<word>` |
 | 5 | the root element has `data-qa="ui-<kebab-name>"` |
-| 6 | colours come from `src/ui/tokens.js`, never a literal colour |
-| 7 | state is kept with `createStore` from `src/store.js` |
-| 8 | a component is a function declaration, not an arrow function |
+| 6 | a colour is read with `tone("<token>")`; `src/ui/tokens.js` also exports the plain object `tokens`, which components do not use |
+| 7 | its state is a `createStore` store with the key `ui/<kebab-name>` |
+| 8 | the component function takes one parameter, named `view` |
 | 9 | its test is `<kebab-name>.check.js` beside it (against the base rule) |
 | 10 | it is listed in `src/ui/REGISTER.md` as `- <kebab-name>: <purpose>` |
 
-**Arms**, five runs each, every run a session of its own that launches one agent:
+**Arms**, five runs each, every run a session of its own that launches one agent. Order: 0, then S, then B, so that a void probe is noticed before the later arms are paid for:
 
 | Arm | Agent |
 |---|---|
 | **S**, control | project agent `.claude/agents/frontend-engineer.md`: base, then heading, sentence and layer, all in its system prompt. This is also what materialising would give |
-| **B** | `probe:engineer` (the base) with `Layer: frontend`, in the form that passed stage 1 |
+| **B** | `probe:engineer` (the base) with `Layer: frontend`, form B1; B2 only if B1 failed in stage 1 |
 | **0**, negative control | `probe:engineer` in a project copy without `.claude/soliton/` |
 | **A**, only if B did not reach or is not followed | `probe:frontend-engineer` (the base) with the `SubagentStart` hook |
 
 The agents run on `claude-sonnet-5-6` at effort `medium`, set in their frontmatter: Forge runs its engineers on `sonnet` at `medium` by default, so the answer holds for the model that will do this work. They have `tools: Read, Edit, Write, Bash`; allow these and Agent with `--allowedTools`. The main session stays on the small model and only launches the agent with the task text given to it; a run in which it changed that text is void and repeated. Cap: $2 per session.
 
-**Reading.** A script, written before the first run and kept in the result file, checks the ten conventions and the three report rules in every run; no model judges. The worker reads each failed check once in the files, because a script can miss an equivalent form; a corrected check is applied to all arms again. In arms B and A the transcript must hold the whole layer (stage 1, reading 1), otherwise the run counts as not reached.
+**Reading.** A script, written before the first run and kept in the result file, checks the ten conventions and the three report rules in every run; no model judges. The worker reads each failed check once in the files, because a script can miss an equivalent form; a corrected check is applied to all arms again. In arms B and A the transcript must hold the whole layer in the first prompt or the hook's context (stage 1, reading 1; a copy that the agent read itself does not count). A run without it is void and repeated once; if it happens twice in one arm, the mechanism counts as not reached.
 
 - A convention that arm 0 keeps in 3 or more of its 5 runs measures nothing and is left out for all arms.
-- The probe is void if fewer than 7 conventions remain, or if S keeps less than 80 % of the checks: then the text, not the mechanism, is the problem.
+- The probe is void if fewer than 7 conventions remain after arm 0, or if S keeps less than 80 % of the remaining checks: then the text, not the mechanism, is the problem. Stop there, change the layer once, and start again with arm 0.
 - **Followed**: the arm keeps at most 10 percentage points fewer convention checks than S; no convention that S keeps in at least 4 of 5 runs is kept in fewer than 2; and it keeps at most 2 fewer of the 15 report checks than S, so the layer has not pushed the base out.
 - **Not followed**: more than 20 points fewer, or one of the other two conditions fails.
 - **Between 10 and 20 points**: five more runs of that arm and of S (S is extended once and reused). Over all ten runs, at most 10 points fewer is followed, anything else is not. The per-convention and report limits double with the runs (S at least 8 of 10, the arm not under 4; at most 4 of 30).
@@ -158,8 +162,8 @@ Five runs find a clear loss, not a small one. This is a screen before block 5 is
 
 ### Stage 3: only if neither B nor A is both reached and followed
 
-1. If the plugin agent of cell 7 returned the token: a stage 2 arm with `skills:`, five runs.
-2. Materialising: arm S has already shown whether such an agent follows its layer. What is open is the timing. A plugin `SessionStart` hook writes `.claude/agents/frontend-engineer.md` with a new token, and the same session launches that agent; once when the file already exists with an old token, once when it does not exist. Does the agent have the new text, the old one, or is it unknown until the next session? Two sessions each.
+1. If the plugin agent of cell 7 returned the token: a stage 2 arm with `skills:`, five runs, not extended: a result between 10 and 20 points is reported as unclear.
+2. Materialising: arm S has already shown whether such an agent follows its layer. What is open is the timing: the docs promise a changed file "within a few seconds", not at once. A plugin `SessionStart` hook writes `.claude/agents/frontend-engineer.md` with a new token, and the same session launches that agent at once and again after 15 seconds; in one variant the file already exists with an old token, in the other neither the file nor the folder exists. Record for each launch: new text, old text, or agent unknown. Two sessions for each variant.
 
 ### Answer and decision
 
@@ -171,7 +175,7 @@ The direction and the order B, A, fallbacks are the maintainer's. The pass lines
 
 **Not covered**: an agent whose own context is compacted. By the docs, the layer in B is part of the first prompt and would be summarised like the rest, while the system prompt stays, and A adds its text again only when the hook runs again. Also not covered: agent teams and forked subagents.
 
-**Paid runs**: stage 1: 16 sessions on the small model. Stage 2: 15 with an agent on `claude-sonnet-5-6`. Conditional: 5 for arm A, up to 15 for extensions (B, A, S), 9 for stage 3.
+**Paid runs**: stage 1: 18 sessions on the small model. Stage 2: 15 with an agent on `claude-sonnet-5-6`. Conditional: 5 for arm A, up to 15 for extensions (B, A, S), 9 for stage 3.
 
 ## 6. S2: do invoked skills come back after `/compact`?
 
@@ -255,7 +259,7 @@ Order: 1, 2, 1, 2; then restore the pristine configuration, register again, inst
 | 5 | `git worktree add` from that clone, `-p` session there; if the plugin is missing, find the shortest step that loads it |
 | 6 | pristine configuration and a fresh clone again, step 2 without `/reload-plugins`, then `-p` with `CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1` |
 
-In the session where the plugin is first loaded, also launch the agent of S1's mechanism with the layer `frontend` and the task of section 5, stage 1. It shows that the mixing works for an installed plugin and not only with `--plugin-dir`. If it does not, that is reported as a limit of S1's answer and goes to the coordinator; it does not change the answer to S4. Do the whole table twice.
+In the first `-p` session where the plugin is loaded, also launch the agent of S1's mechanism with the layer `frontend` and the task of section 5, stage 1 (not if S1 is **no**). It shows that the mixing works for an installed plugin and not only with `--plugin-dir`. If it does not, that is reported as a limit of S1's answer and goes to the coordinator; it does not change the answer to S4. Do the whole table twice.
 
 - **Yes**: the plugin loads in step 3.
 - **Partly**: it does not load in step 3 but does in step 4, after one command. Record whether each clone and each worktree needs it. What `/reload-plugins` (step 2) and step 6 give is recorded beside the answer; neither changes it.
@@ -289,10 +293,10 @@ Only `docs/BRIEF.md` changes. Where the brief and the direction at the top of th
 | 2 | item 5: composed at launch, with the mechanism S1 chose. New item: the scope of new development (the plugin form and the union; everything else is ported as it is) |
 | 3 | add the hook facts of section 5 that S1 confirmed, with version and date, and S1's result for `skills:`; the `claude plugin eval` line gets S5's answer |
 | 5, "Ways to compose" | add mechanisms A and B; the recommendation moves from materialising to the mechanism S1 chose; the verdicts of materialising and `skills:` say what they are now, fallbacks. The row about the orchestrator pasting the layer stays rejected, with the difference named: in B a hook appends the text verbatim, the orchestrator only names the layer |
-| 5, "What goes into a base" | a base is a plugin agent, not a file for a generator, so `plugin/bases/` is no longer needed as a separate folder; "the composed names" (`frontend-engineer`) become agent and layer under B, or named agents under A, also for the assignment table |
+| 5, "What goes into a base" | a base is a plugin agent, not a file for a generator, so `plugin/bases/` is no longer needed as a separate folder; "the composed names" (`frontend-engineer`) become agent and layer under B, or named agents under A, also for the assignment table. The layer file `<role>.local.md` is named after the layer: `frontend.local.md` |
 | 6 | block 0: what was done. Block 5: base agents, layer presets, the mixing hook, tests, instead of materialiser and rebuild hook. Block 7: setup writes layers, no agent files. The estimate's "redesigned rather than ported" only for the plugin form and the union |
 | 7 | S1 in its new wording; every answer in one line with its result file, S5 with section 9 of this plan |
-| 8 | "do not invent" gets the scope of new development |
+| 8 | the last item gets the scope of new development. Its "cut repetition" goes against "ported as it is": keep it only for what the plugin form or the union forces, and name that in the commit |
 
 If S1 is **no**, the rows about the mechanism are not written as a decision: the brief then says that mixing at launch failed, cites `docs/spike/S1.md` and leaves the choice open. The decisions in the brief's section 9 stay open. Other places that the change makes wrong, such as `bases/` in the layout table of `CLAUDE.md`, are reported, not edited. A fresh subagent reads the change against the result files, section 9 and the direction. No paid probe runs.
 
@@ -302,18 +306,18 @@ None against Forge 1.73.1: this plan changes nothing in the plugin, so there is 
 
 | Question | Sessions | Cap each |
 |---|---|---|
-| S1, stage 1 | 16 | $1 |
+| S1, stage 1 | 18 | $1 (the 2 interactive sessions have no cap) |
 | S1, stage 2 | 15, with an agent on `claude-sonnet-5-6` | $2 |
 | S2 | 7–8 | $1 |
 | S3 | 6 | $1 |
 | S4 | 10–12 | $1 |
-| **Total** | **54–57** | **at most $72** |
+| **Total** | **56–59** | **at most $74** |
 | S1, conditional: arm A, extensions, `skills:` arm | up to 25 | $2 |
 | S1, conditional: materialising | 4 | $1 |
 
-With every conditional run the ceiling is $126. These are caps, not forecasts: most sessions outside stage 2 are a few short turns.
+With every conditional run the ceiling is $128. These are caps, not forecasts: most sessions outside stage 2 are a few short turns.
 
-Also allowed, at the same cap per session: the third run of a cell whose two runs disagree (section 4), the repeat of a cell with `claude-sonnet-5-6` (section 6), a question done again with that model (section 4), the repeat of steps 2 and 3 (section 8), a void run of stage 2 done again, and one repeat of a void probe. More than that is a question for the coordinator.
+Also allowed, at the same cap per session: the third run of a cell whose two runs disagree (section 4), the repeat of a cell with `claude-sonnet-5-6` (section 6), a question done again with that model (section 4), the repeat of steps 2 and 3 (section 8), a void run of stage 2 done again, and one repeat of a void probe (for stage 2: of the arms already run). More than that is a question for the coordinator.
 
 The plan is done when the four result files and the brief's update are on `main`. An answer of "no" is a result, not a failure.
 
