@@ -588,6 +588,6 @@ All three open questions were answered on 2026-12-23, as recommended, except tha
 
 ## 13. Status
 
-`approved`, 2026-12-23. On the maintainer's word it runs beside plan 003: every row starts when what it depends on is merged; both stages of 004-1 were started before the approval. The maintainer answered the three questions the same day (section 12). Stage 1 of 004-1 is running already, on the maintainer's word for cheap probes; it asks before stage 2.
+`done`, 2026-12-23: every row is merged, the acceptance is provisional until the trial on a real project. Before that `approved`, 2026-12-23. On the maintainer's word it runs beside plan 003: every row starts when what it depends on is merged; both stages of 004-1 were started before the approval. The maintainer answered the three questions the same day (section 12). Stage 1 of 004-1 is running already, on the maintainer's word for cheap probes; it asks before stage 2.
 
 Later the same day the maintainer cut the measurements of all plans, the approved ones included: one run for each case and arm, a second one only when something broke. Section 9 and its cost table are rewritten for 004-4, 004-5 and 004-6; what these rows build is unchanged.
