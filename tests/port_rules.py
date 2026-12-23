@@ -71,7 +71,6 @@ NOT_PORTED = {
     "skills/onboard/SKILL.md": "onboard",
     "skills/plan/SKILL.md": "plan",
     "skills/refresh-docs/SKILL.md": "refresh-docs",
-    "skills/research/SKILL.md": "research",
     "skills/review/SKILL.md": "review",
     "skills/review-pr/SKILL.md": "review-pr",
     "skills/security/SKILL.md": "security",

@@ -2,7 +2,7 @@
 
 A spec-driven development harness for Claude Code. It takes a request from research through specification, plan, task breakdown, implementation, review and verification to a pull request, with independent gates between the steps. It composes each project's agents from Soliton's base for the role and the project's own stack layer, which the project writes or generates at setup.
 
-Status: early. Three skills, `/soliton:report-bug`, `/soliton:fix` and `/soliton:implement`, six agents, `soliton:engineer`, `soliton:code-reviewer`, `soliton:qa-engineer`, `soliton:tech-writer`, `soliton:runtime-debugger` and `soliton:explorer`, layer presets in `layers/`, and the general rules for every session ship; no setup yet.
+Status: early. Four skills, `/soliton:research`, `/soliton:report-bug`, `/soliton:fix` and `/soliton:implement`, six agents, `soliton:engineer`, `soliton:code-reviewer`, `soliton:qa-engineer`, `soliton:tech-writer`, `soliton:runtime-debugger` and `soliton:explorer`, layer presets in `layers/`, and the general rules for every session ship; no setup yet.
 
 ## The general rules, the checklists and the project's `CLAUDE.md`
 
@@ -32,7 +32,7 @@ What to know about it:
 
 - **Price**: about 6,800 tokens for each session and each agent.
 - **Who does not get them**: Claude Code's own `Explore`, `Plan` and `web-fetch`, and `soliton:explorer`. A forked agent inherits them with the conversation. An agent of the project's own whose file says `omitClaudeMd` gets them all the same.
-- **When they are missing**: where hooks are switched off or cannot run (no `python3`, on Windows no Git Bash). A skill that needs the rules, `/soliton:fix` or `/soliton:implement`, notices it, says so and reads them itself; when it may not, it stops. Nothing else notices it. They are also missing until the next start, resume, `/clear` or compaction when the plugin was loaded, or `.claude/soliton/` was made, during a session.
+- **When they are missing**: where hooks are switched off or cannot run (no `python3`, on Windows no Git Bash). A skill that needs the rules, `/soliton:research`, `/soliton:fix` or `/soliton:implement`, notices it, says so and reads them itself; when it may not, it stops. Nothing else notices it. They are also missing until the next start, resume, `/clear` or compaction when the plugin was loaded, or `.claude/soliton/` was made, during a session.
 - **After an update of the plugin** a resumed session holds the old rules and, later in the conversation, the new ones.
 - **An agent that compacted itself and is then resumed** may hold them twice.
 
@@ -44,6 +44,26 @@ What to know about the checklists:
 - **The end of an item**, after the dash, says where it comes from. For an item of your own a few words are enough, for example `our release review, March`.
 - **Taking an item out** removes that item only. A check that the reviewer or the skill also makes by itself stays, such as the one on code comments (TR-27, TR-28).
 - **Who reads them now**: the code review of `/soliton:implement` and `/soliton:fix`, `task-review` and `test-lens`. The other three belong to `/soliton:specify`, `/soliton:plan` and `/soliton:breakdown`, which do not exist yet.
+
+## Finding what exists for a request
+
+`/soliton:research "what you want"` is the first step of a feature, and optional. It finds the code that the request touches, with every definition and its copies, the project's documents and the rules of `constitution.md` that apply, and shows a report. The report says what exists. It gives no advice: what to build is decided in the spec, how in the plan. When the request brings in something new to the project, such as a library or an outside service, it also looks that up on the web.
+
+For a large request it also asks whether to split it into several features. Then the skill asks whether to save the report. With "yes" it becomes `specs/<ticket or number>-<name>/research-report.md`, on a branch of its own, `spec/<ticket or number>-<name>`, in one `[WIP]` commit. A folder that the ticket already has, without a spec, is used again, and its report replaced, after a question. When you are on a branch other than the default one or the feature's own, the skill asks where the new branch starts. Without "yes" nothing is written. No code is changed in any case, and nothing is pushed.
+
+The closing lines name `/soliton:specify`, which does not exist yet; until it does, write the spec by hand from the report.
+
+What the project needs, until setup writes it:
+
+- **`.claude/soliton/`** with at least one committed file; without it the skill stops. And `python3`, as for `/soliton:implement`.
+- **A git repository with a first commit**, and in `.claude/project-config.json` `DEFAULT_BRANCH`, for example `"main"`. Without it, and without `integrationRef` below, the report cannot say for which commit it holds.
+- **`constitution.md`**, filled in by hand until `/soliton:constitute` exists, **`CLAUDE.md`**, see above, and **`.claude/memory/MEMORY.md`**, which may be empty.
+
+Optional, each with what happens without it:
+
+- **`docs/`**: no document is looked up.
+- **`.claude/quality-profile.json`** with `searchScopes`, the folders to search, each with `/` at its end, for example `["src/"]`: without them the skill searches the source folders; with `canonicalSources`, the table that names the one definition of each rule: without it the report says that there is no registry; with `integrationRef`, the branch that work is merged into: without it `DEFAULT_BRANCH` counts.
+- **An issue tracker**: `ISSUE_TRACKER` (`github` or `jira`) and `ISSUE_KEY_PATTERN` (for example `"#[0-9]+"`) in `.claude/project-config.json`. Then `/soliton:research "#12"` reads the issue, and the feature is named after it. For GitHub this needs the command `gh`, signed in; for Jira an MCP server, `atlassian` unless `JIRA_MCP_SERVER` names another, and `JIRA_SITE` when it serves several sites. Without a tracker features are numbered.
 
 ## Filing a bug
 
