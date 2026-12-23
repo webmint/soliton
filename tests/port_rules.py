@@ -71,7 +71,6 @@ NOT_PORTED = {
     "skills/onboard/SKILL.md": "onboard",
     "skills/plan/SKILL.md": "plan",
     "skills/refresh-docs/SKILL.md": "refresh-docs",
-    "skills/research/SKILL.md": "research",
     "skills/review/SKILL.md": "review",
     "skills/review-pr/SKILL.md": "review-pr",
     "skills/security/SKILL.md": "security",
@@ -80,11 +79,7 @@ NOT_PORTED = {
     "skills/verify/SKILL.md": "verify",
     "agents/independent-reviewer.md": "specify",
     "agents/independent-reviewer-opus.md": "specify",
-    "lib/_autonomous-mode.md": "conduct",
     "scripts/audit-register.py": "audit",
-    "scripts/nested-pending.py": "conduct",
-    "hooks/conductor-start.py": "conduct",
-    "hooks/push-guard.py": "conduct",
 }
 
 # P11: the targets that the plan in work brings itself -> the item. 003-7 emptied it.

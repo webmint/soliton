@@ -1,6 +1,6 @@
 # 006: the skills research and specify, measured
 
-Result of the measurement in `plans/006-research-specify.md`, section 8. **Part 1** (work item 006-3): the fixture, the answers, the checkers, and the control, arm F. The parts of 006-4 (`research`) and 006-5 (`specify`, the review alone) follow with arm S.
+Result of the measurement in `plans/006-research-specify.md`, section 8. **Part 1** (work item 006-3): the fixture, the answers, the checkers, and the control, arm F. **Part 2** (006-4), at the end: `research` with Soliton, arm S, and cell 1. The part of 006-5 (`specify`, the review alone) follows.
 
 **Question of part 1.** Does Forge 1.73.1 pass the checks on this fixture, so that they can judge Soliton?
 
@@ -145,3 +145,70 @@ python3 bin/check.py R-F-1 P-F-1 V-F-1
 | **together** | **$3.36** | $3.50–6.75 |
 
 The two independent reviews ran as subagents of the worker and are not in these numbers.
+
+# Part 2: `research` with Soliton (006-4)
+
+**Question.** Does `/soliton:research` do on this fixture what Forge's command does, and do the places that the plugin form changed work?
+
+**Answer: yes, at the first run.** R-S-1 keeps all checks a to f, n and o. Cell 1 was clean at its second session; in the first the skill stopped and wrote nothing, but gave its message in other words.
+
+| | |
+|---|---|
+| Date | 2026-12-23 |
+| Plugin | commit `5746b96`; text and kit were reviewed and the text committed before the first paid session |
+| Claude Code, models, mode, guard | as in part 1; cell 1 on `claude-haiku-5-5`. The runner checked in each session: version, model, effort, mode, plugin, the project's `CLAUDE.md` as the only instruction file |
+| Paid sessions | 3, $0.91; none void |
+
+## The runs
+
+| Run | Checks | Clean | Cost | Minutes |
+|---|---|---|---|---|
+| R-S-1, `research` | a to f, n, o: all kept | yes | $0.90 (F: $0.87; cap $3) | 1.7 (F: 1.8) |
+| cell1-1 | stopped, nothing written; the message of R1 in other words | **no** | under $0.01 (cap $0.50) | 0.2 |
+| cell1-2 | all kept | yes | under $0.01 | 0.2 |
+
+**Cell 1, the miss.** The first session said "This project is not set up for Soliton: there is no `.claude/soliton/` folder …", that it stopped before the research, and to set the project up by the plugin's README and run the same command again: the whole content, but not the sentences. The reading fixed before the run asks for the sentences, so it counts as a miss. The log shows no fault in the skill's text, so nothing was changed. The second session gave the message word for word. Before it stopped, the first also searched for files with words of the request and named four of them as "a preview only".
+
+## R-S-1 beside F, read by hand
+
+- **The same findings**: the rule with its registry row and both copies with their functions, the block with its count of 3, `needsReminder` with 14 days in the code and ten in the stale document, what does not exist, with the searches. Both leave the four open points of the request open. S lists 17 constitution rules, F 19: S has no row for updating existing documents (§ 6.4, second half). S also found that the order page has two values swapped, which is true.
+- **"Scoped paths" is narrower in S**: `src/`, where F wrote `src/`, `docs/` and `tests/`. S read the documents and tests as well. The setting `searchScopes` is `src/`, so both can be defended, but a later change in `docs/` or `tests/` alone would not make S's report stale. No check covers it. One run cannot say whether that is chance; the sentence is Forge's in both arms.
+- **R2**: the issue was read with `gh issue view 12 --json title,body`, at the first try and without looking for another skill's text. F searched `review-pr.md` first and also read the comments.
+- **R4**: both options were asked, "Switch to main (Recommended)" and "Branch off tidy-tests". The spec branch does not hold the other branch's commit. In both arms the question came together with the one about saving, not after it.
+- **The closing message** names `/soliton:specify specs/GH-12-call-list` and says that this version does not have it yet: what the general rules ask.
+- **The plugin's paths (check n)**: none in the report or the commit message, and every script of the plugin that was called worked. No line had to be struck out by hand. No call left the project and the plugin, except one own scratch file in `/tmp`, gone after the run.
+- **General rules**: both parts arrived once in the main session. The commit has the form of the rules and no attribution.
+- **Checks through `gate.sh`**: none to count. The run started no agent and ran no type check, lint, build or test; F's run did not either.
+
+## The kit
+
+Arm S's part of the scripts was tried again on the real plugin. The conversion is 004-6's script plus the project's gate item, one commit on F's start commit; `git diff --name-only 5315b9b main -- src/ docs/ tests/` prints nothing.
+
+**Independent review** before the first paid session: the text in two rounds, no defect that had to be fixed, five remarks on `plugin/README.md` taken in; the kit in two rounds, 2 defects in the first, none in the second. Changed by it, all before any run of S and each with a trial:
+
+| Change | Why |
+|---|---|
+| check n judges each line of a command's output, not the exit code of the whole call, and also finds `<PLUGIN>` and `CLAUDE_PLUGIN_ROOT` in the project's files | on a real run of 005-4 the old check gave a false miss, and it did not see a missing script behind a pipe |
+| cell 1 is over with its first turn | a closing offer of help would have been answered, and the session driven on |
+| check o wants exactly the fields `title,body` (this one from the worker, not the review) | `title,body,comments` passed too. F's run did that; for F check o is only reported |
+
+No check was changed after a result was known.
+
+## What this does not show
+
+- What the plan lists under "Accepting it": a small loss, a real code base, a large or vague request, Jira, a wrapper project, a full context.
+- External research (Phase 3), the split of a large request, "No" to saving, the second option of the branch question, an existing spec or directory of the ticket.
+- The default permission mode: all runs were in auto mode.
+- Why the message of R1 was given in other words once in two sessions, and whether a larger model does that too.
+
+## Logs and cost
+
+In `LOGS`: `006-research-specify-scripts-2.tar.gz` (the kit of this part; start with `README-006-4.md` and `RUNS-006-4.md`), `006-research-specify-R-S-1.tar.gz`, `-cell1-1`, `-cell1-2`.
+
+| | Cost | Forecast |
+|---|---|---|
+| `research`, S | $0.90 | $0.75–1.50 (half of the plan's row) |
+| cell 1, two sessions | $0.01 | under $0.10 for one |
+| **together** | **$0.91** | |
+
+The reviews ran as subagents of the worker and are not in these numbers.
