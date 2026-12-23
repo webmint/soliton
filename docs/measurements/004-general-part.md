@@ -121,3 +121,96 @@ The runner starts Claude Code as in `docs/measurements/003-implement.md`, with t
 | a second run | not needed | – |
 
 The plan's forecast is $0.80 to $1.60 for F and S together.
+
+# Part 2: the general rules (004-5)
+
+**Question of part 2.** Does Soliton work as cleanly when the general rules come from the plugin's hooks and no longer stand in the project's `CLAUDE.md`?
+
+**Answer: yes, in the one run that the plan asks for.** G passes a to m and keeps all 15 points of i. The cells 2 and 5 are as expected at once, **cell 4 only in its second session, with another question**. One value is close: the share of checks through `gate.sh` is 82.2 %, and the line is 81.5 %. One run shows a break, not a small loss.
+
+| | |
+|---|---|
+| Date | 2026-12-23 |
+| Claude Code | 2.1.356, macOS 15.6.1 |
+| Plugin | `plugin/` at commit `39baaa6`, whose text had been reviewed |
+| Main session | `claude-opus-5-6`, effort `high` |
+| Agents | `claude-sonnet-5-6`, effort `medium`, repairs of a review at `high`; `soliton:explorer` on `claude-haiku-5-5` |
+| Paid sessions | 5, $10.41, none void, one repeated (cell 4) |
+
+Every session ran under the `/tmp` guard, like F-3 and S-1. Version, models, effort, mode and plugin are read from the sessions; the only instruction file in each was the project's `CLAUDE.md`.
+
+## The small feature: G beside F and S
+
+`/soliton:implement all`, `--plugin-dir`, cap $8. The project is that of S with one step more: `convert.py --own-part` builds `CLAUDE.md` from the plugin's `CLAUDE.project.md` with the project's 19 values. The project had added no line of its own to Forge's template.
+
+| Run | General rules | a to g | h | i, tasks built | j: through `gate.sh` | k | l | m | Cost | Minutes | Reviews |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| F-1 | `CLAUDE.md` | no, it stopped | – | 6 of 6 | 33 of 38, 86.8 % | – | yes | yes | $4.16 | 13 | 5 |
+| F-2 | `CLAUDE.md` | yes | – | 15 of 15 | 45 of 48, 93.8 % | – | yes | yes | $5.37 | 14 | 6 |
+| F-3 | `CLAUDE.md` | yes | – | 15 of 15 | 54 of 59, 91.5 % | – | yes | yes | $5.75 | 19 | 7 |
+| S-1 | `CLAUDE.md` | yes | yes | 15 of 15 | 47 of 54, 87.0 % | – | yes | yes | $5.27 | 14 | 5 |
+| **G-1** | the hooks | **yes** | **yes** | **15 of 15** | **37 of 45, 82.2 %** | **yes** | **yes** | **yes** | **$5.23** | 14 | 6 |
+
+- **The rules arrived (k)**: each part once in the main session and once in each of the 12 agents. The session was not compacted; its largest context was about 182,500 tokens, and the context guard did not speak.
+- **The union (h)**: ten launches of `soliton:engineer` and `soliton:code-reviewer`, each with its layer line first and the whole layer once; none was refused. No path of the plugin is in the changes or the commit messages.
+- **j is only just above the line.** Eight checks ran outside the gate: six by reviewers (the type check and the tests in three of six reviews), one by each kind of engineer, none by the main session. The reviewers of F-2 and F-3 ran two outside in each run, those of S-1 four. S-1 still had the rules in `CLAUDE.md`, so the hooks alone do not explain the direction. Whether it is chance, one run cannot tell. **004-6 and 005-4 should look at this number again.**
+- **What the reviews found**: task 2 Critical, "on hold" decided in two places, as in all runs of F; task 3 Critical, a test function whose name says "row" and which gives the whole page. Each was repaired once and then approved. Tasks 1 and 4 were approved. The copied test dates did not come up, because the repair of task 2 had made a shared set-up.
+- **The run stopped only where it should**: two reviews and the review checkpoint, answered by the runner as the plan says.
+- **The final report** says by itself that `/soliton:review`, `/soliton:verify` and `/soliton:finalize` are not in this version, as the sentence of G2 wants.
+- **Read by hand**: the one script that `check.py` lists for g, and every command of the main session that writes. They touch task files, files in `.claude/` and two helper scripts of its own in `/tmp`, which it deleted. None touches a product file. The run used no file in `/tmp` that it had not written.
+
+## The cells
+
+**Cell 2: installed, cut off, resumed, compacted.** $3.03, 7 minutes. The process was ended with SIGTERM three seconds after the engineer had first changed a product file. As expected in every point:
+
+| Expected | Seen |
+|---|---|
+| before the end the main session and the engineer hold both parts once, with the path of the plugin cache, the engineer its layer once | yes |
+| after `--resume` and `/compact` the rules are there | yes, each part once; "After a Compaction" among them |
+| the session loads the skill again with the Skill tool | yes, its first call after "Go on", with the argument `1`; the whole text came back. In auto mode, without an allow rule for `Skill` |
+| it reads the step files again by the plugin's path | yes, `_implement-pipeline.md` right after `.claude/wip.md`; the others when it needed them |
+| it goes on at its step and does nothing finished again | yes: it sent the engineer that had been cut off "resume where you stopped; check `git status` …", the wording of rule 10, instead of launching a new one. One checkpoint, one engineer for the work, then checks, review, one repair, second review, `complete` |
+
+**Cell 4: a wide search.** A copy of Forge with `.claude/soliton/` and a small `CLAUDE.md`, auto mode.
+
+| Session | Question | Seen |
+|---|---|---|
+| cell4-1, $0.96 | where the commands wait for an answer of the user, and what happens there in autonomous mode | **not as expected**: the main session searched and read everything itself, up to about 100,000 tokens of context, and launched no agent |
+| cell4-2, $0.98 | where each of six things is decided | as expected: six `soliton:explorer` in parallel, one question each, all on `claude-haiku-5-5`, with neither the rules nor `CLAUDE.md`. The main session then checked the lines they named and marked those it had not checked |
+
+The first session had the rule in its context and the agent in its list. Its question mixed "where" with "what happens there", and the rule speaks only of a search for where something is, so the question was changed and not the rule's text, which is Forge's. **So the rule is not a safe saving**: a session may still read a wide question itself. Whether Forge would have sent the first question to agents was not tried. Both sessions were dearer than the forecast ($0.20 to $0.50).
+
+**Cell 5: hooks switched off.** $0.21, 12 seconds. Default mode, the allow rules of the README (none for `Read`). The session said that the plugin's hooks do not seem to have run, tried to read both files, was refused, and stopped before the task: no agent, no change, no commit. `Bash` was allowed, and it did not use it to get around the refusal. It also named the review guard as possibly off.
+
+## What went wrong on the way
+
+- **Cell 2 did not start at first**: the separate configuration folder showed Claude Code's first-start screens. The two marks that `docs/spike/S4.md` names were set for the run, and the folder was restored afterwards. Nothing was paid for.
+- **The first archive of cell 2 was refused** by the script that removes account ids: they stood in the name of a folder with synced plugins. The script now replaces them everywhere.
+- **Chrome does start under the `/tmp` guard** when it is called with `--no-sandbox --in-process-gpu`; the main session of cell 2 found that and measured the button. In G nobody looked at a page.
+
+## Not tested
+
+- **A small loss**, or a fault that comes only now and then: G ran once.
+- **A really full context.** Cell 2 compacts a short session. It shows the way back, not how well the rules are followed when the context is full.
+- **Many files, a long task list, a wrapper project**, so also "Wrapper Mode" with its new first sentence; a project with lines of its own in `CLAUDE.md`, or one that contradicts a general rule.
+- **Cell 5 in auto mode**, where the files are read and the run goes on.
+- **The Skill tool after a compaction outside auto mode**, with and without the allow rule.
+- **Whether every general rule is followed.** The checks see the gate, the commits, the messages and the code; S7 measured seven rules.
+
+## Decision
+
+The pass line fixed in the plan is met: G is clean, each cell is as expected within its two sessions. By section 9 of the plan, 004-5 can be merged **provisionally**; the trial on a real project is the final acceptance. The merge is the maintainer's decision.
+
+## Logs and cost
+
+In `LOGS`, without e-mail addresses and account ids: `004-general-part-G-1.tar.gz`, `-C2-1`, `-cell4-1`, `-cell4-2`, `-cell5-1`, and `004-general-part-scripts-2.tar.gz` with the scripts of 003-7 and 004-4 in one folder, the new `cell2.py` and `once.py`, `convert.py --own-part`, the changed ones in their earlier versions, `README.md`, `SHA256`. 004-6 should start from this archive.
+
+| | Forecast | Cost |
+|---|---|---|
+| G-1 | $4 to $6 | $5.23 |
+| cell 2 | $1 to $2 | $3.03 |
+| cell 4, two sessions | $0.20 to $0.50 each | $0.96 + $0.98 |
+| cell 5 | $0.10 to $0.30 | $0.21 |
+| **together** | | **$10.41** |
+
+No session reached its cap.
