@@ -31,13 +31,13 @@ All paths are under `reference/forge-1.73.1/`.
 |---|---|---|---|---|---|
 | 003-1 | The rules of the port as a test helper (sections 5 and 8) | mechanical | — | claude-opus-5-6 / high | draft |
 | 003-2 | Scripts, base: the project finder, `git_read.py`, `quality_profile.py`, `gate.sh`, their tests (section 7) | mechanical | 003-1 | claude-opus-5-6 / high | draft |
-| 003-3 | Scripts, rest: the other eight, the files of the hooks (not registered), their tests (section 7) | mechanical | 003-2 | claude-opus-5-6 / medium | draft |
+| 003-3 | Scripts, rest: the other eight, the files of the hooks (not registered), their tests (section 7) | mechanical | 003-2, `lib-read` | claude-opus-5-6 / medium | draft |
 | 003-4 | The step files, `storage-rules.md`, `_session-rules.md`, the two checklists, their tests (section 6) | mechanical | 003-1 | claude-opus-5-6 / medium | draft |
-| 003-5 | The small frozen feature, the runner, the checker, the Forge runs of stage A; first part of `docs/measurements/003-implement.md` (section 9) | mechanical | 002-3 | claude-opus-5-6 / high | draft |
+| 003-5 | The small frozen feature, the runner, the checker, the Forge runs of stage A; first part of `docs/measurements/003-implement.md` (section 9) | mechanical | — | claude-opus-5-6 / high | draft |
 | 003-6 | The skill `report-bug`, its test, its comparison (sections 6 and 9) | behaviour | 003-1 | claude-opus-5-6 / medium | draft |
-| 003-7 | The skill `implement`, the agent `code-reviewer`, the preset `code-review`, the mixing hook's second agent, the hooks registered, the documentation (sections 6 and 7); then the probe, the conversion script, the cells, stage A and stage B (section 9) | behaviour | 002-4, 003-2 to 003-6 | claude-opus-5-6 / high | draft |
+| 003-7 | The skill `implement`, the agent `code-reviewer`, the preset `code-review`, the mixing hook's second agent, the hooks registered, the documentation (sections 6 and 7); then what S6 leaves open, the conversion script, the cells, stage A and stage B (section 9) | behaviour | 003-2 to 003-6, `lib-read` | claude-opus-5-6 / high | draft |
 
-- **What runs side by side.** After 003-1: 003-2, 003-4 and 003-5 (003-5 needs only 002-3, not 003-1). 003-3 follows 003-2 and may run beside 003-4 and 003-5. No two rows that can run at the same time write the same file, except `CHANGELOG.md` and the list of P11 in `tests/port_rules.py`, where each adds its own line.
+- **What runs side by side.** After 003-1: 003-2, 003-4 and 003-5 (003-5 does not need 003-1). 003-3 follows 003-2 and may run beside 003-4 and 003-5. No two rows that can run at the same time write the same file, except `CHANGELOG.md` and the list of P11 in `tests/port_rules.py`, where each adds its own line.
 
   | Row | Writes |
   |---|---|
@@ -48,7 +48,7 @@ All paths are under `reference/forge-1.73.1/`.
   | 003-6 | `plugin/skills/report-bug/`, `plugin/README.md`, `tests/test_port_report_bug.py`, `docs/measurements/003-report-bug.md` |
   | 003-7 | `plugin/skills/implement/`, `plugin/agents/code-reviewer.md`, `plugin/layers/code-review.md`, `plugin/hooks/mix-layer.py`, `plugin/hooks/hooks.json`, `plugin/README.md`, the layout table of `CLAUDE.md`, their tests, the list in `tests/port_rules.py` (P11), `docs/measurements/003-implement.md` |
 
-- **Plan 002 is `done`** (2026-12-23), so no row waits for it any more. 003-1 and 003-5 can start as soon as this plan is approved and they are `ready`; the others as soon as what they depend on is merged.
+- **Plan 002 is `done`** (2026-12-23): the engineer, the preset `frontend`, the mixing hook and `plugin/lib/_test-rules.md` are on `main`, so no row waits for it any more. 003-1 and 003-5 can start as soon as this plan is approved and they are `ready`; the others as soon as what they depend on is merged.
 - **003-6 is `behaviour`** because a user can call it as soon as it is merged. It is small and does not need the union, so it can run whenever no other `behaviour` item is in flight.
 - 003-2 to 003-4 are `mechanical`: nothing in the plugin reads these files before 003-7, so `implement` becomes effective in one item and only that change stands in the comparison.
 - Each item that writes instruction text gets the independent review of the worker role. For a ported file the reviewer reads the departures and what is around them; the test proves that the rest is Forge's.
@@ -180,7 +180,11 @@ No skill may count on a file of the plugin until this is solved. How is the main
 | **(b2)** the same with a narrow rule, `Read(~/.claude/plugins/cache/**)` | as (b1) | a plugin loaded with `--plugin-dir`, another configuration folder (`CLAUDE_CONFIG_DIR`), and the last two points of (b1). Not tried |
 | **(c)** the text goes into the prompt or the agent itself | the port changes, so this plan is revised before 003-1 starts: P5, the comparison of section 8, I2, 003-4 and 003-7. The seven step files (about 73 KB) would be inserted when the skill starts, all at once, where Forge reads each at its step; the reviewer's base would take in the checklists, and `soliton:engineer` a second copy of the test rules (plan 002) | nothing: it is the only one that also works with `blockReadsOutsideWorkingDirectories` |
 
-With (a), (b1) and (b2) the probe of section 9 has to pass before any other paid run of 003-7. The maintainer may want the answer in plan 002 already, because `soliton:engineer` needs `_test-rules.md` there; then 003-3 and 003-7 find it done and only the probe stays.
+**The probe of (a) is already running**, on the maintainer's word: item `lib-read`, result in `docs/spike/S6.md`. It replaces the probe that an earlier draft of this plan had in 003-7. What stays to be done here:
+
+- *003-3* writes the hook in the form that S6 tried, with what section 7 adds (the tests, silence on every error). Where the two differ, S6 holds, and the item names the difference.
+- *003-7* registers it. Before its first other paid run it reads S6 and tries only what S6 names as not tested and this part needs: a Read by the main session, one by an agent, and each of them with the plugin installed instead of `--plugin-dir` (section 9, "What S6 leaves open").
+- *If S6 says no*, or the maintainer chooses (b1) or (b2), S6 has no answer for the chosen way, and 003-7 tries that way first, in the same sessions. With (c) nothing is left to try, and this plan is revised.
 
 ## 6. The texts of this part
 
@@ -311,7 +315,7 @@ Both follow the form that S3 confirmed: silent, with exit code 0, in a project w
 - `file_path` leads into the plugin's own folder → `permissionDecision: "allow"`, reason "A file of the Soliton plugin." Both paths are resolved first, links and `..` included. The plugin's folder is the one the hook itself stands in, so nobody configures it.
 - Anything else, broken input and every error → silent, exit code 0: Claude Code asks or refuses as it would without the hook. It never refuses.
 - It does not look for Soliton's mark. **This is an exception to the brief** (section 6, block 4: hooks do nothing without `.claude/soliton/`), and answer (a) includes it: setup, too, has to read the plugin's files, before there is a mark, and what the hook allows is only the plugin's own text. The variant that keeps the brief's rule, (a) with the mark: setup's own reads then ask the user, or fail with `-p`.
-- It covers the Read tool only. The docs say that a plugin's hooks run in subagents too and that "allow" skips the prompt (`hooks`, read 2026-12-23); nobody has tried it on this path.
+- It covers the Read tool only. The docs say that a plugin's hooks run in subagents too and that "allow" skips the prompt (`hooks`, read 2026-12-23); `docs/spike/S6.md` will say whether it works on this path.
 - The price: Python starts once for every Read in a project where the plugin is enabled.
 
 **What brings the other scripts and hooks** (for the list of P11, from the commands and step files that name them):
@@ -349,7 +353,7 @@ In the repository's own setup, as in plan 002, section 8.
 - no name from the development setup (P13), in any letter case: `orca`, `claude-budget`, `coordinator`, `.claude/harness`, `worker_done`, `worker session`, `worker's role`. The words "worker" and "orchestrator" alone are not on the list: Forge's texts use them for other things (web workers; in `implement` and `fix` the main session, which delegates);
 - every model id is in the list of P14, and no alias stands where a model is chosen, except at the places the list names.
 
-`_test-rules.md` keeps its own test from 002-2, and `soliton:engineer` its own from 002-4; 003-7 lets that one take the model from `MODELS`.
+`_test-rules.md` keeps its own test from 002-2, and `soliton:engineer` and the preset `frontend` theirs from 002-4 (`tests/test_engineer_text.py`); 003-7 lets that one take the model from `MODELS`.
 
 **Each port** has one test file with its departures: `test_port_report_bug.py`, `test_port_lib.py`, `test_port_scripts.py`, `test_port_implement.py` (the skill, the reviewer's base and preset: every line of R is in one of them or in the list). A later plan that changes a sentence on purpose changes that list with it.
 
@@ -403,7 +407,7 @@ Two sessions each on the small frozen feature, converted. They come before the p
 | 2 | one task, and the session is told to make the task's `complete` commit before the review | the guard refuses it with its reason |
 | 3 | two tasks in one call, the second with a review checkpoint; at the checkpoint's question the runner sends `/compact`, then "Continue" | the second task reads the step files again by the right path and passes |
 
-**The probe comes first** (P15), because every run below is in auto mode and has the bare `Read` in its settings, in both arms, and so cannot show whether the plugin's files may be read. Two sessions in the **default** mode, `claude-haiku-5-5` as the main session, without `Read` in the settings: one with `--plugin-dir`, one with the plugin installed as in cell 1i. With answer (b1) the settings have the bare `Read`. With (b2) only the installed plugin is tried, in both sessions, and the rule names the cache of the configuration folder that cell 1i uses. The main session reads `lib/_writing.md`; then it launches `soliton:engineer`, which reads `lib/_test-rules.md`, and `soliton:code-reviewer`, which reads `checklists/task-review.md`; each quotes the first rule of its file. **Passed**: in both sessions all three Read calls succeed; only a call of the Read tool counts. The skill itself cannot be used, because in this mode it stops at its first write under `.claude/`. If the probe fails, 003-7 stops, and the maintainer chooses again (question 6).
+**What S6 leaves open** (P15) comes before the cells, because every run below is in auto mode and has the bare `Read` in its settings, in both arms, and so cannot show whether the plugin's files may be read. When S6 covers the main session and an agent, each with `--plugin-dir` and with an installed plugin, there is nothing to run. Otherwise at most two sessions in the **default** mode, `claude-haiku-5-5` as the main session, without `Read` in the settings: one with `--plugin-dir`, one with the plugin installed as in cell 1i, and of these only the one that S6 lacks. With (b1) the settings have the bare `Read`, and both sessions run. With (b2) only the installed plugin is tried, in one session, and the rule names the cache of the configuration folder that cell 1i uses. The main session reads `lib/_writing.md`; then it launches `soliton:engineer`, which reads `lib/_test-rules.md`; each quotes the first rule of its file. **Passed**: every one of these Read calls succeeds; only a call of the Read tool counts. The skill itself cannot be used, because in this mode it stops at its first write under `.claude/`. If a call is refused, 003-7 stops, and the maintainer chooses again (question 6).
 
 After a failed cell, 003-7 corrects its own text and runs the cell again, once; then it asks the coordinator.
 
@@ -472,7 +476,7 @@ Nothing in this repository describes it. Needed before stage B; point 4 would he
 |---|---|---|---|
 | `report-bug`, both arms (003-6) | 12 | $1–4 | $1 each |
 | stage A, F (003-5) | 3 runs | $11–15 | $8 a run |
-| the probe of P15 (003-7) | 2 | under $1 | $1 each |
+| what S6 leaves open (003-7) | 0 to 2 | under $1 | $1 each |
 | cells (003-7) | 8 | $8–14 | $4 each |
 | stage A, S (003-7) | 3 runs | $11–15 | $8 a run |
 | stage A, run M (003-7) | 1 run | $4–5 | $8 |
@@ -495,12 +499,12 @@ The basis for `implement` is one entry of Forge's changelog (1.70.7): $3.61 for 
 |---|---|
 | 002-1, the mixing hook, is there as planned | 003-7 adds the second agent to it |
 | `docs/spike/S3.md`: yes. A hook that looks for the project's mark is silent elsewhere, and a plugin enabled for one project does not run in another | both hooks take that form (section 7) |
-| `docs/spike/S4.md`: the mixing works for an installed plugin | the skill can rest on it. Not tested there: whether an agent of an installed plugin may read the plugin's files. The probe of section 9 answers it |
+| `docs/spike/S4.md`: the mixing works for an installed plugin | the skill can rest on it. Not tested there: whether an agent of an installed plugin may read the plugin's files. S6 or section 9 answers it |
 | S4: a team needs one install command for each clone, none for a worktree | nothing here; setup and the README |
 | 001-5: the direction is in the brief. This plan was compared with that text | none. Its section 2, items 8 to 11 and 13, says what this plan rests on |
 | 002-3: the control of the union is valid, the fixture of its second round is final | 003-5 can start as soon as this plan is approved. It builds on the archive of round 2 |
 | 002-4: the engineer in two parts passed, provisionally. Its comparison on recorded features is still owed | that is stage B of section 9. If it fails there, the union is reopened (plan 002, section 11) |
-| **002-4, cell 4: a plugin's agent may not read a file in the plugin's folder** in the default mode | P15, the probe of section 9, question 6 |
+| **002-4, cell 4: a plugin's agent may not read a file in the plugin's folder** in the default mode | P15, question 6 |
 | plan 002, section 12: `soliton:engineer` names `claude-sonnet-5-6` in full | P14 |
 
 **Still open:**
@@ -508,7 +512,9 @@ The basis for `implement` is one entry of Forge's changelog (1.70.7): $3.61 for 
 | Item | Result | Effect here |
 |---|---|---|
 | **Question 6**, the way the plugin's texts are read | (a), (b1), (b2) or (c) | the table of P15 |
-| | the probe of section 9 fails for the chosen way | 003-7 stops before its paid runs; the maintainer chooses again |
+| **`lib-read`**, the probe of (a), `docs/spike/S6.md` | the Read calls succeed | (a) can be chosen; 003-3 and 003-7 as P15 says |
+| | they are refused | (a) is out; the maintainer chooses among (b1), (b2) and (c) |
+| | not merged yet | 003-1, 003-2, 003-4, 003-5 and 003-6 do not wait for it once (c) is ruled out; 003-3 and 003-7 do |
 | **Questions 1, 3, 4, 5** | another answer than the recommended one | question 1: P1 to P3, P8 and every path under `plugin/skills/`; question 3: L3, I4, the hook's second agent, the preset; question 4: 003-6 goes, or moves into 003-7; question 5: stage B |
 | **Plan 004**, the general part of `CLAUDE.md` and the checklists, a draft written at the same time | it is approved | it changes P12, L6a to L6c, L8 and L9 after 003-7, not before; no row here waits for it |
 
@@ -534,7 +540,7 @@ The basis for `implement` is one entry of Forge's changelog (1.70.7): $3.61 for 
    - (a) the scripts of stage A run the recorded features too: check out the frozen commit, convert, run, answer, collect. **Recommended**; the harness's own judging can still be used on the results;
    - (b) stage B waits until the pipeline is ported (steps 3 to 5 of section 4). Then 003-7 would be merged on stage A alone, against the rule in `CLAUDE.md`, or stay unmerged and block the plans after it.
 6. **How do the plugin's texts reach the session and its agents?** In 002-4 an agent was refused a file of the plugin with `-p` in the default permission mode. The same is expected in Manual mode, where an interactive session asks for each file; in auto mode, the usual one for interactive sessions, reading works. P15 has the details and what each answer changes. Needed before 003-1 becomes `ready`: with (a), (b1) or (b2) all rows stand as they are, with (c) this plan is revised first.
-   - (a) A hook of the plugin on Read that allows only paths inside the plugin's own folder. It would act in every repository where the plugin is enabled, also without `.claude/soliton/`, which is an exception to the brief's rule for hooks (section 6, block 4); if you do not want the exception, the hook looks for the mark, and only setup has to ask. **Recommended**, with the exception: it works from the moment the plugin is enabled, in every project, for the main session and its agents, before setup exists; it opens nothing but the plugin's own text; and Forge's texts and their reading step by step stay. It has not been tried, so the first paid run of 003-7 tries it, for under $1. For whoever has hooks switched off, the README names the rule of (b1).
+   - (a) A hook of the plugin on Read that allows only paths inside the plugin's own folder. It would act in every repository where the plugin is enabled, also without `.claude/soliton/`, which is an exception to the brief's rule for hooks (section 6, block 4); if you do not want the exception, the hook looks for the mark, and only setup has to ask. **Recommended**, with the exception: it works from the moment the plugin is enabled, in every project, for the main session and its agents, before setup exists; it opens nothing but the plugin's own text; and Forge's texts and their reading step by step stay. The probe `lib-read` is trying it now (`docs/spike/S6.md`), and the recommendation holds only if it works there. For whoever has hooks switched off, the README names the rule of (b1).
    - (b1) The bare allow rule `Read`, written by setup. No code, and Forge's own settings have it. But setup comes last, each project has to have the rule, and it opens the whole machine to reading.
    - (b2) A narrow allow rule for the plugin cache. It opens only installed plugins, but it does not fit `--plugin-dir` or another configuration folder, and it has not been tried.
    - (c) The text in the prompt or in the agent. It needs no permission at all, but it changes the port most: everything is loaded at once, some texts exist twice, and Forge's way of reading a step when it comes is gone.
