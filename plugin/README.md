@@ -2,9 +2,9 @@
 
 A spec-driven development harness for Claude Code. It takes a request from research through specification, plan, task breakdown, implementation, review and verification to a pull request, with independent gates between the steps. It composes each project's agents from Soliton's base for the role and the project's own stack layer, which the project writes or generates at setup.
 
-Status: early, version 0.1.0. **What works**: setting a project up (`/soliton:setup`), writing its rules (`/soliton:constitute`), finding what exists for a request (`/soliton:research`), filing a bug (`/soliton:report-bug`), fixing a small bug or making a small change (`/soliton:fix`), and building the tasks of an approved breakdown (`/soliton:implement`); with them six agents, `soliton:engineer`, `soliton:code-reviewer`, `soliton:qa-engineer`, `soliton:tech-writer`, `soliton:runtime-debugger` and `soliton:explorer`, eight layer presets in `layers/`, and the general rules for every session. `/soliton:constitute` was added after 0.1.0 came out: an installation from before that gets it with version 0.2.0.
+Status: early, version 0.2.0. **What works**: setting a project up (`/soliton:setup`), writing its rules (`/soliton:constitute`) and its documents (`/soliton:onboard`, `/soliton:refresh-docs`), finding what exists for a request (`/soliton:research`), filing a bug (`/soliton:report-bug`), fixing a small bug or making a small change (`/soliton:fix`), and building the tasks of an approved breakdown (`/soliton:implement`); with them seven agents, `soliton:engineer`, `soliton:code-reviewer`, `soliton:qa-engineer`, `soliton:tech-writer`, `soliton:tech-writer-opus`, `soliton:runtime-debugger` and `soliton:explorer`, eight layer presets in `layers/`, and the general rules for every session.
 
-**What does not exist yet**, although texts of the plugin name it: `/soliton:onboard` and `/soliton:refresh-docs` (the project's documents), `/soliton:specify`, `/soliton:plan` and `/soliton:breakdown` (from a request to tasks), `/soliton:review`, `/soliton:security`, `/soliton:verify` and `/soliton:finalize` (the end of a feature), `/soliton:audit`, `/soliton:decompose`, `/soliton:review-pr` and `/soliton:conduct`, and with the last one autonomous mode. So a small change goes all the way with this version; a whole feature needs its spec, plan and tasks written by hand, see "Building an approved breakdown".
+**What does not exist yet**, although texts of the plugin name it: `/soliton:specify`, `/soliton:plan` and `/soliton:breakdown` (from a request to tasks), `/soliton:review`, `/soliton:security`, `/soliton:verify` and `/soliton:finalize` (the end of a feature), `/soliton:audit`, `/soliton:decompose`, `/soliton:review-pr` and `/soliton:conduct`, and with the last one autonomous mode. So a small change goes all the way with this version; a whole feature needs its spec, plan and tasks written by hand, see "Building an approved breakdown".
 
 ## Installing and updating
 
@@ -26,6 +26,8 @@ You need Claude Code, `python3` 3.9 or newer, and on Windows also Git Bash. The 
 
 **Removing it for yourself**: `claude plugin uninstall soliton@soliton --scope project` together with `claude plugin marketplace remove soliton` changes `.claude/settings.json`, a file that the team shares. Look at `git status` afterwards, and do not commit that change unless the whole project is to stop using Soliton.
 
+**On Amazon Bedrock**: the plugin's agents name full model ids, `claude-opus-5-6`, `claude-sonnet-5-6` and `claude-haiku-5-5`. When your account lacks one of these models, the launch of such an agent is refused with a 403. `ANTHROPIC_DEFAULT_*_MODEL` does not help, because it only moves the short names such as "Opus". `modelOverrides` in your own settings, `~/.claude/settings.json`, does: `{"modelOverrides": {"claude-sonnet-5-6": "<the id of a model that your account has>"}}`, one entry for each missing model, with the id as Bedrock writes it (`us.anthropic.…`). Tried with Claude Code 2.1.356: all agents then started.
+
 ## Setting up a project
 
 `/soliton:setup` reads the project, asks what it cannot find, and shows every value and every file before it writes one. After your yes it writes the project's own part:
@@ -34,10 +36,10 @@ You need Claude Code, `python3` 3.9 or newer, and on Windows also Git Bash. The 
 |---|---|
 | `CLAUDE.md` | facts of the project: stack, commands, structure, architecture, its layers and agents. No general rules: those come from the plugin |
 | `.claude/soliton/agents/<name>.local.md` | the layers, see below |
-| `.claude/soliton/setup-complete` | when setup ran, with which version, and the layers. The folder `.claude/soliton/` says that the repository uses Soliton: without it `/soliton:constitute`, `/soliton:research`, `/soliton:fix` and `/soliton:implement` stop and most hooks do nothing |
+| `.claude/soliton/setup-complete` | when setup ran, with which version, and the layers. The folder `.claude/soliton/` says that the repository uses Soliton: without it `/soliton:constitute`, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:fix` and `/soliton:implement` stop and most hooks do nothing |
 | `.claude/settings.json` | permissions, so that the skills do not ask at every step; the marketplace and the plugin, for everyone who works in the repository; that the servers of `.mcp.json` start without a question; the context window; no AI attribution, unless you want it |
 | `.claude/project-config.json` | the source root, the default branch, the issue tracker |
-| `.claude/quality-profile.json` | the branch that work is merged into; the other keys are optional and still empty, `/soliton:constitute` fills some |
+| `.claude/quality-profile.json` | the branch that work is merged into; the other keys are optional and still empty, `/soliton:constitute` and `/soliton:onboard` fill some |
 | `constitution.md`, `.claude/memory/MEMORY.md`, `docs/` | a constitution with general rules and empty sections for the project's own, first notes, two stubs |
 | `.gitignore`, `.mcp.json` | three lines for files of a run; the documentation server `context7` |
 
@@ -65,7 +67,23 @@ It writes the file and then asks for your approval. **Read it**, above all secti
 - **The general sections**, marked `[universal]`, are the same in every project. They belong to your file like the rest, so an update of the plugin does not change them.
 - **Run it again** when the code has grown or a decision has changed. It asks first, keeps your own rules word for word, shows what it would add, change and remove, and changes the constitution only after your approval. In a new project that has grown to 20 source files it sets `PROJECT_MODE` in `.claude/project-config.json` to `existing` before it shows the changes, tells you, and works from the code. Where a general section differs from the plugin's, it shows the difference and asks.
 - **By hand** works too: put the project's rules in place of each line in italics that names `/soliton:constitute`, or delete the line. What counts is that the text `to populate_` is nowhere left in the file.
-- **The closing lines** name, in a project with code, `/soliton:onboard` or `/soliton:refresh-docs`, which write the documents, and in a new one `/soliton:research` or `/soliton:specify`. Of these only `/soliton:research` exists yet.
+- **The closing lines** name, in a project with code, `/soliton:onboard` or `/soliton:refresh-docs`, which write the documents, and in a new one `/soliton:research` or `/soliton:specify`. The last one does not exist yet.
+
+## Writing the project's documents
+
+`/soliton:onboard` reads the code of an existing project once and writes its documents under `docs/`: an overview, the architecture, one document for each area of behaviour, one for each group of endpoints. The other skills and their agents look there for what exists before they specify, plan or change anything. Run it once, after `/soliton:constitute` and the commit of its files. The writing is done by `soliton:tech-writer-opus`, the same writer as `soliton:tech-writer` on Opus instead of Sonnet: one agent for a project of under 50 source files, in a larger one an agent for each area, up to eight at the same time.
+
+- **What is there stays.** A document that has Soliton's header is corrected in place. For one in a form of its own the skill asks: convert it, keep its form, or do not touch it. Only the stubs of setup are written anew. When `docs/` has uncommitted changes, it asks you to commit them first.
+- **Beside the documents** it adds pitfalls that no document holds to `.claude/memory/MEMORY.md`, and fills in `.claude/quality-profile.json` how to find new exports and much-edited files and where the table of canonical sources stands, an empty table at the end of `docs/architecture.md`.
+- **Read the documents**, above all the lines "Not known" under "Not here": these are questions that the code does not answer. Then commit `docs/`, `.claude/quality-profile.json` and `.claude/memory/MEMORY.md` yourself: `/soliton:refresh-docs` compares with that commit.
+- **The closing lines** offer to name a task in "Conductor mode", which this version does not have; `/soliton:research` is the way to go on.
+- **A new project** does not need it: there each finished feature is to bring its document, with `/soliton:finalize`, which does not exist yet. Until then `/soliton:refresh-docs` writes documents for code that has none.
+
+`/soliton:refresh-docs` brings the documents in line after the code has changed. It finds the documents whose sources changed since they were last checked, and new code that no document covers, shows you what it would touch and waits for your yes. Then `soliton:tech-writer` changes only those documents, the skill checks the result, and commits it as `docs: …`; a lesson for the memory file gets a commit of its own, unless that file has changes of yours: then it stays uncommitted, and the skill says so. Nothing is pushed. In a wrapper workspace a corrected doc comment is committed in the inner repository, in that repository's form.
+
+- **Your unfinished work is safe**: a source file with uncommitted changes is read, never edited or committed. When something is staged, or `docs/` has uncommitted changes, the skill stops and names the files.
+- **In the source** it corrects at most a doc comment that the change made wrong.
+- **Other forms**: `--since <commit>` compares with a commit you name, `--module <name>` takes one folder, `--convert` brings documents in a form of their own into Soliton's, after asking which, and `--all` runs `/soliton:onboard` again. For more than 50 changed files it recommends `--all`.
 
 ## The general rules, the checklists and the project's `CLAUDE.md`
 
@@ -77,7 +95,7 @@ What to know about it:
 
 - **Price**: about 6,800 tokens for each session and each agent.
 - **Who does not get them**: Claude Code's own `Explore`, `Plan` and `web-fetch`, and `soliton:explorer`. A forked agent inherits them with the conversation. An agent of the project's own whose file says `omitClaudeMd` gets them all the same.
-- **When they are missing**: where hooks are switched off or cannot run (no `python3`, on Windows no Git Bash). A skill that needs the rules, `/soliton:research`, `/soliton:fix` or `/soliton:implement`, notices it, says so and reads them itself; when it may not, it stops. Nothing else notices it. They are also missing until the next start, resume, `/clear` or compaction when the plugin was loaded, or `.claude/soliton/` was made, during a session.
+- **When they are missing**: where hooks are switched off or cannot run (no `python3`, on Windows no Git Bash). A skill that needs the rules, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:fix` or `/soliton:implement`, notices it, says so and reads them itself; when it may not, it stops. Nothing else notices it. They are also missing until the next start, resume, `/clear` or compaction when the plugin was loaded, or `.claude/soliton/` was made, during a session.
 - **After an update of the plugin** a resumed session holds the old rules and, later in the conversation, the new ones.
 - **An agent that compacted itself and is then resumed** may hold them twice.
 

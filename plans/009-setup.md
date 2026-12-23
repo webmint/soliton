@@ -37,7 +37,7 @@ All paths are under `reference/forge-1.73.1/`.
 | 009-5 | The made-up projects, the answers, the checkers, Forge's runs of the three ported skills; first part of `docs/measurements/009-setup.md` (section 9) | mechanical | 006-3 | claude-opus-5-6 / high | merged |
 | 009-6 | The skill `setup`, the stop messages, the documentation, version 0.1.0; then its cases (sections 5 and 9) | behaviour | 004-5, 004-6, 005-4, 009-1 to 009-5 | claude-opus-5-6 / high | merged |
 | 009-7 | The skill `constitute`; first the update from GitHub that section 8 leaves over; then its run (sections 6 and 9) | behaviour | 009-6 | claude-opus-5-6 / high | merged |
-| 009-8 | The skills `onboard` and `refresh-docs`, the agent `tech-writer-opus`, version 0.2.0; then their runs (sections 6 and 9) | behaviour | 009-7 | claude-opus-5-6 / high | ready |
+| 009-8 | The skills `onboard` and `refresh-docs`, the agent `tech-writer-opus`, version 0.2.0; then their runs (sections 6 and 9) | behaviour | 009-7 | claude-opus-5-6 / high | merged |
 
 - **009-1 to 009-5 can all start as soon as this plan is approved**: 006-3 is merged. They run side by side and beside every row of plans 003 to 008. 009-4 needs the maintainer for a minute: its configuration folder has to be signed in once (section 8).
 - **The behaviour rows go one after the other**, and none while a behaviour row of another plan is in flight. Setup needs 005-4, because it writes the layer `testing`, whose preset and agent come from there. It needs no row of plans 006, 007 or 008. The maintainer decided on 2026-12-23 to put 009-6 to 009-8 right after 005-4, so that the later skills are tried on projects that setup wrote.
@@ -160,7 +160,7 @@ The skill stays under 500 lines, so P8 is not needed: assembled from Forge's fil
 | SW22 | the sentence that the audit gate is on by default | "In the file it has just written, set `auditGate` to `{}`: the audit it asks for is not in this version of Soliton." | `audit` is not ported; a gate that is on would stop `specify` after three features with a command nobody has (H5) |
 | SW23 | "When the scripts are not installed, write the same file by hand …" | gone | they come with the plugin |
 | SW24 | "(`<N>`, `<KEY>`, `<HEAD>` and the greenfield token are intended)" | "(the greenfield token is intended)" | H3 |
-| SW25, **new wording** (the coordinator's decision of 2026-12-23) | — | after the summary of S4: "When this session does not have a skill that a step names, say beside the step that it is not in this version of Soliton yet; without `/soliton:constitute`, that the user fills `constitution.md` by hand, because `/soliton:fix` and `/soliton:implement` stop until then." | the summary names skills that a version may not have yet |
+| SW25, **new wording** (the coordinator's decision of 2026-12-23), **changed on 2026-12-23 by the coordinator** | — | after the summary of S4: "When this session does not have a skill that a step names, say beside the step that it is not in this version of Soliton yet." | the summary names skills that a version may not have yet; the half sentence on filling `constitution.md` by hand went with 0.2.0, because `/soliton:setup` and `/soliton:constitute` now always come together |
 
 SW13:
 
@@ -432,6 +432,7 @@ After it the line of P5, and in `onboard` and `refresh-docs` the line on the gen
 | RD2 | | "Launch the **tech-writer** agent, … (`CLAUDE.md` → "Prompts for Agents"). Not installed: a `general-purpose` agent with the same prompt." | "Launch the **`soliton:tech-writer`** agent, … (`_session-rules.md` → "Prompts for Agents")." | P10, plan 004 |
 | RD3 | | "launch a separate tech-writer agent" | "launch a separate `soliton:tech-writer` agent" | P10 |
 | RD4 | | "Follow the **Commit Convention** section in CLAUDE.md (format and attribution rules)." | "Follow `_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution"." | plan 004 |
+| RD5 (**added on 2026-12-23 by the coordinator**) | | "formed as `_source-repo.md` → "Squash" steps 3–5 say" | "formed as `${CLAUDE_PLUGIN_ROOT}/lib/_source-repo.md` → "Squash" steps 3–5 say" | in a wrapper project the session needs this file, and a search in the project, where Forge had it, no longer finds it |
 
 **`plugin/agents/tech-writer-opus.md`** (009-8): the body of `tech-writer` (005-4), `model: claude-opus-5-6`, and a description that says it is for `onboard`. A test holds the two bodies equal, as for the pair of plan 006. The reason is P14: the Agent tool takes only an alias as a model, and Forge writes a whole project's first documentation on its strongest tier.
 
@@ -578,4 +579,4 @@ Basis: 006-3's runs on the same small project, $0.87 for `research` and $2.17 fo
 
 ## 13. Status
 
-`approved`, 2026-12-23, with answer (a) to question 1. The maintainer's word to the coordinator's recommendations on plans 007, 008 and 009 was "так на все" (yes to all). Every row starts when what it depends on is merged. Independent review: three rounds; must-fix points 6, 1, 0, all fixed, and so are the smaller points of the last round.
+`done`, 2026-12-24: every row is merged, the acceptance is provisional until the trial on a real project. Before that `approved`, 2026-12-23, with answer (a) to question 1. The maintainer's word to the coordinator's recommendations on plans 007, 008 and 009 was "так на все" (yes to all). Every row starts when what it depends on is merged. Independent review: three rounds; must-fix points 6, 1, 0, all fixed, and so are the smaller points of the last round.

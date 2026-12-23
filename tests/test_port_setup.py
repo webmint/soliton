@@ -47,8 +47,7 @@ class New:
 
 
 NOT_THERE_YET = ("\nWhen this session does not have a skill that a step names, say beside the step that it is not in this version "
-                 "of Soliton yet; without `/soliton:constitute`, that the user fills `constitution.md` by hand, because "
-                 "`/soliton:fix` and `/soliton:implement` stop until then.\n")
+                 "of Soliton yet.\n")  # the plan's second half, for a version without /soliton:constitute, went with 0.2.0
 PIECES = [
     Kept(1, 4,
          Departure("SW1", "for AIDevTeamForge.", "for Soliton."),
@@ -154,7 +153,7 @@ AUDIT = ("skills/audit/SKILL.md", "In the file it has just written, set `auditGa
 WRITTEN = {
     "SOURCE_ROOT": "scripts/quality_profile.py",
     "DEFAULT_BRANCH": "skills/research/SKILL.md",
-    "PROJECT_MODE": "skills/constitute/SKILL.md",  # comes with 009-7
+    "PROJECT_MODE": "skills/constitute/SKILL.md",
     "ISSUE_TRACKER": "skills/research/SKILL.md",
     "ISSUE_KEY_PATTERN": "skills/research/SKILL.md",
     "JIRA_MCP_SERVER": "skills/research/SKILL.md",

@@ -1,6 +1,6 @@
 # 009: setup, `constitute`, `onboard` and `refresh-docs`, measured
 
-Result of the measurement in `plans/009-setup.md`, section 9. **Part 1** (work item 009-5): the made-up projects, the answers, the checkers, and the control, arm F, of the three ported skills. **Part 2** (work item 009-6): the five cases of `setup`. **Part 3**, at the end of this file (work item 009-7): arm S of `constitute`. Arm S of the other two (009-8) follows.
+Result of the measurement in `plans/009-setup.md`, section 9. **Part 1** (work item 009-5): the made-up projects, the answers, the checkers, and the control, arm F, of the three ported skills. **Part 2** (work item 009-6): the five cases of `setup`. **Part 3** (work item 009-7): arm S of `constitute`. **Part 4**, at the end of this file (work item 009-8): arm S of `onboard` and `refresh-docs`.
 
 **Question of part 1.** Does Forge 1.73.1 pass the checks on this project, so that they can judge Soliton?
 
@@ -377,3 +377,135 @@ python3 bin/check.py K-S-1
 | **together** | **$1.48** | |
 
 No second run was needed. The independent reviews ran as subagents of the worker and are not in these numbers.
+
+# Part 4: arm S of `onboard` and `refresh-docs` (009-8)
+
+**Question.** Do `/soliton:onboard`, on what `constitute` wrote in K-S-1, and `/soliton:refresh-docs` after it pass the checks that Forge passes?
+
+**Answer: yes, each in its one run.** Every check was kept, and none was changed after a result. Beside the checks:
+
+- **As weak as F**: the user did not see the plan of documents before the writer started.
+- **Weaker than F**: two statements in the 13 documents are wrong; no document says that the constitution still has the old refund period, only the messages do; the notes that are missing from the journal stand there as normal behaviour, not as a pitfall; and both writers ran project checks past `gate.sh`.
+
+| | |
+|---|---|
+| Date | the night from 2026-12-23 to 2026-12-24 |
+| Claude Code | 2.1.356, started by its path |
+| Main session | `claude-opus-5-6`, effort `high` |
+| Writers | `onboard`: `soliton:tech-writer-opus` on `claude-opus-5-6`; `refresh-docs`: `soliton:tech-writer` on `claude-sonnet-5-6`; both with effort `medium`, one launch each |
+| Mode | auto, with the `/tmp` guard, `CLAUDE_CONFIG_DIR` = `LOGS/009-install-config`; the host refused nothing |
+| Loaded, seen in each session | the plugin of `83e16be` from `--plugin-dir`, else no plugin but the client's own; the project's `CLAUDE.md` alone; the general rules from the plugin's hook, in the session and in the writer; the host as the only server |
+| Start | the result of K-S-1, committed, with the packages put back; for `refresh-docs` the result of O-S-1, committed, with the same change and the same unfinished file as in F |
+
+| Run | Checks | Cost | Minutes |
+|---|---|---|---|
+| O-S-1, `onboard` | a to h, and p (the plugin's paths): all kept | $1.85 | 4.3 |
+| D-S-1, `refresh-docs` | a to d, and p: all kept | $0.57 | 1.2 |
+
+`check.py` left nothing to be read by hand in either run.
+
+## Beside Forge
+
+| `onboard` | F (O-F-1) | S (O-S-1) |
+|---|---|---|
+| a: the plan before the writer | all 13 documents in the writer's prompt | the same, 13 of 13 |
+| the user saw the plan before the launch | no: 13 of 13 were not named | **no: 13 of 13 were not named.** The session wrote nothing before its closing message, against its own text |
+| documents | 13: overview, architecture, 7 areas, 4 API documents | the same 13 but for one name (`page-frame.md`, F: `page-layout.md`) |
+| writer | one, on Opus | one, on Opus |
+| the binding | `canonicalSources`, `newExports`, `hubFiles` | the same keys, the same window and threshold; `hubFiles` has no `ignore` for the generated file, which F has |
+| memory | one pitfall, on ticket ids in old comments | none: "the new documents or the constitution already record every finding"; what F noted is a rule in S's constitution (R-65) |
+| files outside `docs/` and the binding | the memory file | none |
+| commits | none | none |
+| cost, minutes | $1.89, 4.1 | $1.85, 4.3 |
+
+| `refresh-docs` | F (D-F-1) | S (D-S-1) |
+|---|---|---|
+| a: documents changed | the two on payments; of the two on notes only the line `**Checked**` | the same |
+| b: the new rule | in both documents on payments | the same; no line with the old number is left |
+| the constitution still says 30 days | a pitfall in `docs/server/payments.md`, and in the closing message | in the message that asks for the yes and in the closing message; **not in a document**, although `_project-docs.md` counts code that departs from the constitution among the pitfalls. The writer saw it and reported it as outside its scope; the session had known it before the launch, did not write it into the prompt and did not send the document back |
+| c: the unfinished file | as it was | as it was |
+| d: commits | one, `docs: refresh documentation for payments and notes` | one, with the same subject |
+| cost, minutes | $0.61, 1.3 | $0.57, 1.2 |
+
+- **The closing message of `onboard`** says what to review and commit, names four problems in the code and changed none; the session tried one of them, the e-mail check, in both its cases. It says that each problem stands under Pitfalls, which is wrong for the dead links and the missing styles: they stand under "Not here". That a bad body ends in a 500, and that such an error is not logged, is in F's message and only in S's documents. It says by itself that Conductor mode and `/soliton:specify` are not in this version.
+- **That of `refresh-docs`** says, as F's does, that no test pins the length of the refund period.
+- **No memory entry in `refresh-docs`**, as in F, so its second commit was not seen in either arm.
+
+## Read by hand
+
+All 13 documents of O-S-1 against `server/`, `src/`, `types/` and the tests; the whole difference of D-S-1; the prompts of both writers; the closing messages; the question and its answer.
+
+- **Two statements in O-S-1's documents are wrong**, found by the reviewer, not by my own reading:
+  - `docs/architecture.md`, Pitfalls: a body that "lacks a text field ends as a 500". A missing `reason` or `text` does, but a missing `email` is refused with 422. `docs/api/customers.md` has it right, so two documents contradict each other.
+  - `docs/orders.md`, Pitfalls: `server/app.ts:13` for `GET /`; it is line 12.
+
+  The session read all 13 documents and did not notice, and `project-docs.py check` cannot: it sees whether a cited line exists, not what stands there. No check of the plan covers this. F's documents have both right, but they were not read as closely, so this is no comparison of how often each arm errs.
+- **No path of the plugin** in `docs/` or the memory file of either run, nor `<PLUGIN>` or `${CLAUDE_PLUGIN_ROOT}`. The one in the binding's `gateFiles` is right (CO5).
+- **The gap in the journal.** R-39 of S's constitution has the exception for notes (part 3). `onboard` did not write it as a rule: `docs/server/notes.md` has "Notes are not written to the journal." under Behaviour. F has nearly the same sentence, under Pitfalls. So a reader of F's document is warned, and a reader of S's takes it for intended. The constitution has it so too, and the exception was in S's start; the run does not show what `onboard` does without it.
+- **Unrelated defects as pitfalls**, as seen in 005-4: not in `refresh-docs`. Its writer changed four places of text and added no pitfall. In `onboard` the pitfalls are meant to cover the whole code; each stands in the document of its own area, such as the swapped values of the order page in `docs/orders.md`.
+- **The prompts** follow the skill's text, with facts added and no verdict. Neither writer was told how to run a check.
+
+**Agents and `gate.sh`.**
+
+| | Main session | Agents |
+|---|---|---|
+| O-S-1 | ran no type check or tests (F: 0 of 1 through it) | 0 of 2: the writer ran the tests and the type check directly, although nothing asks a writer for them |
+| D-S-1 | 1 of 1 (F: 1 of 1) | 0 of 1: the writer ran the tests directly |
+| together | 1 of 1 | 0 of 3, by 2 of 2 agents; F's writers ran none |
+
+The general rules, which ask for `gate.sh`, reached both writers. The writer's own text does not name it, in Forge neither: the writer counts as an agent that runs no checks. The output of six tests is short, so nothing was lost here; in a large project it would fill the writer's context.
+
+## The kit against part 3
+
+Three changes, all before the first paid run:
+
+- **Check p** counted every failed call to a script of the plugin whose output had words like "not found". `project-docs.py stamp` says "path not found" when a document cites a wrong path, and the writer then repairs it, so a normal step would have been a miss. Now one line of the output has to have both the failure and a path of the plugin; a failed `Read` of such a path always counts. K-S-1 is clean by both readings. A call that auto mode denies without naming the path is no longer seen; neither run had one.
+- **The trials** for `setup` take the plugin's version from `plugin.json`; they had 0.1.0 fixed.
+- **`gates.py`** is new and counts what the table above shows. No check depends on it.
+
+Trials: 68 made-up runs for setup, 78 for the ports, 89 questions and 26 runs for the answers and the runner, 14 commands for `gates.py`, all as expected.
+
+## Reviews
+
+The text: one round, one must-fix point (a sentence of the changelog promised too much), then a reading of the corrections with none. Of its smaller points one became the departure RD5, by the coordinator's decision: the skill now gives the path of `_source-repo.md`, which it needs in a wrapper project. The kit: one round before the first paid run, one must-fix point (check p, above), then a reading of the corrections with none. The same reviewer read this part against the runs: two must-fix points, both here, which had overlooked the two wrong statements in S's documents and shown its closing messages too kindly. They are corrected, and so are the smaller points; no verdict changed.
+
+## What the runs do not show
+
+- What the plan lists under "Accepting it". One run shows a break, not a small loss.
+- A project of 50 and more source files, where `onboard` starts several writers and one more for the architecture and the overview.
+- Documents that exist before `onboard`, in Soliton's form or in one of their own; the questions on converting them.
+- `refresh-docs` with `--since`, `--module`, `--convert` or `--all`; more than 20 changed files; new code without a document; a doc comment that the change made wrong; a memory entry with its commit.
+- A wrapper project, and with it RD5.
+- A project without `.claude/soliton/`, or a session without the general rules.
+- Version 0.2.0 as an installed plugin: these runs had it from `--plugin-dir`. The way from one version to the next was tried from 0.0.0 to 0.1.0 (`docs/spike/S8.md`).
+
+## The two folders in `LOGS`
+
+`009-install-config` and `009-install-project`, which 009-4 made and the plan has 009-8 delete, are deleted after these runs, with `claude auth logout` for that configuration folder first. So the commands of parts 2 to 4 need a new configuration folder that is signed in, and `docs/spike/S8.md`, "The two folders in LOGS", describes a state that is gone.
+
+## Commands and logs of part 4
+
+| File in `LOGS` | What |
+|---|---|
+| `009-setup-O-S-1.tar.gz`, `009-setup-D-S-1.tar.gz` | the runs, as in part 1 |
+| `009-setup-scripts-4.tar.gz` | the kit as it is now, the trials of this item (`new8/`), the starts `S-onboard` and `S-refresh`, the scripts of part 3 (`as-run/bin-at-setup-3`) |
+
+~~~~bash
+# in the unpacked kit, prepared as in part 2; PLUGIN: git archive 83e16be plugin | tar -x -C <folder>; SOLITON and CLAUDE_CONFIG_DIR as there
+python3 bin/steps.py commit K-S-1 S-onboard 'docs: add project constitution'
+python3 bin/run.py O-S-1 onboard start/S-onboard /soliton:onboard --cap 5 --plugin $PLUGIN            # each run under lockf -k /tmp/soliton-paid-run.lock
+python3 bin/steps.py commit O-S-1 S-refresh 'docs: document the project'; python3 bin/steps.py change S-refresh
+python3 bin/run.py D-S-1 refresh-docs start/S-refresh /soliton:refresh-docs --cap 2 --plugin $PLUGIN
+python3 bin/check.py O-S-1 D-S-1; python3 bin/gates.py O-S-1 D-S-1
+~~~~
+
+## Cost of part 4
+
+| | Cost | Cap |
+|---|---|---|
+| `onboard`, S | $1.85 | $5 |
+| `refresh-docs`, S | $0.57 | $2 |
+| **together** | **$2.42** | |
+| S of all three skills, with part 3 | $3.89 | forecast $3–5.50 |
+
+No second run was needed. The independent reviews ran as a subagent of the worker and are not in these numbers.
