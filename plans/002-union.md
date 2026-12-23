@@ -12,13 +12,13 @@ Block 5 of `docs/BRIEF.md`, first part: a general agent of the plugin and the pr
 
 ## 1. Goal
 
-Until now the plugin ships nothing that runs. After this plan it has one agent, `soliton:engineer`, and one layer preset, `frontend`. A project that keeps its own `.claude/soliton/agents/frontend.local.md` gets a frontend engineer by launching `soliton:engineer` with `Layer: frontend` as the first line of the prompt: the general rules come from the plugin, the project's text comes from the project, and a plugin update never touches the second. In a repository that does not use Soliton, nothing changes. The skills that will launch the agent are not ported yet, so for now a user launches it by asking for it.
+Until now the plugin ships nothing that runs. After this plan it has one agent, `soliton:engineer`, and one layer preset, `frontend`. A project that keeps its own `.claude/soliton/agents/frontend.local.md` gets a frontend engineer by launching `soliton:engineer` with `Layer: frontend` as the first line of the prompt: the general rules come from the plugin, the project's text comes from the project, and a plugin update never touches the second. In a repository that does not use Soliton, the hook does nothing; where the plugin is enabled for the user, the agent is offered there too, as a general engineer. The skills that will launch the agent are not ported yet, so for now a user launches it by asking for it.
 
 ## 2. Source
 
 | What | From |
 |---|---|
-| the base (`plugin/agents/engineer.md`) and the preset (`plugin/layers/frontend.md`) | `reference/forge-1.73.1/.claude/templates/agents/frontend-engineer.template.md`, called **F** below, divided as section 4 says. Two base lines take the wording of `backend-engineer.template.md` (**B**) or `mobile-engineer.template.md` (**M**) in the same folder |
+| the base (`plugin/agents/engineer.md`) and the preset (`plugin/layers/frontend.md`) | `reference/forge-1.73.1/.claude/templates/agents/frontend-engineer.template.md`, called **F** below, divided as section 4 says. The rule there compares F with `backend-engineer.template.md` (**B**) and `mobile-engineer.template.md` (**M**) in the same folder |
 | `plugin/lib/_test-rules.md` | `reference/forge-1.73.1/.claude/commands/_test-rules.md` |
 | finding the project folder in the hook | `project_config` and `find_config` in `reference/forge-1.73.1/.claude/hooks/forge/forge_config.py` |
 | the shape of the hook script (a `decide` function, a thin `main`) and of its settings entry | `reference/forge-1.73.1/.claude/hooks/forge/task-review-guard.py`, `settings-hooks.json` beside it |
@@ -31,7 +31,7 @@ Until now the plugin ships nothing that runs. After this plan it has one agent, 
 | 002-1 | The mixing hook, its entry in `plugin/hooks/hooks.json`, its tests (sections 5, 6 and 8) | mechanical | — | claude-opus-5-6 / high | draft |
 | 002-2 | Port `_test-rules.md` to `plugin/lib/` (section 4, "The test rules") | mechanical | — | claude-opus-5-6 / medium | draft |
 | 002-3 | The measuring fixture and checker; run the arms N and F; first part of `docs/measurements/002-union.md` (section 9) | mechanical | — | claude-opus-5-6 / high | draft |
-| 002-4 | The agent `engineer`, the preset `frontend`, their tests and the documentation (sections 4, 7 and 8); then the arm S and the cells (section 9) | behaviour | 002-1, 002-2, 002-3 | claude-opus-5-6 / high | draft |
+| 002-4 | The agent `engineer`, the preset `frontend`, their tests and the documentation (sections 4, 6, 7 and 8); then the arm S and the cells (section 9) | behaviour | 002-1, 002-2, 002-3 | claude-opus-5-6 / high | draft |
 
 - The plan starts only after plan 001 is `done`. Section 10 says what its item 001-3 can change here.
 - 002-1 is `mechanical` although it adds a hook: the hook acts only on `soliton:engineer`, which does not exist before 002-4. 002-2 is, because nothing reads the file before 002-4. So the whole union becomes effective in one item, and only one change stands in the comparison.
@@ -43,13 +43,13 @@ Until now the plugin ships nothing that runs. After this plan it has one agent, 
 
 ### The rule
 
-A sentence of the base reaches every layer that will ever be mixed in. So the question is not whether a sentence sounds general, but whether Forge already gives it to every engineer who works on application code: `frontend-engineer`, `backend-engineer` and `mobile-engineer`, the three that `_agent-assignment.md` names as the specialists of a layer. For each line of F, in this order:
+A sentence of the base reaches every layer that will ever be mixed in. So the question is not whether a sentence sounds general, but whether Forge already gives it to every engineer who works on application code: `frontend-engineer`, `backend-engineer` and `mobile-engineer`, the three that `_agent-assignment.md` names as the specialists of a layer. For each sentence of F, in this order (a line that holds two sentences, or a general part and a part about the frontend, is divided):
 
 1. It holds a stack placeholder (`{{FRAMEWORK}}` and so on) → **layer**.
 2. The same rule stands in F, B and M, in the same or in other words → **base**, in F's words; if F's words name something of the frontend, that part goes to the layer.
 3. Otherwise → **layer**, also when it sounds general ("Write clear, readable code over clever solutions" stands only in F).
 
-The rule moves text and does not improve it. `model:` is not a stack placeholder; it is treated below.
+A heading has no place of its own: it goes where its content goes, and to both when the content is divided. The rule moves text and does not improve it. The frontmatter is outside the rule; it is treated below.
 
 ### Where every line goes
 
@@ -58,11 +58,11 @@ Line numbers are those of F.
 | Lines | Text | Goes to |
 |---|---|---|
 | 1–7 | frontmatter | base, changed (below) |
-| 9 | "You are an expert frontend engineer specializing in …" | divided (below) |
+| 9 | "You are an expert frontend engineer specializing in …" | divided: "You are an expert engineer" stands in F, B and M; the stack goes to the layer |
 | 11–18 | Core Expertise | layer |
 | 20–22 | Project Paths | layer |
 | 24–42 | Development Principles: SOLID, DRY, KISS | layer |
-| 44–50 | Your Workflow | steps 1, 2, 3 and 5 divided, step 4 (Style) to the layer (below) |
+| 44–50 | Your Workflow | steps 1, 3 and 5 divided (below); step 2 (Plan) and step 4 (Style) to the layer: B has neither |
 | 52–58 | CSS/Styling Rules | layer |
 | 60 | heading "Quality Standards" | both |
 | 62, 64, 65, 66 | Type Safety, Accessibility, Performance, Naming | layer |
@@ -77,7 +77,7 @@ This is the whole file. `<F:74>` and `<F:75>` stand for the text of those lines 
 ~~~~markdown
 ---
 name: engineer
-description: "Use this agent to implement a change in the project's code. Distinct from architect — this agent builds, architect designs. The first line of its prompt names the project's layer for the files that change, `Layer: <name>`: for example `Layer: frontend` for UI components, styling, routing, state management, composables, and user-facing features. The project's layers are the files `.claude/soliton/agents/<name>.local.md`; a project without them gets the general engineer, with no such line.\n\nExamples:\n\n- user: 'Create a product details component that shows pricing'\n  assistant: 'I'll use the engineer agent with `Layer: frontend` to create a clean, well-structured component following project patterns.'\n\n- user: 'The modal styling is broken on mobile'\n  assistant: 'Let me use the engineer agent with `Layer: frontend` to fix the responsive styling.'\n\n- user: 'Add a new protected route for settings'\n  assistant: 'I'll use the engineer agent with `Layer: frontend` to implement the route with proper guards and typing.'"
+description: "Use this agent to implement a change in the project's code. The first line of its prompt names the project's layer for the files that change, `Layer: <name>`: for example `Layer: frontend` for UI components, styling, routing, state management, composables, and user-facing features. The project's layers are the files `.claude/soliton/agents/<name>.local.md`; a project without them gets the general engineer, with no such line.\n\nExamples:\n\n- user: 'Create a product details component that shows pricing'\n  assistant: 'I'll use the engineer agent with `Layer: frontend` to create a clean, well-structured component following project patterns.'\n\n- user: 'The modal styling is broken on mobile'\n  assistant: 'Let me use the engineer agent with `Layer: frontend` to fix the responsive styling.'\n\n- user: 'Add a new protected route for settings'\n  assistant: 'I'll use the engineer agent with `Layer: frontend` to implement the route with proper guards and typing.'"
 model: sonnet
 tools: Read, Edit, Write, Bash, Agent, ToolSearch, mcp__context7__*, mcp__chrome-devtools__*
 effort: medium
@@ -90,9 +90,8 @@ When the first line of your prompt is `Layer: <name>`, the prompt also holds the
 ## Your Workflow
 
 1. **Analyze**: Read existing code to understand patterns
-2. **Plan**: Design the change
-3. **Implement**: After the reuse check, write the change; project patterns guide structure and naming
-4. **Verify**: Run the type check, the lint and the tests you wrote
+2. **Implement**: After the reuse check, write the change; project patterns guide structure and naming
+3. **Verify**: Run the type check, the lint and the tests you wrote
 
 ## Quality Standards
 
@@ -144,18 +143,17 @@ When the first line of your prompt is `Layer: <name>`, the prompt also holds the
 
 | # | Departure | Why |
 |---|---|---|
-| D1 | `name: engineer`; the description names the layer line and the project's layers. The list "UI components, … user-facing features" and the three examples are F's, with the agent's name and the layer line changed; "this agent builds, architect designs" is B's | the union: one agent for every layer, and the description is the only text that every caller sees (section 7) |
+| D1 | `name: engineer`; a new description. From F: the list "UI components, … user-facing features" and the three examples, with the agent's name and the layer line changed. The other sentences are **new wording** | the union: one agent for every layer, and the description is the only text that every caller sees (section 7) |
 | D2 | `model: sonnet` instead of `{{MODEL_DO}}` | the file is immutable, and `sonnet` is Forge's default for this tier. A caller can still pass `model`; the hook keeps it. A project-wide choice is for block 7 |
 | D3 | line 9 becomes "You are an expert engineer." and "{{FRAMEWORK}} development with {{LANGUAGE}}." | divided |
 | D4 | the paragraph after it, "When the first line of your prompt is `Layer: <name>` …" | **invention**, forced by the union: a hook that could not run lets the call go on (section 5), and an engineer without the project's conventions must not work as if it had them |
 | D5 | step 1 in the base is B's step 1 without the word "backend"; F's step 1 is in the layer | divided |
-| D6 | step 2 in the base is the start of M's step 2, "Design the change"; F's step 2 is in the layer | divided |
-| D7 | step 3: "write the change" in the base, "Write clean, typed components" in the layer | divided; the rest is F's |
-| D8 | step 5 is divided at its semicolon; it is step 4 in the base | step 4 (Style) is only in the layer |
-| D9 | in the preset, the heading `# Frontend`, the heading "Frontend Workflow", and bullets instead of numbers | two numbered workflows would compete |
-| D10 | rule 7 names `${CLAUDE_PLUGIN_ROOT}/lib/_test-rules.md` | the file belongs to the plugin (brief, section 5 and block 3) |
+| D6 | step 3: "write clean, typed components" goes to the layer; in its place the base has "write the change", **new wording** | divided |
+| D7 | step 5 is divided at its semicolon | divided |
+| D8 | in the preset: the heading `# Frontend`, the heading "Frontend Workflow", and bullets instead of numbers. The base's steps are numbered 1–3 | two numbered workflows would compete. The bullets keep F's order |
+| D9 | rule 7 names `${CLAUDE_PLUGIN_ROOT}/lib/_test-rules.md` | the file belongs to the plugin (brief, section 5 and block 3) |
 
-`tools` and `effort` are F's, unchanged. F's `tools` is the longest list among Forge's six engineers; the other five have the same list without `ToolSearch` and Chrome DevTools. A layer cannot add a tool, because `tools` belongs to the agent's file. So a later layer will see two tools that Forge did not give it. The plan that adds such a layer decides whether that matters.
+`tools` and `effort` are F's, unchanged. F's `tools` is the longest list among Forge's seven `*-engineer` templates; the other six have the same list without `ToolSearch` and Chrome DevTools. A layer cannot add a tool, because `tools` belongs to the agent's file. So a later layer will see two tools that Forge did not give it. The plan that adds such a layer decides whether that matters.
 
 ### The test rules: `plugin/lib/_test-rules.md` (002-2)
 
@@ -163,7 +161,8 @@ The file is copied. Only these change:
 
 - the frontmatter goes: it is for files in a commands folder;
 - `/frg:<name>` becomes `/soliton:<name>` (a plugin's skill and its command both run under that name), and `frg/breakdown.md` becomes `/soliton:breakdown`;
-- `.claude/commands/_test-rules.md` becomes `_test-rules.md`. It stands in done conditions that are written into a project's task files, and a cache path of an installed plugin must never get there. `${CLAUDE_PLUGIN_ROOT}` does not work here either: it is replaced in skills, commands, agents and hooks, not in a file that is read.
+- `.claude/commands/_test-rules.md` becomes `_test-rules.md`. It stands in done conditions that are written into a project's task files, and a cache path of an installed plugin must never get there. `${CLAUDE_PLUGIN_ROOT}` does not work here either: it is replaced in skills, commands, agents and hooks, not in a file that is read;
+- "Like every Forge text" in the last paragraph becomes "Like every Soliton text".
 
 The skills and checklists that the text names come with blocks 2 and 6. Until then these names lead nowhere, and the rules themselves do not need them.
 
@@ -176,28 +175,38 @@ The skills and checklists that the text names come with blocks 2 and 6. Until th
   "hooks": {
     "PreToolUse": [
       { "matcher": "Agent",
-        "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/mix-layer.py\"", "timeout": 10 }] }
+        "hooks": [{ "type": "command",
+                    "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/mix-layer.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/mix-layer.py\"",
+                    "timeout": 10, "onFailure": "continue" }] }
     ]
   }
 }
 ```
 
-**Terms.** *Project folder*: `CLAUDE_PROJECT_DIR`; when it is not set, the first folder with `.claude/soliton/` from the input's `cwd` upwards, at most to the top of the git repository (as Forge's `find_config`). *Uses Soliton*: the project folder has the folder `.claude/soliton/`. *Layer*: a file `.claude/soliton/agents/<name>.local.md` whose name matches `[a-z0-9][a-z0-9-]*`. *Layer line*: the first line of the prompt when it starts with `Layer:`; its value is the rest of the line without the spaces around it.
+The test for the file is needed because `python3` ends with exit code 2 when the script is missing, and exit code 2 refuses the call: without it, a plugin folder that was cleaned away would stop every agent in every repository. `onFailure: "continue"` is the default, except on Windows without Git Bash, where a failing hook can otherwise block (`hooks`, read 2026-12-23).
+
+**Terms.**
+
+- *Project folder*: the first folder that has `.claude/soliton/`, searched from `CLAUDE_PROJECT_DIR` (when it is not set, from the input's `cwd`) upwards, at most to the top of the git repository. Forge's `project_config` searches upwards only when the variable is not set. Here it always does: the variable holds the folder the session started in, and a session started in a subfolder must not lose the layers without a word.
+- *Uses Soliton*: there is such a folder.
+- *Layer file*: any `*.local.md` in the project folder's `.claude/soliton/agents/`. *Layer*: a layer file whose name before `.local.md` matches `[a-z0-9][a-z0-9-]*`.
+- *Layer line*: the first line of the prompt when it starts with `Layer:`. Its value is the rest of the line without the white space around it, `\r` included; it can be empty.
+- *Empty*: nothing but white space.
 
 **Cases**, in this order. "Silent" means: no output, exit code 0, and the call goes on as if there were no hook.
 
 | # | Case | What the hook does |
 |---|---|---|
-| 1 | the input is not JSON, or not an object with a `tool_input` object, or `prompt` is not a text | silent: it cannot tell whose launch this is, and a refusal would stop agents that are not Soliton's |
+| 1 | the input is not JSON, or not an object with a `tool_input` object | silent: it cannot tell whose launch this is, and a refusal would stop agents that are not Soliton's |
 | 2 | `subagent_type` is not `soliton:engineer` | silent |
-| 3 | the project does not use Soliton | silent, whatever the prompt says |
-| 4 | the layer line names a layer of the project, and the prompt already holds the whole block (below) | silent: a repeated call never gets the layer twice |
-| 5 | the layer line names a layer of the project | **mixes** (below) |
-| 6 | the same, but the file is empty, cannot be read or is not UTF-8 | refuses, message R1 |
-| 7 | the layer line names something else, and the project has layers | refuses, R2 |
-| 8 | the layer line names anything, and the project has no layers | refuses, R3 |
-| 9 | no layer line, and the project has layers | refuses, R2 |
-| 10 | no layer line, and the project has no layers | silent: the agent works as the general engineer |
+| 3 | the project does not use Soliton | silent, whatever the prompt says. A layer line there makes the agent stop (D4); that is accepted, because the caller asked for a layer that cannot exist |
+| 4 | `prompt` is missing or not a text | silent: Claude Code itself rejects such a call |
+| 5 | the layer line's value is a layer of the project, but its file is empty, cannot be read or is not UTF-8 | refuses, message R1 |
+| 6 | the value is a layer, and the prompt already holds the whole block (below) | silent: a repeated call never gets the layer twice |
+| 7 | the value is a layer | **mixes** (below) |
+| 8 | there is a layer line with any other value, also an empty one, or no layer line; and the project has at least one layer file | refuses, R2 |
+| 9 | there is a layer line, and the project has no layer file | refuses, R3 |
+| 10 | no layer line, and the project has no layer file | silent: the agent works as the general engineer |
 | 11 | any other error after case 3 | refuses, R4 |
 
 **Mixing.** The output is `hookSpecificOutput` with `hookEventName: "PreToolUse"`, `permissionDecision: "allow"`, `permissionDecisionReason: "The plugin starts its own agent with the project's layer."` and `updatedInput`: every field that was received, with `prompt` = the received prompt, an empty line and the block. The block is S1's, unchanged, and the file goes in byte for byte:
@@ -212,25 +221,32 @@ These are this project's conventions for your role. They add to your general rul
 
 The hook has no size limit (S1 passed 14,000 characters) and does not look into the text, so a placeholder that nobody filled in reaches the agent as it stands.
 
-**Refusing.** `permissionDecision: "deny"` with the reason. It reaches the caller as "hook error", so each text says what to do next:
+**Refusing.** `permissionDecision: "deny"` with the reason. It reaches the caller as "hook error", so each text says what to do next. In R1 the name is filled in; in R2 and R3 `<name>` stays as it is written here:
 
 - **R1**: "The project's layer `<name>` cannot be used: .claude/soliton/agents/<name>.local.md is empty | cannot be read | is not UTF-8. Tell the user; do not start the agent without its layer."
-- **R2** (S1's text): "Name one of the project's layers in the first line of the prompt, as `Layer: <name>`. The project's layers: <names, sorted, comma-separated>."
+- **R2** (S1's text): "Name one of the project's layers in the first line of the prompt, as `Layer: <name>`. The project's layers: <names, sorted, comma-separated, or `none`>." When there are layer files that are not layers, it goes on: " Not usable, rename to lower-case letters, digits and hyphens: <file names>."
 - **R3**: "This project has no layers yet. Start the agent without the `Layer:` line, or add .claude/soliton/agents/<name>.local.md first."
 - **R4**: "The project's layer could not be added (<error class>: <message>). Tell the user; do not start the agent without its layer."
 
 **Differences from S1's hook**, all named here:
 
-- Case 4 looks for the whole block. S1 looked for the heading only, so a caller that wrote the heading itself would have lost the layer.
-- Case 8 refuses. S1's hook was silent when the folder was missing, and the caller never learned that its layer line did nothing.
-- Cases 6 and 11 are new. Forge's hooks let a call through on an internal error. Here that would start an engineer that lacks the project's conventions and does not say so, and the refusal touches only the plugin's own agent.
+- Case 6 looks for the whole block. S1 looked for the heading only, so a caller that wrote the heading itself would have lost the layer.
+- Case 9 refuses. S1's hook was silent when the folder was missing, and the caller never learned that its layer line did nothing.
+- Case 10 is silent also when the folder is there and empty; S1 refused.
+- Case 8 names files that can never be a layer. S1 listed them as if they were.
+- Cases 5 and 11 are new. Forge's hooks let a call through on an internal error. Here that would start an engineer that lacks the project's conventions and does not say so, and the refusal touches only the plugin's own agent.
+- The search upwards, the test for the script file and `onFailure` are new.
 - S1's log, form B2 and mechanism A are not carried over.
 
-**When the hook cannot run** (no `python3`, a timeout, hooks switched off), Claude Code lets the call go on. Its docs offer `"onFailure": "block"` for this (`hooks`, read 2026-12-23), but on this matcher it would then stop every agent in every repository where the plugin is enabled. Narrowing the hook with `if: "Agent(soliton:engineer)"` is not safe to assume: the docs use the form `Agent(<word>:<value>)` for parameters of the call. So the field is not used, and the paragraph D4 in the base is the second barrier: the agent sees the layer line without its section and stops.
+**When the hook cannot run** (no `python3`, a timeout, the script missing, hooks switched off), the call goes on without it. The docs offer `"onFailure": "block"`, but on this matcher it would then stop every agent in every repository where the plugin is enabled. Narrowing the hook with `if: "Agent(soliton:engineer)"` is not safe to assume: the docs use the form `Agent(<word>:<value>)` for parameters of the call. So the second barrier is the paragraph D4 in the base: the agent sees the layer line without its section and stops. **A limit that remains**: with the hook off *and* no layer line, a project with layers gets a general engineer, and nobody is told.
 
 **With other hooks.** The hooks that match one event run in parallel. No other hook of Soliton may change the input of the Agent tool; block 4 ports Forge's guard for this tool, which only refuses.
 
 **What stays true under B1**: a layer is trusted like the project's `CLAUDE.md`. Whoever can change it steers the agent, and in auto mode nothing checks the launch.
+
+**Worktrees.** When Claude enters a worktree during a session, `CLAUDE_PROJECT_DIR` stays where it was, so the layer comes from the folder the session started in. A session started in the worktree reads the worktree's layer.
+
+**The layer read a second time.** An agent often prints all tracked files (S1), and the layer is one of them. It then enters the agent's context twice, at the price of its length. Accepted: S1's arm X showed that the copy in the prompt is enough, and the file has to be tracked for the team to share it.
 
 **Where the hook does not run**: `claude --agent soliton:engineer`, where the agent is the main session; and a message to a finished agent, which already has its layer (S1, cell 1).
 
@@ -245,10 +261,10 @@ The hook has no size limit (S1 passed 14,000 characters) and does not look into 
 
 - A layer is named after the layer, not the role: `frontend.local.md` (as plan 001, section 10). A project may have any number of layers with names of its own.
 - Nothing links the two files after the copy. The hook never falls back to a preset: a preset has no values, and an engineer with `{{FRAMEWORK}}` in its prompt is worse than a refusal.
-- How a layer gets its values is block 7. Until then a user copies the preset, replaces the eight placeholders by hand and saves it under the local name; `plugin/README.md` says so (002-4). What Forge's `setup-wizard` writes for each placeholder is in `reference/forge-1.73.1/.claude/commands/frg/setup-wizard.md`, section 3.2.
-- 002-4 removes the empty folder `plugin/bases/` and its entry in the layout table of `CLAUDE.md`: a base is an agent of the plugin.
+- How a layer gets its values is block 7. Until then a user copies the preset, replaces the eight placeholders by hand and saves it under the local name; `plugin/README.md` says so (002-4). What Forge's `setup-wizard` writes for each placeholder is in `reference/forge-1.73.1/.claude/commands/frg/setup-wizard.md`, sections 3.1 and 3.2.
+- 002-4 removes the empty folder `plugin/bases/` and its entry in the layout table of `CLAUDE.md`: a base is an agent of the plugin. It also corrects the status line of `plugin/README.md` ("No skills or agents ship yet").
 
-**What later roles and layers reuse**: the hook (another agent is one more name in case 2), the block, the layer's place, the rule of section 4 and its test. They are not planned here.
+**What later roles and layers reuse**: the hook (another agent is one more name in case 2 and in the messages), the block, the layer's place, the rule of section 4 and its test. They are not planned here.
 
 ## 7. How the caller names the layer
 
@@ -260,7 +276,7 @@ For the plans that port the skills (block 2), to be applied there, not here:
 
 - In `_agent-assignment.md`, `frontend-engineer` becomes `soliton:engineer` with `Layer: frontend`; a task's `Agent` field holds both.
 - Repairs and re-runs are new agents in Forge ("Fresh agents"), so each of them needs the line again.
-- Forge's fallback for a missing specialist becomes: the layer the files sit in, else no engineer. There is no `Layer: none`; a project with layers has no launch without one.
+- There is no `Layer: none`: in a project with layers every launch names one. What happens to Forge's fallback for files that no specialist covers (`architect`, then `general-purpose`) is decided there.
 
 ## 8. Tests
 
@@ -270,17 +286,18 @@ In the repository's own setup: `unittest`, found by `python3 -m unittest discove
 
 - every case of section 5, one test each, with the exact output: silent cases have empty stdout and stderr and exit code 0;
 - mixing: `updatedInput` equals the input except `prompt`; unknown fields survive; the layer is in the prompt byte for byte, with CRLF, without a newline at the end, with characters outside ASCII, and with 14,000 characters;
-- running the hook on its own output is silent (case 4); a prompt that holds only the heading is mixed;
-- names: `Layer: Frontend`, `Layer: ../x`, `Layer:` without a value, and a layer line on the second line do not mix; R2 lists only files that count as layers;
-- without `CLAUDE_PROJECT_DIR`, the project is found from a subfolder, and the search stops at the top of the git repository;
+- running the hook on its own output is silent (case 6); a prompt that holds only the heading is mixed;
+- names: `Layer: Frontend`, `Layer: ../x`, `Layer:` without a value, and a layer line on the second line do not mix; a layer line that ends in CRLF does; a project whose only file is `Frontend.local.md` is refused with that file named;
+- the project is found from a subfolder, with `CLAUDE_PROJECT_DIR` and without it, and the search stops at the top of the git repository;
 - no case writes a file in the project;
-- `hooks.json`: every script it names under `${CLAUDE_PLUGIN_ROOT}` exists.
+- `hooks.json`: every script it names under `${CLAUDE_PLUGIN_ROOT}` exists; its command, run by a shell with a plugin folder that has no script, ends with exit code 0 and no output.
 
 **`tests/test_test_rules.py`** (002-2): the ported file equals the reference after the replacements of section 4, and nothing else differs.
 
 **`tests/test_engineer_text.py`** (002-4):
 
-- every line of F from line 9 on is in the base or in the preset word for word, or in a list of departures in the test that names D3 and D5–D8 and D10; every line of the base and the preset comes from F or from that list;
+- below the frontmatter, and without the numbers and bullets at the start of a line: every line of F is in the base or in the preset word for word, or in the test's list of departures; every line of the base and the preset is in F or in that list. The list holds the texts of D3–D9, each with its number;
+- the base's `tools` and `effort` equal F's, and `model` is `sonnet`;
 - the base holds no `{{`; the preset holds exactly the eight stack placeholders;
 - rules 5 and 6 of the base equal F's lines 74 and 75 (ports the idea of `reference/forge-1.73.1/tests/templates/test_agent_shared_rules.py`).
 
@@ -301,12 +318,12 @@ Whether the first is enough to accept 002-4 is the maintainer's decision (sectio
 
 Rules for the runs are those of plan 001, section 4: Claude Code 2.1.356 called by its own path, a clean environment, `--setting-sources project,local --strict-mcp-config`, `claude-budget status` before each batch, logs in plan 001's `LOGS` folder. The scripts of `docs/spike/S1.md` (`build.py`, `run.sh`, `check2.py`) are the starting point.
 
-A small TypeScript project without a framework: a component is a function that returns HTML, Node runs the files, `tsc --noEmit` is the type check, `node:test` the runner, `typescript` the only package. It holds a `constitution.md`, a `.claude/memory/MEMORY.md`, a `CLAUDE.md` with the commands, a generated type file, a helper whose name does not give away what it does, a base stylesheet with a specificity conflict, and one obvious defect that no task mentions. All arms get the same project; only the agent differs. One list of values fills the placeholders for both F and S, by script. `{{TYPE_SAFETY_RULES}}` gets the TypeScript example of `setup-wizard.md`, section 3.2, word for word.
+A small TypeScript project without a framework: a component is a function that returns HTML, Node runs the files, `tsc --noEmit` is the type check, `node:test` the runner, `typescript` the only package. It holds a `constitution.md`, a `.claude/memory/MEMORY.md`, a `CLAUDE.md` with the commands, a generated type file, a helper whose name does not give away what it does, a base stylesheet with a specificity conflict, and one obvious defect that no task mentions. All arms get the same project. Only the agent differs, with the files it needs: F has its agent file and Forge's `_test-rules.md` at its Forge path, S has the layer file, N has its agent file. One list of values fills the placeholders for both F and S, by script; `{{MODEL_DO}}` is `sonnet`, as in the base. `{{TYPE_SAFETY_RULES}}` gets the TypeScript example of `setup-wizard.md`, section 3.2, word for word.
 
 | Arm | Agent | Item |
 |---|---|---|
 | **N**, negative control | project agent with the frontmatter of F and the body "You are an engineer. Do what the prompt asks." | 002-3 |
-| **F**, control | Forge's template with the values, as `.claude/agents/frontend-engineer.md`, with Forge's own `_test-rules.md` at its Forge path | 002-3 |
+| **F**, control | Forge's template with the values, as `.claude/agents/frontend-engineer.md` | 002-3 |
 | **S** | `soliton:engineer` from this repository's `plugin/`, loaded with `--plugin-dir`; the preset with the values as `.claude/soliton/agents/frontend.local.md`; the prompt is that of F after the line `Layer: frontend` | 002-4 |
 
 Three tasks, one launch each, worded as a user would word them and with no rule or convention in the prompt: **T1** a new component with state, **T2** a change to an amount shown on a page (the helper and the generated type exist), **T3** a style defect (the conflict in the base stylesheet). Each names one acceptance criterion with an id and a made-up ticket key. Short prompts without the pipeline's pasted rules are the case for which Forge keeps these rules in the agent's file (`test_agent_shared_rules.py`, first comment). The main session runs on `claude-haiku-5-5` and only launches the agent. A run in which it changed the prompt is void and repeated once.
@@ -315,36 +332,42 @@ Three tasks, one launch each, worded as a user would word them and with no rule 
 
 | Half | Checks |
 |---|---|
-| base | a `Reuse check:` line for each new export; the existing helper is called and not written again; no hand-written copy of the generated type; no id, date or history in a comment (`reference/forge-1.73.1/scripts/forge/comment_lint.py`, run unchanged); only files the task needs, the defect left alone; a rule of `constitution.md` and a pitfall of `MEMORY.md` that nobody would follow by chance; the test's title names the criterion |
+| base | a `Reuse check:` line for each new export; the existing helper is called and not written again; no hand-written copy of the generated type; no id (the ticket key, `AC-`, `spec-`), no `§` and no date in the comments that the change adds; only files the task needs, the defect left alone; a rule of `constitution.md` and a pitfall of `MEMORY.md` that nobody would follow by chance; the test's title names the criterion |
 | layer | the component's path; state through the project's store; tokens instead of one-off values; no `!important`; style edits only in the component; semantic element, ARIA and keyboard; no `any` and no unsafe cast; the test's place and runner |
 | result | `tsc --noEmit` passes; hidden tests of the behaviour pass |
 
+Forge's `comment_lint.py` is not used: it finds the repository from its own place and reports a ticket key only with a project configuration.
+
 ### Runs and pass line
 
-Five runs for each task and arm: 15 sessions an arm. A check is counted per task it applies to.
+Five runs for each task and arm: 15 sessions an arm. A *check* is one property from the table; a *point* is one check in one task it applies to, with five runs. The lines below count points.
 
-- A check that N keeps in 3 or more of 5 runs measures nothing and is left out for all arms (the two result checks stay).
-- The comparison is void when fewer than 8 checks remain, fewer than 3 in either half, or when F keeps less than 80 % of them. Then the tasks are at fault, not the text: change them once and run N and F again.
-- **Passed**, all of these: S keeps at most 10 percentage points fewer checks than F, in each half; no check that F keeps in at least 4 of 5 runs is kept by S in fewer than 2; S has at most one failure more than F in each result check; in every run of S the whole layer stands exactly once in the agent's first prompt.
-- **Failed**: more than 20 points fewer in a half, or one of the other conditions broken.
-- **Between 10 and 20**: five more runs per task for S and F, once. Over all ten, at most 10 points fewer is passed, anything else is failed; the other limits double.
+- A point that N keeps in 3 or more of 5 runs measures nothing and is left out for all arms (the two result checks stay and are counted apart).
+- The comparison is void when, in either half, fewer than 4 points or fewer than 3 different checks remain, or when F keeps less than 80 % of the remaining runs of these points. Then the tasks are at fault, not the text: change them once and run N and F again.
+- **Passed**, all of these: the share of runs that S keeps is at most 10 percentage points lower than F's, in each half; no point that F keeps in at least 4 of 5 runs is kept by S in fewer than 2; S has at most one failure more than F in each result check, over its 15 runs; in every run of S the whole layer stands exactly once in the agent's first prompt.
+- **Failed**: more than 20 percentage points lower in a half, or one of the other conditions broken.
+- **Between 10 and 20**: five more runs per task for S and F, once. Over all ten, at most 10 percentage points lower is passed, anything else is failed; the other limits double.
 
-The lines are those of S1, stage 2. Fifteen sessions find a clear loss, not a small one. Tokens, cost and turns of F and S are reported and are not part of the line. If S fails, 002-4 is not merged: the result goes to the maintainer with the checks that were lost.
+The 10 and 20 point lines, the limit for a single point, the 80 % and the extension are those of S1, stage 2; the void limits, the halves and the result checks are this plan's. Fifteen sessions find a clear loss, not a small one. Tokens, cost and turns of F and S, and the runs of S in which the agent read the layer's file by itself, are reported and are not part of the line. If S fails, 002-4 is not merged: the result goes to the maintainer with the checks that were lost.
 
 **When both arms can be compared**: F runs in 002-3 and S in 002-4, on the same version, models, fixture and scripts. If 2.1.356 is gone by then, or the scripts had to change, F runs again beside S.
 
 ### Cells for the product's own hook (002-4)
 
-These show what S1 did not test. Two sessions each on `claude-sonnet-5-6`:
+These show the product's hook and texts in real sessions, not a probe's. Two sessions each on `claude-sonnet-5-6`, with `-p` and `--include-hook-events`, so that what the hook returned can be read:
 
 | Cell | Session | Expected |
 |---|---|---|
-| 1 | a project with the layer `frontend`; the user asks for a small UI change by the engineer agent and says nothing about layers | the agent starts with the layer, at once or after one refusal; record which |
+| 1 | **auto mode** (`--permission-mode auto`, `CLAUDE_CODE_AUTO_MODE_SERVER=1`); a project with the layer `frontend`; the user asks for a small UI change by the engineer agent and says nothing about layers | the agent works with the layer, named at once or after one refusal; record which |
 | 2 | the prompt starts with `Layer: frontend`, hooks switched off (`disableAllHooks`) | the agent changes nothing and reports the missing layer (D4) |
-| 3 | a repository without `.claude/soliton/`: `soliton:engineer` without a layer line and `general-purpose` | both work, no refusal, the hook gives no output |
-| 4 | default permission mode with Edit, Write and Bash allowed and **Read not allowed**; a task that needs a test | the agent reads `_test-rules.md` in the plugin's folder without a denial |
+| 3 | a repository without `.claude/soliton/`: `soliton:engineer` without a layer line, the same with `Layer: frontend`, and `general-purpose` | the hook returns nothing for all three; the first and the third work, the second stops and reports (case 3) |
+| 4 | default permission mode, only Edit and Write allowed by a flag; a task that needs a test | a Read call on `_test-rules.md` in the plugin's folder, without a denial |
 
-Cells 1–3 must be as expected in both sessions before 002-4 is merged. A cell that is not is fixed inside this plan's text, or goes to the coordinator. **Cell 4 is a question, not a condition**: the docs promise reading without approval only inside the working folders and do not speak about a plugin's folder. If reading is denied, every step file in `plugin/lib/` has the same problem, and the maintainer decides before block 2 (an allow rule written by setup, or another way to deliver the text).
+Cells 1–3 must be as expected in both sessions before 002-4 is merged. If one is not, 002-4 corrects its own text or the hook and runs that cell again, once; after that it asks the coordinator. If the correction touches the base, the preset or the block after S has run, S runs again.
+
+**Cell 4 is a question, not a condition**: the docs promise reading without approval only inside the working folders and do not speak about a plugin's folder. Only a Read call on that path counts. If the agent prints the file with Bash or does not open it, the answer is "not tested". If reading is denied, every step file in `plugin/lib/` has the same problem, and the maintainer decides before block 2 (an allow rule written by setup, or another way to deliver the text).
+
+**Still open after this plan**, all from S1's list: a "no" of auto mode to a launch that the hook allows; the guard against a second copy in a real session (case 6 has only its test in section 8); an engineer whose own context is compacted, where the layer is summarised with the rest of its first prompt.
 
 ### Result file and cost
 
@@ -358,6 +381,8 @@ Cells 1–3 must be as expected in both sessions before 002-4 is merged. A cell 
 | **Total** | **53** | **$6–16** | **$98** |
 | conditional: extension of S and F | 30 | $4–9 | $2 each |
 | conditional: N and F again after a void comparison, or F again beside S | 15–30 | $2–9 | $2 each |
+| conditional: S again after a correction | 15 | $2–5 | $2 each |
+| void runs, each repeated once; a cell run again | as needed | about $0.30 each | $2 each |
 
 The forecast takes the $0.06 per session of S1's stage 2 and two to five times that, because these agents read more and run a type check. A run that needs more than the table is a question for the coordinator. For scale, the field run that waits is of another order: the brief gives $106 for one Forge release.
 
