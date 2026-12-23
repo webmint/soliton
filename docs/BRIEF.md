@@ -17,7 +17,7 @@ At setup, Soliton detects the stack and, for each layer the project needs, eithe
 
 1. Separate repository and framework, own name (Soliton). Not a port that must stay compatible with Forge.
 2. Distribution as a Claude Code plugin through a marketplace; Forge's `install.sh` / `update.sh` model is not carried over.
-3. Forge's commands become plugin skills (or stay plugin commands where a skill gives nothing; per item).
+3. Forge's commands become plugin skills.
 4. No migration of existing Forge installs. Forge projects keep running Forge.
 5. Agents are composed at launch: a plugin hook on the Agent tool mixes the project's local layer into the prompt of the plugin's general agent (mechanism B of `docs/spike/S1.md`; section 5). No agent files are generated. The product uses form **B1**: the plugin approves the launch of its own agents. The maintainer decided this with S1's finding known: in auto mode, the logs show no check of the task at such a launch.
 6. Source: Forge **1.73.1** (tag `v1.73.1`, commit `4b0a68ae8da9031fd8ac44493a761941fcd81a4e`, `main` on 2026-12-23), frozen under `reference/forge-1.73.1/` (`reference/README.md`).
@@ -127,7 +127,7 @@ Measured on Claude Code 2.1.356, 2026-12-23; S5 is answered from the documentati
 2. **S2**: do invoked skills come back after `/compact` the way commands did (Forge 1.66.0 measurement on Claude Code 2.1.352)? **Yes**, whole; but not when the session was resumed before compacting (one session), as with Forge's commands (`docs/spike/S2.md`). Forge's rule "After a Compaction" keeps its content and is not measured again. How it names the file to re-read is open for the plan that ports it.
 3. **S3**: do plugin hooks stay silent in repositories that do not use Soliton, and does enabling at project scope keep them there? **Yes**, both (`docs/spike/S3.md`). Setup enables the plugin at project scope, and the check in each hook is the second barrier.
 4. **S4**: can a project's `settings.json` declare the marketplace and the enabled plugin so a team gets it without manual install? **Partly** (`docs/spike/S4.md`): after the trust dialog the marketplace is there, but new sessions load the plugin only after `claude plugin install <plugin>@<marketplace> --scope project`, once per clone on each machine and not again for its worktrees. (For one session, `/reload-plugins` loads it too, or `CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1` with `-p`.) Setup writes both keys, and setup and the README give the command. To repeat with the GitHub remote.
-5. **S5**: is `claude plugin eval` usable for the before/after runs, or do the runs stay on the maintainer's field-compare harness? **No**, they stay on that harness (`plans/001-spike.md`, section 9).
+5. **S5**: is `claude plugin eval` usable for the before/after runs? **No** (`plans/001-spike.md`, section 9), and there is no field-compare harness either. `implement` is accepted provisionally on a small frozen feature, and a trial on a real project follows after setup is ported (`plans/003-first-skills.md`, sections 4 and 9).
 
 ## 8. Method
 
@@ -143,4 +143,4 @@ Measured on Claude Code 2.1.356, 2026-12-23; S5 is answered from the documentati
 3. Forge's future: freeze at 1.73.x with defect fixes only, or keep both alive to a set point.
 4. Which Forge commands not to port (candidates to check by use: `decompose`, `constitute`, `refresh-docs`).
 5. The role families for bases (section 5) and the stack families for layer presets.
-6. Skill or command, per item.
+6. Skill or command: settled on 2026-12-23, every ported command becomes a skill.
