@@ -8,3 +8,4 @@
 - Development checks (`scripts/dev/check.sh`) and repository tests.
 - Orca IDE setup: the `orca.yaml` setup hook, the coordinator and worker roles, and the `/coordinator` command.
 - The brief (`docs/BRIEF.md`) and the plan conventions (`plans/README.md`).
+- The fixture and checker that compare the plugin's engineer with Forge's, and the control runs (`docs/measurements/002-union.md`).
