@@ -46,6 +46,8 @@ NAMES_A_STEP_FILE_OR_SCRIPT = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/(?:lib|scrip
                                          r"(?<![\w-])_[a-z][a-z-]*\.md")
 # A reviewer that opens checklists reports a failed item by its id.
 OPENS_A_CHECKLIST = re.compile(r"checklist id|checklists/")
+# A text of the plugin that an agent reads; a script is run, not read.
+READS_A_TEXT = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/((?:lib|checklists|skills)/[\w/-]+\.md)")
 
 # How a text names a file of the plugin, and a section of Forge's CLAUDE.md.
 PLUGIN_PATH = re.compile(r"(?:\$\{CLAUDE_PLUGIN_ROOT\}|\$CLAUDE_PLUGIN_ROOT|<PLUGIN>)\"?/"
@@ -113,6 +115,15 @@ def model_names(path, text):
             yield match.start(), f"no id of MODELS in: {match.group()}"
 
 
+def needs_its_line(path, text):
+    """The place in a skill or an agent that asks for the line of P5 on <PLUGIN>, or None."""
+    if is_skill(path):
+        return next(NAMES_A_STEP_FILE_OR_SCRIPT.finditer(text), None)
+    read_by_it = (match for match in READS_A_TEXT.finditer(text)
+                  if exists(match.group(1)) and "<PLUGIN>" in read(os.path.join(PLUGIN, match.group(1))))
+    return next(OPENS_A_CHECKLIST.finditer(text), None) or next(read_by_it, None)
+
+
 def plugin_folder(path, text):
     """`${CLAUDE_PLUGIN_ROOT}` where Claude Code replaces it, `<PLUGIN>` everywhere else (P5)."""
     skill, agent = is_skill(path), is_agent(path)
@@ -126,9 +137,9 @@ def plugin_folder(path, text):
         line = SKILL_LINE if skill else AGENT_LINE
         for match in re.finditer("<PLUGIN>", text.replace(line, " " * len(line))):
             yield match.start(), "<PLUGIN> outside its line of P5"
-        needs = NAMES_A_STEP_FILE_OR_SCRIPT if skill else OPENS_A_CHECKLIST
-        if needs.search(text) and line not in text:
-            yield needs.search(text).start(), "the line of P5 on <PLUGIN> is missing"
+        needs = needs_its_line(path, text)
+        if needs and line not in text:
+            yield needs.start(), "the line of P5 on <PLUGIN> is missing"
 
 
 def exists(target):
@@ -274,8 +285,9 @@ class RulesTest(unittest.TestCase):
         self.assert_found(plugin_folder, skill, f"{root}/lib/_a.md", f"{root}/scripts/a.py", "`_a.md` → B",
                           f"{SKILL_LINE}\n{root}/lib/_a.md\n<PLUGIN>/lib/_a.md")
         self.assert_clean(plugin_folder, skill, "no file", f"{SKILL_LINE}\n{root}/lib/_a.md")
-        self.assert_found(plugin_folder, agent, "[checklist id or rule name]", "<PLUGIN>")
-        self.assert_clean(plugin_folder, agent, f"{root}/lib/_a.md", f"{AGENT_LINE}\n[checklist id or rule name]")
+        self.assert_found(plugin_folder, agent, "[checklist id or rule name]", "<PLUGIN>", f"{root}/lib/_project-docs.md")
+        self.assert_clean(plugin_folder, agent, f"{root}/lib/_test-rules.md", f"{root}/scripts/project-docs.py",
+                          f"{AGENT_LINE}\n[checklist id or rule name]", f"{AGENT_LINE}\n{root}/lib/_project-docs.md")
 
     def test_references(self):
         self.assert_found(references, "lib/_a.md", "/soliton:nothing", "soliton:nothing", "`_nothing.md`",

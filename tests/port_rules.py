@@ -49,7 +49,8 @@ MODELS = {
     "light": "claude-haiku-5-5",
 }
 
-# P5: the line of a skill that reads a step file or runs a script, and the one of an agent that opens a checklist.
+# P5: the line of a skill that reads a step file or runs a script, and the one of an agent
+# that opens a checklist or another text of the plugin in which <PLUGIN> stands.
 SKILL_LINE = ("`<PLUGIN>` in the step files, the checklists and the further parts of this skill is "
               "`${CLAUDE_PLUGIN_ROOT}`. In a prompt for an agent, write that path instead of `<PLUGIN>`. In a file of "
               "the project, a commit message or a report, write neither, only the file's name.")
@@ -64,7 +65,6 @@ NOT_PORTED = {
     "skills/constitute/SKILL.md": "constitute",
     "skills/decompose/SKILL.md": "decompose",
     "skills/finalize/SKILL.md": "finalize",
-    "skills/fix/SKILL.md": "fix",
     "skills/onboard/SKILL.md": "onboard",
     "skills/plan/SKILL.md": "plan",
     "skills/refresh-docs/SKILL.md": "refresh-docs",
@@ -77,8 +77,6 @@ NOT_PORTED = {
     "skills/verify/SKILL.md": "verify",
     "agents/independent-reviewer.md": "specify",
     "agents/independent-reviewer-opus.md": "specify",
-    "agents/qa-engineer.md": "fix",
-    "agents/runtime-debugger.md": "fix",
     "lib/_autonomous-mode.md": "conduct",
     "scripts/audit-register.py": "audit",
     "scripts/nested-pending.py": "conduct",
