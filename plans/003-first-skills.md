@@ -48,8 +48,8 @@ All paths are under `reference/forge-1.73.1/`.
   | 003-6 | `plugin/skills/report-bug/`, `plugin/README.md`, `tests/test_port_report_bug.py`, `docs/measurements/003-report-bug.md` |
   | 003-7 | `plugin/skills/implement/`, `plugin/agents/code-reviewer.md`, `plugin/layers/code-review.md`, `plugin/hooks/mix-layer.py`, `plugin/hooks/hooks.json`, `plugin/README.md`, the layout table of `CLAUDE.md`, their tests, the list in `tests/port_rules.py` (P11), `docs/measurements/003-implement.md` |
 
-- **Before plan 002 is `done`**: 003-1 to 003-5 can start as soon as this plan is approved and what they depend on is merged. None of them touches a file of 002-4. The coordinator takes rows from the lowest-numbered open plan only, so this needs the maintainer's word, as plan 002 got it (its section 12).
-- **003-6 is `behaviour`** because a user can call it as soon as it is merged. It is small and does not need the union, so it can run whenever no other `behaviour` item is in flight, before 002-4 or after it.
+- **Plan 002 is `done`** (2026-12-23), so no row waits for it any more. 003-1 and 003-5 can start as soon as this plan is approved and they are `ready`; the others as soon as what they depend on is merged.
+- **003-6 is `behaviour`** because a user can call it as soon as it is merged. It is small and does not need the union, so it can run whenever no other `behaviour` item is in flight.
 - 003-2 to 003-4 are `mechanical`: nothing in the plugin reads these files before 003-7, so `implement` becomes effective in one item and only that change stands in the comparison.
 - Each item that writes instruction text gets the independent review of the worker role. For a ported file the reviewer reads the departures and what is around them; the test proves that the rest is Forge's.
 
@@ -110,7 +110,7 @@ These hold for every later plan. A later plan names only what it changes in them
 | Text | How it names a plugin file |
 |---|---|
 | a skill, an agent | `${CLAUDE_PLUGIN_ROOT}/lib/_writing.md` |
-| a step file, a checklist, a script's own description | `<PLUGIN>/lib/_writing.md`, in the form `_implement-pipeline.md` already has for values the caller gives (`<LABEL>`, `<SCOPE>`) |
+| a step file, a further part of a skill (P8), a checklist, a script's own description | `<PLUGIN>/lib/_writing.md`, in the form `_implement-pipeline.md` already has for values the caller gives (`<LABEL>`, `<SCOPE>`) |
 | what a script or hook prints | the real path, taken from its own place (`SCRIPTS` in `project_root.py`, P6) |
 | a prompt for an agent | the real path |
 | anything written into a project file, commit message or report | the bare file name, `_writing.md`: the path belongs to one installed version and one machine |
@@ -137,7 +137,7 @@ This is the tree that the command runs in, as with Forge's relative `scripts/for
 
 **P7. Arguments.** `$ARGUMENTS` works in a skill as in a command and stays, also where a text only talks about it. In a step file nothing is replaced, in Forge as here.
 
-**P8. The 500-line limit.** It is advice ("Keep `SKILL.md` under 500 lines"), and only `audit` (692 lines) and `setup-wizard` (598) are above it. Such a command is cut at its phase headings, text unchanged: `SKILL.md` keeps the beginning, each further part is a file in the skill's own folder, and one new line where the part was says to read it now. The test joins the parts and compares the whole. Forge's own budget, 20,000 bytes a command, stays a margin (S2: the documented cap did not apply). The replacements and the listed departures may push a file over it (`implement` has 19,365 bytes in Forge); nothing else can, because the comparison of section 8 allows nothing else. So it needs no test of its own.
+**P8. The 500-line limit.** It is advice ("Keep `SKILL.md` under 500 lines"), and only `audit` (692 lines) and `setup-wizard` (598) are above it. Such a command is cut at its phase headings, text unchanged: `SKILL.md` keeps the beginning, each further part is a file in the skill's own folder, and one new line where the part was says to read it now. A further part is read like a step file, so P5 treats it as one: `<PLUGIN>`, not `${CLAUDE_PLUGIN_ROOT}`; and since `$ARGUMENTS` is not replaced there (P7), the cut is made after the last place that needs its value, or that place is a listed departure. The test compares part by part, each with its own form, and that the parts together are the whole Forge file. Forge's own budget, 20,000 bytes a command, stays a margin (S2: the documented cap did not apply). The replacements and the listed departures may push a file over it (`implement` has 19,365 bytes in Forge); nothing else can, because the comparison of section 8 allows nothing else. So it needs no test of its own.
 
 **P9. Launching an agent.**
 
@@ -167,17 +167,20 @@ Nothing in this part passes a model to the Agent tool; `_implement-pipeline.md` 
 
 **Raising the ids.** `tests/port_rules.py` holds the one list, `MODELS`: tier → id. The ids stand in the files themselves, since the plugin is plain text and nothing is generated. The test fails for every id under `plugin/` that is not in the list and for every alias, with file and line. One file is exempt, the price table `model-prices.json`, which has to name older versions too; the test asks there only that every id of `MODELS` has a price. So a new version means: change the list, run the tests, change every place they name. It is a `behaviour` item of its own, because it changes what every agent does.
 
-**P15. The permission to read a plugin file.** Known from 002-4, cell 4 (2026-12-23, `-p`, `--plugin-dir`, `claude-sonnet-5-6`, default permission mode): the plugin's agent called Read on `plugin/lib/_test-rules.md` and was **denied** in both sessions, because the file is outside the working folder. It went on without the text and said so. The same is true for every step file, checklist and preset, and by the docs for the main session as well as for an agent. An interactive session (by the docs it asks the user, for each file) and an installed plugin were not tested. In auto mode Claude reads outside the working folders without asking (docs `permission-modes`, read 2026-12-23), so a run in auto mode does not show the problem.
+**P15. The permission to read a plugin file.** Known from 002-4, cell 4 (2026-12-23, `-p`, `--plugin-dir`, `claude-sonnet-5-6`, default permission mode): the plugin's agent called Read on `plugin/lib/_test-rules.md` and was **denied** in both sessions, because the file is outside the working folder. It went on without the text and said so. `cat` on the same path was blocked too (`docs/measurements/002-union.md`, cell 4). The same holds for every step file, checklist and preset, and by the docs for the main session as well as for an agent.
 
-So no skill may count on a file of the plugin until this is solved. How is the maintainer's decision (question 6). What each answer changes here:
+Whom it hits, by the docs (`permission-modes`, read 2026-12-23): `claude -p` and the Agent SDK without a permission mode, and every session in Manual mode or in an organization that turned auto mode off. There an interactive session asks the user, for each file; this was not tested, and neither was an installed plugin. Interactive terminal and VS Code sessions start in auto mode since 2.1.283, and auto mode reads outside the working folders without asking. So most users would not notice it, and a run in auto mode does not show it.
+
+No skill may count on a file of the plugin until this is solved. How is the maintainer's decision (question 6). What each answer changes here:
 
 | Answer | What changes in this plan | What it does not cover |
 |---|---|---|
-| **(a)** a plugin hook on Read that allows paths inside the plugin's own folder | nothing in the texts, P5 holds. One more hook: file and tests in 003-3, registered in 003-7 (section 7) | a session with hooks off or without `python3`; a deny or ask rule for Read, which wins over a hook (docs `permissions`); `blockReadsOutsideWorkingDirectories` |
-| **(b)** an allow rule in the project's settings, written by setup | nothing in the texts, P5 holds, no hook. Until block 7 the user writes the rule by hand, and `plugin/README.md` (003-7) says so. The bare `Read`, which Forge's own settings have, opens every file of the machine to reading without a question. A narrow rule, `Read(~/.claude/plugins/cache/**)`, fits only an installed plugin in the usual configuration folder | a project where nobody wrote the rule: there the skill goes on without its texts; `blockReadsOutsideWorkingDirectories` |
+| **(a)** a plugin hook on Read that allows paths inside the plugin's own folder | nothing in the texts, P5 holds. One more hook: file and tests in 003-3, registered in 003-7 (section 7) | reading with Bash (`cat`), which needs a permission of its own: with Bash allowed, 10 of 15 agents of 002-4 opened the file that way; a session with hooks off or without `python3`; a deny or ask rule for Read, which wins over a hook (docs `permissions`); `blockReadsOutsideWorkingDirectories` |
+| **(b1)** an allow rule in the project's settings, written by setup: the bare `Read`, as in Forge's own settings | nothing in the texts, P5 holds, no hook. Until block 7 the user writes the rule by hand; `plugin/README.md` (003-7) names it | it opens every file of the machine to reading without a question. A project where nobody wrote the rule: there the skill goes on without its texts. `blockReadsOutsideWorkingDirectories` |
+| **(b2)** the same with a narrow rule, `Read(~/.claude/plugins/cache/**)` | as (b1) | a plugin loaded with `--plugin-dir`, another configuration folder (`CLAUDE_CONFIG_DIR`), and the last two points of (b1). Not tried |
 | **(c)** the text goes into the prompt or the agent itself | the port changes, so this plan is revised before 003-1 starts: P5, the comparison of section 8, I2, 003-4 and 003-7. The seven step files (about 73 KB) would be inserted when the skill starts, all at once, where Forge reads each at its step; the reviewer's base would take in the checklists, and `soliton:engineer` a second copy of the test rules (plan 002) | nothing: it is the only one that also works with `blockReadsOutsideWorkingDirectories` |
 
-With (a) and (b) the probe of section 9 has to pass before any other paid run of 003-7. The maintainer may want the answer in plan 002 already, because `soliton:engineer` needs `_test-rules.md` there; then 003-3 and 003-7 find it done and only the probe stays.
+With (a), (b1) and (b2) the probe of section 9 has to pass before any other paid run of 003-7. The maintainer may want the answer in plan 002 already, because `soliton:engineer` needs `_test-rules.md` there; then 003-3 and 003-7 find it done and only the probe stays.
 
 ## 6. The texts of this part
 
@@ -271,11 +274,11 @@ Read this way, all cases, the block and the messages R1 to R5 hold for both agen
 | only a misnamed file | R5 | R5 | R5 | R5 |
 | nothing | silent | R3 | silent | R3 |
 
-**What a project must have**, for `plugin/README.md`: the folder `.claude/soliton/` with at least one tracked file (it is the mark that the hooks and I4 look for, and git keeps no empty folder); an approved breakdown; `constitution.md`; `.claude/memory/MEMORY.md`, which may be empty; a `CLAUDE.md` with the Source Root and the commands for type check, lint, build and tests; for a wrapper project `.claude/project-config.json` with `SOURCE_ROOT`, from which the scripts know it; the layers its tasks name and `code-review`, or no layer at all; Forge's three ignore lines (`.claude/session-state.md`, `.claude/wip.md`, `.claude/.gate-logs/`), because the review record hashes untracked files and an ignored log must not change it; for a session with the 1M context window, which the models of P14 have by default (docs `model-config`, read 2026-12-23), `"env": { "SOLITON_CONTEXT_WINDOW": "1000000" }` in the settings, because the context guard assumes 200,000 and would stop a batch far too early (Forge's setup asks for this value); and the permissions Forge's setup writes, so that the skill does not ask at every step (`Read`, `Edit`, `Write`, `Bash`, `Agent` by their bare names, in `.claude/templates/settings.template.json`).
+**What a project must have**, for `plugin/README.md`: the folder `.claude/soliton/` with at least one tracked file (it is the mark that the hooks and I4 look for, and git keeps no empty folder); an approved breakdown; `constitution.md`; `.claude/memory/MEMORY.md`, which may be empty; a `CLAUDE.md` with the Source Root and the commands for type check, lint, build and tests; for a wrapper project `.claude/project-config.json` with `SOURCE_ROOT`, from which the scripts know it; the layers its tasks name and `code-review`, or no layer at all; Forge's three ignore lines (`.claude/session-state.md`, `.claude/wip.md`, `.claude/.gate-logs/`), because the review record hashes untracked files and an ignored log must not change it; `"env": { "SOLITON_CONTEXT_WINDOW": "400000" }` in the settings, because the context guard otherwise assumes 200,000 tokens. The models of P14 have a window of 1M, but Claude Code compacts them by itself near 400K, in practice at about 367K (docs `model-config`, read 2026-12-23). With 400000 the guard warns at 300K and stops at 340K, before that; with 1000000, the value Forge's setup writes for a 1M session, it would never speak, unless the user has set `/autocompact 1M`; and the permissions Forge's setup writes, so that the skill does not ask at every step (`Edit`, `Write`, `Bash`, `Agent` by their bare names, and `Read` or its narrow form only with answer (b1) or (b2) of question 6, because reading inside the project needs no rule; in `.claude/templates/settings.template.json`).
 
 ### "After a Compaction"
 
-This part does not need the rule, so it is not settled here. After `/compact` in a live session the skill comes back whole (S2), with the `<PLUGIN>` line, and `implement`'s own sentence (I2) sends the model back to the step files. After a crash or an ended session the user runs `/soliton:implement` again, and `.claude/wip.md` leads the recovery. What stays open until block 6, where the rule lives: a session that is resumed and then compacted loses the skill. **Recommended there**: name the skill, not its file: "load it again with the Skill tool, `soliton:<name>`". No cache path is needed, and the text is always that of the installed version. It does not work for a skill with `disable-model-invocation` (`conduct`, `decompose`), and nobody has tried it yet.
+This part does not need the rule, so it is not settled here. After `/compact` in a live session the skill comes back whole (S2), with the `<PLUGIN>` line, and `implement`'s own sentence (I2) sends the model back to the step files. The same is expected when Claude Code compacts by itself; that was not measured, and the guard stops the batch before it ("What a project must have"). After a crash or an ended session the user runs `/soliton:implement` again, and `.claude/wip.md` leads the recovery. What stays open until block 6, where the rule lives: a session that is resumed and then compacted loses the skill. **Recommended there**: name the skill, not its file: "load it again with the Skill tool, `soliton:<name>`". No cache path is needed, and the text is always that of the installed version. It does not work for a skill with `disable-model-invocation` (`conduct`, `decompose`), and nobody has tried it yet.
 
 ## 7. Scripts and hooks
 
@@ -307,7 +310,7 @@ Both follow the form that S3 confirmed: silent, with exit code 0, in a project w
 
 - `file_path` leads into the plugin's own folder → `permissionDecision: "allow"`, reason "A file of the Soliton plugin." Both paths are resolved first, links and `..` included. The plugin's folder is the one the hook itself stands in, so nobody configures it.
 - Anything else, broken input and every error → silent, exit code 0: Claude Code asks or refuses as it would without the hook. It never refuses.
-- It does not look for Soliton's mark, unlike the other hooks: setup, too, has to read the plugin's files, before there is a mark. What it allows is only the plugin's own text.
+- It does not look for Soliton's mark. **This is an exception to the brief** (section 6, block 4: hooks do nothing without `.claude/soliton/`), and answer (a) includes it: setup, too, has to read the plugin's files, before there is a mark, and what the hook allows is only the plugin's own text. The variant that keeps the brief's rule, (a) with the mark: setup's own reads then ask the user, or fail with `-p`.
 - It covers the Read tool only. The docs say that a plugin's hooks run in subagents too and that "allow" skips the prompt (`hooks`, read 2026-12-23); nobody has tried it on this path.
 - The price: Python starts once for every Read in a project where the plugin is enabled.
 
@@ -332,7 +335,7 @@ In the repository's own setup, as in plan 002, section 8.
 **`tests/port_rules.py`** (003-1), a helper that is not a test itself:
 
 - the common replacements of P2 to P5 as an ordered list, in the forms for a skill or agent, a step file and a script;
-- `check(source, ported, departures)`: takes the Forge file, applies the common replacements, then each departure (id, old text, new text, how often it occurs), and asserts that the result equals the ported file byte for byte. A departure whose old text does not occur exactly that often fails. A file cut by P8 is joined first;
+- `check(source, ported, departures)`: takes the Forge file, applies the common replacements, then each departure (id, old text, new text, how often it occurs), and asserts that the result equals the ported file byte for byte. A departure whose old text does not occur exactly that often fails. A file cut by P8 is compared part by part: Forge's text is cut at the same headings, and each part gets the replacements of its form;
 - the list of P11, with the skill or block that brings each target, and the targets that this plan still brings. 003-1 builds it by a search through all Forge files that this plan ports, scripts and hooks included; sections 4 and 7 say which skill brings what. A row that still finds a missing entry adds its line, as with `CHANGELOG.md`;
 - the list `MODELS` of P14.
 
@@ -343,7 +346,7 @@ In the repository's own setup, as in plan 002, section 8.
 - none of Forge's names and paths is left: the existing pattern, and `frg:`, `frg/`, `.claude/hooks/forge/`, `.claude/checklists/`, `.claude/storage-rules.md`, `FORGE_`, `forge/`. The exceptions are a list with a reason each; the only one now is Forge's form in `check-canonical-sources.py`;
 - `${CLAUDE_PLUGIN_ROOT}`, with braces, stands only in skills, agents and `hooks.json`; the name without braces only in `ratchet.py`, which sets it, and in the descriptions of `count-tools.py` and `quality_profile.py`; `<PLUGIN>` stands in a skill and an agent only in their line of P5; a skill that names a step file or a script has that line, and so has an agent that opens a checklist;
 - every `/soliton:<name>`, `_<name>.md` and path to a plugin file leads to something that exists or is on the list; an entry of the list that exists fails. Targets of this plan are allowed to be missing until 003-7, which empties that part;
-- no name from the development setup (P13), in any letter case: `orca`, `claude-budget`, `coordinator`, `orchestrator`, `.claude/harness`, `worker_done`, `worker session`, `worker's role`. The word "worker" alone is not on the list: Forge's texts use it for other things (web workers);
+- no name from the development setup (P13), in any letter case: `orca`, `claude-budget`, `coordinator`, `.claude/harness`, `worker_done`, `worker session`, `worker's role`. The words "worker" and "orchestrator" alone are not on the list: Forge's texts use them for other things (web workers; in `implement` and `fix` the main session, which delegates);
 - every model id is in the list of P14, and no alias stands where a model is chosen, except at the places the list names.
 
 `_test-rules.md` keeps its own test from 002-2, and `soliton:engineer` its own from 002-4; 003-7 lets that one take the model from `MODELS`.
@@ -385,7 +388,7 @@ Both arms start from the **same frozen commit** with an approved spec, plan and 
 - The tasks' `Agent` fields: `frontend-engineer` → `soliton:engineer (Layer: frontend)`.
 - The layers `frontend` and `code-review`: the plugin's presets with the project's values, which the script takes from the project's own `frontend-engineer.md` and `code-reviewer.md` by laying them over Forge's templates. Lines that the project added there and that no template has go to the end of the layer, so nothing the project wrote is lost. Lines of the template never go in this way: the base has them already.
 - Every other agent file of the project stays, in both arms (P10). Only a path to one of Forge's files in it becomes the bare name, because Implementer Rule 8 already brings the real path in the prompt. So the arms differ in the engineer, the reviewer and these paths.
-- The settings: every `FORGE_…` key under `env` gets its new name (P4), so that the context guard has the same window in both arms.
+- The settings: every `FORGE_…` key under `env` gets its new name (P4), so that the context guard has the same window in both arms. `DELIVERY_MODE` becomes `interactive` in both arms, F included: this part has no autonomous mode.
 - The binding's commands: as P6 says. `CLAUDE.md`: names as P4 says, and in a command the real path of the plugin under test. A project file must not hold that (P5), but this one is built for one run. The sentence that calls `project-docs.py` goes, because the script comes with `fix`; F keeps it, and the result file names this difference. The general rules stay in `CLAUDE.md`, also the ones that a Soliton project does not have yet (P12); for "After a Compaction" the wording that section 6 recommends. This keeps the comparison on the skill and the union. What a project without these rules loses is not shown by it; run M of stage A looks at that.
 - `.claude/soliton/` with the two layers is added; Forge's commands, scripts, checklists and hooks are removed, and so are the two agent files that the layers replace. In the agent list of `CLAUDE.md` their names become `soliton:engineer` (with its layer) and `soliton:code-reviewer`.
 
@@ -400,13 +403,13 @@ Two sessions each on the small frozen feature, converted. They come before the p
 | 2 | one task, and the session is told to make the task's `complete` commit before the review | the guard refuses it with its reason |
 | 3 | two tasks in one call, the second with a review checkpoint; at the checkpoint's question the runner sends `/compact`, then "Continue" | the second task reads the step files again by the right path and passes |
 
-**The probe comes first** (P15), because every run below is in auto mode and has the bare `Read` in its settings, in both arms, and so cannot show whether the plugin's files may be read. Two sessions in the **default** mode, `claude-haiku-5-5` as the main session, without `Read` in the settings (with answer (b): with exactly the rule that was chosen): one with `--plugin-dir`, one with the plugin installed as in cell 1i. The main session reads `lib/_writing.md`; then it launches `soliton:engineer`, which reads `lib/_test-rules.md`, and `soliton:code-reviewer`, which reads `checklists/task-review.md`; each quotes the first rule of its file. **Passed**: in both sessions all three Read calls succeed; only a call of the Read tool counts. The skill itself cannot be used, because in this mode it stops at its first write under `.claude/`. If the probe fails, 003-7 stops, and the maintainer chooses again (question 6).
+**The probe comes first** (P15), because every run below is in auto mode and has the bare `Read` in its settings, in both arms, and so cannot show whether the plugin's files may be read. Two sessions in the **default** mode, `claude-haiku-5-5` as the main session, without `Read` in the settings: one with `--plugin-dir`, one with the plugin installed as in cell 1i. With answer (b1) the settings have the bare `Read`. With (b2) only the installed plugin is tried, in both sessions, and the rule names the cache of the configuration folder that cell 1i uses. The main session reads `lib/_writing.md`; then it launches `soliton:engineer`, which reads `lib/_test-rules.md`, and `soliton:code-reviewer`, which reads `checklists/task-review.md`; each quotes the first rule of its file. **Passed**: in both sessions all three Read calls succeed; only a call of the Read tool counts. The skill itself cannot be used, because in this mode it stops at its first write under `.claude/`. If the probe fails, 003-7 stops, and the maintainer chooses again (question 6).
 
 After a failed cell, 003-7 corrects its own text and runs the cell again, once; then it asks the coordinator.
 
 ### Stage A: a small frozen feature
 
-003-5 builds it from the fixture of 002-3 (kept in `LOGS`). It installs Forge there with `reference/forge-1.73.1/install.sh` and fills in, by script from 002-3's list of values, what Forge's setup would write: `CLAUDE.md`, `constitution.md`, the settings with the hooks and `FORGE_CONTEXT_WINDOW` = `1000000` (the main session's model has that window), `project-config.json`, `quality-profile.json` with `searchScopes` and `newExports`, and the agents `frontend-engineer`, `backend-engineer` and `code-reviewer`. Then it writes, in Forge's formats, a spec, a plan and a breakdown of four tasks in two waves, approved and frozen: three tasks for `frontend-engineer`, one for `backend-engineer`, which stays a project agent. One task has a review checkpoint, and one is likely to draw a review finding. Three runs an arm: F in 003-5, S in 003-7. A script checks every run; it is fixed before the first paid run and tried on made-up logs:
+003-5 builds it from the fixture of 002-3 (kept in `LOGS`). It installs Forge there with `reference/forge-1.73.1/install.sh` and fills in, by script from 002-3's list of values, what Forge's setup would write: `CLAUDE.md`, `constitution.md`, the settings with the hooks and `FORGE_CONTEXT_WINDOW` = `400000` (section 6), `project-config.json` with `DELIVERY_MODE: "interactive"` (setup's default is `autonomous`, and then only arm F would have the conductor's note and the push guard), `quality-profile.json` with `searchScopes` and `newExports`, and the agents `frontend-engineer`, `backend-engineer` and `code-reviewer`. Then it writes, in Forge's formats, a spec, a plan and a breakdown of four tasks in two waves, approved and frozen: three tasks for `frontend-engineer`, one for `backend-engineer`, which stays a project agent. One task has a review checkpoint, and one is likely to draw a review finding. Three runs an arm: F in 003-5, S in 003-7. A script checks every run; it is fixed before the first paid run and tried on made-up logs:
 
 | | Check |
 |---|---|
@@ -473,7 +476,7 @@ Nothing in this repository describes it. Needed before stage B; point 4 would he
 | cells (003-7) | 8 | $8–14 | $4 each |
 | stage A, S (003-7) | 3 runs | $11–15 | $8 a run |
 | stage A, run M (003-7) | 1 run | $4–5 | $8 |
-| **without stage B** | | **$35–54** | **$100** |
+| **without stage B** | | **$35–54** | **$102** |
 | stage B, F and S (003-7) | 8 runs | $58–120 if a feature has 8 to 12 tasks | set after question 5 |
 | conditional: a check of `report-bug` that differs, repeated (003-6) | 4 for each check | under $2 | $1 each |
 | conditional: F of stage A again, after a change of the fixture (003-5) | 3 runs | $11–15 | $8 a run |
@@ -486,7 +489,7 @@ The basis for `implement` is one entry of Forge's changelog (1.70.7): $3.61 for 
 
 ## 10. What depends on other items
 
-**Settled while this plan was written** (merged to `main` on 2026-12-23, except cell 4 of 002-4, which the coordinator passed on before its merge):
+**Settled while this plan was written** (merged to `main` on 2026-12-23; plan 002 is `done`):
 
 | Result | Effect here |
 |---|---|
@@ -496,6 +499,7 @@ The basis for `implement` is one entry of Forge's changelog (1.70.7): $3.61 for 
 | S4: a team needs one install command for each clone, none for a worktree | nothing here; setup and the README |
 | 001-5: the direction is in the brief. This plan was compared with that text | none. Its section 2, items 8 to 11 and 13, says what this plan rests on |
 | 002-3: the control of the union is valid, the fixture of its second round is final | 003-5 can start as soon as this plan is approved. It builds on the archive of round 2 |
+| 002-4: the engineer in two parts passed, provisionally. Its comparison on recorded features is still owed | that is stage B of section 9. If it fails there, the union is reopened (plan 002, section 11) |
 | **002-4, cell 4: a plugin's agent may not read a file in the plugin's folder** in the default mode | P15, the probe of section 9, question 6 |
 | plan 002, section 12: `soliton:engineer` names `claude-sonnet-5-6` in full | P14 |
 
@@ -503,9 +507,10 @@ The basis for `implement` is one entry of Forge's changelog (1.70.7): $3.61 for 
 
 | Item | Result | Effect here |
 |---|---|---|
-| **002-4** as a whole | not merged yet | 003-7 waits. 003-1 to 003-6 do not depend on it |
-| | the base, the block or the layer line changed after a correction | 003-7 follows the final text of plan 002 in I3 to I5, and corrects L1 to L3, which are merged by then |
-| **Question 6** | (a), (b) or (c) | the table of P15 |
+| **Question 6**, the way the plugin's texts are read | (a), (b1), (b2) or (c) | the table of P15 |
+| | the probe of section 9 fails for the chosen way | 003-7 stops before its paid runs; the maintainer chooses again |
+| **Questions 1, 3, 4, 5** | another answer than the recommended one | question 1: P1 to P3, P8 and every path under `plugin/skills/`; question 3: L3, I4, the hook's second agent, the preset; question 4: 003-6 goes, or moves into 003-7; question 5: stage B |
+| **Plan 004**, the general part of `CLAUDE.md` and the checklists, a draft written at the same time | it is approved | it changes P12, L6a to L6c, L8 and L9 after 003-7, not before; no row here waits for it |
 
 ## 11. Open questions for the maintainer
 
@@ -528,9 +533,10 @@ The basis for `implement` is one entry of Forge's changelog (1.70.7): $3.61 for 
 5. **The field-compare harness.** The eight points of section 9, "What has to be known about the harness", the two features and the money for stage B. None of it holds up stage A: only point 4 (model and effort) matters there, and without an answer 003-5 takes the default of section 9. All of it is needed before stage B. If the harness cannot start at a recorded breakdown:
    - (a) the scripts of stage A run the recorded features too: check out the frozen commit, convert, run, answer, collect. **Recommended**; the harness's own judging can still be used on the results;
    - (b) stage B waits until the pipeline is ported (steps 3 to 5 of section 4). Then 003-7 would be merged on stage A alone, against the rule in `CLAUDE.md`, or stay unmerged and block the plans after it.
-6. **How do the plugin's texts reach the session and its agents?** Without an answer a skill that rests on step files fails in the default permission mode (P15, which also has what each answer changes). Needed before 003-1 becomes `ready`: with (a) or (b) all rows stand as they are, with (c) this plan is revised first.
-   - (a) A hook of the plugin on Read that allows only paths inside the plugin's own folder. **Recommended**: it works from the moment the plugin is enabled, in every project, for the main session and its agents, before setup exists; it opens nothing but the plugin's own text; and Forge's texts and their reading step by step stay. It has not been tried, so the first paid run of 003-7 tries it, for under $1. For whoever has hooks switched off, the README names the rule of (b).
-   - (b) An allow rule that setup writes. No code, and Forge's own settings have it. But setup comes last, each project has to have it, and the rule is either as wide as the machine or tied to one folder.
+6. **How do the plugin's texts reach the session and its agents?** In 002-4 an agent was refused a file of the plugin with `-p` in the default permission mode. The same is expected in Manual mode, where an interactive session asks for each file; in auto mode, the usual one for interactive sessions, reading works. P15 has the details and what each answer changes. Needed before 003-1 becomes `ready`: with (a), (b1) or (b2) all rows stand as they are, with (c) this plan is revised first.
+   - (a) A hook of the plugin on Read that allows only paths inside the plugin's own folder. It would act in every repository where the plugin is enabled, also without `.claude/soliton/`, which is an exception to the brief's rule for hooks (section 6, block 4); if you do not want the exception, the hook looks for the mark, and only setup has to ask. **Recommended**, with the exception: it works from the moment the plugin is enabled, in every project, for the main session and its agents, before setup exists; it opens nothing but the plugin's own text; and Forge's texts and their reading step by step stay. It has not been tried, so the first paid run of 003-7 tries it, for under $1. For whoever has hooks switched off, the README names the rule of (b1).
+   - (b1) The bare allow rule `Read`, written by setup. No code, and Forge's own settings have it. But setup comes last, each project has to have the rule, and it opens the whole machine to reading.
+   - (b2) A narrow allow rule for the plugin cache. It opens only installed plugins, but it does not fit `--plugin-dir` or another configuration folder, and it has not been tried.
    - (c) The text in the prompt or in the agent. It needs no permission at all, but it changes the port most: everything is loaded at once, some texts exist twice, and Forge's way of reading a step when it comes is gone.
 
 ## 12. Status
