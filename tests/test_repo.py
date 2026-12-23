@@ -18,6 +18,8 @@ FORGE_NAMES = re.compile(r"reference/forge-|scripts/forge/|\.claude/commands/_|\
 FORGE_NAMES_ALLOWED = [
     ("scripts/check-canonical-sources.py", "plan HARD GATE,",
      "a plan approved under Forge records its HARD GATE in Forge's form"),
+    ("scripts/project-docs.py", "OLD_FORGE_HEADINGS",
+     "the headings by which the script tells a document that Forge wrote in its older formats"),
 ]
 
 # The development setup (P13). "worker" and "orchestrator" alone are Forge's words for other things.
