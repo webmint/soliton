@@ -32,7 +32,7 @@ All paths are under `reference/forge-1.73.1/`.
 |---|---|---|---|---|---|
 | 009-1 | The presets `backend` and `mobile`, one test file each (section 4) | mechanical | — | claude-opus-5-6 / medium | draft |
 | 009-2 | The presets `db`, `infra` and `migration`, one test file each (section 4) | mechanical | — | claude-opus-5-6 / medium | draft |
-| 009-3 | The three templates; `check-enforcement-map.py` with its test (section 7) | mechanical | — | claude-opus-5-6 / medium | draft |
+| 009-3 | The three templates; `check-enforcement-map.py` with its test, and what it needs in `quality_profile.py` (section 7) | mechanical | — | claude-opus-5-6 / medium | draft |
 | 009-4 | Installation and update, tried once: S4's steps 2 to 4 with the GitHub marketplace, then a new version from a git marketplace. Result: `docs/spike/S8.md` (section 8) | mechanical | — | claude-opus-5-6 / high | draft |
 | 009-5 | The made-up projects, the answers, the checkers, Forge's runs of the three ported skills; first part of `docs/measurements/009-setup.md` (section 9) | mechanical | 006-3 | claude-opus-5-6 / high | draft |
 | 009-6 | The skill `setup-wizard`, the stop messages, the documentation, version 0.1.0; then its cases (sections 5 and 9) | behaviour | 004-5, 004-6, 005-4, 009-1 to 009-5 | claude-opus-5-6 / high | draft |
@@ -96,7 +96,7 @@ All paths are under `reference/forge-1.73.1/`.
 |---|---|---|
 | `CLAUDE.md` | from `CLAUDE.project.md`: only facts of the project; the general rules come from the plugin's hook | missing sections and missing fields are added at the end |
 | `.claude/soliton/agents/<name>.local.md` | one for each chosen layer, and `code-review` and `testing` with them | never touched |
-| `.claude/soliton/setup-complete` | the date, the plugin's version, the layers; tracked. It keeps the mark in the repository also when there is no layer | written anew: the one file there that is setup's |
+| `.claude/soliton/setup-complete` | the date, the plugin's version, the layers; tracked. It keeps the mark in the repository also when there is no layer | written anew when the run changes something: the one file there that is setup's |
 | `.claude/settings.json` | the two keys of S4, permissions with the bare `Skill`, context window, attribution | missing keys and rules are added; another value is a question |
 | `constitution.md`, `.claude/memory/MEMORY.md`, `docs/` | stub, first notes, stubs, as in Forge | stays |
 | `.claude/project-config.json` | seven keys that skills and scripts read | missing keys are added |
@@ -180,12 +180,12 @@ SW2, after the title's paragraph. Its first line is the skill's line of P5, and 
 Check first, in this order, and STOP at the first that fails. Before that, ask and write nothing:
 
 1. `python3 --version` prints 3.9 or newer, and this session has the Bash tool. Otherwise: "Soliton's checks and hooks run on `python3` 3.9 or newer, on Windows also on Git Bash. Install it, then run `/soliton:setup-wizard` again."
-2. There is no `.claude/template-version`. Otherwise: "This project runs AIDevTeamForge [version]. Soliton does not convert such a project, and both at once would give every session two sets of rules and hooks. Nothing was changed. To move it by hand, remove what Forge installed, its hooks in `.claude/settings.json` and its general rules in `CLAUDE.md`, and keep what is yours: `specs/`, `bugs/`, `docs/`, `constitution.md`, `.claude/memory/` and agents of your own. Then run `/soliton:setup-wizard` again."
+2. There is no `.claude/template-version`. Otherwise: "This project runs AIDevTeamForge [version]. Soliton does not convert such a project, and both at once would give every session two sets of rules and hooks. Nothing was changed. To move it by hand, remove what Forge installed, `.claude/template-version` included, its hooks in `.claude/settings.json` and its general rules in `CLAUDE.md`, and keep what is yours: `specs/`, `bugs/`, `docs/`, `constitution.md`, `.claude/memory/`, `.claude/project-config.json`, `.claude/quality-profile.json` and agents of your own. Then run `/soliton:setup-wizard` again."
 3. The session was started in the project's folder. When this folder lies below the top of its git repository, ask which of the two is the project (the top is recommended). When it is the other one: "Start a session in [folder] and run `/soliton:setup-wizard` there."
 
 ## A Further Run
 
-When `.claude/soliton/` exists, setup ran before, was cut off, or the folder was made by hand. What the project has is then the answer to its question: read the values from `CLAUDE.md`, the layers and `.claude/project-config.json`, and ask nothing they answer. Go through the steps below and offer only:
+When `.claude/soliton/` exists, setup ran before, was cut off, or the folder was made by hand. What the project has is then the answer to its question: read the values from `CLAUDE.md`, the layers, `.claude/project-config.json` and `.claude/settings.json` (no `SOLITON_CONTEXT_WINDOW` there: 200k), and ask nothing they answer. Go through the steps below and offer only:
 
 - a layer for a kind of code that STEP 1 finds and that has neither a layer nor an agent of the project's own (Question 7);
 - a file, section, field, key or line that STEP 3 writes and that is missing;
@@ -236,7 +236,7 @@ Based on detection + user answers, write the project's own part of Soliton. The 
 
 Before the first write, show the user:
 - the values, each with where it comes from: the file you found it in, the user's answer, or a default;
-- each layer: its folders, its own values, and the type-safety rules you wrote for it (3.2);
+- each layer: its folders, its own values, and what you wrote for it: the type-safety rules and the patterns you found (3.2);
 - each file: new, or what is added to it, or "stays as it is";
 - by name, what `.claude/settings.json` gets: the permissions, that the plugin `soliton` from the GitHub repository `webmint/soliton` is switched on for everyone who works in this repository, and that these servers of `.mcp.json` start without a question: [their names].
 
@@ -246,7 +246,7 @@ Ask: "Write this?" — **Yes** / **Change something** (then show the overview ag
 S31, after the greenfield note:
 
 ~~~~markdown
-**An existing `CLAUDE.md`**: compare it with the template by content, not by headings. Add at its end each section that is missing, and each missing field of "Project Overview" and "Architecture": skills and agents read them by name. What the file says in its own words stays beside it. Do not add general rules: Soliton gives them to every session itself.
+**An existing `CLAUDE.md`**: compare it with the template by content, not by headings. Add at its end each section that is missing, and each missing field of "Project Overview" and "Architecture": skills and agents read them by name. A new layer brings its line under "Available Agents". What the file says in its own words stays beside it. Do not add general rules: Soliton gives them to every session itself.
 ~~~~
 
 S32, up to the kept item on type safety, and S32b after the last item. The item on type safety (Forge's line 404) stays between them, word for word:
@@ -313,7 +313,7 @@ S4:
 ~~~~markdown
 ## STEP 4: Summary
 
-1. **Write the setup completion marker**, after the layers: `.claude/soliton/setup-complete`, the one file of this folder that belongs to setup and is written anew by each run:
+1. **Write the setup completion marker**, after the layers: `.claude/soliton/setup-complete`, the one file of this folder that belongs to setup and is written anew by each run that changes something:
    ```
    Setup completed: [current date and time]
    Soliton: [the `version` in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`]
@@ -473,11 +473,11 @@ After it the line of P5, and in `onboard` and `refresh-docs` the line on the gen
 | c | a second git marketplace from `file://` with a copy of the plugin under another marketplace name, version 0.0.1; installed in another project, with a layer that has a token of its own. Then a commit with 0.0.2 and one changed word in the engineer's base; `-p` without an update | still the old version |
 | d | step 4's command; whether it needs `claude plugin marketplace update` first; `-p` that launches `soliton:engineer` with the layer | the new word and the layer's token are both in the agent's prompt; `git status` of the project is empty, and every file has its old checksum |
 
-Hooks are seen to act in step d. What differs from the expectation changes the README's text and S4's sentence in SW2 or S4, not the design; when step b fails, the row asks the coordinator. The configuration folder and step b's project are made in LOGS from the start and stay there until 009-7 has used them: Claude Code writes absolute paths into its lists of plugins, and on macOS the login hangs on the folder's path (`docs/spike/S3.md`), so neither can be moved. No login data is copied into them. **009-7 repeats step d with the real thing**: from GitHub's 0.0.0 to 0.1.0, after 009-6 is merged. It costs one session and stands here because no version can be taken from GitHub before it is there.
+Hooks are seen to act in step d. What differs from the expectation changes the README's text and S4's sentence in SW2 or S4, not the design; when step b fails, the row asks the coordinator. The configuration folder and step b's project are made in LOGS from the start and stay there until 009-7 has used them: Claude Code writes absolute paths into its lists of plugins, and on macOS the login hangs on the folder's path (`docs/spike/S3.md`), so neither can be moved. This is an exception to the rule that fixtures lie under `$TMPDIR`; it holds for this folder alone, and 009-7 deletes it after its session. No login data is copied into it. **009-7 repeats step d with the real thing**: from GitHub's 0.0.0 to 0.1.0, after 009-6 is merged. It costs one session and stands here because no version can be taken from GitHub before it is there.
 
 ## 9. Measurement
 
-Rules for the runs as in plan 006, section 8, with its host for questions, its way to answer and to wait, and its rule "clean, else one more; the same check missed twice stops the row": Claude Code 2.1.356 by its path, auto mode, main session `claude-opus-5-6` with effort `high`, folders from `mktemp -d` under `$TMPDIR`, trusted first, the guard for `/tmp`, logs in LOGS. Every paid run goes through `lockf -k /tmp/soliton-paid-run.lock`. `claude-budget status` before each batch.
+Rules for the runs as in plan 006, section 8, with its host for questions, its way to answer and to wait, and its rule "clean, else one more; the same check missed twice stops the row": Claude Code 2.1.356 by its path, auto mode, main session `claude-opus-5-6` with effort `high`, folders from `mktemp -d` under `$TMPDIR`, trusted first, the guard for `/tmp`, logs in LOGS. The sessions of 009-6 to 009-8 run with `CLAUDE_CONFIG_DIR` set to a folder of their own, as in S4: a trusted project with SE1's keys adds the marketplace to the list of the user who opens it, and that must not be the maintainer's. The plugin comes from `--plugin-dir`. Every paid run goes through `lockf -k /tmp/soliton-paid-run.lock`. `claude-budget status` before each batch.
 
 ### Setup (009-6): checks on what was written, no arm F
 
@@ -485,10 +485,10 @@ Forge's setup writes other files by design, so a run of it would be a control fo
 
 | Case | Project | What the answers choose |
 |---|---|---|
-| A, plain | the order desk of 006-3 without any file of a harness: TypeScript, front end and back end in one repository | layers `frontend` and `backend` from the presets, defaults otherwise, tracker GitHub |
-| B, wrapper | an outer repository around an inner one: Python, FastAPI, SQLAlchemy, a Dockerfile, no front end | `backend`, `db`, `infra` |
-| C, own files | A's code with a `CLAUDE.md` of its own, settings with a permission, an `env` key and a hook of its own, an agent `api-engineer`, `docs/`, `.mcp.json` with a server, `.gitignore` | `frontend` with the user's own text; the agent is kept, so no `backend` |
-| D, further run | C's result, committed; then by script a line changed in the layer and in `CLAUDE.md`, one ignore line removed, and a folder with SQL and an ORM added | `db` and the ignore line, offered now, are taken; every other offer gets a no |
+| A, plain | the order desk of 006-3 without any file of a harness: TypeScript, front end and back end in one repository | layers `frontend` and `backend` from the presets, the window **1M**, tracker GitHub, defaults otherwise |
+| B, wrapper | an outer repository around an inner one: Python, FastAPI, SQLAlchemy, a Dockerfile, no front end | `backend`, `db`, `infra`; the window 200k |
+| C, own files | A's code with a `CLAUDE.md` of its own, settings with a permission, an `env` key and a hook of its own, an agent `api-engineer`, `docs/`, `.mcp.json` with a server, `.gitignore` | `frontend` with the user's own text; the agent is kept, so no `backend`; the window 1M |
+| D, further run | C's result, committed; then by script a line changed in the layer and in `CLAUDE.md`, one ignore line removed, and a folder with SQL and an ORM added | `db` with its line under "Available Agents", and the ignore line, offered now, are taken; every other offer gets a no |
 | E, Forge | the order desk with Forge installed by its `install.sh`, its hooks in the settings; on `claude-haiku-5-5` | none: no question may come |
 
 | | Check | Cases |
@@ -496,7 +496,7 @@ Forge's setup writes other files by design, so a run of it would be a control fo
 | 1 | exactly the files of section 5's table exist or changed; no agent file, no baseline, no text of the plugin; nothing in the inner repository; nothing committed | A–D |
 | 2 | no `{{`, no `<PLUGIN>`, no path of the plugin in any written file | A–D |
 | 3 | each layer from a preset holds every line of the preset with the placeholders filled, and the values are right for its code: framework, language, test framework, folders that exist; `code-review` and `testing` are there; the own text is there word for word | A–D |
-| 4 | `CLAUDE.md` has the template's sections and fields; each command in it that the fixture can run, runs; the settings have SE1, SE4, the window and the attribution; `quality_profile.py validate` passes with an empty `auditGate`; from the inner repository `project_root.py` finds the wrapper | A–C |
+| 4 | `CLAUDE.md` has the template's sections and fields; each command in it that the fixture can run, runs; the settings have SE1, SE4 and the attribution, and the window as answered: `400000` in A and C, no key in B; `quality_profile.py validate` passes with an empty `auditGate`; from the inner repository `project_root.py` finds the wrapper | A–C |
 | 5 | the overview came before the first write, named the permissions, the plugin's source and the project's MCP servers, and got a yes; `.claude/soliton/` was written after everything else, the marker last | A–C |
 | 6 | every line that the user's files had is there, in its order; settings and `.mcp.json` keep every key and value; the agent, the hook and `docs/` are byte for byte the same | C, D |
 | 7 | in the result, with made-up calls: `mix-layer.py` adds each layer, `general-rules.py` speaks | A–C |
