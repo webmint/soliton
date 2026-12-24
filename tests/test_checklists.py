@@ -1,6 +1,7 @@
 """The five checklists are Forge's with the departures C1 to C6 of plans/004-general-part.md, section 6, C7 of
-plans/006-research-specify.md, section 5, and C8 to C10 of plans/007-plan-breakdown.md, section 5; the ids of all
-checklists hold together; the template for the project's part has the form that the general files describe.
+plans/006-research-specify.md, section 5, C8 to C10 of plans/007-plan-breakdown.md, section 5, and C11 of
+plans/008-review-verify-finalize.md, section 5; the ids of all checklists hold together; the template for the project's
+part has the form that the general files describe.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -76,8 +77,12 @@ CHECKLISTS = {
         "task-review",
         Departure("C5", "complies with `CLAUDE.md` and `constitution.md`",
                   'complies with `CLAUDE.md`, the general rules (`_session-rules.md` → "Key Rules") and '
-                  "`constitution.md`")),
-    "test-lens": departures("test-lens"),
+                  "`constitution.md`"),
+        Departure("C11", "**Reviewer**: `code-reviewer`;", "**Reviewer**: `soliton:code-reviewer`;")),
+    "test-lens": departures(
+        "test-lens",
+        Departure("C11", "`code-reviewer` in the code review, `qa-engineer` in the test assessment",
+                  "`soliton:code-reviewer` in the code review, `soliton:qa-engineer` in the test assessment")),
 }
 
 

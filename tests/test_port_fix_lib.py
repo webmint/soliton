@@ -1,6 +1,6 @@
 """The step files of the skill `fix` are Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the
-departures of plans/005-fix.md, section 6 (FC1 to FC3, AA1 to AA4), and of plans/007-plan-breakdown.md, section 5 (AA5 to
-AA7), listed here.
+departures of plans/005-fix.md, section 6 (FC1 to FC3, AA1 to AA4), of plans/007-plan-breakdown.md, section 5 (AA5 to AA7),
+and of plans/008-review-verify-finalize.md, section 5 (AA8), listed here.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -65,6 +65,11 @@ STEP_FILES = {
         Departure("AA6", "| architect first,", "| soliton:architect first,"),
         Departure("AA6", "else architect)", "else soliton:architect)", 2),
         Departure("AA6", "| security-reviewer |", "| soliton:security-reviewer |"),
+        Departure("AA8", "Otherwise it doesn't exist. The other agents with `soliton:`",
+                  "Otherwise it doesn't exist. What `soliton:performance-analyst` stands for, likewise: that agent, when "
+                  "`CLAUDE.md` names it under \"Available Agents\"; a `performance-analyst` of the project's own in "
+                  "`.claude/agents/`. Otherwise it doesn't exist. The other agents with `soliton:`"),
+        Departure("AA8", "| performance-analyst |", "| soliton:performance-analyst |"),
     ],
     "_project-docs": [],
 }

@@ -1,7 +1,7 @@
 # Checklist: test-lens
 
 **Gate**: on. A project switches this gate off with `**Gate**: off` in its own part, `.claude/soliton/checklists/test-lens.local.md`.
-**Runs**: on every new or changed test, in the code review of `/soliton:implement` (every task) and `/soliton:fix` (with `task-review.md`), and in the test assessment of `/soliton:review` and `/soliton:review-pr` · **Reviewer**: `code-reviewer` in the code review, `qa-engineer` in the test assessment; a fresh context.
+**Runs**: on every new or changed test, in the code review of `/soliton:implement` (every task) and `/soliton:fix` (with `task-review.md`), and in the test assessment of `/soliton:review` and `/soliton:review-pr` · **Reviewer**: `soliton:code-reviewer` in the code review, `soliton:qa-engineer` in the test assessment; a fresh context.
 **Inputs**: the new and changed tests and the code they cover; the task file or the feature's `specs/<KEY|NNN>-*/spec.md` ACs they claim; `contracts.md` if present; `CLAUDE.md`; `constitution.md` if present.
 
 **The question for every test**: *would this test fail if the feature were broken?* Then check assertion specificity: scoped to the element or row, not page-wide; exact values, not mere presence.

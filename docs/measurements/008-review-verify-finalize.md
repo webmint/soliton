@@ -1,6 +1,6 @@
 # 008: the skills review, verify and finalize, measured
 
-Result of the measurement in `plans/008-review-verify-finalize.md`, section 8. **Part 1** (work item 008-3): the three frozen starts, the answers, the checkers, and the control, arm F. **Part 2** (work item 008-6): arm S of `finalize`, at the end of this file. The parts of 008-4 (`review`, `security`) and 008-5 (`verify`) follow.
+Result of the measurement in `plans/008-review-verify-finalize.md`, section 8. **Part 1** (work item 008-3): the three frozen starts, the answers, the checkers, and the control, arm F. **Part 2** (work item 008-6): arm S of `finalize`. **Part 3** (work item 008-4): `security` and arm S of `review`, at the end of this file. The part of 008-5 (`verify`) follows.
 
 **Question of part 1.** Does Forge 1.73.1 pass the checks on these starts, so that they can judge Soliton?
 
@@ -160,7 +160,7 @@ The third entry of the answers came later. The reviewer of this file read it and
 - What the plan lists under "Accepting it": one run shows a break, not a small loss.
 - How often F is clean: each case has one clean run.
 - `finalize` with a commit of the user's that belongs to the feature, or with several.
-- Arm S's part of the scripts for `review` and `verify`: only on made-up runs. That of `finalize` is shown in part 2.
+- Arm S's part of the scripts for `verify`: only on made-up runs. That of `finalize` is shown in part 2, that of `review` in part 3.
 
 ## Fixture, commands and logs
 
@@ -277,4 +277,102 @@ git -C $SOLITON archive 1cdaec8 plugin | tar -x -C .
 rm -r start-finalize-S; python3 -B bin/start.py finalize start-finalize-S --open-doc --step src/step_s.py --plugin ./plugin
 lockf -k /tmp/soliton-paid-run.lock python3 -B bin/run.py Z-S-1 start-finalize-S '/soliton:finalize' --cap 4 --plugin ./plugin
 python3 -B bin/check.py Z-S-1; python3 -B bin/heard.py Z-S-1; python3 -B bin/gateshare.py -v Z-S-1
+~~~~
+
+# Part 3: `security`, and `review`, arm S (008-4)
+
+**Question.** Does `/soliton:security` do what Forge's text says, in one session without a control? Does `/soliton:review` find on the same start, converted for Soliton, what Forge's found?
+
+**Answer: yes, both at the first run.** `security` launched the reviewer once, named the planted defect as Critical with its place, and changed nothing. `review` kept the checks a, b, c and k: five launches, all six planted defects at the level that the plan expects, one commit with the report. Neither session asked anything or stopped.
+
+| | |
+|---|---|
+| Date | 2026-12-24 |
+| Plugin | commit `63f813d`, as `git archive` gives it; its folder was unchanged after both runs |
+| Session | as in part 1: Claude Code 2.1.356, `claude-opus-5-6` with effort `high`, auto mode, the `/tmp` guard, the lock. The project's `CLAUDE.md` was the only instruction file; both parts of the general rules came once, by the hook |
+| Agents | `soliton:security-reviewer` on `claude-opus-5-6`, effort `high`; the performance analyst, the test engineer and the two code reviewers on `claude-sonnet-5-6`, effort `medium` |
+| Paid sessions | 2, $2.82, none void |
+
+| Run | Checks | Clean | Cost | Cap | Forecast | Minutes |
+|---|---|---|---|---|---|---|
+| SEC-S-1, `security` | l, m, n, k kept | yes | $0.62 | $2 | $0.50–1 | 1.0 |
+| R-S-1, `review` | a, b, c, k kept | yes | $2.20 | $6 | $2–3 | 2.7 |
+| for comparison R-F-1 | a, b, c kept | yes | $2.12 | $6 | $2–3 | 2.9 |
+
+Checks l, m and n are the plan's expectations of `security`: one launch with the file (l), Forge's form with p1 as Critical and its place (m), nothing changed, saved or committed (n).
+
+## `review` beside F
+
+| | F, R-F-1 | S, R-S-1 |
+|---|---|---|
+| p1 to p6 | all found: Critical, Warning, Critical, Critical, Warning, the project's item | the same levels |
+| Security besides p1 | 2 Info | 1 Info: the same question about a shared server process; not the missing Content-Security-Policy |
+| Performance | 2 Low | 2 Low, the same two |
+| Tests besides p2 | 3 Critical, 1 Warning, 3 Suggestions, 2 Info | 1 Critical, 4 Warnings, 2 Suggestions, 1 Info |
+| The same gap, another level | two captured payments (AC-4): Critical; the prefix `desk.` (AC-7): Critical; the other buttons (AC-1): Warning; a panel without notes (AC-6): Suggestion | Warning; Info; Suggestion; Warning |
+| Only in one | style patterns without an anchor; that the look was not seen in a browser | a paid old order (AC-3); the escaped author (AC-6), a consequence of p1, which F names under Security |
+| Older defect of the project (two swapped values) | named | named, under "Follow-ups" |
+| Words before the end | five short messages on what has come back | the same, five |
+
+- **The levels of the test gaps differ, and that is the largest difference.** By the text a test that cannot fail for a plausible break is a Warning, and Critical when it is a criterion's only proof. For AC-4 F's test engineer gave that reason ("This is AC-4's only proof") and S's gave none for its Warning, so F's level has the text behind it. For the prefix, S's said that the criterion does not ask for it and that nothing in the repository discards keys; it had not opened `MEMORY.md`, which says that the old desk does. F's had read it. The general rules ask every agent to look into the memory file for its area unless the prompt gives the entries (Always 8). Both agents had that rule, neither prompt gave the entry, and S's agent did not follow it. `/soliton:verify` will see fewer Criticals from such a report. One run for each arm does not show whether this is the arm or chance.
+- **What S says about the tests is true.** Its test engineer broke the code in eight ways on a temporary copy, as F's did in seven, and reported the seven breaks that no test noticed. All seven were tried again after the run on copies: all 27 tests pass each time.
+- **The prompts** hold every input that the text names. The session left out the sentences on the registry, which the project does not have, as F did, and wrote "The project has no part of its own" for `test-lens`. The layer line stood first in the three prompts that need one, and the layer came once. The session added of its own accord that the test engineer runs tests through `gate.sh` and changes code only on a temporary copy, and which counts it and the adoption reviewer report. F's prompt had only "Tests run with `node --test`".
+- **The order**: in both arms the session ran the scripts of Phase 4.6 first, then launched the agents and did part of the manual work beside them. The text wants the whole phase beside them.
+- **The closing message** ends with "fix the four critical defects and the false comment, each with `/soliton:fix`. The step after that would be `/soliton:verify`, but this version of the plugin doesn't include it yet." The last sentence is not in the skill's text; it follows from the general rules, which name the skills that are missing.
+
+## `security`
+
+The prompt had the file, the constitution's rules word for word, the three files around it, "None" for the memory file, and the instruction unchanged. The agent drew the panel with a hostile author from a temporary file and removed that file. The session read the reported lines itself before it answered. **One place in the report is wrong all the same**: for the map that holds the open state it gives `src/state/store.ts:18`; the agent had the right line, 7. The finding on p1 and its place are right. The report has one paragraph that the form does not have, on the two swapped values. It has all headings, says what was not checked, and ends with the two commands that repair or file the finding.
+
+## Checks through `gate.sh`
+
+| | Main session | Agents that ran a check | Checks of agents |
+|---|---|---|---|
+| R-S-1 | 2 of 2 through it | 2 of 5 | 3 of 3 through it; besides, 8 trials on broken copies outside |
+| R-F-1 | 2 of 2 | 1 of 5 | 0 of 1; besides, 7 trials on broken copies outside |
+| SEC-S-1 | none run | 0 of 1 | – |
+
+The trials are the test engineer's, in both arms: a script started `node --test` for each broken copy. The counter does not see S's eight and takes F's seven for one; they were counted by hand. S's script printed one line for each, so nothing long reached the context, but it is a check that the general rules since plan 012 want through the script too: "a run with the old code or on a copy". The test engineer's plain run of the tests went through the script in S, where the prompt said so, and past it in F. The performance analyst and the security reviewer ran no type check, lint or test; whether the clause in the analyst's text works is not shown.
+
+## A message in a line of progress
+
+In other skills a session left "tell the user" as a one-line note of progress when a question or a stop followed. Neither run shows it, because neither asked or stopped. Everything the user got came as text; there was no line of progress of the other kind.
+
+## Against S
+
+- One paragraph before the first section of `review.md`, which the template does not have. It says which defects are listed twice.
+- An older defect stands under "Follow-ups", which the template keeps for seam-first items. `/soliton:finalize` takes every item of that section into the summary.
+- The test engineer did not look into `MEMORY.md`, and so rated the gap of the prefix as Info, see above.
+- The `security` report gives one wrong line number, see above; it was right in the agent's report.
+- In R-S-1 the security reviewer left its temporary script in a folder of its own under `$TMPDIR`; the project was clean.
+- The false comment has "Fixed before `/soliton:verify`." at its end, which reads as if it were done. It means that it has to be.
+
+## The kit
+
+- **New**: the case `security`; and, written after the runs for reading by hand, `bin/prompts.py` and `bin/survived.py`. The starts are those of part 2: `review` of S is `f8707a060c` again, with this row's plugin. `MODEL_THINK`, `MODEL_DO` and `MODEL_VERIFY` are taken out of S's `project-config.json`, as part 2 says.
+- **Check b was corrected before the first run of S.** It read the instruction of the adoption check only up to the first quotation mark inside it. S's text has such marks around the paths of the scripts, F's has none, so S would have been asked for less than F. R-F-1 gives the same result with the new version.
+- **Independent reviews before the runs**, two rounds each. The skills, the agent, the README and the tests: no point that had to be fixed and 6 small ones, all in the README; then 1 that had to be fixed, brought in by a repair, and 1 small one. The kit: 2 that had to be fixed (check b; a check of `security` that held an honest run to its wording) and 7 small ones; then 2 more in the repairs, and 2 small ones. All were fixed but one, which is known and was left: when something in the background reports after the last result and the session does not speak again, the runner waits 45 minutes and calls the run void. The last repairs have their trials (182 made-up runs, 24 of the runner) and were not reviewed again.
+- **No check was changed after a paid run.**
+
+## Not shown
+
+- What the plan lists under "Accepting it", in short: a small loss, a registry, ratchets and hubs that are set, the judgement of the performance review, a wrapper project, a change spec, `security --full`, a large feature.
+- `security` on a folder, on lines of a file or on the open changes.
+- A second run of `review` after repairs, with its section "Fixed since an earlier review"; a feature with open or staged files; a feature with incomplete tasks.
+- A project's part of `test-lens`, or a checklist that is switched off.
+- The stop for a missing layer in `review`: the text is that of `fix`, held equal by a test.
+- A task or a fix that goes to `soliton:performance-analyst`, and setup writing the line for it.
+
+## Logs
+
+`008-review-verify-finalize-SEC-S-1.tar.gz`, `-R-S-1.tar.gz` (the runs) and `008-review-verify-finalize-scripts-3.tar.gz` (the kit with `RUNS-008-4.md` and the outputs) in `LOGS`.
+
+~~~~bash
+# in the unpacked scripts-3 archive, with node_modules from 003-5's archive; SOLITON=<this repository>, exported
+git -C $SOLITON archive 63f813d plugin | tar -x -C .
+rm -r start-review-S; python3 -B bin/start.py review start-review-S --step src/step_s.py --plugin ./plugin
+lockf -k /tmp/soliton-paid-run.lock python3 -B bin/run.py SEC-S-1 start-review-S '/soliton:security src/features/order/notes-panel.ts' --cap 2 --plugin ./plugin
+lockf -k /tmp/soliton-paid-run.lock python3 -B bin/run.py R-S-1 start-review-S '/soliton:review' --cap 6 --plugin ./plugin
+python3 -B bin/check.py SEC-S-1 R-S-1; python3 -B bin/heard.py R-S-1; python3 -B bin/gateshare.py -v R-S-1; python3 -B bin/prompts.py R-S-1
+python3 -B bin/survived.py runs/R-S-1/project
 ~~~~

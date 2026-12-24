@@ -68,7 +68,7 @@ ARCHITECT_FOR_TASKS = [
 ]
 
 # What stands in the two tables besides agents of the plugin.
-OF_THE_PROJECT = ("performance-analyst", "api-designer", "design-auditor")
+OF_THE_PROJECT = ("api-designer", "design-auditor")
 PHRASES = (
     "Same agent as the data source task (typically X)",
     "Same agent as the primary consumer (typically X if wiring UI, X if wiring domain services)",
