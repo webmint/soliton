@@ -4,10 +4,15 @@ plans/011-agent-models.md, section 6, listed here.
 
 Run: python3 -m unittest discover -s tests -t .
 """
+import os
 import unittest
 
-from tests.port_rules import Departure, check
+from tests.port_rules import PLUGIN, Departure, check, read
 
+# The words of Claude Code 2.1.356 for a launch that it refused in a run of `review-pr` (docs/measurements/010-review-pr-conduct.md).
+REFUSAL = ("The server-side auto mode classifier gave no verdict for Agent: another call in this response was changed after "
+           "auto mode reviewed it, or could not be confirmed unchanged, so this call's review no longer applies.")
+CHANGED_NEIGHBOUR = "another call in this response was changed after auto mode reviewed it"
 AUTONOMOUS_MODE = [
     Departure("P4", "its prompt starts with `Forge conductor mode,`", "its prompt starts with `Soliton conductor mode,`"),
     Departure("P4", "invokes the Forge command its prompt names", "invokes the Soliton skill its prompt names"),
@@ -23,6 +28,19 @@ AUTONOMOUS_MODE = [
     Departure("MT5", "one `effort` level above its definition (`medium` → `high` → `xhigh`; never `max`)",
               'one `effort` level above its own (`_implement-pipeline.md` → "Repair effort")'),
     Departure("REF", '`CLAUDE.md` → "Talking to the User"', '`_session-rules.md` → "Talking to the User"'),
+    # In place of AM4: what holds with `claude -p` and in an interactive session.
+    Departure("AM5", "launch every agent without `run_in_background`, so its report comes back as the tool result; parallel "
+                     "agents are several Agent calls in one message.",
+              "launch every agent without `run_in_background`; parallel agents are several Agent calls in one message. "
+              "With `claude -p` the report comes back as the tool result. In an interactive session (a terminal, VS Code, "
+              "the desktop app) every agent runs in the background all the same, and the reports come later, as messages: wait for all of them, as for a command below, before "
+              "the step that needs them."),
+    Departure("AM5", "refuses an agent launched in the background, and", "refuses an agent launched with `run_in_background`, and"),
+    # Forced by the union: the hook that adds a layer changes a launch, and auto mode then refuses a neighbour of it.
+    Departure("AM6", "return `status: blocked (permission denied: <the exact action>)`.",
+              f"return `status: blocked (permission denied: <the exact action>)`. One exception: an agent launch refused "
+              f"because \"{CHANGED_NEIGHBOUR}\" is made once more, the same launch, alone in its response; refused "
+              "again: `blocked`."),
 ]
 
 REVIEW_AFTER_PR = [
@@ -62,6 +80,14 @@ class StepFilesTest(unittest.TestCase):
         for name, departures in STEP_FILES.items():
             with self.subTest(name):
                 check(f".claude/commands/{name}", f"lib/{name}", departures)
+
+    def test_a_runner_launches_again_only_for_the_words_of_that_refusal(self):
+        self.assertIn(CHANGED_NEIGHBOUR, REFUSAL)
+        rule = [line for line in read(os.path.join(PLUGIN, "lib", "_autonomous-mode.md")).splitlines()
+                if line.startswith("- **Permission denied**")]
+        self.assertEqual(len(rule), 1)
+        self.assertEqual([rule[0].count(CHANGED_NEIGHBOUR), rule[0].count("One exception:")], [1, 1])
+        self.assertTrue(rule[0].endswith("refused again: `blocked`."))
 
 
 if __name__ == "__main__":

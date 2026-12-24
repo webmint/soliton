@@ -87,14 +87,23 @@ NESTED_WAIT_GUARD = [
     Departure("P4", "FORGE_NESTED_WAIT_GUARD", "SOLITON_NESTED_WAIT_GUARD", 4),
     Departure("P4", "<git common dir>/forge/nested-wait-guard.log", "<git common dir>/soliton/nested-wait-guard.log", 2),
     Departure("P4", 'os.path.join("forge", "nested-wait-guard.log")', 'os.path.join("soliton", "nested-wait-guard.log")'),
-    # Where the log is stays as in Forge; the project of the configuration can now be another folder.
+    # The log goes where the configuration was found: nothing of ours belongs into the git folder of a client.
     Departure("HK3", """\
 nested-wait-guard.log` of the
     project (outside the working tree; no log when the project is not a git repository).
 """, """\
 nested-wait-guard.log` of the
-    repository at $CLAUDE_PROJECT_DIR, or when that is unset at the payload's cwd (outside the working tree; no log when
-    that is not in a git repository).
+    project's repository (the project as under "Activation"; in a wrapper project so the wrapper's, never the client's),
+    or without a project of the one at $CLAUDE_PROJECT_DIR, or when that is unset at the payload's cwd (outside the
+    working tree; no log when that is not in a git repository).
+"""),
+    Departure("HK3", """\
+        if not is_active(os.environ, cwd):
+            return 0
+""", """\
+        if not is_active(os.environ, cwd):
+            return 0
+        root = project_folder(os.environ, cwd) or root
 """),
     Departure("HK3", """\
 active only when `.claude/project-config.json` (under $CLAUDE_PROJECT_DIR; when that is
@@ -104,7 +113,22 @@ active only when `.claude/project-config.json` of the project (the one that
 `<PLUGIN>/scripts/project_root.py` finds from $CLAUDE_PROJECT_DIR, or when that is unset from the payload's cwd; one
 without `.claude/soliton/` has no configuration) has DELIVERY_MODE "autonomous", or
 when the"""),
-    Departure("HK3", "from forge_config import", "from soliton_config import"),
+    Departure("HK3", "from forge_config import is_autonomous, project_config  # noqa",
+              "from soliton_config import is_autonomous, project_config, project_folder  # noqa"),
+    # What is not true in an interactive session, where every nested agent runs in the background.
+    Departure("AM5", """\
+several calls in one message still run in parallel, and there is nothing left to wait for.
+""", """\
+several calls in one message still run in parallel, and there is nothing left to wait for. In an
+   interactive session the field does not exist and every agent runs in the background; there only 2 acts.
+"""),
+    Departure("AM5", """\
+"without run_in_background: the report comes back as the tool result. For parallel agents, put "
+                  "several Agent calls in one message.")
+""", """\
+"without run_in_background: the report comes back as the tool result, in an interactive "
+                  "session later as a message. For parallel agents, put several Agent calls in one message.")
+"""),
 ]
 
 CONDUCTOR_START = [
@@ -345,6 +369,21 @@ class PluginFormTest(ProjectCase):
         subprocess.run(["git", "init", "-q", client], check=True)
         done = self.push("git push origin spec/x", cwd=client)
         self.assertEqual((done.returncode, done.stderr[:16]), (2, "push guard [G8]:"))
+
+    def test_the_log_of_the_hand_back_guard_goes_to_the_wrapper_and_never_to_the_client(self):
+        self.mark()
+        self.config(SOURCE_ROOT="client")
+        client = os.path.join(self.project, "client")
+        subprocess.run(["git", "init", "-q", client], check=True)
+        payload = {"tool_name": "SubagentHandback", "agent_id": "a1", "tool_input": {"message": "done"}, "cwd": client}
+        for env in ({}, {"CLAUDE_PROJECT_DIR": client}):
+            with self.subTest(env=env):
+                done = self.run_file("hooks/nested-wait-guard.py", cwd=client, payload=payload, **env)
+                self.assertEqual(done.returncode, 0)
+                log = os.path.join(self.project, ".git", "soliton", "nested-wait-guard.log")
+                self.assertIn("fail-open", read(log))
+                os.remove(log)
+                self.assertFalse(os.path.exists(os.path.join(client, ".git", "soliton")))
 
     def test_the_start_note_has_the_real_path_and_no_other_place_for_it(self):
         self.mark()

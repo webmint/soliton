@@ -294,6 +294,20 @@ Step 3.10 (in `write.md`) adds this server to `.mcp.json`:
 ```
 If AC_VERIFICATION is "off" or "api-only", do NOT add chrome-devtools to `.mcp.json` — it would be useless for these projects. When you add it, say: the server finds a Chrome that was started with `--remote-debugging-port=9222` and a `--user-data-dir` of its own; another port goes into the environment variable `CHROME_DEBUG_PORT`.
 
+### Question 9: Delivery Mode
+"How should features be delivered?"
+- **Conductor** (recommended, default) — name a task or a ticket and the session runs the whole spec cycle (`/soliton:conduct`, one subagent per phase), research first. You approve each spec, each plan and each pull request before it opens; a breakdown self-approves after a clean independent gate; otherwise you are asked only at STOP conditions (`${CLAUDE_PLUGIN_ROOT}/lib/_autonomous-mode.md`). The push guard hook then limits pushes to feature branches and denies force pushes, merges and settings writes. Writes `DELIVERY_MODE: "autonomous"`.
+- **Manual** — you run each command by hand; every command stops at its gates and questions, and you approve each spec, plan and breakdown. Writes `DELIVERY_MODE: "interactive"`.
+
+**Conditional follow-ups (if Conductor):**
+- "Which points stay interactive?" (multi-select, default none; offer **All** first): `breakdown`, `fix`, the other point ids of `_autonomous-mode.md` → "Interactive Points". Store as `DELIVERY_GATES`, space-separated `<point>=interactive` pairs (empty string for none), or `all` when the user picks **All** (every point except `context`).
+- "How does a finished feature reach the default branch?" — **Pull request** (the branch is pushed and a PR opened after your yes; you merge; needs an authenticated `gh`) or **Local** (the feature is squashed on its branch; you merge). Default: **Pull request** when `git remote get-url origin` is a `github.com` URL and `gh auth status` succeeds, else **Local** (pull requests are GitHub-only). Store as `MERGE_MODE` (`pr` | `local`).
+- Pull request only: "Run an independent /soliton:review-pr after each pull request opens?" — **Yes** (default; a separate session, extra cost per PR) or **No**. Store as `REVIEW_PR_AFTER_OPEN` (`on` | `off`).
+- "Is there a roadmap file listing the features in order?" (optional): a markdown table with `ID`, `Title`, `Depends on` columns. Store its path as `ROADMAP_FILE`, or an empty string.
+- `PUSH_REMOTE` (default `origin`) and `PUSH_BRANCH_PREFIXES` (default `spec/ fix/ refactor/ chore/`) are written with their defaults; mention that they can be edited.
+
+(Default to "Conductor" if the user skips. Manual writes `DELIVERY_MODE: "interactive"` and leaves the other delivery keys out.)
+
 ### Question 10: Pull Requests and Issue Tracker
 Used by `/soliton:review-pr` (review of a PR with no spec) and `/soliton:research` (reads an issue the topic names). In wrapper mode, run its git commands inside the Source Root. Detect the host from `git remote get-url origin` and propose the matching preset from `${CLAUDE_PLUGIN_ROOT}/lib/_review-pr-config.md`:
 - `github.com` in the URL → the GitHub (`gh`) preset; `gitlab` in the URL → the GitLab (`glab`) preset.

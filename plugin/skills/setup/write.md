@@ -146,6 +146,13 @@ Write `.claude/project-config.json` with the values that Soliton's skills and sc
   "AC_VERIFICATION": "auto",
   "AC_VERIFICATION_URL": "http://localhost:5173",
   "AC_VERIFICATION_API_BASE": "",
+  "DELIVERY_MODE": "autonomous",
+  "DELIVERY_GATES": "",
+  "MERGE_MODE": "pr",
+  "REVIEW_PR_AFTER_OPEN": "on",
+  "ROADMAP_FILE": "",
+  "PUSH_REMOTE": "origin",
+  "PUSH_BRANCH_PREFIXES": "spec/ fix/ refactor/ chore/",
   "PR_VIEW_COMMAND": "gh pr view <N> --json number,title,body,author,headRefName,headRefOid,baseRefName,url,closingIssuesReferences",
   "PR_DIFF_COMMAND": "gh pr diff <N>",
   "PR_SEARCH_COMMAND": "gh pr list --search \"<KEY> in:title\" --state all --json number,title,url",
@@ -166,6 +173,8 @@ Write `.claude/project-config.json` with the values that Soliton's skills and sc
 3. Check if `master` exists: `git show-ref --verify --quiet refs/heads/master`
 4. Check if `develop` exists: `git show-ref --verify --quiet refs/heads/develop`
 5. If none found, default to `main`
+
+**Optional delivery keys** (Question 9; a missing key means its default, so older configs need no migration): `DELIVERY_MODE` (`interactive` | `autonomous`; missing = `interactive`), and in autonomous mode `DELIVERY_GATES`, `MERGE_MODE`, `REVIEW_PR_AFTER_OPEN`, `ROADMAP_FILE`, `PUSH_REMOTE`, `PUSH_BRANCH_PREFIXES`. Every value is a JSON string, as for the other keys.
 
 ### 3.9: Create the Project Binding
 
@@ -224,9 +233,7 @@ Read back every generated file: no `{{…}}` may remain (`<N>`, `<KEY>`, `<HEAD>
 1. Review the files, adjust if needed, and commit them [no git repository yet: after `git init -b [DEFAULT_BRANCH]`]
 2. For everyone who works in this repository, you too: once in each clone on each machine, not in its worktrees, after the trust dialog, run `claude plugin install soliton@soliton --scope project`. Without it Soliton is not there, and nothing on the start screen says so: `/plugin`, tab "Errors", does
 3. Start a new session: Soliton's general rules reach a session at its start
-4. Run /soliton:constitute to generate your project's constitution
+4. Run /soliton:constitute to generate your project's constitution (the conductor will not start without it)
 5. [Existing projects only] Run /soliton:onboard to generate comprehensive codebase documentation
-6. Start working: /soliton:specify "your first feature"
+6. Start working: Conductor mode: name your first task or ticket in a new session; Manual mode: /soliton:specify "your first feature"
 ```
-
-When this session does not have a skill that a step names, say beside the step that it is not in this version of Soliton yet.
