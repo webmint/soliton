@@ -1,6 +1,6 @@
 # A Codex version of Soliton: a sketch
 
-Written 2026-12-23, revised the same day to the direction the maintainer set: Codex becomes a **full second harness**, made for Codex. It is not a plan: the port of Forge comes first.
+Written 2026-12-23, revised the same day to the direction the maintainer set, completed 2026-12-24 (section 9): Codex becomes a **full second harness**, made for Codex. It is not a plan: the port of Forge comes first.
 
 **What it is for** (the maintainer, 2026-12-23): the question was whether it is possible, and the answer is kept here. The Codex version will be built by Codex itself, because it knows best how it works. When that starts, this text is completed with Soliton's architecture and rules as they are then. Until then nothing here is ordered, and the questions at the end wait.
 
@@ -12,7 +12,7 @@ What has a source beside it is known; the rest says inferred, guess or proposal.
 - **[runs]** six reports on its runs, 22 and 23 December 2026, kept outside this repository;
 - **[trial]** the notes of an earlier trial of Codex as reviewer and test author;
 - **[docs]** OpenAI's documentation (`learn.chatgpt.com/docs`, `developers.openai.com/plugins`), read 2026-12-23;
-- **[tried]** what I ran with Codex 0.164.0, without a model, and with Soliton at commit `8dfefb7`.
+- **[tried]** what I ran with Codex 0.164.0, without a model (one small run in section 9 excepted), and with Soliton at commit `8dfefb7`.
 
 ## 1. The test build
 
@@ -52,9 +52,10 @@ What has a source beside it is known; the rest says inferred, guess or proposal.
 |---|---|---|
 | the project's files: `specs/`, `bugs/`, `docs/`, `constitution.md`, `CLAUDE.md`, memory, the two configuration files, `.claude/soliton/` | yes | plain text. The driver puts what a job needs into its prompt, so the project needs no `AGENTS.md` |
 | `lib/`: the formats and rules, and the forms of questions and answers in `_approval` and `_intent-check` | yes | |
-| `checklists/`, `layers/`, `templates/` | yes | except `settings.project.json` |
+| `layers/`, `templates/` | yes | except `settings.project.json` |
+| `checklists/` | the items: number, what is checked, severity | the wording is written for Codex (section 9) |
 | `scripts/` | nearly all | below |
-| the other step files, `skills/`, `agents/` | as source material | the order becomes code, rules go into prompts word for word |
+| the other step files, `skills/`, `agents/` | no; only their rules, as a table | the order becomes code; the author of the Codex version does not see the texts (section 9) |
 | `hooks/` | no | the driver does itself what they guard; Codex skips a plugin's hooks until a person trusts them [docs] |
 
 **The scripts** [tried]. The tests of all 23 files in `plugin/scripts/` pass without any `CLAUDE` variable (775 tests), and twelve of the scripts worked on a finished feature inside Codex's `workspace-write` sandbox. In that sandbox `.git` is read-only and `git commit` failed, so **the driver commits, outside the sandbox**. Only what reads Claude's transcripts cannot be shared: `wave-preflight.py --runner`, and since then `nested-pending.py` and `spec-cost.py`.
@@ -137,7 +138,44 @@ A short look says that the calls are alike, not equal. Google's tool for persona
 5. In new checkers, keep the checks of the result apart from those of the session.
 6. One sentence in `plugin/README.md`: this plugin is for Claude Code only, although Codex can install it.
 
-## 9. Questions before the first stage
+## 9. How Codex's own texts are written
+
+Decided by the maintainer on 2026-12-24: Codex gets texts of its own, in a source folder of its own (`codex/`), and **its author does not see Soliton's or Forge's texts**. The reason: a model that has a text to copy takes the easiest way and copies it, and the wording made for Claude seems not to suit Codex. That is an observation, not a measurement: in the three failed runs of section 1 the subagents did not start either, so wording and form were not told apart.
+
+**The border.** What has to come out is shared: the formats, the checks, the project's files, the items of the checklists. How the model is asked for it is not.
+
+**The way:**
+
+1. **Claude writes a table of rules for each part**, before Codex starts: the rule, the failure it prevents, how to check that it was kept. It says what must come out, never how to ask for it, and holds no sentence ready for a prompt. The items of the checklists come in the same form, with their numbers. For example: "The breakdown adds nothing that the plan does not have | added tests stopped a build on a missing dependency | every file of a task stands in the plan or is marked as an addition".
+2. **A reviewer who did not write the table** compares it with the texts. A rule that is missing here is lost without a trace, because the author cannot miss what it never saw.
+3. **Codex writes its instructions and its driver** from the table, the formats, the checking scripts and the frozen examples, and runs them on those examples.
+4. **Claude compares the result with the table**: where is each rule carried out? For a missing one the author gets the number of the rule and an example of the failure, not Soliton's wording.
+
+The table is written after the catch-up with the newer versions of Forge, or it is written twice.
+
+**Keeping the texts out of reach.** A folder of its own is not enough: the ordinary sandboxes of Codex limit writing, and a command in the `read-only` one read Soliton's skills and the Forge snapshot from another folder without a question [tried]. Three things together:
+
+- **A folder without the texts**: a new directory outside this repository and its worktrees, with only the four inputs of step 3. No clone and no worktree: their history holds the texts. The result is copied into `codex/` from outside. The scripts it gets are read for comments that quote the skills.
+- **A permission profile that allows reading only that folder and the system's minimum** [docs, a beta feature]:
+
+  ```toml
+  default_permissions = "clean"
+
+  [permissions.clean.filesystem]
+  ":minimal" = "read"
+
+  [permissions.clean.filesystem.":workspace_roots"]
+  "." = "write"
+  ```
+
+  With it a command read and wrote in its folder, and was refused Soliton's skills, the Forge snapshot, Forge's own repository, `~/.claude` and a symbolic link to a skill. One small run of `codex exec` (`gpt-6.1-terra`) was refused in the same way [tried]. Allowing only the folder is safer than denying a list: copies of the texts lie in several places (worktrees, plugin caches, Forge's repository).
+- **No other ways in**: this repository is public, so web search and the network are off; no MCP servers, which run outside the sandbox [docs]; a Codex home of its own, without the user's plugins, skills, hooks and `AGENTS.md`.
+
+Not settled: whether a file tool of Codex that is not a shell command keeps to the profile (the documentation does not say, and in the run the model did not try one); and the tools of the system, since `git` and `python3` of Xcode worked in the profile only with error messages about their caches. Before the work starts, a run that asks for a text by its path has to be refused, and the finished texts are searched for sentences taken from Soliton's.
+
+A separate user of the computer or a container would be a harder wall. They are needed only if the profile fails this test.
+
+## 10. Questions before the first stage
 
 1. **When does stage 1 start?** (a) after the trial of Soliton on a real project; (b) once `review` is ported (008-4), beside the rest; (c) now. *Recommended: (a): until then the formats can still move, and the trial shows what the flow itself gets wrong.*
 2. **Where do Codex's findings go?** (a) a report of its own beside `review.md`; (b) into `review.md`, marked with their author. *Recommended: (a): it stays visible who found what.*
