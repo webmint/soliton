@@ -28,6 +28,18 @@ Ask: <the question, or the statement>
 
 Each item stands on its own: the user answers it without the reader's version open. Every `question` and `copy` item has a default and two to four options (the dialog's limit). Items are numbered `Item 1`, `Item 2`…; the numbers stay fixed until the items are rebuilt.
 
+**The first item also opens the approval**: the dialog may be all the user sees. Its `Context` begins with what they need before any answer, one short line each, in words, without list marks, and an empty line parts these lines from its own sentences. The question shows them as they stand here:
+
+```
+Context: <the gate result: how many Criticals and Warnings (a plan: all lenses together, a merged finding once) and what became of them; each one still open, by name>
+<the fixes that no reviewer has seen, each in a few words; or that there are none>
+<the path of the reader's version>, <the number of items in this file, as a digit>
+
+<the item's own two or three sentences>
+```
+
+When no review ran, the first line says so and why (the project switched the gate off; the spec of a small change gets none), and the second line is left out. Rebuilt items replace the old ones in the file, and the first of them begins so again, with the result of the latest gate run.
+
 ### Copy Items
 
 A plan that creates or keeps copies of one rule, figure, operation or block (2 or more) puts the choice to the user:

@@ -1087,6 +1087,35 @@ def _outside_code(text: str) -> str:
     return re.sub(r"`[^`\n]*`", lambda m: " " * len(m.group()), text)
 
 
+def _context(block: str) -> str:
+    """The whole `Context:` of an item: its line and the lines after it, up to the next key or the options."""
+    match = re.search(r"(?ms)^Context:(.*?)(?=^(?:Kind|Axis|Ask):|^- |\Z)", block)
+    return match.group(1).strip() if match else ""
+
+
+def _opening_problems(block: str, count: int, feature: str, artifact: str) -> List[str]:
+    """The first item opens the approval: its Context has the gate result first, then a line with the reader's version and
+    the number of items."""
+    title = block.splitlines()[0].strip()
+    path = "{}/gates/{}-reader.md".format(os.path.basename(os.path.normpath(feature)), artifact)
+    lines = _context(block).splitlines()
+    at = next((index for index, line in enumerate(lines) if path in line), None)
+    if at is None:
+        return ["R6 items `{}`: its Context does not name the reader's version (`specs/{}`); the first item tells the user "
+                "the gate result, the fixes no reviewer saw, this path and the number of items (a line that begins with `- ` "
+                "ends the Context)".format(title, path)]
+    if at == 0:
+        return ["R6 items `{}`: its Context has no line before the one with the reader's version; the gate result comes "
+                "first, in a line of its own".format(title)]
+    if str(count) not in re.findall(r"\d+", re.sub(r"\S*" + re.escape(path), " ", lines[at])):
+        return ["R6 items `{}`: the line with the reader's version does not say how many items there are ({}, as a "
+                "digit)".format(title, count)]
+    if not "".join(lines[at + 1:]).strip():
+        return ["R6 items `{}`: nothing follows the line with the reader's version; the item's own sentences come after "
+                "it".format(title)]
+    return []
+
+
 def reader_check(root: str, feature: str, artifact: str) -> List[str]:
     """Blocking problems of `gates/<artifact>-reader.md` and `gates/<artifact>-items.md` (empty when both pass)."""
     source = os.path.join(feature, "{}.md".format(artifact))
@@ -1127,10 +1156,13 @@ def reader_check(root: str, feature: str, artifact: str) -> List[str]:
         problems.append("R3 reader: no mention of {} of the {} ({}); each item appears in brackets after its words".format(
             len(missing), artifact, ", ".join(missing)))
     blocks = re.split(r"(?m)^## ", _read_text(items_path))[1:]
+    if blocks:
+        problems.extend(_opening_problems(blocks[0], len(blocks), feature, artifact))
     statements = 0
     for block in blocks:
         title = block.splitlines()[0].strip()
         fields = dict((m.group(1).lower(), m.group(2).strip()) for m in re.finditer(r"(?m)^(Kind|Context|Ask|Axis):[ \t]*(.*)$", block))
+        fields["context"] = _context(block)
         options = re.findall(r"(?m)^- (.+)$", block)
         kind = fields.get("kind", "").lower()
         if kind not in _ITEM_KINDS:

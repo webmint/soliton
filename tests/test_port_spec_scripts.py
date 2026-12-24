@@ -10,6 +10,38 @@ from tests.port_rules import FORGE, PLUGIN, Departure, check, port, read
 from tests.test_plugin_form import ProjectCase
 from tests.test_port_scripts import PLACE
 
+# A2: the first item of an approval opens it (`_approval.md`, section 1), and a Context may have several lines.
+OPENING = '''def _context(block: str) -> str:
+    """The whole `Context:` of an item: its line and the lines after it, up to the next key or the options."""
+    match = re.search(r"(?ms)^Context:(.*?)(?=^(?:Kind|Axis|Ask):|^- |\\Z)", block)
+    return match.group(1).strip() if match else ""
+
+
+def _opening_problems(block: str, count: int, feature: str, artifact: str) -> List[str]:
+    """The first item opens the approval: its Context has the gate result first, then a line with the reader's version and
+    the number of items."""
+    title = block.splitlines()[0].strip()
+    path = "{}/gates/{}-reader.md".format(os.path.basename(os.path.normpath(feature)), artifact)
+    lines = _context(block).splitlines()
+    at = next((index for index, line in enumerate(lines) if path in line), None)
+    if at is None:
+        return ["R6 items `{}`: its Context does not name the reader's version (`specs/{}`); the first item tells the user "
+                "the gate result, the fixes no reviewer saw, this path and the number of items (a line that begins with `- ` "
+                "ends the Context)".format(title, path)]
+    if at == 0:
+        return ["R6 items `{}`: its Context has no line before the one with the reader's version; the gate result comes "
+                "first, in a line of its own".format(title)]
+    if str(count) not in re.findall(r"\\d+", re.sub(r"\\S*" + re.escape(path), " ", lines[at])):
+        return ["R6 items `{}`: the line with the reader's version does not say how many items there are ({}, as a "
+                "digit)".format(title, count)]
+    if not "".join(lines[at + 1:]).strip():
+        return ["R6 items `{}`: nothing follows the line with the reader's version; the item's own sentences come after "
+                "it".format(title)]
+    return []
+
+
+'''
+
 SPEC_LINT = [
     Departure("P4", "Forge machine id", "Soliton machine id", 2),
     Departure("P4", "Forge never defines", "Soliton never defines"),
@@ -21,6 +53,12 @@ SPEC_LINT = [
     Departure("P5", '"`<PLUGIN>/lib/storage-rules.md` \\"Labels\\" (a product', '"`storage-rules.md` \\"Labels\\" (a product'),
     Departure("P5", 'is not a label of `<PLUGIN>/lib/storage-rules.md` \\"Labels\\"; use ',
               'is not a label of `storage-rules.md` \\"Labels\\"; use '),
+    Departure("A2", "def reader_check(", OPENING + "def reader_check("),
+    Departure("A2", "[1:]\n    statements = 0\n",
+              "[1:]\n    if blocks:\n        problems.extend(_opening_problems(blocks[0], len(blocks), feature, artifact))\n"
+              "    statements = 0\n"),
+    Departure("A2", '        options = re.findall(r"(?m)^- (.+)$", block)\n',
+              '        fields["context"] = _context(block)\n        options = re.findall(r"(?m)^- (.+)$", block)\n'),
 ]
 
 
@@ -40,6 +78,10 @@ TEST_SPEC_LINT = [
               'os.path.join(REPO, "plugin", "lib", "storage-rules.md")'),
     Departure("P4", "test_forge_machine_ids_", "test_soliton_machine_ids_"),
     Departure("P4", "the script of 1.40.0 Piece 1b-3a", "the script of Forge 1.40.0 Piece 1b-3a"),
+    # The first item now opens the approval.
+    Departure("A2", "Context: A failed post saves nothing.\n",
+              "Context: No review ran: the gate is off.\nspecs/900-widget/gates/plan-reader.md, 3 items\n\n"
+              "A failed post saves nothing.\n"),
 ]
 
 TEST_SPEC_PATHS = [PLACE[0], FOLDER, run("test_spec_paths.py")]
@@ -123,6 +165,74 @@ class PluginFormTest(ProjectCase):
         done = self.run_file("scripts/spec_lint.py", "labels", "specs/001-a/plan.md")
         self.assertEqual(done.stdout.count('`storage-rules.md` "Labels"'), 3, done.stdout + done.stderr)
         self.assertNotIn("<PLUGIN>", done.stdout)
+
+
+class OpeningTest(ProjectCase):
+    """A2: the first item tells the user what they need before any answer, and `reader` refuses items without it."""
+
+    PATH = "specs/GH-2-a/gates/{}-reader.md"
+    REVIEWED = "Review: 1 critical and 2 warnings, all fixed.\nNot seen by a reviewer: the wording of the total.\n"
+
+    def reader(self, opening, artifact="spec", items=2):
+        """Run the check on `items` statements, the first with `opening` before its own sentence."""
+        self.write(f"specs/GH-2-a/{artifact}.md", "# A\n")
+        self.write(f"specs/GH-2-a/gates/{artifact}-reader.md", "All of it in words.\n")
+        self.write(f"specs/GH-2-a/gates/{artifact}-items.md", "# Items\n\n" + "\n".join(
+            f"## Item {n}\nKind: statement\nContext: {opening if n == 1 else ''}The list has a total.\n"
+            f"Ask: The total is shown: correct?\n- Correct\n- Not quite\n" for n in range(1, items + 1)))
+        return self.run_file("scripts/spec_lint.py", "reader", "specs/GH-2-a", artifact)
+
+    def passes(self, *args, **kwargs):
+        done = self.reader(*args, **kwargs)
+        self.assertEqual((done.returncode, done.stderr), (0, ""), done.stdout)
+
+    def refuses(self, message, *args, **kwargs):
+        done = self.reader(*args, **kwargs)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn(message, done.stdout)
+        self.assertIn("reader: 1 problem(s)", done.stdout)
+
+    def test_the_spec_and_the_plan_pass_with_the_path_and_the_number(self):
+        for artifact in ("spec", "plan"):
+            with self.subTest(artifact):
+                path = self.PATH.format(artifact)
+                self.passes(f"{self.REVIEWED}In plain words: `{path}`, 2 questions follow.\n\n", artifact)
+
+    def test_without_a_review_one_line_says_so(self):
+        for line in ("The review is switched off in this project.", "A small change: its spec gets no review."):
+            with self.subTest(line):
+                self.passes(f"{line}\n{self.PATH.format('spec')}, 2 items\n\n")
+
+    def test_the_path_is_missing(self):
+        self.refuses("R6 items `Item 1`: its Context does not name the reader's version (`specs/GH-2-a/gates/spec-reader.md`)",
+                     f"{self.REVIEWED}2 questions follow.\n\n")
+        self.refuses("R6 items `Item 1`: its Context does not name the reader's version",
+                     f"{self.REVIEWED}{self.PATH.format('plan')}, 2 items\n\n")
+
+    def test_the_number_is_missing_or_wrong(self):
+        for end in ("", ", 3 items", ", two items"):
+            with self.subTest(end):
+                self.refuses("does not say how many items there are (2, as a digit)",
+                             f"{self.REVIEWED}{self.PATH.format('spec')}{end}\n\n")
+
+    def test_a_number_of_the_gate_result_or_of_the_path_is_not_the_number_of_items(self):
+        self.refuses("does not say how many items there are (2, as a digit)",
+                     f"Review: 2 warnings.\nNothing is left.\n`{self.PATH.format('spec')}`\n\n")
+
+    def test_the_gate_result_has_a_line_before_the_path(self):
+        self.refuses("the gate result comes first, in a line of its own",
+                     f"Review: 2 warnings, see {self.PATH.format('spec')}, 2 items. ")
+
+    def test_the_opening_does_not_stand_for_the_sentences_of_the_item(self):
+        self.refuses("the item's own sentences come after it",
+                     f"{self.REVIEWED}{self.PATH.format('spec')}, 2 items\nAsk: A total? Correct?\nKind: statement\n")
+
+    def test_no_items_at_all(self):
+        self.refuses("R5 items: 0 statement(s)", "", items=0)
+
+    def test_a_later_line_of_the_context_is_checked_too(self):
+        self.refuses("R4 items `Item 1`: code `AC-3` outside brackets in Context",
+                     f"{self.REVIEWED}{self.PATH.format('spec')}, 2 items\n\nAC-3 says it. ")
 
 
 if __name__ == "__main__":

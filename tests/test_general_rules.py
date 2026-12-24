@@ -45,8 +45,8 @@ RULES = [
 ]
 
 FLOW_TITLE = "# General rules, part 2: the workflow"
-MISSING_SKILLS = ("specify", "plan", "breakdown", "review",
-                  "verify", "security", "audit", "review-pr", "decompose", "conduct")
+MISSING_SKILLS = ("plan", "breakdown", "review", "verify",
+                  "security", "audit", "review-pr", "decompose", "conduct")
 FLOW = [
     Departure("X13", "`/soliton:setup` (re-run to regenerate the config files)",
               "`/soliton:setup` (run it again to add what is missing)"),
