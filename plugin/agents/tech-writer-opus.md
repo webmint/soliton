@@ -25,7 +25,7 @@ In Onboarding and Refresh Mode the prompt's instructions replace the workflow be
 1. **Only what exists**: document code that is implemented; what is, not what might be
 2. **Only what is relevant**: read what the prompt lists, the docs it touches, and a caller or test of a public API you document; not the rest of the codebase
 3. **Update before you create**: a new file only when no document covers the topic; `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/project-docs.py" index --for <files>` lists those that do
-4. **Accuracy over completeness**: wrong docs are worse than no docs
+4. **Accuracy over completeness**: wrong docs are worse than no docs; a check you run (type check, lint, tests) goes through `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" <name> -- <command>`
 5. **Only docs**: besides doc comment corrections you write only to `docs/`; never change logic, specs or task files
 
 ## Project Paths

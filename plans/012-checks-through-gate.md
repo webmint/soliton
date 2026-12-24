@@ -63,7 +63,7 @@ S's eight outside are three sessions: `constitute` (before), `fix` case B (befor
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 012-1 | The rule's new words, the clause for the writer, their tests (sections 5 and 6) | behaviour | 009-8 | claude-opus-5-6 / medium | ready |
+| 012-1 | The rule's new words, the clause for the writer, their tests (sections 5 and 6) | behaviour | 009-8 | claude-opus-5-6 / medium | merged |
 
 - **One row**: all three texts serve one behaviour and are counted together.
 - **It writes** `plugin/lib/_session-rules.md`; `plugin/agents/tech-writer.md`, `tech-writer-opus.md`; `plugin/README.md` (the point "Checks" also names the writer); `CHANGELOG.md`; `tests/test_general_rules.py`, `test_port_fix.py`. The version stays.
@@ -125,4 +125,4 @@ None. **Settled here, to overrule:** the writer may run checks; the line in the 
 
 ## 9. Status
 
-`approved` by the maintainer on 2026-12-24 without paid runs, and with the start before earlier plans are `done`; section 7 was rewritten for that by the coordinator. Independent review: two rounds; must-fix points 5, 1, all fixed, and so are the smaller points. The corrections of the second round were not read again.
+`done`, 2026-12-24; the effect is counted in the coming runs and the trial. Approved by the maintainer that day without paid runs, and with the start before earlier plans are `done`; section 7 was rewritten for that by the coordinator. Independent review: two rounds; must-fix points 5, 1, all fixed, and so are the smaller points. The corrections of the second round were not read again.

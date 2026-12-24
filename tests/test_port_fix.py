@@ -1,5 +1,6 @@
 """The skill fix, the agents qa-engineer, tech-writer and runtime-debugger and the preset `testing` are Forge's, ported by
-the rules of plans/003-first-skills.md, section 5, with the departures of plans/005-fix.md, sections 5 and 7, listed here.
+the rules of plans/003-first-skills.md, section 5, with the departures of plans/005-fix.md, sections 5 and 7, and of
+plans/012-checks-through-gate.md, section 5 (GS3), listed here.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -60,6 +61,8 @@ TECH_WRITER = [
               f"what to do with a document in free form.\n\n{AGENT_LINE}\n"),
     Departure("TW3", "{{PROJECT_PATHS}}",
               "The project's source folders are in `CLAUDE.md` → \"Project Structure\", below the Source Root it names."),
+    Departure("GS3", "wrong docs are worse than no docs\n",
+              f"wrong docs are worse than no docs; a check you run (type check, lint, tests) goes through {GATE}\n"),
 ]
 
 RUNTIME_DEBUGGER = [
@@ -71,6 +74,15 @@ RUNTIME_DEBUGGER = [
     Departure("GA4", "for server logs, linting, building, verification\n",
               f"for server logs, linting, building, verification; type checks, lint, builds and tests through {GATE}\n"),
 ]
+
+# plans/012-checks-through-gate.md, section 6: the agents that have Bash and do not name the script -> the reason.
+_REVIEWER = ("its prompt holds the whole task, no prompt of the plugin asks it for a type check, a lint, a build or a test, "
+             "and the intent check forbids builds and tests")
+NO_GATE = {
+    "explorer.md": "only searches",
+    "independent-reviewer.md": _REVIEWER,
+    "independent-reviewer-opus.md": _REVIEWER,
+}
 
 
 def template(agent):
@@ -139,9 +151,19 @@ class AgentsTest(unittest.TestCase):
         check(template(DEBUGGER), DEBUGGER, RUNTIME_DEBUGGER)
 
     def test_every_agent_that_runs_checks_names_the_gate(self):
-        for agent in ("agents/engineer.md", "agents/code-reviewer.md", QA, DEBUGGER):
-            with self.subTest(agent):
-                self.assertEqual(read(os.path.join(PLUGIN, agent)).count(GATE), 1)
+        """Every agent that has Bash, by its `tools` or because it lists none, names the script once or is in NO_GATE."""
+        with_bash = set()
+        for name in sorted(os.listdir(os.path.join(PLUGIN, "agents"))):
+            text = read(os.path.join(PLUGIN, "agents", name))
+            tools = re.search(r"^tools:(.*)$", text.split("\n---\n", 1)[0], re.M)
+            if tools:
+                self.assertRegex(tools.group(1), r"^ \w", f"{name}: a form of `tools` that this test does not read")
+                if not re.search(r"\bBash\b", tools.group(1)):
+                    continue
+            with_bash.add(name)
+            with self.subTest(name):
+                self.assertEqual(text.count(GATE), 0 if name in NO_GATE else 1)
+        self.assertEqual(set(NO_GATE) - with_bash, set())
 
     def test_no_placeholder_is_left_and_tools_and_effort_are_forges(self):
         for agent in (QA, WRITER, DEBUGGER):
