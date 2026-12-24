@@ -16,9 +16,10 @@ import unittest
 from typing import Dict, NamedTuple
 
 from tests import test_wip_commits as base
-from tests.port_rules import FORGE, PLUGIN, Departure, port, read
+from tests.port_rules import FORGE, PLUGIN, port, read
 
 FEATURE = base.FEATURE
+KEY = re.match(r"\d+|[A-Z]+-\d+", FEATURE).group()
 SPEC = f"specs/{FEATURE}"
 BRANCH = f"spec/{FEATURE}"
 CHECKLIST = ".claude/soliton/checklists/test-lens.local.md"
@@ -74,23 +75,28 @@ LINES = {
                      "[each .claude/soliton/checklists/<gate>.local.md this step wrote]": CHECKLIST}),
     "baselines": Line(FINALIZE, 'git add [baselineFile] && git commit -m "[WIP] Ratchet baselines: [feature-name]"',
                       {"[baselineFile]": ".claude/ratchets.json", "[feature-name]": FEATURE}),
-    # Plan 008: 008-6 changes `docs` (FN11), and puts a line of `finalize` itself in the place of `source work` in
-    # `Wrapper.docs` (FN12); `source work` stays for the tasks. The two cases that then change say so.
-    "docs": Line(FINALIZE, 'git add docs/ [corrected source files] && git commit -m "[WIP] Feature docs: [feature-name]"',
-                 {"[corrected source files]": "src/total.ts", "[feature-name]": FEATURE}),
+    "docs": Line(FINALIZE, "git add [the documents that the tech-writer names, by path] [corrected source files] && "
+                           'git commit -m "[WIP] Feature docs: [feature-name]"',
+                 {"[the documents that the tech-writer names, by path]": "docs/cart.md", "[corrected source files]": "src/total.ts",
+                  "[feature-name]": FEATURE}),
+    "source docs": Line(FINALIZE, 'git -C "$SOURCE_ROOT" add [corrected source files] && '
+                                  'git -C "$SOURCE_ROOT" commit -q -m "<the same message>"',
+                        {"[corrected source files]": "src/total.ts", "<the same message>": f"[WIP] Feature docs: {FEATURE}"}),
     "source work": Line(SOURCE_REPO, 'python3 "<PLUGIN>/scripts/wip-commits.py" stage && (git -C "$SOURCE_ROOT" diff --cached '
                                      '--quiet || git -C "$SOURCE_ROOT" commit -q -m "<message>")',
-                        {"<message>": f"[WIP] Feature docs: {FEATURE}"}),
+                        {}),
     "notes": Line(FINALIZE, "git add CLAUDE.md .claude/project-config.json [edited agent and layer files] && "
                             'git commit -m "[WIP] Pre-scaffolding notes: [feature-name]"',
                   {"[edited agent and layer files]": "", "[feature-name]": FEATURE}),
-    # What rewrites the history.
+    # What rewrites the history, and what the user is told about the state before.
     "status": Line(FINALIZE, 'python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wip-commits.py" status --feature specs/<directory>',
                    {"<directory>": FEATURE}),
     "squash": Line(FINALIZE, 'python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wip-commits.py" squash workspace --feature '
                              'specs/<directory> -m "feat([feature-name]): [spec title — 1-2 sentences from spec overview]"',
                    {"<directory>": FEATURE, "[feature-name]": FEATURE,
                     "[spec title — 1-2 sentences from spec overview]": "Cart with a total"}),
+    "commits before": Line(FINALIZE, "git log --format='%h %s' <hash of base:>..<that hash>", {}),
+    "old state": Line(FINALIZE, "git branch before-<KEY|NNN> [old hash]", {"<KEY|NNN>": KEY}),
     "source probe": Line(SOURCE_REPO, 'python3 "<PLUGIN>/scripts/wip-commits.py" squash source <range>',
                          {"<range>": f"--feature {SPEC}"}),
     "source squash": Line(SOURCE_REPO, 'python3 "<PLUGIN>/scripts/wip-commits.py" squash source <range> -m "<confirmed message>"',
@@ -110,21 +116,14 @@ END = {
     "notes": {"CLAUDE.md": "npm test\n"},
 }
 
-# Until a skill is ported its text is Forge's after the common replacements, with the departures of plan 008, section 5, that
-# touch a line of the list. Once the skill exists, its own text counts.
-COMING = {
-    FINALIZE: [Departure("FN6", "escapes.md ${CLAUDE_PLUGIN_ROOT}/checklists/ && git commit",
-                         "escapes.md [each .claude/soliton/checklists/<gate>.local.md this step wrote] && git commit"),
-               Departure("FN8", "[edited agent files]", "[edited agent and layer files]")],
-}
-
 
 def text_of(where):
+    """The file of the plugin; until a skill is ported, Forge's command after the common replacements."""
     path = os.path.join(PLUGIN, where)
     if os.path.exists(path):
         return read(path)
     command = os.path.join(FORGE, ".claude", "commands", "frg", where.split("/")[1] + ".md")
-    return port(read(command), where, COMING.get(where, ()))
+    return port(read(command), where)
 
 
 class Lines(unittest.TestCase):
@@ -306,7 +305,7 @@ class Wrapper(Feature):
         self.write("docs/cart.md", "cart with a total\n", self.root)
         self.line("docs", {"[corrected source files]": ""})
         self.write("src/total.ts", "// the total\nx\n")
-        self.line("source work")
+        self.line("source docs")
 
     def finish(self, *without):
         super().finish("docs", *without)
@@ -434,6 +433,50 @@ class UsersCommits(Feature):
         self.assertEqual(self.head(), tip)
 
 
+class TheStateBefore(Wrapper):
+    """FN10: what Phase 3 keeps of `status` before the squash names the state that the user can go back to."""
+
+    def kept(self, repository):
+        """(the number of the state line, the base, the first commit below it) of `status`."""
+        lines = self.line("status").splitlines()
+        at = next(n for n, line in enumerate(lines) if line.startswith(f"{repository}: "))
+        return (re.search(r"(\d+) commit", lines[at]).group(1), lines[at + 1].split("base: ")[1], lines[at + 2].split()[0])
+
+    def commits(self, base, old, repo):
+        # The skill runs it in the source repository with `git -C`.
+        command = LINES["commits before"].text.replace("<hash of base:>", base).replace("<that hash>", old)
+        return self.git(*shlex.split(command)[1:], repo=repo).splitlines()
+
+    def test_the_number_the_hash_and_the_commits_are_those_before_the_squash(self):
+        for number in (1, 2, 3):  # with the end, more commits than `status` lists
+            self.source_task(number, f"src/{number}.ts")
+        # Forms of `/soliton:fix`: without a mark, as the user's.
+        fixes = {self.root: "fix(cart): round the total", self.src: "[PROJ-7] - round the total"}
+        for repo, subject in fixes.items():
+            self.write("fixed.txt", "x\n", repo)
+            self.commit(subject, repo)
+            self.users_commit("mine.txt", "mine\n", "by the user", repo)
+        self.finish()
+        tips = {"workspace": (self.root, self.head(self.root)), "source": (self.src, self.head(self.src))}
+        for interrupted in (False, True):
+            for name, (repo, tip) in tips.items():
+                with self.subTest(name, interrupted=interrupted):
+                    number, base, old = self.kept(name)
+                    self.assertTrue(tip.startswith(old))
+                    self.assertEqual(self.git("rev-list", "--count", f"{base}..{tip}", repo=repo), number)
+                    commits = self.commits(base, old, repo)
+                    self.assertEqual(len(commits), int(number))
+                    self.assertEqual([line.split(" ", 1)[1] for line in commits if not re.search(r" \[(WIP|checkpoint)\]", line)],
+                                     ["by the user", fixes[repo]])
+            if not interrupted:  # the workspace's squash dies between its reset and its commit
+                self.git("update-ref", f"refs/soliton/squash/{BRANCH}", tips["workspace"][1], repo=self.root)
+                self.git("reset", "-q", "--soft", self.fork, repo=self.root)
+        _number, _base, old = self.kept("workspace")
+        self.line("squash")
+        self.line("old state", {"[old hash]": old})
+        self.assertEqual(self.git("rev-parse", f"before-{KEY}", repo=self.root), tips["workspace"][1])
+
+
 class OpenFiles(Feature):
     """The user's uncommitted work."""
 
@@ -464,18 +507,30 @@ class OpenFiles(Feature):
                 self.line(name)
                 self.assertEqual(self.git("show", f"HEAD:{path}") + "\n", both)
 
-    # Plan 008, section 6, point 3: as in Forge. 008-6 turns this case around (FN11).
-    def test_open_files_under_docs_are_taken(self):
+    # Plan 008, section 6, point 3, closed by FN11: Forge takes all of `docs/`.
+    def test_open_files_under_docs_that_the_writer_did_not_change_stay(self):
         self.build()
         self.write("docs/other.md", "half an edit\n")
         self.write("docs/draft.md", "mine\n")
         self.write("src/other.ts", "half an edit\n")
+        mine = self.open_files()
         self.finish()
-        self.assertEqual(self.in_commit("HEAD^"), ["docs/cart.md", "docs/draft.md", "docs/other.md", "src/total.ts"])
+        self.assertEqual(self.in_commit("HEAD^"), ["docs/cart.md", "src/total.ts"])
         self.line("squash")
-        self.assertEqual(self.git("show", "HEAD:docs/other.md"), "half an edit")
-        self.assertIn("docs/draft.md", self.in_commit())
-        self.assertEqual(self.open_files(), ["M src/other.ts"])
+        self.assertEqual(self.open_files(), mine)
+        self.assertEqual(self.git("show", "HEAD:docs/other.md"), "other")
+        self.assertFalse({"docs/other.md", "docs/draft.md", "src/other.ts"} & set(self.in_commit()))
+
+    # What stays of point 3: the closing message names such a file.
+    def test_an_open_document_that_the_writer_changed_too_is_taken_with_the_users_edit(self):
+        self.build()
+        self.write("docs/cart.md", "cart\nhalf an edit\n")
+        self.finish("docs")
+        self.write("docs/cart.md", "cart with a total\nhalf an edit\n")
+        self.line("docs", {"[corrected source files]": ""})
+        self.line("squash")
+        self.assertEqual(self.git("show", "HEAD:docs/cart.md"), "cart with a total\nhalf an edit")
+        self.assertEqual(self.open_files(), [])
 
     # Section 6, point 5: as in Forge, and it stays.
     def test_what_is_staged_goes_with_the_reports_of_review_and_verify(self):
@@ -504,17 +559,19 @@ class WrapperOpenFiles(Wrapper):
         self.squash_source()
         self.assertEqual((self.in_commit(), self.open_files()), (["src/total.ts"], ["M README.md", "?? draft.txt"]))
 
-    # Section 6, point 4: as in Forge. 008-6 turns this case around (FN12).
-    def test_all_open_files_of_the_client_are_taken_when_a_doc_comment_was_corrected(self):
+    # Section 6, point 4, closed by FN12: Forge takes all open files of the client then.
+    def test_open_files_of_the_client_stay_when_a_doc_comment_was_corrected(self):
         self.source_task(1, "src/total.ts")
         self.write("README.md", "half an edit\n")
         self.write("draft.txt", "mine\n")
+        mine = self.open_files()
         self.finish()
-        self.assertEqual(self.in_commit(), ["README.md", "draft.txt", "src/total.ts"])
+        self.assertEqual((self.in_commit(), self.open_files()), (["src/total.ts"], mine))
         self.line("squash")
         self.squash_source()
-        self.assertEqual(self.git("show", "HEAD:README.md"), "half an edit")
-        self.assertEqual((self.in_commit(), self.open_files()), (["README.md", "draft.txt", "src/total.ts"], []))
+        self.assertEqual(self.git("show", "HEAD:README.md"), "client")
+        self.assertEqual(self.git("show", "HEAD:src/total.ts"), "// the total\nx")
+        self.assertEqual((self.in_commit(), self.open_files()), (["src/total.ts"], mine))
 
 
 if __name__ == "__main__":
