@@ -28,7 +28,7 @@ All paths are under `reference/forge-1.73.1/.claude/`.
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 016-1 | The two agents, the hook's two lines, the texts that list agents, the tests, the documentation; then the proof (sections 4 to 6) | behaviour | — | claude-opus-5-6 / high | ready |
+| 016-1 | The two agents, the hook's two lines, the texts that list agents, the tests, the documentation; then the proof (sections 4 to 6) | behaviour | — | claude-opus-5-6 / high | merged |
 
 - **It writes** `plugin/agents/api-designer.md`, `design-auditor.md`; `plugin/hooks/mix-layer.py`; `plugin/lib/_agent-assignment.md`, `_implement-pipeline.md`; `plugin/skills/implement/SKILL.md`; `plugin/skills/setup/SKILL.md`, `write.md`; `plugin/README.md`; `CHANGELOG.md`; the tests of section 5; `docs/measurements/016-last-agents.md`. The version stays.
 - The agents, the step files and the skills are instruction text and get the independent review of the worker role.
