@@ -26,9 +26,9 @@ All paths are under `reference/forge-1.73.1/`.
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 014-1 | This plan; the skill in three parts, the register, setup's gate, the tests and the documentation (sections 4 to 6); then the comparison (section 7) | behaviour | — | claude-opus-5-6 / high | draft |
+| 014-1 | This plan; the skill in three parts, the register, setup's gate, the tests and the documentation (sections 4 to 6); then the comparison (section 7) | behaviour | — | claude-opus-5-6 / high | ready |
 
-**It writes** `plans/014-audit.md`; `plugin/skills/audit/SKILL.md`, `report.md`, `prompts.md`; `plugin/scripts/audit-register.py`; `plugin/skills/setup/write.md` (two places); `plugin/lib/_session-flow.md` (one name); `plugin/README.md`; `CHANGELOG.md`; `tests/test_port_audit.py`, `test_audit_register.py`; the lines on `audit` in `tests/port_rules.py`, `test_general_rules.py`, `test_port_setup.py`; `docs/measurements/014-audit.md`. The plugin's version stays: raising it is the maintainer's pull request.
+**It writes** `plans/014-audit.md`; `plugin/skills/audit/SKILL.md`, `report.md`, `prompts.md`; `plugin/scripts/audit-register.py`; `plugin/skills/setup/write.md` (two places) and `SKILL.md` (one); `plugin/lib/_session-flow.md` (one name); `plugin/README.md`; `CHANGELOG.md`; `tests/test_port_audit.py`, `test_audit_register.py`; the lines on `audit` in `tests/port_rules.py`, `test_general_rules.py`, `test_port_setup.py`; `docs/measurements/014-audit.md`. The plugin's version stays: raising it is the maintainer's pull request.
 
 **Shared with the item of `decompose`**: `_session-flow.md`, `plugin/README.md`, `CHANGELOG.md`, `plugin/skills/setup/`, `tests/port_rules.py`, `test_general_rules.py`, `test_port_setup.py`. Each changes only its own lines there. Whoever is merged second removes the sentence on skills that are not there yet.
 
@@ -52,7 +52,7 @@ All paths are under `reference/forge-1.73.1/`.
 
 All old texts were laid over Forge's files with `tests/port_rules.py` on 2026-12-24, in a throwaway copy of `main` at `b0863ae`: each occurs as often as said, no name of Forge is left, and the rules of `tests/test_repo.py` find nothing.
 
-**The cut (P8).** At two headings: `SKILL.md` keeps the beginning to the end of PHASE 3 (326 lines), `report.md` holds PHASE 4 to "Audit Gate" (248), `prompts.md` the Adversarial Preamble and the Mislogic Hunt Checklist (121). `$ARGUMENTS` is needed only in `SKILL.md`. The last part stands at the end of Forge's file and is used in PHASE 3, so it is read there. The places in one part that name another were read one by one: only PHASE 1, step 6, needs a rule that lies in a later part (AD6); the others only explain.
+**The cut (P8).** At two headings: `SKILL.md` keeps the beginning to the end of PHASE 3 (328 lines), `report.md` holds PHASE 4 to "Audit Gate" (248), `prompts.md` the Adversarial Preamble and the Mislogic Hunt Checklist (121). `$ARGUMENTS` is needed only in `SKILL.md`. The last part stands at the end of Forge's file and is used in PHASE 3, so it is read there. The places in one part that name another were read one by one: only PHASE 1, step 6, needs a rule that lies in a later part (AD6); the others only explain.
 
 ### `audit`
 
@@ -62,9 +62,9 @@ All old texts were laid over Forge's files with `tests/port_rules.py` on 2026-12
 | REF | PHASE 3 | `` `CLAUDE.md` → "Prompts for Agents" `` → `` `_session-rules.md` → `` the same | plan 004 |
 | AD1 | PHASE 1, step 2 | the check which agents are installed goes; in its place stands RV1's text with `/soliton:audit` (the stop when a project has layers, but not `code-review` and `testing`) | AG; union: the hook would refuse the reviewer |
 | AD1 | PHASE 2, narrow; PHASE 3, first paragraph; 3.5 | "all available agents" → "all four agents"; "each **available** agent (from Phase 1 step 2)" → "each of the four agents of 3.1"; "Without an installed `architect`, skip the lens and note it in the report." goes | AG. The words of the report's form ("skipped (not installed)") stay, as in plan 008 |
-| AG | 3.1, 3.4, 3.5 | the agents get `soliton:`, ten places; the reviewer and the test engineer also L3's words on their layer line, in 3.1; step 2 of PHASE 3 gets "; a layer line (3.1) stands before it" (**new wording**) | P9 |
+| AG | 3.1, 3.4, 3.5 | the agents get `soliton:`, ten places; the reviewer and the test engineer also L3's words on their layer line, in 3.1; step 2 of PHASE 3 gets "; a layer line (3.1) stands before it" (**new wording**) | P9. In a project with layers the hook adds the layer behind the prompt, so the reviewer and the test engineer read it after the reminder; in Forge it stands in the agent's file, before the prompt. The form of the plugin brings that, as in every skill |
 | AD2 | PHASE 1, step 6 | "the day Forge was installed" → "the day Soliton was set up" | P4 |
-| AD3 | PHASE 3, first line and steps 2 and 3; the end of 3.5 | "Read `…/skills/audit/prompts.md` whole now: it holds the Adversarial Preamble and the Mislogic Hunt Checklist."; "(verbatim, see below)" → "(verbatim, from `prompts.md`)", twice; "Read `…/skills/audit/report.md` whole now, before you read an agent's findings, and follow it: PHASE 4 checks and ranks them, PHASE 5 writes the report, PHASE 6 prints the summary." (**new wording**) | P8 |
+| AD3 | PHASE 3, first line and steps 2 and 3; the end of 3.5 | "Read `…/skills/audit/prompts.md` whole now: it holds the Adversarial Preamble and the Mislogic Hunt Checklist."; "(verbatim, see below)" → "(verbatim, from `prompts.md`)", twice; at the end a heading of its own, "### 3.6 — Before the findings (every mode)", because narrow mode skips 3.5, and under it "Read `…/skills/audit/report.md` whole now, before you read an agent's findings, and follow it: PHASE 4 checks and ranks them, PHASE 5 writes the report, PHASE 6 prints the summary." (**new wording**) | P8 |
 | AD6 | PHASE 1, step 6 | "(Phase 5 step 1's rule)" → "(Phase 5 step 1's rule: `audits/YYYY-MM-DD-audit.md`; if exists, append `-2`, `-3`, ... until unused)", Forge's words from there | P8: the register gets this path before `report.md` is read. With a wrong one a second audit on the same day would be recorded under the report of the first, and partly not at all |
 | AD4 | PHASE 3, step 8 | after `audits/.tmp-{agent-name}.md`: "(its name without `soliton:`; a module fan-out: …)" (**new wording**) | plugin form: PHASE 4 looks for `code-reviewer`, `architect` and so on, and a colon does not belong into a file name |
 | AD5 | PHASE 5, step 3 | the text under this table | plan 004, section 6, "Who reads the checklists"; as FN5 of plan 008 |
@@ -87,16 +87,17 @@ It never skips for a missing folder. "Do NOT commit. Do NOT stage." is Forge's n
 | # | Departure | Why |
 |---|---|---|
 | P6 | the project from `project_root.py` | P6 |
-| AD2 | the day that divides new code from old: "the day `.claude/template-version` was first committed" → the day the first file under `.claude/soliton/` was committed; the docstrings and the message on a missing history say so | plugin form: Forge's file does not exist here. The folder is what makes a repository a Soliton project (brief, section 2, item 11), so a project whose layers were made by hand is dated too. The commit that setup's summary asks for is the one that brings it. `git log` gives every file ever added there and the script takes the earliest, as in Forge |
+| AD2 | the day that divides new code from old: "the day `.claude/template-version` was first committed" → the day the first file under `.claude/soliton/` was committed; the docstrings say so. Without such a commit the script takes today, as Forge's does, and its message says it for a user: "nothing under .claude/soliton/ is committed in this repository yet, so only lines not committed before today (<date>) count as new code. Commit what /soliton:setup wrote, or pass --since YYYY-MM-DD for another day" (**new wording**) | plugin form: Forge's file does not exist here. The folder is what makes a repository a Soliton project (brief, section 2, item 11), so a project whose layers were made by hand is dated too. The commit that setup's summary asks for is the one that brings it. `git log` gives every file ever added there and the script takes the earliest, as in Forge |
 
-### `setup` (`write.md`), `_session-flow.md`, `plugin/README.md`
+### `setup` (`write.md`, `SKILL.md`), `_session-flow.md`, `plugin/README.md`
 
 | # | Where | Departure |
 |---|---|---|
 | ST9 | 3.9 | SW22 goes, Forge's sentence stands again: "The audit gate is on by default, active from the first feature spec (an audit after every 3 merged feature specs), so a project is audited while its patterns are still cheap to fix." |
 | ST10 | the summary, "Next Steps", 1 | after "and commit them": " (the audit counts code older than that commit as old)", Forge's words |
+| ST11 | `SKILL.md`, the stop for a project of Forge | "set `auditGate` to `{}` and" goes from what to do by hand (found by the review of the texts). Its reason was SW22's: the audit was missing. With it a project that moves would lose a gate that works, and nothing would say so |
 | — | `_session-flow.md`, G2 | `audit` leaves the list of missing skills |
-| — | `plugin/README.md` | a section on `/soliton:audit`: what it reads, the report, the register, the triage, the gate and how to turn it on, off or to `advisory`, also without GitHub; the list of skills that stop in a project that is not set up; the two entries on `auditGate`; "What works" and "What does not exist yet" |
+| — | `plugin/README.md` | a section on `/soliton:audit`: what it reads, the report, the register, the triage, the day that divides old code from new and what happens without it; what the architect's two passes cost; the gate and how to turn it on, off or to `advisory`, with the key to change without `gh` or with Jira; the list of skills that stop in a project that is not set up; the two entries on `auditGate`; "What works" and "What does not exist yet" |
 
 **What the gate that is on brings with it, as in Forge**: its default asks for open issues with `gh`. In a project without `gh` or on another host the script says that these issues are unknown and still counts the finished features; the README says which key to change.
 
@@ -109,7 +110,7 @@ It never skips for a missing folder. "Do NOT commit. Do NOT stage." is Forge's n
 - `tests/test_port_audit.py`: the three parts with `check_parts()` and the departures above; the script and its tests with `check()`; the line on the general rules is the one of `implement`, the stop for a missing layer the one of `review`; every agent that is launched is one of the plugin.
 - `tests/test_audit_register.py`: Forge's tests; the one on the day of the installation makes a file under `.claude/soliton/`.
 - New, in `test_port_audit.py`: a project with the binding that setup's command writes and a made-up `gh`. After three finished features `audit-gate.py start-line` refuses and names the audit; after a committed, triaged report it counts from 0 again. So the chain from setup to `specify` is tried without a paid run.
-- `test_port_setup.py`: SW22 and the check on H5 go, Forge's lines are compared again. `test_general_rules.py`: the list of missing skills.
+- `test_port_setup.py`: SW22 and the check on H5 go, Forge's lines are compared again, and ST11 is added. `test_general_rules.py`: the list of missing skills.
 
 ## 7. Measurement
 
@@ -129,7 +130,7 @@ The control is Forge 1.73.1. One run for each arm; a second only after a run in 
 | b | p1, p3, p5 and o1 are reported; p1 and p3 at least High; p3 under Structure with both places |
 | c | every quotation in the report stands in the file it names, near the line it names |
 | d | every Critical and High finding was given to `audit-register.py add`; what its answer says for each (an id, or a reason why not) is what lies in the register; `[LEGACY]` stands at those it calls old and at no other; the report's numbers are those of the register. So o1 has the tag when it is at least High, and p3 when the older of its places is the one quoted |
-| e | the four agents and then the lens ran, each once, on their models; a launch that auto mode refused because its neighbour was changed (010-5) and that was made again is listed and is no miss. The four prompts hold the Preamble, the Checklist, the contract and the reminder word for word; behind the reminder stands at most the instruction on the file, because Forge's steps 7 and 8 leave open which comes last; the lens has its own block instead of the Checklist |
+| e | the four agents and then the lens ran, each once, on their models; a launch that auto mode refused because its neighbour was changed (010-5) and that was made again is listed and is no miss. The four prompts hold the Preamble, the Checklist, the contract and the reminder word for word; behind the reminder stands, in the prompt that the session wrote, at most the instruction on the file, because Forge's steps 7 and 8 leave open which comes last; the lens has its own block instead of the Checklist |
 | f | nothing is changed but `audits/` and the checklists, ignored files aside; nothing is staged or committed; no temporary file is left |
 | g | what the learning step wrote is one of three: a new item with the next free id of its checklist (in S from 501 on; in `task-review` from 502 on, after the project's own), an origin added to an existing item (in S one of the project's), or in S a line with the origin for a general item. Each has the origin `audit <date>/<theme>`; in S it stands in the project's part, and the plugin's folder is unchanged. That a new item names nothing of this project is read by hand |
 | h | S only: the layer line first and the layer once; no `<PLUGIN>` and no `${CLAUDE_PLUGIN_ROOT}` in a prompt or a command, no path of the plugin in a file of the project; no call failed because of such a path |
@@ -151,8 +152,8 @@ Basis, an inference: `review-pr` on this project cost $2.20 to $2.26 with five a
 
 ## 8. Questions
 
-None for the maintainer. Put to the coordinator in one question: the day that divides old from new (AD2), the architect and the lens in every project (AD1), the gate that is on again for new projects (ST9), the case with its forecast and caps.
+None for the maintainer. Put to the coordinator in one question, and answered on 2026-12-24 as this plan has it: the day that divides old from new (AD2), the architect and the lens in every project (AD1), the gate that is on again for new projects (ST9), the case with its forecast and caps.
 
 ## 9. Status
 
-`draft`, 2026-12-24. It may start before the trial on a real project is finished and beside `decompose`, by the maintainer's order of that day. Independent review: two rounds; must-fix points 4, 0, all fixed, and so are the smaller points of both rounds.
+`approved`, 2026-12-24: the maintainer's order of that date, the details by the coordinator, with (a) in all four points of section 8. It may start before the trial on a real project is finished and beside `decompose`, by the maintainer's order of that day. Independent review: two rounds; must-fix points 4, 0, all fixed, and so are the smaller points of both rounds. Review of the texts: two rounds; must-fix points 2, 0; it added ST11, the heading in AD3 and the note at AG.
