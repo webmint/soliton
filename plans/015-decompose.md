@@ -26,7 +26,7 @@ All paths are under `reference/forge-1.73.1/`.
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 015-1 | This plan; the skill `decompose`, the texts that waited for it, their tests, the documentation; then the comparison | behaviour | — | claude-opus-5-6 / high | ready |
+| 015-1 | This plan; the skill `decompose`, the texts that waited for it, their tests, the documentation; then the comparison | behaviour | — | claude-opus-5-6 / high | merged |
 
 **It runs beside the row of plan 014**, by the maintainer's order, an exception to "at most one `behaviour` item in flight": each row is another skill, and neither text reads the other's.
 
