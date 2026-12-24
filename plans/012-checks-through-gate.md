@@ -125,4 +125,4 @@ None. **Settled here, to overrule:** the writer may run checks; the line in the 
 
 ## 9. Status
 
-`approved` by the maintainer on 2026-12-24 without paid runs, and with the start before earlier plans are `done`; section 7 was rewritten for that by the coordinator. Independent review: two rounds; must-fix points 5, 1, all fixed, and so are the smaller points. The corrections of the second round were not read again.
+`done`, 2026-12-24; the effect is counted in the coming runs and the trial. Approved by the maintainer that day without paid runs, and with the start before earlier plans are `done`; section 7 was rewritten for that by the coordinator. Independent review: two rounds; must-fix points 5, 1, all fixed, and so are the smaller points. The corrections of the second round were not read again.
