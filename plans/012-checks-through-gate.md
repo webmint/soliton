@@ -63,10 +63,10 @@ S's eight outside are three sessions: `constitute` (before), `fix` case B (befor
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 012-1 | The rule's new words, the clause for the writer, their tests; then the runs (sections 5 to 7) | behaviour | 009-8 | claude-opus-5-6 / medium | draft |
+| 012-1 | The rule's new words, the clause for the writer, their tests (sections 5 and 6) | behaviour | 009-8 | claude-opus-5-6 / medium | ready |
 
-- **One row**: all three texts serve one behaviour and are counted by the same runs.
-- **It writes** `plugin/lib/_session-rules.md`; `plugin/agents/tech-writer.md`, `tech-writer-opus.md`; `plugin/README.md` (the point "Checks" also names the writer); `CHANGELOG.md`; `tests/test_general_rules.py`, `test_port_fix.py`; `docs/measurements/012-checks-through-gate.md`; after a miss also `plugin/templates/CLAUDE.project.md` (section 7). The version stays.
+- **One row**: all three texts serve one behaviour and are counted together.
+- **It writes** `plugin/lib/_session-rules.md`; `plugin/agents/tech-writer.md`, `tech-writer-opus.md`; `plugin/README.md` (the point "Checks" also names the writer); `CHANGELOG.md`; `tests/test_general_rules.py`, `test_port_fix.py`. The version stays.
 - **When**: before the trial, in any order with the open rows of plans 006, 007, 008, 010 and 011. All of them are behaviour rows, so none runs beside it. This is the start before earlier plans are done that `plans/README.md` lets the maintainer allow.
 - **The new words are instruction text** and get the independent review of the worker role.
 
@@ -107,36 +107,22 @@ It costs about 50 tokens for each session and each agent that gets the rules.
 
 ## 7. Measurement
 
-**Against** the kept runs, by the count alone: how many checks go through the script, main session and agents apart. Only S runs again, one run for each case, with the plugin of the item's commit; F has its runs.
+**The row pays for no run.** The maintainer decided so on 2026-12-24: a session that runs a check unasked mostly cuts its output already (section 3), so the gain is small, and three runs would cost as much as they can show. The row is accepted when its tests and `check.sh` pass and the independent review has no must-fix. That is an exception to `CLAUDE.md`'s rule on comparisons.
 
-| Case | Start | Kept S before | Kept F | Passed when |
-|---|---|---|---|---|
-| `constitute` | `S-constitute`, as for K-S-1 | main 0 of 2 | main 2 of 2 looks; 0 of 2 on a copy | no check outside |
-| `fix`, case B | `conv`, as for S-B-1 | main 2 of 6; agents 7 of 8 | main 4 of 4 and 6 of 6; agents 5 of 9 and 8 of 12 | main: none outside; agents: at most one, as before |
-| `refresh-docs` | `S-refresh`, as for D-S-1 | main 1 of 1; writer 0 of 1 | main 1 of 1; the writer ran none | none outside |
+**The coming runs count instead**, first of all the trial on a real project: how many checks go through the script, main session and agents apart, and of those outside, whether a step asked for the check and in which form it ran. Compared with the numbers of section 3.
 
-- **Nothing may be skipped for it**: in `fix` the type check and the tests of Verify ran, and the test engineer still tried or read whether the test fails without the fix. The case's own checks run as well (`check.py` of each kit); a miss there is read by hand and reported.
-- A run without a look, a writer without a check, a run without a copy: no miss and no second run. The result file then says that it shows nothing for that text.
-- **After a miss, a check outside that breaks the pass line, the reserve goes in**, and that case runs once more; the cases that passed are not repeated, and the result file says that they ran without it. The line stands in `plugin/templates/CLAUDE.project.md`, after `{{DEV_COMMANDS}}`, and is written by hand into the `CLAUDE.md` of the start and committed there by path (the runner refuses a start with other open changes than its own): "Claude runs these checks through Soliton's `gate.sh`, as the general rules say." **An invention**; it names no path and reaches also the project's own agents. It is then a departure in `test_the_projects_template_is_forges_word_for_word`, and projects set up before get it by hand; the README says so. Clean then: accepted provisionally, like the rows before, both runs reported. A second miss: the row stops and asks the coordinator.
-- **The counter**: `rules.py` with `gateshare.py -v` for `fix`, `gates.py` of `009-setup-scripts-4.tar.gz` for the other two. Both miss a check inside `$(…)` in quoted text, and they may count one that was refused. So all commands of the run are also searched for the project's check commands, and every hit without the script is read by hand.
-- **How**: the kits `005-fix-scripts-2.tar.gz` and `009-setup-scripts-4.tar.gz`, with `start/S-constitute` from `009-setup-scripts-3.tar.gz`, unpacked into a folder from `mktemp -d` under `$TMPDIR`; the packages put back as `docs/measurements/009-setup.md` says; Claude Code 2.1.356 by its path; the `/tmp` guard; `lockf -k /tmp/soliton-paid-run.lock`; `claude-budget status` first; models, effort, mode and void runs as in the kept runs. The logs go to LOGS, and the folder is deleted.
+- **The counter**: `rules.py` with `gateshare.py -v` from `005-fix-scripts-2.tar.gz`, and `gates.py` from `009-setup-scripts-4.tar.gz`. Both miss a check inside `$(…)` in quoted text, and they may count one that was refused. So all commands of a run are also searched for the project's check commands, and every hit without the script is read by hand.
+- **Nothing may be skipped for it**: the checks that the steps ask for ran.
+- **The reserve**, when the trial's checks outside the script are more than a few, or bring long output into a context: the line in `plugin/templates/CLAUDE.project.md`, after `{{DEV_COMMANDS}}`: "Claude runs these checks through Soliton's `gate.sh`, as the general rules say." **An invention**; it names no path and reaches also the project's own agents. It is a change of its own, with the maintainer's word; projects set up before get it by hand.
 
-| Run | Cost before | Forecast | Cap |
-|---|---|---|---|
-| `constitute` | $1.47 | $1.30–1.70 | $4 |
-| `fix`, case B | $1.80 | $1.60–2.10 | $5 |
-| `refresh-docs` | $0.57 | $0.50–0.70 | $2 |
-| **together** | $3.84 | **$3.40–4.50** | **$11** |
-| conditional: each once more after a miss | | at most $4.50 more | $11 more |
-
-**What it does not show**: a share, because one run for each case shows a break and not a rate; the runs of S differ from the kept ones also by what `main` got in between; the writer on Opus, which has the same text; that GS2 helps, unless a run on a copy goes through `-C`; long outputs, because the test projects are small. The trial counts again with the same scripts, on a real project.
+**What stays unknown until then**: whether the new words change anything at all; the writer on Opus, which has the same text; whether GS2 helps.
 
 **A limit that stays**: a project whose settings do not allow Bash gets a question for the script, or a refusal with `-p` (`docs/measurements/010-review-pr-conduct.md`, "To 4"). The settings that setup writes allow it.
 
 ## 8. Questions for the maintainer
 
-None. **Settled here, to overrule:** the writer may run checks; the line in the project's `CLAUDE.md` comes only after a miss; no hook.
+None. **Settled here, to overrule:** the writer may run checks; the line in the project's `CLAUDE.md` comes only when the trial shows a need; no hook.
 
 ## 9. Status
 
-`draft`, 2026-12-24. Independent review: two rounds; must-fix points 5, 1, all fixed, and so are the smaller points. The corrections of the second round were not read again.
+`approved` by the maintainer on 2026-12-24 without paid runs, and with the start before earlier plans are `done`; section 7 was rewritten for that by the coordinator. Independent review: two rounds; must-fix points 5, 1, all fixed, and so are the smaller points. The corrections of the second round were not read again.
