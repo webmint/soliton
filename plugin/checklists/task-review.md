@@ -1,7 +1,7 @@
 # Checklist: task-review
 
 **Gate**: on. A project switches this gate off with `**Gate**: off` in its own part, `.claude/soliton/checklists/task-review.local.md`.
-**Runs**: in the code review of `/soliton:implement` (every task) and `/soliton:fix`, together with `test-lens.md`, and in `/soliton:review-pr`'s constitution and architecture review · **Reviewer**: `code-reviewer`; a fresh context.
+**Runs**: in the code review of `/soliton:implement` (every task) and `/soliton:fix`, together with `test-lens.md`, and in `/soliton:review-pr`'s constitution and architecture review · **Reviewer**: `soliton:code-reviewer`; a fresh context.
 **Inputs**: the task file `specs/<KEY|NNN>-*/tasks/NNN-*.md` (`/soliton:fix`: the diagnosis or the change asked; `/soliton:review-pr`: the criteria list) and the diff; the spec sections, plan decisions and `contracts.md` entries it cites; `CLAUDE.md`; `constitution.md` if present; the design source when the task has UI.
 
 **How to use**:

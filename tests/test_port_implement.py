@@ -3,7 +3,8 @@ plans/003-first-skills.md, section 5, with the departures of its section 6 (I1 t
 place of I2 stands the line on the general rules of plans/004-general-part.md, section 4, and the first point of I4
 stands before it, as in plans/005-fix.md (FX1): without the folder the hook that brings the rules is silent by design.
 IM1 to IM5a are that plan's, section 5; IM6 is plans/007-plan-breakdown.md's: two agents more, and with them the message
-is worded so that it holds for Soliton's agents that take no task.
+is worded so that it holds for Soliton's agents that take no task; IM7 is plans/008-review-verify-finalize.md's, one
+agent more.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -32,15 +33,15 @@ IMPLEMENT = [
               "`<AGENT>` the task's agent, launched as 3.1 says, with its layer line;"),
     Departure("P4", "from before 1.70.8", "from before Forge 1.70.8"),
     Departure(
-        "I4, IM1 to IM6",
+        "I4, IM1 to IM7",
         "5. Every queued task's \"Agent\" has a file in `.claude/agents/`; otherwise STOP with: \"Task [N] names agent "
         f"`[name]`, which is not in `.claude/agents/`. Correct the task's Agent field, {AGAIN}\" Autonomous mode: return "
         "`blocked` with `blockers: STOP 4 (agent [name] missing)`.\n",
         "5. Every queued task can be launched. Check in this order, and STOP at the first that fails:\n"
         "   - the task's \"Agent\" is `soliton:engineer`, `soliton:qa-engineer`, `soliton:runtime-debugger`, "
-        "`soliton:architect` or `soliton:security-reviewer`, or has a file in `.claude/agents/`; otherwise: \"Task [N] names "
-        "agent `[name]`, which is neither in `.claude/agents/` nor one of Soliton's agents for tasks. Correct the task's "
-        f"Agent field, {AGAIN}\"\n"
+        "`soliton:architect`, `soliton:security-reviewer` or `soliton:performance-analyst`, or has a file in "
+        "`.claude/agents/`; otherwise: \"Task [N] names agent `[name]`, which is neither in `.claude/agents/` nor one of "
+        f"Soliton's agents for tasks. Correct the task's Agent field, {AGAIN}\"\n"
         "   - only `soliton:engineer` and `soliton:qa-engineer` have a layer; otherwise: \"Task [N] gives agent `[name]` "
         "a layer, but only `soliton:engineer` and `soliton:qa-engineer` take one. Correct the task's Agent field, "
         f"{AGAIN}\"\n"
