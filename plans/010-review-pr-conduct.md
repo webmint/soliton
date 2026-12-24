@@ -369,4 +369,4 @@ Both concern only what 010-6 pays for. The other rows do not wait for them.
 
 ## 13. Status
 
-`approved`, 2026-12-23, with answer (a) to both questions. The maintainer's word to the coordinator's recommendations was "так тут на все" (yes to all here). Every row starts when what it depends on is merged.
+`done`, 2026-12-24, accepted provisionally until the trial on a real project; the small run of `conduct` missed one check once (h), and the coordinator dropped the second run that section 8 allows, because the trial runs `conduct` over a whole feature. Approved 2026-12-23, with answer (a) to both questions. The maintainer's word to the coordinator's recommendations was "так тут на все" (yes to all here). Every row starts when what it depends on is merged.
