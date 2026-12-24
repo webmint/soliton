@@ -1,7 +1,9 @@
 """The five step files of `specify` and `research` are Forge's, ported by the rules of plans/003-first-skills.md, section 5,
-with the departures of plans/006-research-specify.md, section 5 (N1 to N9, T1, T2 and the places of P4), listed here. A2 is
-an invention of 006-5: in three runs the user was told the result of the review only in a line of progress before the
-first question, and not completely; now the first question says it itself.
+with the departures of plans/006-research-specify.md, section 5 (N1 to N9, T1, T2 and the places of P4), and of
+plans/007-plan-breakdown.md, section 5 (N10 to N13), listed here. N11 also replaces the sentence after it, which the
+project's choice of model (plans/011-agent-models.md) made untrue. A2 is an invention of 006-5: in three runs the user was
+told the result of the review only in a line of progress before the first question, and not completely; now the first
+question says it itself.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -51,6 +53,22 @@ STEP_FILES = {
                   "`soliton:independent-reviewer`, which runs on Sonnet, or `soliton:independent-reviewer-opus` when "
                   "this session itself runs Sonnet. Two exceptions: the breakdown-gate reviewer is always "
                   "`soliton:independent-reviewer`;"),
+        Departure("N10", "`architect` (Architect lens), `security-reviewer` (Security lens), `qa-engineer` (QA lens)",
+                  "`soliton:architect-lens` (Architect lens), `soliton:security-reviewer` (Security lens), "
+                  "`soliton:qa-engineer` (QA lens)"),
+        Departure("N11", "the plan-gate Architect lens, whichever agent runs it, gets the Agent tool's `model` from "
+                         "`MODEL_ARCHITECT_LENS` from `.claude/project-config.json` (missing = the `MODEL_DO` value). "
+                         "Other specialist agents keep their own model.",
+                  "the plan-gate Architect lens is `soliton:architect-lens`, the architect on Sonnet. Launch the three "
+                  "lenses without `model` and `effort`: each has its own, and where the project chose others, the plugin "
+                  "sets them."),
+        Departure("N12", "- **Missing agent**: a plan-gate lens whose agent is not in `.claude/agents/` runs as "
+                         "`general-purpose` with the same lens, and its prompt says so.\n", ""),
+        Departure("N12", "[ Your report's first line: (general-purpose; no <agent> agent configured).]", ""),
+        Departure("N13", '"CI-unrun tests" into the QA lens\'s.\n',
+                  '"CI-unrun tests" into the QA lens\'s. When the project has the layer `testing`, `Layer: testing` is the '
+                  "first line of the QA lens's prompt, before the lines below. Never write, quote or sum up the layer "
+                  "yourself: the plugin adds it.\n"),
         Departure("N6", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
         Departure("N7", "paste these lines verbatim, never paraphrased",
                   "paste these lines verbatim except that `<PLUGIN>` becomes the real path, never paraphrased"),

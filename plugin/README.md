@@ -2,9 +2,9 @@
 
 A spec-driven development harness for Claude Code. It takes a request from research through specification, plan, task breakdown, implementation, review and verification to a pull request, with independent gates between the steps. It composes each project's agents from Soliton's base for the role and the project's own stack layer, which the project writes or generates at setup.
 
-Status: early, version 0.2.0. **What works**: setting a project up (`/soliton:setup`), writing its rules (`/soliton:constitute`) and its documents (`/soliton:onboard`, `/soliton:refresh-docs`), finding what exists for a request (`/soliton:research`), writing and approving its spec (`/soliton:specify`), filing a bug (`/soliton:report-bug`), fixing a small bug or making a small change (`/soliton:fix`), building the tasks of an approved breakdown (`/soliton:implement`), and finishing a feature in one clean commit (`/soliton:finalize`); with them nine agents, `soliton:engineer`, `soliton:code-reviewer`, `soliton:qa-engineer`, `soliton:independent-reviewer`, `soliton:independent-reviewer-opus`, `soliton:tech-writer`, `soliton:tech-writer-opus`, `soliton:runtime-debugger` and `soliton:explorer`, eight layer presets in `layers/`, and the general rules for every session. `/soliton:specify` and `/soliton:finalize` were added after 0.2.0 came out: an installation from before that gets them with the next version.
+Status: early, version 0.2.0. **What works**: setting a project up (`/soliton:setup`), writing its rules (`/soliton:constitute`) and its documents (`/soliton:onboard`, `/soliton:refresh-docs`), finding what exists for a request (`/soliton:research`), writing and approving its spec (`/soliton:specify`), planning how to build it (`/soliton:plan`), filing a bug (`/soliton:report-bug`), fixing a small bug or making a small change (`/soliton:fix`), building the tasks of an approved breakdown (`/soliton:implement`), and finishing a feature in one clean commit (`/soliton:finalize`); with them eleven agents, `soliton:engineer`, `soliton:code-reviewer`, `soliton:qa-engineer`, `soliton:architect-lens`, `soliton:security-reviewer`, `soliton:independent-reviewer`, `soliton:independent-reviewer-opus`, `soliton:tech-writer`, `soliton:tech-writer-opus`, `soliton:runtime-debugger` and `soliton:explorer`, eight layer presets in `layers/`, and the general rules for every session. `/soliton:specify`, `/soliton:plan` and `/soliton:finalize` were added after 0.2.0 came out: an installation from before that gets them with the next version.
 
-**What does not exist yet**, although texts of the plugin name it: `/soliton:plan` and `/soliton:breakdown` (from a spec to tasks), `/soliton:review`, `/soliton:security` and `/soliton:verify` (the check of a finished feature), `/soliton:audit`, `/soliton:decompose`, `/soliton:review-pr` and `/soliton:conduct`, and with the last one autonomous mode. So a small change goes all the way with this version; a whole feature needs its plan and tasks written by hand, see "Building an approved breakdown", and its criteria checked by hand, see "Finishing a feature".
+**What does not exist yet**, although texts of the plugin name it: `/soliton:breakdown` (from a plan to tasks), `/soliton:review`, `/soliton:security` and `/soliton:verify` (the check of a finished feature), `/soliton:audit`, `/soliton:decompose`, `/soliton:review-pr` and `/soliton:conduct`, and with the last one autonomous mode. So a small change goes all the way with this version; a whole feature needs its tasks written by hand, see "Building an approved breakdown", and its criteria checked by hand, see "Finishing a feature".
 
 ## Installing and updating
 
@@ -36,7 +36,7 @@ You need Claude Code, `python3` 3.9 or newer, and on Windows also Git Bash. The 
 |---|---|
 | `CLAUDE.md` | facts of the project: stack, commands, structure, architecture, its layers and agents. No general rules: those come from the plugin |
 | `.claude/soliton/agents/<name>.local.md` | the layers, see below |
-| `.claude/soliton/setup-complete` | when setup ran, with which version, and the layers. The folder `.claude/soliton/` says that the repository uses Soliton: without it `/soliton:constitute`, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:specify`, `/soliton:fix`, `/soliton:implement` and `/soliton:finalize` stop and most hooks do nothing |
+| `.claude/soliton/setup-complete` | when setup ran, with which version, and the layers. The folder `.claude/soliton/` says that the repository uses Soliton: without it `/soliton:constitute`, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:specify`, `/soliton:plan`, `/soliton:fix`, `/soliton:implement` and `/soliton:finalize` stop and most hooks do nothing |
 | `.claude/settings.json` | permissions, so that the skills do not ask at every step; the marketplace and the plugin, for everyone who works in the repository; that the servers of `.mcp.json` start without a question; the context window; no AI attribution, unless you want it |
 | `.claude/project-config.json` | the source root, the default branch, the issue tracker; the model and the effort of the agents, `MODEL_THINK`, `MODEL_DO`, `MODEL_VERIFY`, `EFFORT_THINK`, `EFFORT_DO` and `EFFORT_VERIFY`, empty unless you chose some |
 | `.claude/quality-profile.json` | the branch that work is merged into; the other keys are optional and still empty, `/soliton:constitute` and `/soliton:onboard` fill some |
@@ -46,7 +46,7 @@ You need Claude Code, `python3` 3.9 or newer, and on Windows also Git Bash. The 
 - **It adds and never replaces.** A file that is there keeps every line; what is missing is added. An existing `constitution.md`, `MEMORY.md`, `docs/` and `quality-profile.json` stay exactly as they are. It writes no agent file and copies nothing of the plugin, so an update of the plugin never meets a file of the project.
 - **Claude Code may ask about, or refuse, the write of `.claude/settings.json`**, because it widens permissions. Then setup shows you the text, and you save the file yourself.
 - **Commit the files yourself**, then start a new session: the general rules reach a session at its start.
-- **Then run `/soliton:constitute`** (next section): until `constitution.md` is filled in, `/soliton:specify`, `/soliton:fix` and `/soliton:implement` stop at the start. `/soliton:research` and `/soliton:report-bug` work at once.
+- **Then run `/soliton:constitute`** (next section): until `constitution.md` is filled in, `/soliton:specify`, `/soliton:plan`, `/soliton:fix` and `/soliton:implement` stop at the start. `/soliton:research` and `/soliton:report-bug` work at once.
 - **A project that runs Forge** (AIDevTeamForge) is not converted: setup stops, changes nothing and says what to remove by hand.
 - **The code in a repository of its own inside this one** (a wrapper workspace) is supported: setup asks for it and writes nothing into the inner repository.
 
@@ -112,7 +112,7 @@ What to know about it:
 
 - **Price**: about 6,800 tokens for each session and each agent.
 - **Who does not get them**: Claude Code's own `Explore`, `Plan` and `web-fetch`, and `soliton:explorer`. A forked agent inherits them with the conversation. An agent of the project's own whose file says `omitClaudeMd` gets them all the same.
-- **When they are missing**: where hooks are switched off or cannot run (no `python3`, on Windows no Git Bash). A skill that needs the rules, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:specify`, `/soliton:fix`, `/soliton:implement` or `/soliton:finalize`, notices it, says so and reads them itself; when it may not, it stops. Nothing else notices it. They are also missing until the next start, resume, `/clear` or compaction when the plugin was loaded, or `.claude/soliton/` was made, during a session.
+- **When they are missing**: where hooks are switched off or cannot run (no `python3`, on Windows no Git Bash). A skill that needs the rules, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:specify`, `/soliton:plan`, `/soliton:fix`, `/soliton:implement` or `/soliton:finalize`, notices it, says so and reads them itself; when it may not, it stops. Nothing else notices it. They are also missing until the next start, resume, `/clear` or compaction when the plugin was loaded, or `.claude/soliton/` was made, during a session.
 - **After an update of the plugin** a resumed session holds the old rules and, later in the conversation, the new ones.
 - **An agent that compacted itself and is then resumed** may hold them twice.
 
@@ -124,7 +124,7 @@ What to know about the checklists:
 - **To start your part**, which setup does not write: `/soliton:finalize` makes it with the first check that it adds, see "Finishing a feature"; or copy `templates/checklist.local.md` of this plugin to `.claude/soliton/checklists/<gate>.local.md`, with the gate's name in the first line: `task-review`, `test-lens`, `spec-gate`, `plan-gate` or `breakdown-gate`. For `plan-gate` also put in the three headings that the template names. Commit the file.
 - **The end of an item**, after the dash, says where it comes from. For an item of your own a few words are enough, for example `our release review, March`.
 - **Taking an item out** removes that item only. A check that the reviewer or the skill also makes by itself stays, such as the one on code comments (TR-27, TR-28).
-- **Who reads them now**: the code review of `/soliton:implement` and `/soliton:fix`, `task-review` and `test-lens`; the review of `/soliton:specify`, `spec-gate`. The other two belong to `/soliton:plan` and `/soliton:breakdown`, which do not exist yet.
+- **Who reads them now**: the code review of `/soliton:implement` and `/soliton:fix`, `task-review` and `test-lens`; the review of `/soliton:specify`, `spec-gate`; the review of `/soliton:plan`, `plan-gate`. The last one, `breakdown-gate`, belongs to `/soliton:breakdown`, which does not exist yet.
 
 ## Finding what exists for a request
 
@@ -155,7 +155,7 @@ Everything lies in `specs/<ticket or number>-<name>/` on the branch `spec/<ticke
 
 - **A small change**, at most five source files and nothing new in the product, does not need all this. The skill offers a change spec, which has no review and goes to `/soliton:fix` after your approval.
 - **A large one**: it offers to split it, unless `/soliton:research` already asked.
-- **The closing lines** name `/soliton:plan`, which does not exist yet; until it does, write the plan and the tasks by hand, see "Building an approved breakdown".
+- **The closing lines** name `/soliton:plan`, the next step.
 
 What the project needs: `/soliton:setup` has run, `/soliton:constitute` has filled `constitution.md`, and the repository has a first commit. When `DEFAULT_BRANCH` in `.claude/project-config.json` is missing, the skill finds the branch itself or asks.
 
@@ -166,6 +166,33 @@ Optional, each with what happens without it:
 - **`integrationRef`** in `.claude/quality-profile.json`, the branch that work is merged into, which setup writes: without it the skill compares a report with the default branch.
 - **`auditGate`** in the same file: without it nothing asks whether an audit of the code is due before a new spec. `/soliton:audit` does not exist yet, so leave it empty.
 - **Your own items for the review, or its switch**: `.claude/soliton/checklists/spec-gate.local.md`, see "What to know about the checklists" above. Without the file the review runs with the general items; with `**Gate**: off` in it the skill goes from the spec straight to your approval.
+
+## Planning how to build it
+
+`/soliton:plan specs/<ticket or number>-<name>` turns an approved spec into a technical plan; on the feature's branch the name can be left out. It changes no code.
+
+1. **It searches for what exists.** Every new function, table or shared type of the plan has a row in the "Reuse Map" with the search that was made and the decision: reuse, extend, or new and why. Copies of a rule in the files it touches get one definition first, or you decide that they stay.
+2. **It asks the design choices that nothing settles**, up to four questions at a time, each with a recommended answer: which module holds the new behaviour, what happens after a failure, how something is stored. It does not ask what the spec, `constitution.md`, `CLAUDE.md` or a pattern of the code decides. For a library or a technique that is new to the project it looks up the documentation first.
+3. **It writes the plan**: the decisions with what was rejected, the files, the risks, and the "Build Order", numbered steps that each say which criteria they serve and how these are proved.
+4. **Three agents review it at the same time**, none of which knows how the plan came about: `soliton:architect-lens` the architecture, `soliton:security-reviewer` the security, `soliton:qa-engineer` the tests. Each works through its section of the checklist `plan-gate`. The skill repairs what they find, or tells you at the approval what it left and why, and a fresh reviewer looks at the serious findings again.
+5. **You approve it** as you approve a spec: a few items, one at a time, the first of which begins with the result of the review. For reading there is `gates/plan-reader.md`, the whole plan in plain words. Only after the last answer is the plan `Approved`.
+
+The plan is `plan.md` in the feature's folder, with `research.md`, `data-model.md` and `contracts.md` beside it when the feature needs them. The skill commits nothing: commit the folder yourself. Run on a feature that has a plan, it writes the plan anew, with a new review and a new approval; while the spec is unchanged, your earlier answers on the design stand.
+
+- **A spec for a mere restructuring** (`**Type**: structural`) gets the architect's review only, and the security review when it touches access or permissions. A change spec has no plan and goes to `/soliton:fix`.
+- **The closing lines** name `/soliton:breakdown`, which does not exist yet; until it does, write the tasks by hand, see "Building an approved breakdown".
+
+What the project needs: `/soliton:setup` has run, `/soliton:constitute` has filled `constitution.md`, and the spec is `Approved`. In a project with layers there has to be the layer `testing`, except for a spec for a mere restructuring, which gets no review of the tests; when it is missing, the skill stops at the start and says so. **`CLAUDE.md`** needs the sections that setup writes, "Project Overview", "Architecture" and "Project Structure", and `constitution.md` those on types and tests: the architect and the security reviewer have no layer and read them there.
+
+Optional, each with what happens without it. The first six points are keys of `.claude/quality-profile.json`:
+
+- **`ratchets`**, with a command that lists copies of code, and **`hubFiles`**, the way to find files that most features change: without them the skill looks for both by hand and says so in the plan.
+- **`planningSources`**, documents that say what will vary later, such as a roadmap: without them only the code and the audits can show it.
+- **`layers`**, which part of the code may call which: without it `constitution.md` decides.
+- **`searchScopes`, `canonicalSources` and `integrationRef`**, as for `/soliton:specify`: without the second the plan says that there is no registry and rests on the searches.
+- **`generatedDirs`**, the folders with generated code, which the search leaves out and in which the skill and the architect look for a type that exists already: without it the search goes through them too, and they are found from the settings of the generator.
+- **`auditGate`**: without it the skill looks for open themes in the last report of an audit, when there is one. `/soliton:audit` does not exist yet, so leave it empty.
+- **Your own items for the review, or its switch**: `.claude/soliton/checklists/plan-gate.local.md`, with the three headings `## Architect lens`, `## Security lens` and `## QA lens`; see "What to know about the checklists" above. Without the file the review runs with the general items; with `**Gate**: off` in it the skill goes from the plan straight to your approval, and the layer `testing` is not needed for it.
 
 ## Filing a bug
 
@@ -196,9 +223,9 @@ After a crash, run the same command again: it finds what is done and asks how to
 
 `/soliton:implement` builds the tasks of a feature: `/soliton:implement 3` one task, `1-5`, `1,3,5` or `W2` several, `all` every pending one. Each task goes to the agent it names, is checked, is reviewed by `soliton:code-reviewer` and is committed as `[WIP]`; when a check fails, a new agent repairs it; when the review finds something, you are asked first. With several tasks, the build and all tests run at the end of each wave.
 
-`/soliton:specify` writes the spec. The skills right before and right after `/soliton:implement` do not exist yet, so two things are done by hand:
+`/soliton:specify` writes the spec and `/soliton:plan` the plan. The skills right before and right after `/soliton:implement` do not exist yet, so two things are done by hand:
 
-- The plan and the breakdown have to be there, approved like the spec, as `plan.md` and `tasks/` beside `spec.md` in `specs/<number>-<name>/`. The form of `tasks/` and of the status lines is in `lib/storage-rules.md`; how to write a plan is in `lib/_writing.md`. The full templates come with the skills that write them.
+- The breakdown has to be there, approved like the plan, as `tasks/` beside `plan.md` in `specs/<number>-<name>/`: a task for each step of the plan's "Build Order". The form of `tasks/` and of the status lines is in `lib/storage-rules.md`; how to write a task is in `lib/_writing.md`. The full template comes with the skill that writes it.
 - The report at the end names `/soliton:review`, `/soliton:verify` and `/soliton:finalize`. Only the last one exists: check the feature yourself before you run it, see the next section.
 
 What the project needs: `/soliton:setup` has run, `/soliton:constitute` has filled `constitution.md`, and each task names its agent. The task's Agent field is `soliton:engineer (Layer: frontend)`, `soliton:qa-engineer (Layer: testing)` for a task that only writes end-to-end tests, `soliton:runtime-debugger`, or the name of an agent file of the project's own in `.claude/agents/`; the last two have no layer. In a project without any layer the bracket is left out.
@@ -238,11 +265,12 @@ When a run was interrupted, run the skill again. Before the one commit was made 
 
 A project may have any number of layers. A layer's name has only lower-case letters, digits and hyphens, and starts with a letter or a digit. The name `code-review` belongs to the reviewer and `testing` to the test engineer; every other layer is the engineer's.
 
-`/soliton:fix` and `/soliton:implement` name the layers by themselves. You can also ask for each agent directly, for example the test engineer to write tests for a part of the code, `soliton:tech-writer` to bring a document up to date, or `soliton:runtime-debugger` to find the cause of an error. The debugger also repairs the error, unless you ask for the diagnosis only. The writer and the debugger have no layer. When an agent has layers in the project, every launch of it names one; a launch without a name is refused, and the refusal lists the agent's layers. When the engineer has layers and `code-review` or `testing` is missing, the reviewer or the test engineer is refused too. A project without layers gets the general agents.
+`/soliton:fix` and `/soliton:implement` name the layers by themselves. You can also ask for each agent directly, for example the test engineer to write tests for a part of the code, `soliton:tech-writer` to bring a document up to date, `soliton:security-reviewer` to look at a part of the code for weaknesses, or `soliton:runtime-debugger` to find the cause of an error. The debugger also repairs the error, unless you ask for the diagnosis only. The writer, the debugger, the security reviewer and the architect lens have no layer: what they need of the project stands in `CLAUDE.md` and `constitution.md`. When an agent has layers in the project, every launch of it names one; a launch without a name is refused, and the refusal lists the agent's layers. When the engineer has layers and `code-review` or `testing` is missing, the reviewer or the test engineer is refused too. A project without layers gets the general agents.
 
 - **Trust.** The hook approves the launch of `soliton:engineer`, `soliton:code-reviewer` and `soliton:qa-engineer` when it adds a layer, and the launch of every agent of Soliton for which it sets a model or an effort of the project's choice. In auto mode nothing then checks the agent's task. Whoever can change a layer steers the agent, as with the project's `CLAUDE.md`.
-- **Checks.** The engineer, the reviewer, the test engineer, the debugger and the writer run type checks, lint, builds and tests through a script of the plugin, which keeps the full output in `.claude/.gate-logs/`. A repository in which you ask for one of them without having set it up for Soliton gets this folder too; add it to `.gitignore`.
+- **Checks.** The engineer, the reviewer, the test engineer, the debugger, the writer, the security reviewer and the architect lens run type checks, lint, builds and tests through a script of the plugin, which keeps the full output in `.claude/.gate-logs/`. A repository in which you ask for one of them without having set it up for Soliton gets this folder too; add it to `.gitignore`.
 - **The independent reviewer** has no layer: it does what the prompt of the skill says, and what is particular to the project reaches it through `CLAUDE.md`, `constitution.md` and the project's part of the checklist. A session on Sonnet gets `soliton:independent-reviewer-opus`, every other one `soliton:independent-reviewer`, on Sonnet. Both are launched by the skills, not by you.
+- **The architect lens**, `soliton:architect-lens`, is the architect as a reviewer of plans, on Sonnet unless the project chose another model for the tier Do. `/soliton:plan` launches it, not you. The architect as an agent for tasks does not exist yet.
 - **Requirements.** The hook needs `python3` (3.9 or newer), and on Windows also Git Bash. Where it cannot run, the layer is not added: an agent launched with `Layer: <name>` stops and says so, and one launched without that line works without the project's conventions. The project's choice of model and effort does not count there either, and nothing says so.
 
 ## The hooks

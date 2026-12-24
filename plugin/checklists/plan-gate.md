@@ -1,7 +1,7 @@
 # Checklist: plan-gate
 
 **Gate**: on. A project switches this gate off with `**Gate**: off` in its own part, `.claude/soliton/checklists/plan-gate.local.md`.
-**Runs**: in `/soliton:plan`, after the plan is written and before its HARD GATE · **Reviewer**: three lenses in parallel, each a separate reviewer reading only its own section plus this header: `architect` (Architect lens, PG-A), `security-reviewer` (Security lens, PG-S), `qa-engineer` (QA lens, PG-Q); a fresh context each; models as `_independent-gate.md` → "Model" sets them.
+**Runs**: in `/soliton:plan`, after the plan is written and before its HARD GATE · **Reviewer**: three lenses in parallel, each a separate reviewer reading only its own section plus this header: `soliton:architect-lens` (Architect lens, PG-A), `soliton:security-reviewer` (Security lens, PG-S), `soliton:qa-engineer` (QA lens, PG-Q); a fresh context each; models as `_independent-gate.md` → "Model" sets them.
 **Inputs**: `specs/<KEY|NNN>-*/plan.md`; `research.md`, `research-report.md` (or the `research/` report the plan cites), `data-model.md` and `contracts.md` if present; `spec.md`; `CLAUDE.md`; `constitution.md` if present; `docs/architecture.md`; the source files the plan's File Impact names; `.claude/quality-profile.json` if present; QA lens: the CI configuration files.
 
 **How to use**:

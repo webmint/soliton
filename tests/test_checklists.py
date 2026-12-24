@@ -1,6 +1,6 @@
-"""The five checklists are Forge's with the departures C1 to C6 of plans/004-general-part.md, section 6, and C7 of
-plans/006-research-specify.md, section 5; the ids of all checklists hold together; the template for the project's part has
-the form that the general files describe.
+"""The five checklists are Forge's with the departures C1 to C6 of plans/004-general-part.md, section 6, C7 of
+plans/006-research-specify.md, section 5, and C8 of plans/007-plan-breakdown.md, section 5; the ids of all checklists hold
+together; the template for the project's part has the form that the general files describe.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -57,7 +57,12 @@ CHECKLISTS = {
         Departure("C5", "(`CLAUDE.md`, `constitution.md`)", "(`CLAUDE.md`, the general rules, `constitution.md`)"),
         Departure("C7", "`general-purpose`; a fresh context;",
                   'as `_independent-gate.md` → "Reviewers" and "Model" say; a fresh context;')),
-    "plan-gate": departures("plan-gate"),
+    "plan-gate": departures(
+        "plan-gate",
+        Departure("C8", "`architect` (Architect lens, PG-A), `security-reviewer` (Security lens, PG-S), `qa-engineer` "
+                        "(QA lens, PG-Q)",
+                  "`soliton:architect-lens` (Architect lens, PG-A), `soliton:security-reviewer` (Security lens, PG-S), "
+                  "`soliton:qa-engineer` (QA lens, PG-Q)")),
     "breakdown-gate": departures(
         "breakdown-gate",
         Departure("C4", "every task's agent has a file in `.claude/agents/`",
