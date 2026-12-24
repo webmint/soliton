@@ -709,14 +709,17 @@ class ProjectFolderTest(HookCase):
 
 
 class HooksJsonTest(HookCase):
-    # (event, matcher; for the general rules, which have none, their part) -> script, timeout
+    # (event, matcher; without one the part of the general rules, or the script) -> script, timeout
     REGISTERED = {
         ("SessionStart", "1"): ("general-rules.py", 10),
         ("SessionStart", "2"): ("general-rules.py", 10),
+        ("SessionStart", "conductor-start.py"): ("conductor-start.py", 10),
         ("SubagentStart", "1"): ("general-rules.py", 10),
         ("SubagentStart", "2"): ("general-rules.py", 10),
         ("PreToolUse", "Agent"): ("mix-layer.py", 10),
         ("PreToolUse", "Bash"): ("task-review-guard.py", 30),
+        ("PreToolUse", "Bash|Monitor"): ("push-guard.py", 10),
+        ("PreToolUse", "Agent|SubagentHandback"): ("nested-wait-guard.py", 10),
         ("PreToolUse", "Read"): ("allow-plugin-read.py", 10),
         ("PostToolUse", "*"): ("context-guard.py", 10),
     }
@@ -729,7 +732,7 @@ class HooksJsonTest(HookCase):
         for event, entries in json.loads(self.text)["hooks"].items():
             for entry in entries:
                 for handler in entry["hooks"]:
-                    key = event, entry.get("matcher") or handler["command"].rsplit(" ", 1)[1]
+                    key = event, entry.get("matcher") or re.split(r"[ /]", handler["command"])[-1].strip('"')
                     self.assertNotIn(key, self.handlers)
                     self.handlers[key] = handler
         self.plugin = os.path.join(self.root, "a plugin")
@@ -809,6 +812,36 @@ class HooksJsonTest(HookCase):
         code, out, err = self.run_command(("PreToolUse", "Bash"), data)
         self.assertEqual((code, out), (2, b""))
         self.assertIn(b"commit refused", err)
+
+    def autonomous(self):
+        """In place of Forge's cases on the registration in its settings-hooks.json (plans/010-review-pr-conduct.md, section 7)."""
+        self.copy_plugin()
+        os.makedirs(os.path.join(self.project, ".claude", "soliton"), exist_ok=True)
+        with open(os.path.join(self.project, ".claude", "project-config.json"), "w", encoding="utf-8") as handle:
+            json.dump({"DELIVERY_MODE": "autonomous"}, handle)
+
+    # What each hook of autonomous mode acts on, by its key in REGISTERED.
+    AUTONOMOUS = {
+        ("PreToolUse", "Bash|Monitor"): {"tool_name": "Bash", "tool_input": {"command": "git push origin main"}},
+        ("PreToolUse", "Agent|SubagentHandback"): {"tool_name": "Agent", "agent_id": "a1",
+                                                   "tool_input": {"prompt": "x", "run_in_background": True}},
+        ("SessionStart", "conductor-start.py"): {"hook_event_name": "SessionStart", "source": "startup"},
+    }
+
+    def test_the_two_guards_refuse_and_the_start_note_shows_in_autonomous_mode(self):
+        self.autonomous()
+        push, wait, start = [self.run_command(key, {**data, "cwd": self.project}) for key, data in self.AUTONOMOUS.items()]
+        self.assertEqual((push[:2], wait[:2], start[0], start[2]), ((2, b""), (2, b""), 0, b""))
+        self.assertIn(b"push guard [", push[2])
+        self.assertIn(b"[nested-wait-guard] Launch refused", wait[2])
+        self.assertIn(b"Soliton conductor mode is on", start[1])
+
+    def test_the_three_hooks_of_autonomous_mode_are_silent_in_a_project_without_it(self):
+        self.copy_plugin()
+        os.makedirs(os.path.join(self.project, ".claude", "soliton"))
+        for key, data in self.AUTONOMOUS.items():
+            with self.subTest(key):
+                self.assertEqual(self.run_command(key, {**data, "cwd": self.project}), (0, b"", b""))
 
     def test_the_context_guard_speaks_through_its_command(self):
         self.copy_plugin()

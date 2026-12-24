@@ -2,7 +2,7 @@
 
 ## Workflow Commands
 
-Flow: `/soliton:setup` → `/soliton:constitute` (once each) → `/soliton:onboard` (once, existing projects) → `/soliton:research` (optional) → `/soliton:specify` → `/soliton:plan` → `/soliton:breakdown` → `/soliton:implement` (per task) → `/soliton:review` → `/soliton:verify` → `/soliton:finalize` (per feature). A small change: `/soliton:specify` offers a change spec, then `/soliton:fix specs/<dir>` → `/soliton:review` → `/soliton:verify` → `/soliton:finalize`. Standalone: `/soliton:fix` (small bugs and small changes, 1–5 files), `/soliton:security`, `/soliton:audit` (periodic; the audit gate makes it due), `/soliton:review-pr` (a pull request without a spec), `/soliton:decompose` (a large intent into tracker tickets, each ready for `/soliton:research`), `/soliton:refresh-docs`, `/soliton:report-bug`, `/soliton:setup` (run it again to add what is missing). Autonomous mode: `/soliton:conduct` drives the flow (see "Delivery Mode"). Each is a skill of this plugin. Not in this version yet: `audit`, `decompose`, `conduct`. When one of them is needed, say so, and do not act it out.
+Flow: `/soliton:setup` → `/soliton:constitute` (once each) → `/soliton:onboard` (once, existing projects) → `/soliton:research` (optional) → `/soliton:specify` → `/soliton:plan` → `/soliton:breakdown` → `/soliton:implement` (per task) → `/soliton:review` → `/soliton:verify` → `/soliton:finalize` (per feature). A small change: `/soliton:specify` offers a change spec, then `/soliton:fix specs/<dir>` → `/soliton:review` → `/soliton:verify` → `/soliton:finalize`. Standalone: `/soliton:fix` (small bugs and small changes, 1–5 files), `/soliton:security`, `/soliton:audit` (periodic; the audit gate makes it due), `/soliton:review-pr` (a pull request without a spec), `/soliton:decompose` (a large intent into tracker tickets, each ready for `/soliton:research`), `/soliton:refresh-docs`, `/soliton:report-bug`, `/soliton:setup` (run it again to add what is missing). Autonomous mode: `/soliton:conduct` drives the flow (see "Delivery Mode"). Each is a skill of this plugin. Not in this version yet: `audit`, `decompose`. When one of them is needed, say so, and do not act it out.
 
 ## Available Agents
 
@@ -22,9 +22,6 @@ Flow: `/soliton:setup` → `/soliton:constitute` (once each) → `/soliton:onboa
 - **Learning**: `/soliton:finalize` records every defect of the feature in `escapes.md`, with the gate that should have caught it, and adds one generic check per escaped defect to the project's part of that gate's checklist. The `quality:` lines show a gate that catches nothing or whose escapes keep recurring; the project adjusts its part, or switches the gate off on the `**Gate**:` line there.
 
 ### Delivery Mode
-
-This version has only the manual mode: the conductor, the push guard and the hand-back guard that this text names are not in it yet.
-
 - **Manual** (`DELIVERY_MODE: interactive`, or the key missing): every command stops at its gates and questions.
 - **Conductor** (`DELIVERY_MODE: autonomous`, the setup wizard's default): a request for work in the main session runs `/soliton:conduct` (a start hook, `<PLUGIN>/hooks/conductor-start.py`, says so); it runs the commands as subagents; their interactive points follow `<PLUGIN>/lib/_autonomous-mode.md` and each step's **Autonomous mode** line (the user approves each spec and plan by answering its items, `<PLUGIN>/lib/_approval.md`, and each pull request before it opens; the breakdown self-approves after a clean independent gate; decisions recorded, STOP conditions; `DELIVERY_GATES` in `.claude/project-config.json` keeps chosen points interactive). The push guard (`<PLUGIN>/hooks/push-guard.py`) then allows only pushes of `PUSH_BRANCH_PREFIXES` branches to `PUSH_REMOTE`, and denies force pushes, tags, remote deletions, merges and settings writes. A command the user runs by hand stays interactive.
 
@@ -50,7 +47,7 @@ The commands keep it: `/soliton:implement` after each task, `/soliton:fix` at it
 This applies while a Soliton skill is still running; a command that stopped and told the user how to resume waits for that command. A compaction replaces what you read with a summary. Before the next step:
 - re-read the files that step tells you to read (its `_*.md` parts, checklists, `<PLUGIN>/lib/storage-rules.md`); a phase runner also re-reads `<PLUGIN>/lib/_autonomous-mode.md`;
 - running `/soliton:implement` or `/soliton:fix`: re-read `.claude/wip.md` if it exists; a marker that names another command is not yours, leave it (`_recovery.md`);
-- unless the skill's full text appears after the summary, load it again with the Skill tool (`soliton:<name>`, with the same arguments) and continue at the step you were at, not from its start.
+- unless the skill's full text appears after the summary, load it again with the Skill tool (`soliton:<name>`, with the same arguments; `conduct` is not loaded by the Skill tool: read `<PLUGIN>/skills/conduct/SKILL.md`) and continue at the step you were at, not from its start.
 
 ### Context Guard
 

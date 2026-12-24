@@ -53,7 +53,7 @@ RULES = [
 ]
 
 FLOW_TITLE = "# General rules, part 2: the workflow"
-MISSING_SKILLS = ("audit", "decompose", "conduct")
+MISSING_SKILLS = ("audit", "decompose")
 FLOW = [
     Departure("X13", "`/soliton:setup` (re-run to regenerate the config files)",
               "`/soliton:setup` (run it again to add what is missing)"),
@@ -67,15 +67,13 @@ FLOW = [
     Departure("G3", "to that gate's checklist", "to the project's part of that gate's checklist"),
     Departure("G3", "the project adjusts its checklist, or switches it off on the `**Gate**:` line",
               "the project adjusts its part, or switches the gate off on the `**Gate**:` line there"),
-    Departure("G10", "### Delivery Mode\n",
-              "### Delivery Mode\n\nThis version has only the manual mode: the conductor, the push guard and the "
-              "hand-back guard that this text names are not in it yet.\n\n"),
     Departure("G8", "NOT inside `{{SOURCE_ROOT}}`", "NOT inside the Source Root"),
     Departure("G9", "a Forge command is still running", "a Soliton skill is still running"),
     Departure("G9", "unless the command's full text appears after the summary, re-read it from "
                     "`.claude/commands/frg/<name>.md` at the project root",
               "unless the skill's full text appears after the summary, load it again with the Skill tool "
-              "(`soliton:<name>`, with the same arguments)"),
+              "(`soliton:<name>`, with the same arguments; `conduct` is not loaded by the Skill tool: read "
+              "`<PLUGIN>/skills/conduct/SKILL.md`)"),
     Departure("P4", "FORGE_CONTEXT_", "SOLITON_CONTEXT_", 3),
     Departure("MT9", "At 75 % of the window it asks",
               "At `SOLITON_CONTEXT_WARN` tokens (not set: 75 % of the window) it asks"),
@@ -90,8 +88,9 @@ FLOW = [
 INTRO = ("This project uses Soliton: it has the folder `.claude/soliton/`. Below is part {} of 2 of the general rules "
          "that come with the Soliton plugin, its file `{}`. The project's own part is `CLAUDE.md` and "
          "`constitution.md`. The general rules add to it; where both speak about the same thing, the project's text "
-         "holds. `<PLUGIN>`, here and in the plugin's files, is `{}`. In a file of the project, a commit message or a "
-         "report, write only the name of a plugin file, never this path.")
+         "holds. `<PLUGIN>`, here and in the plugin's files, is `{}`, and so is `${{CLAUDE_PLUGIN_ROOT}}` in a skill that "
+         "you read as a file: write the path itself in commands and prompts. In a file of the project, a commit message or "
+         "a report, write only the name of a plugin file, never this path.")  # GR1 of plans/010-review-pr-conduct.md: the words on the variable
 LONGEST = 9500  # Claude Code takes 10,000 characters from one string of a hook
 PLUGIN_PATH_LENGTH = 150
 
@@ -162,6 +161,15 @@ class TextsTest(unittest.TestCase):
         self.assertEqual(len(named), 19)
         self.assertEqual(sorted(MISSING_SKILLS),
                          sorted(name for name in named if not os.path.exists(os.path.join(PLUGIN, "skills", name))))
+
+    def test_the_one_skill_that_the_skill_tool_does_not_load_is_named(self):
+        """The case that plan 004 left to the one that brings `conduct`; `decompose` joins it with its own plan."""
+        skills = os.path.join(PLUGIN, "skills")
+        closed = [name for name in os.listdir(skills) if os.path.isfile(os.path.join(skills, name, "SKILL.md"))
+                  and "\ndisable-model-invocation: true\n" in read(os.path.join(skills, name, "SKILL.md")).split("\n---\n", 1)[0] + "\n"]
+        self.assertEqual(closed, ["conduct"])
+        flow = read(os.path.join(PLUGIN, "lib", PARTS["2"])).split("### After a Compaction\n", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("`conduct` is not loaded by the Skill tool: read `<PLUGIN>/skills/conduct/SKILL.md`", flow)
 
     def test_each_part_fits_into_one_string_of_a_hook(self):
         for part, name in PARTS.items():
@@ -382,13 +390,13 @@ class CasesTest(HookCase):
         self.assertGiven(output)
         given = output["hookSpecificOutput"]["additionalContext"]
         self.assertTrue(given.endswith(f"\n\n{text}"))
-        self.assertIn(f"is `{plugin}`.", given)
+        self.assertIn(f"is `{plugin}`, and so is `${{CLAUDE_PLUGIN_ROOT}}` in a skill that you read as a file: write the path itself in commands and prompts.", given)
 
     def test_5_the_folder_is_the_real_one(self):
         plugin = self.own_plugin()
         self.plugin = os.path.join(self.root, "a link")
         os.symlink(plugin, self.plugin)
-        self.assertIn(f"is `{plugin}`.", self.session_start()["hookSpecificOutput"]["additionalContext"])
+        self.assertIn(f"is `{plugin}`, and", self.session_start()["hookSpecificOutput"]["additionalContext"])
 
     def test_6_an_error_is_told_to_a_session_and_not_to_a_subagent(self):
         path = os.path.join(self.own_plugin(), "lib", PARTS["2"])

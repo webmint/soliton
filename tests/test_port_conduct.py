@@ -1,0 +1,124 @@
+"""The skill conduct is Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the departures of
+plans/010-review-pr-conduct.md, section 5, listed here. The three agents that run a phase are that plan's invention
+(section 6): one text, three models, and the clause of plans/012-checks-through-gate.md.
+
+Run: python3 -m unittest discover -s tests -t .
+"""
+import os
+import re
+import unittest
+
+from tests.port_rules import AGENT_LINE, GATE, MODELS, PLUGIN, Departure, check, read
+from tests.test_port_implement import RULES_LINE
+from tests.test_port_review import head
+
+SKILL = "skills/conduct/SKILL.md"
+ROOT = "${CLAUDE_PLUGIN_ROOT}"
+THINK, DO, LIGHT = "`soliton:phase-runner-opus`", "`soliton:phase-runner`", "`soliton:phase-runner-haiku`"
+CONDUCT = [
+    Departure("H", "## PHASE 0: Preconditions\n", f"{head('conduct')}## PHASE 0: Preconditions\n"),
+    Departure("REF", '`CLAUDE.md` → "Talking to the User"', '`_session-rules.md` → "Talking to the User"'),
+    Departure("REF", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
+    Departure("P4", "Forge conductor mode, phase runner.", "Soliton conductor mode, phase runner."),
+    Departure("P4", "$(git rev-parse --git-common-dir)/forge/nested-wait-guard.log",
+              "$(git rev-parse --git-common-dir)/soliton/nested-wait-guard.log"),
+    Departure("P4", "$(git rev-parse --git-path forge)/wip-<dir>.md", "$(git rev-parse --git-path soliton)/wip-<dir>.md"),
+    Departure("CD1", "`PUSH_REMOTE` (missing = `origin`), `MODEL_THINK`, `MODEL_DO`, `MODEL_LIGHT` (missing = `haiku`).",
+              "`PUSH_REMOTE` (missing = `origin`)."),
+    Departure("CD2", "the five gate checklists should exist with `**Gate**: on`",
+              "no project's part of a gate checklist (`.claude/soliton/checklists/<gate>.local.md`) should say "
+              "`**Gate**: off`"),
+    Departure("CD3", '(`_autonomous-mode.md` → "Self-Approval").\n',
+              '(`_autonomous-mode.md` → "Self-Approval").\n'
+              "2a. When `.claude/soliton/agents/` holds a layer other than `code-review` and `testing`, it holds these two as "
+              "well; otherwise STOP: \"This project has layers, but none for [the review | the tests | the review and the "
+              "tests]: [each missing file with its path, `.claude/soliton/agents/<name>.local.md`] is missing. Add what is "
+              "missing, then run `/soliton:conduct` with the same arguments again.\"\n"),
+    Departure("CD4", f"`.claude/settings.json` lists `{ROOT}/hooks/push-guard.py` and `{ROOT}/hooks/nested-wait-guard.py` "
+                     "under `PreToolUse`; when either is missing, say so (an older install: run `update.sh`) and continue "
+                     "only after the user confirms.",
+              "they are hooks of this plugin, as the one that brings the general rules is. When the general rules did not "
+              "reach this session by themselves, the plugin's hooks do not run: say so and continue only after the user "
+              "confirms."),
+    Departure("CD5", "| Phase | Command run by the runner | Model | Effort |\n",
+              "| Phase | Command run by the runner | Runner | Effort |\n"),
+    Departure("CD5", "`MODEL_DO` when the input names the root cause or for a change spec, else `MODEL_THINK` |",
+              f"{DO} when the input names the root cause or for a change spec, else {THINK} |"),
+    Departure("CD5", "| `MODEL_THINK` |", f"| {THINK} |", 6),
+    Departure("CD5", "| `MODEL_DO` |", f"| {DO} |", 6),
+    Departure("CD5", "| `MODEL_LIGHT` |", f"| {LIGHT} |"),
+    Departure("CD5", "Every runner is a `general-purpose` subagent (it needs", "Every runner is the subagent its row names (it needs"),
+    Departure("CD5", "(a wave: on `MODEL_DO` too)", f"(a wave: as {DO} too)"),
+    Departure("P2", ".claude/commands/frg/<specify|plan>.md", f"{ROOT}/skills/<specify|plan>/SKILL.md"),
+]
+
+RUNNERS = {"phase-runner-opus": "think", "phase-runner": "do", "phase-runner-haiku": "light"}
+RUNNER = """\
+---
+name: {name}
+description: "Runs one phase of Soliton's workflow for the conductor (`/soliton:conduct`), which launches it with a complete \
+prompt. Not for a task of the user's: use the general-purpose agent for that."
+model: {model}
+---
+
+You run one phase of Soliton's workflow for the conductor, in a context of your own. Your prompt names the phase, the skill \
+to run and the files to read, and says what to return. Follow it word for word. A check you run (type check, lint, build, \
+tests) goes through {gate}.
+
+{line}
+"""
+
+
+class SkillTest(unittest.TestCase):
+    maxDiff = None
+
+    def setUp(self):
+        self.text = read(os.path.join(PLUGIN, SKILL))
+
+    def test_the_skill_is_forges_command(self):
+        check(".claude/commands/frg/conduct.md", SKILL, CONDUCT)
+
+    def test_the_line_on_the_general_rules_is_the_one_of_implement(self):
+        self.assertEqual([line for line in self.text.splitlines() if line.startswith("The general rules of Soliton hold")],
+                         [RULES_LINE])
+
+    def test_the_stop_for_a_missing_layer_is_the_one_of_review(self):
+        def stop(name):
+            found = re.findall(r"^\d+a?\. (When `\.claude/soliton/agents/` holds .*? with the same arguments again\.\")$",
+                               read(os.path.join(PLUGIN, f"skills/{name}/SKILL.md")), re.M)
+            self.assertEqual(len(found), 1, name)
+            return found[0].replace(f"/soliton:{name}`", "/soliton:<name>`")
+        self.assertEqual(stop("conduct"), stop("review"))
+
+    def test_only_the_user_starts_it(self):
+        """P3. `_session-flow.md` says how a session gets it back after a compaction."""
+        self.assertIn("\ndisable-model-invocation: true\n", self.text.split("\n---\n", 1)[0] + "\n")
+
+    def test_every_phase_has_one_of_the_three_runners(self):
+        rows = re.findall(r"^\| ([a-z-]+) \| .* \| ([^|]*) \| [a-z /]+ \|$", self.text, re.M)
+        self.assertEqual(len(rows), 14)
+        for phase, runner in rows:
+            named = re.findall(r"`soliton:([a-z-]+)`", runner)
+            self.assertEqual((len(named), set(named) - set(RUNNERS)), (2 if phase == "fix" else 1, set()), phase)
+        self.assertEqual({name for _phase, runner in rows for name in re.findall(r"`soliton:([a-z-]+)`", runner)},
+                         set(RUNNERS))
+
+    def test_the_first_line_of_a_runners_prompt_is_the_one_that_the_mode_looks_for(self):
+        self.assertIn("\n```\nSoliton conductor mode, phase runner. Phase: ", self.text)
+        self.assertIn("its prompt starts with `Soliton conductor mode,`",
+                      read(os.path.join(PLUGIN, "lib", "_autonomous-mode.md")))
+
+
+class RunnersTest(unittest.TestCase):
+    maxDiff = None
+
+    def test_the_three_have_one_text_and_the_models_of_their_tiers(self):
+        """No tools and no effort: they have all tools, and the conductor passes the effort."""
+        for name, tier in RUNNERS.items():
+            with self.subTest(name):
+                self.assertEqual(read(os.path.join(PLUGIN, "agents", f"{name}.md")),
+                                 RUNNER.format(name=name, model=MODELS[tier], gate=GATE, line=AGENT_LINE))
+
+
+if __name__ == "__main__":
+    unittest.main()

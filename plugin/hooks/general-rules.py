@@ -34,8 +34,9 @@ WITHOUT_CLAUDE_MD = ("Explore", "Plan", "soliton:explorer")
 INTRO = ("This project uses Soliton: it has the folder `.claude/soliton/`. Below is part {part} of 2 of the general "
          "rules that come with the Soliton plugin, its file `{name}`. The project's own part is `CLAUDE.md` and "
          "`constitution.md`. The general rules add to it; where both speak about the same thing, the project's text "
-         "holds. `<PLUGIN>`, here and in the plugin's files, is `{plugin}`. In a file of the project, a commit message "
-         "or a report, write only the name of a plugin file, never this path.")
+         "holds. `<PLUGIN>`, here and in the plugin's files, is `{plugin}`, and so is `${{CLAUDE_PLUGIN_ROOT}}` in a "
+         "skill that you read as a file: write the path itself in commands and prompts. In a file of the project, a commit "
+         "message or a report, write only the name of a plugin file, never this path.")
 
 
 def find_project(start):

@@ -6,7 +6,8 @@ architect (007-4), and H7, which came with the performance analyst (008-4); its 
 without layers, are an addition: without them "one line" left them out. The other tests hold the skill to the files it
 names. Question 8 (H1) came with the skill verify (008-5), and with it the file was cut by P8: SKILL.md ends where STEP 3
 began, and write.md holds the rest, in the form of a step file. The two together are compared. The half of Question 10 on
-pull requests (H3) came with the skill review-pr (010-5), with its keys and SW24's three tokens.
+pull requests (H3) came with the skill review-pr (010-5), with its keys and SW24's three tokens, and Question 9 (H2) with
+the skill conduct (010-6), with its keys, Forge's paragraph on them and two sentences of the summary.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -85,8 +86,16 @@ def forges_pr_keys():
     return "".join(keys) + '  "PR_REMOTE": "",\n'
 
 
-NOT_THERE_YET = ("\nWhen this session does not have a skill that a step names, say beside the step that it is not in this version "
-                 "of Soliton yet.\n")  # the plan's second half, for a version without /soliton:constitute, went with 0.2.0
+def forges_delivery_keys():
+    """The keys of Question 9: those in Forge's example of project-config.json, and the three that it only lists, with the
+    defaults of the question."""
+    keys = re.findall(r'^  "(?:DELIVERY_[A-Z]+|MERGE_MODE|REVIEW_PR_AFTER_OPEN)": ".*",\n', read(os.path.join(FORGE, SOURCE)), re.M)
+    if len(keys) != 4:
+        raise AssertionError(f"Forge's example has {len(keys)} delivery keys, not 4")
+    return "".join(keys) + ('  "ROADMAP_FILE": "",\n  "PUSH_REMOTE": "origin",\n'
+                            '  "PUSH_BRANCH_PREFIXES": "spec/ fix/ refactor/ chore/",\n')
+
+
 # What MT7 and MT8 of plan 011 replace, as plan 009 has it.
 WINDOW_OF_009 = block("009-setup.md", "### Section by section", "\nSW7, for").splitlines(True)[-1]
 WINDOW_IN_SETTINGS_OF_009 = block("009-setup.md", "### Section by section", "\nThe window in SW18:\n").rstrip("\n")
@@ -114,7 +123,7 @@ PIECES = [
                    "it would be useless for these projects. When you add it, say: the server finds a Chrome that was started "
                    "with `--remote-debugging-port=9222` and a `--user-data-dir` of its own; another port goes into the "
                    "environment variable `CHROME_DEBUG_PORT`.\n")),
-    Gone(256, 269, "H2"),
+    Kept(256, 269),
     Kept(270, 278,
          Departure("SW10, H4", ", `/soliton:research` (reads an issue the topic names) and `/soliton:decompose`.",
                    " and `/soliton:research` (reads an issue the topic names).")),
@@ -182,12 +191,15 @@ PIECES = [
         Departure("H1", "(STEP 0.5). ", "(STEP 0.5). `AC_VERIFICATION` is always `auto`, `browser-only`, `api-only` or "
                                         "`off` (Question 8 skipped: the value it suggests for this project, else `off`). "),
         Departure("H1", "a key of Question 7 or 10 that", "a key of Question 7 or 10, or an address of Question 8, that"),
+        Departure("H2", '  "ISSUE_TRACKER": "none",\n', forges_delivery_keys() + '  "ISSUE_TRACKER": "none",\n'),
         Departure("H3", '  "ISSUE_TRACKER": "none",\n', forges_pr_keys() + '  "ISSUE_TRACKER": "none",\n'),
         Departure("H3", "is `\"\"`. The other keys", "is `\"\"`. `PR_CHECK_COMMAND` is never proposed: it runs the PR author's "
                         "code (`_review-pr-config.md`). Placeholders `<N>` and `<KEY>` stay literal: commands replace them at "
                         "run time. The other keys")]),
     Kept(529, 535),
-    Gone(536, 545, "the same: the keys, and those of H1 to H4"),
+    Gone(536, 537, "the same: the keys"),
+    Kept(538, 539),
+    Gone(540, 545, "the same: the keys, and those of H3 and H4"),
     Kept(546, 549,
          Departure("SW21", 'quality_profile.py" init --integration-ref origin/<DEFAULT_BRANCH>`',
                    f'quality_profile.py" init --integration-ref <ref>{PROFILE}`'),
@@ -211,7 +223,13 @@ PIECES = [
                   "  When `AC_VERIFICATION` is `auto` or `browser-only`, also `chrome-devtools`, as it stands in Question 8.\n")]),
     Kept(550, 551),
     Gone(552, 598, "the summary is written anew"),
-    New("S4, SW25", "\nS4:", end=NOT_THERE_YET),
+    # SW25, a sentence for skills that a version does not have yet, went with `conduct`: every skill that a step names is there.
+    New("S4", "\nS4:", end="", departures=[
+        Departure("H2", "4. Run /soliton:constitute to generate your project's constitution\n",
+                  "4. Run /soliton:constitute to generate your project's constitution (the conductor will not start without it)\n"),
+        Departure("H2", '6. Start working: /soliton:specify "your first feature"\n',
+                  "6. Start working: Conductor mode: name your first task or ticket in a new session; Manual mode: "
+                  '/soliton:specify "your first feature"\n')]),
 ]
 
 # "What is held back": what brings it -> what the skill then says. Both or neither: whoever ports the target puts the
@@ -298,7 +316,7 @@ class PortTest(unittest.TestCase):
             expected = forges(piece) if isinstance(piece, Kept) else str(piece)
             self.assertEqual(self.text[at:at + len(expected)], expected, name)
             at += len(expected)
-        self.assertEqual(self.text[at:], "", "the skill ends with SW25")
+        self.assertEqual(self.text[at:], "", "the skill ends with the summary")
 
     def test_each_file_stays_under_the_line_limit(self):
         for path in (SKILL, WRITE):

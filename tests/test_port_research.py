@@ -24,9 +24,13 @@ RESEARCH = [
               "`jira`: use the tool of the `mcp__<JIRA_MCP_SERVER>__` server (a missing key, `\"\"` or `\"N/A\"` means "
               "`atlassian`) that reads one issue by key (on the Atlassian server: `getJiraIssue`). When that tool needs a "
               "cloudId, take it from `JIRA_SITE` (missing, `\"\"` or `\"N/A\"`: from the server's list of accessible "
-              "sites; one site: use it; several: ask which). `github`: `gh issue view <number> --json title,body`, in "
+              "sites; one site: use it; several: ask which). **Autonomous mode** (`_autonomous-mode.md`, point `jira-site`), "
+              "several sites: proceed without the issue; the `**Issue**` line says why. `github`: `gh issue view <number> --json title,body`, in "
               "wrapper mode inside the Source Root. The issue cannot be read (tools not available)"),
     Departure("R2", " Several Jira sites and no `JIRA_SITE`: ask which site, as `/soliton:review-pr` does.", ""),
+    # plans/010-review-pr-conduct.md: behind "The issue cannot be read" the line could be taken for that case.
+    Departure("R2", " **Autonomous mode** (`_autonomous-mode.md`, point `jira-site`): proceed without the issue; the "
+                    "`**Issue**` line says why.", ""),
     Departure("R4", "options 1 and 2 of `/soliton:specify` 0.3 (the next commands work on the spec branch), which create "
                     "`spec/<directory>` now",
               "ask the user: 1. Switch to [default-branch] (Recommended: the spec starts from the code everyone builds "

@@ -2,7 +2,8 @@
 """Hand-back guard (PreToolUse hook, matcher Agent|SubagentHandback, Soliton-owned).
 
 1. `Agent` called inside a subagent with `run_in_background`: refused. In the foreground the report comes back as the
-   tool result, several calls in one message still run in parallel, and there is nothing left to wait for.
+   tool result, several calls in one message still run in parallel, and there is nothing left to wait for. In an
+   interactive session the field does not exist and every agent runs in the background; there only 2 acts.
 2. `SubagentHandback`: refused while work the runner launched is pending, as below. What can still be pending is a
    background shell (`run_in_background`, or a command that outlasted its timeout) or an agent the harness moved to the
    background. Claude Code stops such a shell when the runner hands back, so its result would be lost.
@@ -48,8 +49,9 @@ Allowed anyway:
     a report, so the limit stays below that;
   - fail open: the transcript cannot be found or read, or the hook itself fails. One warning line goes to stderr and a
     line (ids, paths and the reason only) to the guard log, `<git common dir>/soliton/nested-wait-guard.log` of the
-    repository at $CLAUDE_PROJECT_DIR, or when that is unset at the payload's cwd (outside the working tree; no log when
-    that is not in a git repository).
+    project's repository (the project as under "Activation"; in a wrapper project so the wrapper's, never the client's),
+    or without a project of the one at $CLAUDE_PROJECT_DIR, or when that is unset at the payload's cwd (outside the
+    working tree; no log when that is not in a git repository).
 
 Activation (as the push guard): active only when `.claude/project-config.json` of the project (the one that
 `<PLUGIN>/scripts/project_root.py` finds from $CLAUDE_PROJECT_DIR, or when that is unset from the payload's cwd; one
@@ -73,7 +75,7 @@ import time
 from typing import Any, NamedTuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from soliton_config import is_autonomous, project_config  # noqa: E402  (sibling module; path set above)
+from soliton_config import is_autonomous, project_config, project_folder  # noqa: E402  (sibling module; path set above)
 
 TOOL_NAME = "SubagentHandback"
 ENV_SWITCH = "SOLITON_NESTED_WAIT_GUARD"
@@ -423,8 +425,8 @@ def deny_reason(pending: list[Pending]) -> str:
 
 
 LAUNCH_REFUSED = ("[nested-wait-guard] Launch refused: a runner starts its agents in the foreground. Call Agent again "
-                  "without run_in_background: the report comes back as the tool result. For parallel agents, put "
-                  "several Agent calls in one message.")
+                  "without run_in_background: the report comes back as the tool result, in an interactive "
+                  "session later as a message. For parallel agents, put several Agent calls in one message.")
 
 
 def background_launch(payload: dict[str, Any]) -> bool:
@@ -584,6 +586,7 @@ def main() -> int:
         root = os.environ.get("CLAUDE_PROJECT_DIR") or cwd
         if not is_active(os.environ, cwd):
             return 0
+        root = project_folder(os.environ, cwd) or root
         if payload is None:
             return fail_open(root, "payload is not JSON")
         return check(payload, root)

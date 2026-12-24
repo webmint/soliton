@@ -14,6 +14,12 @@
             "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/general-rules.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/general-rules.py\" 2",
             "timeout": 10,
             "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/conductor-start.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/conductor-start.py\"",
+            "timeout": 10,
+            "onFailure": "continue"
           }
         ]
       }
@@ -55,6 +61,28 @@
             "type": "command",
             "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/task-review-guard.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/task-review-guard.py\"",
             "timeout": 30,
+            "onFailure": "continue"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Monitor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/push-guard.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/push-guard.py\"",
+            "timeout": 10,
+            "onFailure": "continue"
+          }
+        ]
+      },
+      {
+        "matcher": "Agent|SubagentHandback",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/nested-wait-guard.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/nested-wait-guard.py\"",
+            "timeout": 10,
             "onFailure": "continue"
           }
         ]
