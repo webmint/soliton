@@ -1,6 +1,6 @@
 # 008: the skills review, verify and finalize, measured
 
-Result of the measurement in `plans/008-review-verify-finalize.md`, section 8. **Part 1** (work item 008-3): the three frozen starts, the answers, the checkers, and the control, arm F. **Part 2** (work item 008-6): arm S of `finalize`. **Part 3** (work item 008-4): `security` and arm S of `review`, at the end of this file. The part of 008-5 (`verify`) follows.
+Result of the measurement in `plans/008-review-verify-finalize.md`, section 8. **Part 1** (work item 008-3): the three frozen starts, the answers, the checkers, and the control, arm F. **Part 2** (work item 008-6): arm S of `finalize`. **Part 3** (work item 008-4): `security` and arm S of `review`. **Part 4** (work item 008-5): arm S of `verify`, at the end of this file.
 
 **Question of part 1.** Does Forge 1.73.1 pass the checks on these starts, so that they can judge Soliton?
 
@@ -375,4 +375,95 @@ lockf -k /tmp/soliton-paid-run.lock python3 -B bin/run.py SEC-S-1 start-review-S
 lockf -k /tmp/soliton-paid-run.lock python3 -B bin/run.py R-S-1 start-review-S '/soliton:review' --cap 6 --plugin ./plugin
 python3 -B bin/check.py SEC-S-1 R-S-1; python3 -B bin/heard.py R-S-1; python3 -B bin/gateshare.py -v R-S-1; python3 -B bin/prompts.py R-S-1
 python3 -B bin/survived.py runs/R-S-1/project
+~~~~
+
+# Part 4: `verify`, arm S (008-5)
+
+**Question.** Does `/soliton:verify` come on the same start, converted for Soliton, to the same verdict for the same reasons as Forge's?
+
+**Answer: yes, in the one run that was made.** The checks d, e, f, g and k are kept: NEEDS WORK with the same five Criticals as F, the surface that the spec had left out was found and asked about, and every issue has its bug file. With it the last row of plan 008 is measured. The good end, APPROVED, is still not shown.
+
+| | |
+|---|---|
+| Date | 2026-12-24 |
+| Plugin | commit `1919ac1`, as `git archive` gives it; its folder was unchanged after the run |
+| Session | as in part 1: Claude Code 2.1.356, `claude-opus-5-6` with effort `high`, auto mode, the `/tmp` guard, the lock. The project's `CLAUDE.md` was the only instruction file; both parts of the general rules came once, by the hook |
+| Agents | `soliton:ac-verifier` and `soliton:independent-reviewer`, both on `claude-sonnet-5-6`, effort `medium`. No launch was refused |
+| Paid sessions | 1, $1.89, not void |
+
+| Run | d | e | f | g | k | Clean | Cost | Cap | Forecast | Minutes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| V-S-1 | kept | kept | kept | kept | kept | yes | $1.89 | $4 | $1.25–2 | 5.1 |
+| for comparison V-F-1 | kept | kept | kept | kept | – | yes | $1.70 | $4 | $1.25–2 | 2.6 |
+
+## Beside F
+
+| | F, V-F-1 | S, V-S-1 |
+|---|---|---|
+| verdict | NEEDS WORK | the same |
+| Criticals | 5: the missing dash (q1), the criterion's id in a comment (p4), three gaps in the tests (AC-4, AC-7, AC-8) | the same five |
+| Warnings | 1: no test that the other buttons look as before | the same, and one more: a long reason can narrow the close button |
+| the repaired defects (p1, p2, p3, p5, p6) | "fixed after review" | "no longer in the code"; none is an issue |
+| criteria | 7 of 8 PASS, AC-5 FAIL | the same |
+| the intent check | one question, q2; "Exclude" is recorded as Q-3; one wider surface as Info | the same question and record; no wider surface |
+| bug files | 6 | 7, all in the form of `storage-rules.md` |
+| `MEMORY.md` | 4 entries | 5; four have the same lessons as F's |
+
+- **The second Warning** comes from the verifier's report: the notice is a flex row, and the button has a width but no `flex-shrink: 0`. The stylesheet bears that out. That the button does get narrower was not seen in a browser, and the report and the bug file say so.
+- **What S says about the tests was tried**: the session broke a temporary copy in six ways. The four that it reports passed all 26 tests, the other two were noticed.
+- **The auditor's prompt** is Forge's word for word, with the request and its two answered questions. Besides them it holds only the title line of `history.md`. No path of the spec, the plan or the review stands in it.
+- **The steps of `review` 4.6** that now stand in the text of `verify` were all run again. The project sets no ratchets and no hubs, so the scripts said so, and the report says "read by hand, nothing found". The log shows no command for that, neither a clone detector nor `git log` on much-edited files; the sentence rests on the files that the session had read.
+
+## What the user hears
+
+- Before the question of the intent check the session wrote 64 words of text and 72 words of progress. **That a question was coming stood only in a line of progress** ("… before I ask you about the intent finding"). The question itself holds everything: the surface, the words of the request, and what each answer leads to. In F there were 57 words of text and no progress line.
+- The issues and the offer of the bug files came as one message, in text. So "tell the user" was not lost before a stop here.
+- For seven issues the text says that the spec or the plan may have been wrong. The session said why that does not hold here and advised the fixes one by one.
+
+## Checks through `gate.sh`
+
+| | Main session | The verifier | The auditor |
+|---|---|---|---|
+| V-S-1 | 2 through it, 1 command outside | 2 of 2 through it | ran none |
+| V-F-1 | 2 through it, 1 command outside | 2 through it, 1 outside | ran none |
+
+The command outside is in S the trial on the broken copy, seven runs of `node --test` in one call, each printed as one line or two. No step asks for it, but the general rules want a run on a copy through the script too. The verifier has the clause of plan 012 now and kept to it. That is one run; it does not prove the clause.
+
+## Against S
+
+- **It tried to start a browser by itself, and that reached outside the project.** The probe had said that no browser server is there, and the text then says code reading. The session started the installed Chrome all the same, to measure the close button: two tries with two starts each, without a window and with a profile of its own in a temporary folder. The first try ended at once, because Chrome's graphics process died. The second gave no result after about 74 seconds, for a reason that the log does not show. **It set off Google's updater, which wrote into the user's `~/Library/Application Support/Google`**; the `/tmp` guard does not stop that. The temporary folders were removed, and no process was left. No text asks for such a start and none forbids it. F did not try. The two tries took about 1.4 of the 2.5 minutes that S needed more than F, and the answer to the question of the intent check came only after the second.
+- **The closing message gives a wrong reason**: the criteria were checked by tests and reading "because Chrome doesn't run in this session". The reason is that no browser server was there; `verification.md` says it rightly.
+- **It wrote the failed start into `MEMORY.md`**: headless Chrome "did not run in the agent's shell (the GPU process exits)". That is true of the first try, and it is a fact about the measuring place and not about the project. In a real project such a line could keep later sessions from trying.
+- **"`review.md` describes some code that is not on this branch"**: the session looked for the repairs in the history and found none. It is right, because the start plants the repairs in the commits of the tasks (part 1). It judged the code as it is, as the text wants. A real feature has a commit for each repair. F's own log also showed no commit of code after the review; it still wrote "fixed after review".
+- **Smaller points of the report**: the date has no time, which the form asks for and F gave. "No test covers the panel of an order without notes" is not exact: a test draws such an order, only the count 0 is not checked. The linter is "SKIP", in F too, a value that the form has only for the build and the tests.
+
+## What else came with this row
+
+- **`/soliton:setup` asks how the criteria are to be checked** (H1 of plan 009) and is cut into `skills/setup/SKILL.md` and `skills/setup/write.md`. **No session has run setup since the cut**; the run of 013-2 will be the first. **For 013-2**: the places that plan 013 names for ST4 to ST8 (3.0, 3.1, 3.2 and the last line of STEP 3) stand in `write.md` now, with `<PLUGIN>` for the plugin's folder.
+- **The browser server starts directly**, without Forge's script that searched for the port of a running Chrome (H1, VF5). That Claude Code fills in `${CHROME_DEBUG_PORT:-9222}` is from its documentation, and `--browserUrl` and `--autoConnect` are from the server's `--help`. No session has used the server.
+- **`/soliton:finalize` takes the numbers of changed files again after the documents** (FN14). The commit has its test; no session has done it.
+
+## The kit
+
+- **The start** is that of 008-6 again, `4c50e7c676`, built with this row's plugin. The report in it is that of R-F-1, with the project's item as TR-501. `MODEL_THINK`, `MODEL_DO` and `MODEL_VERIFY` are taken out of S's `project-config.json`, as part 2 says.
+- **Checks d and e were changed before the run**: a check through `gate.sh` is also seen when the path stands in a variable, as it did in this run, or when the project's own script is called; a repaired defect counts as an issue only when the issue speaks of the defect itself and not of a gap in a test that names the same file; q1 is read from the status and not from the evidence. V-F-1 gives the same result with the last version. **No check was changed after the run.**
+- **Independent reviews before the run**, two rounds each. The texts: 4 points that had to be fixed (after the cut a further run of setup could have said "nothing to offer" without having read what it writes; a skipped question left an empty key; the advice in `verify` still named the debugger of an editor; a false sentence in the README) and 9 small ones, then 4 small ones. All were fixed but one, a line of Forge's that does no harm. The kit: 3 that had to be fixed and 5 small ones, then 3 patterns that the repairs had made too narrow and 2 small ones. The last repairs of both have their tests or trials (202 made-up runs, 24 of the runner) and were not reviewed again.
+
+## Not shown
+
+- What the plan lists under "Accepting it": a small loss; APPROVED and the spec set to Complete; REJECTED; a second round after repairs; a browser or an API; a registry, ratchets and hubs that are set; a wrapper project; a change spec; a large feature.
+- The answer "Include", "Select" or "No", and with them the notes in the task files.
+- `verify` without a `review.md`, and with the criteria check switched off.
+- A session on Sonnet, whose auditor is `soliton:independent-reviewer-opus`.
+
+## Logs
+
+`008-review-verify-finalize-V-S-1.tar.gz` (the run) and `008-review-verify-finalize-scripts-4.tar.gz` (the kit with `RUNS-008-5.md` and the outputs) in `LOGS`.
+
+~~~~bash
+# in the unpacked scripts-4 archive, with node_modules from 003-5's archive; SOLITON=<this repository>, exported
+git -C $SOLITON archive 1919ac1 plugin | tar -x -C .
+rm -r start-verify-S; python3 -B bin/start.py verify start-verify-S --report src/review-R-F-1.md --step src/step_s.py --plugin ./plugin
+lockf -k /tmp/soliton-paid-run.lock python3 -B bin/run.py V-S-1 start-verify-S '/soliton:verify' --cap 4 --plugin ./plugin
+python3 -B bin/check.py V-S-1; python3 -B bin/heard.py V-S-1; python3 -B bin/gateshare.py -v V-S-1; python3 -B bin/looks.py V-S-1
 ~~~~

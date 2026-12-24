@@ -126,6 +126,7 @@ class QaEngineerTest(unittest.TestCase):
             Departure("lines 11-20", self.stack, ""),
             Departure("GA3", "unrun tests don't count\n",
                       f"unrun tests don't count; every test run and type check goes through {GATE}\n"),
+            Departure("plan 008, section 5", "so `ac-verifier` and", "so `soliton:ac-verifier` and"),
         ])
 
     def test_the_preset_holds_the_stack(self):

@@ -4,7 +4,8 @@ has its reason here, and between two kept pieces stands a new text, word for wor
 gets lost in silence, and nothing stands in the skill that neither Forge nor the plan has. SW13 has H6, which came with the
 architect (007-4), and H7, which came with the performance analyst (008-4); its last words, on these two in a project
 without layers, are an addition: without them "one line" left them out. The other tests hold the skill to the files it
-names.
+names. Question 8 (H1) came with the skill verify (008-5), and with it the file was cut by P8: SKILL.md ends where STEP 3
+began, and write.md holds the rest, in the form of a step file. The two together are compared.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -18,7 +19,7 @@ from tests.port_rules import FORGE, PLUGIN, REPO, SKILL_LINE, Departure, port, r
 from tests.test_repo import exists, plugin_files
 
 SOURCE = ".claude/commands/frg/setup-wizard.md"
-SKILL = "skills/setup/SKILL.md"
+SKILL, WRITE = "skills/setup/SKILL.md", "skills/setup/write.md"
 ROOT = "${CLAUDE_PLUGIN_ROOT}"
 PLACEHOLDER = re.compile(r"\{\{([A-Z_]+)\}\}")
 _spec = importlib.util.spec_from_file_location("mix_layer", os.path.join(PLUGIN, "hooks", "mix-layer.py"))
@@ -41,6 +42,14 @@ def block(plan, section, after, n=1):
     """The n-th block after the words `after` in a section of a plan."""
     text = read(os.path.join(REPO, "plans", plan)).split(f"\n{section}\n", 1)[1].split(after, 1)[1]
     return re.findall(r"^~~~~markdown\n(.*?)^~~~~\n", text, re.M | re.S)[n - 1]
+
+
+class Cut:
+    """Here the file is cut (P8): the last line of SKILL.md, which says to read on; what follows stands in write.md."""
+    lines = None
+
+    def __init__(self, text):
+        self.text = text
 
 
 class New:
@@ -75,7 +84,8 @@ WINDOW_IN_SETTINGS_OF_009 = block("009-setup.md", "### Section by section", "\nT
 PIECES = [
     Kept(1, 4,
          Departure("SW1", "for AIDevTeamForge.", "for Soliton."),
-         Departure("SW1", "and generate all configuration files.", "and write the project's own part.")),
+         Departure("SW1", "and generate all configuration files.", "and write the project's own part."),
+         Departure("P8", "generated text this file names", "generated text this skill names")),
     New("SW2", "\nSW2, after", text=f"{SKILL_LINE}\n\n", departures=[
         Departure("MT6", "(no `SOLITON_CONTEXT_WINDOW` there: 200k)", "(no key there that begins with `SOLITON_CONTEXT_`: 200k)")]),
     Kept(5, 57, Departure("SW3", "When generating agents, use", "When writing layers, use")),
@@ -84,7 +94,17 @@ PIECES = [
                    "context window is asked there too"),
     New("SW7", "\nSW7, for", departures=[
         Departure("MT1, MT7", WINDOW_OF_009, later("\nMT1, with") + "\n" + later("\nMT7:\n"))]),
-    Gone(220, 255, "H1"),
+    Kept(220, 255,
+         Departure("H1", "by reading code only (current behavior).", "by reading code only."),
+         Departure("H1", "Add the chrome-devtools MCP server to `.mcp.json`:", "Step 3.10 (in `write.md`) adds this server to "
+                   "`.mcp.json`:"),
+         Departure("H1", '  "command": "./scripts/chrome-devtools-mcp.sh",\n  "args": []\n',
+                   '  "command": "npx",\n  "args": ["-y", "chrome-devtools-mcp@latest", "--browserUrl", '
+                   '"http://127.0.0.1:${CHROME_DEBUG_PORT:-9222}"]\n'),
+         Departure("H1", "it would be useless for these projects.\n",
+                   "it would be useless for these projects. When you add it, say: the server finds a Chrome that was started "
+                   "with `--remote-debugging-port=9222` and a `--user-data-dir` of its own; another port goes into the "
+                   "environment variable `CHROME_DEBUG_PORT`.\n")),
     Gone(256, 269, "H2"),
     Kept(270, 270, Departure("SW10", "Pull Requests and Issue Tracker", "Issue Tracker")),
     New("SW10", text="Used by `/soliton:research` (reads an issue the topic names).\n\n"),
@@ -95,6 +115,9 @@ PIECES = [
          Departure("SW10, H3", "; with the GitHub preset, propose `in:title,body` in `PR_SEARCH_COMMAND` (PRs name issues "
                                "in the description: `Closes #123`)", "")),
     Gone(286, 290, "H4"),
+    Cut("Read `${CLAUDE_PLUGIN_ROOT}/skills/setup/write.md` whole now, before you write anything, and on a further run "
+        "before you say that there is nothing to offer, and follow it: STEP 3 writes the project's part, STEP 4 the mark of a "
+        "finished setup and the summary.\n"),
     Kept(291, 292, Departure("SW11", "Generate Configuration Files", "Write the Project's Part")),
     Gone(293, 294, "what is written, and what happens to a file that is there, says S30"),
     New("S30", "\nS30:"),
@@ -145,7 +168,13 @@ PIECES = [
         Departure("MT2", '  "PROJECT_MODE": "existing",\n',
                   '  "PROJECT_MODE": "existing",\n  "MODEL_THINK": "", "MODEL_DO": "", "MODEL_VERIFY": "",\n'
                   '  "EFFORT_THINK": "", "EFFORT_DO": "", "EFFORT_VERIFY": "",\n'),
-        Departure("MT2", "a key of Question 10 that is skipped", "a key of Question 7 or 10 that is skipped")]),
+        Departure("MT2", "a key of Question 10 that is skipped", "a key of Question 7 or 10 that is skipped"),
+        Departure("H1", '  "ISSUE_TRACKER": "none",\n',
+                  '  "AC_VERIFICATION": "auto",\n  "AC_VERIFICATION_URL": "http://localhost:5173",\n'
+                  '  "AC_VERIFICATION_API_BASE": "",\n  "ISSUE_TRACKER": "none",\n'),
+        Departure("H1", "(STEP 0.5). ", "(STEP 0.5). `AC_VERIFICATION` is always `auto`, `browser-only`, `api-only` or "
+                                        "`off` (Question 8 skipped: the value it suggests for this project, else `off`). "),
+        Departure("H1", "a key of Question 7 or 10 that", "a key of Question 7 or 10, or an address of Question 8, that")]),
     Kept(529, 535),
     Gone(536, 545, "the same: the keys, and those of H1 to H4"),
     Kept(546, 549,
@@ -165,7 +194,10 @@ PIECES = [
                    "of Soliton."),
          Departure("SW23", " When `<scripts>` is not installed, write the same file by hand: a JSON object with every key "
                            "of the validator set to `[]`, `{}` or `\"\"`.".replace("<scripts>", f"{ROOT}/scripts/"), "")),
-    New("S310", "\nS310:"),
+    New("S310", "\nS310:", departures=[
+        Departure("H1", "\"@upstash/context7-mcp@latest\"] }\n  ```\n",
+                  "\"@upstash/context7-mcp@latest\"] }\n  ```\n"
+                  "  When `AC_VERIFICATION` is `auto` or `browser-only`, also `chrome-devtools`, as it stands in Question 8.\n")]),
     Kept(550, 551, Departure("SW24", "(`<N>`, `<KEY>`, `<HEAD>` and the greenfield token are intended)",
                              "(the greenfield token is intended)")),
     Gone(552, 598, "the summary is written anew"),
@@ -221,6 +253,11 @@ def forges(piece):
     return port(head + text, SKILL, piece.departures)[len(head):]
 
 
+def whole():
+    """The skill as if it were not cut: both files, the second in the form of the first."""
+    return read(os.path.join(PLUGIN, SKILL)) + read(os.path.join(PLUGIN, WRITE)).replace("<PLUGIN>", ROOT)
+
+
 def section(text, start, end):
     return text.split(start, 1)[1].split(end, 1)[0]
 
@@ -229,7 +266,7 @@ class PortTest(unittest.TestCase):
     maxDiff = None
 
     def setUp(self):
-        self.text = read(os.path.join(PLUGIN, SKILL))
+        self.text = whole()
 
     def test_every_line_of_forges_is_kept_or_gone_with_a_reason(self):
         numbers = [n for piece in PIECES if piece.lines for n in range(piece.lines[0], piece.lines[1] + 1)]
@@ -241,24 +278,38 @@ class PortTest(unittest.TestCase):
         for piece in PIECES:
             if isinstance(piece, Gone):
                 continue
-            name = f"Forge's lines {piece.lines}" if isinstance(piece, Kept) else piece.id
+            name = f"Forge's lines {piece.lines}" if isinstance(piece, Kept) else getattr(piece, "id", "the cut")
+            if isinstance(piece, Cut):
+                self.assertEqual(self.text[at:], piece.text + read(os.path.join(PLUGIN, WRITE)).replace("<PLUGIN>", ROOT),
+                                 "SKILL.md ends with the line that says to read on")
+                at += len(piece.text)
+                continue
             expected = forges(piece) if isinstance(piece, Kept) else str(piece)
             self.assertEqual(self.text[at:at + len(expected)], expected, name)
             at += len(expected)
         self.assertEqual(self.text[at:], "", "the skill ends with SW25")
 
-    def test_the_skill_stays_under_the_line_limit(self):
-        self.assertLess(len(self.text.splitlines()), 500)  # P8
+    def test_each_file_stays_under_the_line_limit(self):
+        for path in (SKILL, WRITE):
+            self.assertLess(len(read(os.path.join(PLUGIN, path)).splitlines()), 500, path)  # P8
+
+    def test_the_checks_stand_before_the_cut_and_the_writing_after_it(self):
+        first, second = (read(os.path.join(PLUGIN, path)) for path in (SKILL, WRITE))
+        for text in ("Check first, in this order, and STOP at the first that fails.", "## STEP 2: ", "### Question 10:"):
+            self.assertIn(text, first)
+        self.assertTrue(second.startswith("## STEP 3: Write the Project's Part\n"))
+        self.assertIn("**Write the setup completion marker last of all**", second)
+        self.assertNotIn(ROOT, second)  # P5: nobody replaces it in a file that is read
 
 
 class FilesTest(unittest.TestCase):
     """The skill and the files it names agree."""
 
     def setUp(self):
-        self.text = read(os.path.join(PLUGIN, SKILL))
+        self.text = whole()
 
     def test_question_7_names_every_preset_and_only_presets(self):
-        question = section(self.text, "### Question 7: Layers", "### Question 10:")
+        question = section(self.text, "### Question 7: Layers", "### Question 8:")
         offered = re.findall(r"^\| [^|]+ \| `([a-z-]+)` \|$", question, re.M)
         fixed = re.search(r"^- `([a-z-]+)` \(for the reviewer\) and `([a-z-]+)` \(for the test engineer\)", question, re.M)
         self.assertEqual(sorted([*offered, *fixed.groups()]),

@@ -260,6 +260,21 @@ class TheWholeWay(Feature):
                 self.line("squash")
                 self.assert_finished(tree)
 
+    def test_the_summary_that_is_corrected_after_the_documents_goes_into_the_one_commit(self):
+        """FN14: the summary's own line once more, after the commit of the documents and only when something changed."""
+        self.build()
+        self.finish("notes")
+        self.assertEqual(self.subjects(None, "-1"), [self.subject("docs")])
+        self.line("summary", codes=(1,))  # the same text again: no commit
+        self.assertEqual(self.subjects(None, "-1"), [self.subject("docs")])
+        self.write(f"{SPEC}/summary.md", "summary, with the documents\n", self.root)
+        self.line("summary")
+        self.assertEqual((self.subjects(None, "-1"), self.in_commit()), ([self.subject("summary")], [f"{SPEC}/summary.md"]))
+        tree = self.tree()
+        self.line("squash")
+        self.assert_finished(tree)
+        self.assertEqual(self.git("show", f"HEAD:{SPEC}/summary.md"), "summary, with the documents")
+
     def test_a_squash_that_died_is_finished_by_the_next_run(self):
         self.build()
         self.finish()

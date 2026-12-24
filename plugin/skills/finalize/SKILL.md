@@ -156,6 +156,8 @@ git add [the documents that the tech-writer names, by path] [corrected source fi
 No such list (the agent failed): the files under `docs/` that are open now and were not in the note. A noted file that the feature's documents need and that the writer left unchanged is named to the user, not added.
 A noted file that the writer changed too is committed whole, with the user's edits (not a source file whose check failed, see above): do not ask, Phase 4 names it. A source file that is open now, was not in the note and that the writer did not name: name it to the user, do not add it.
 
+When this phase committed anything, take the numbers of "Files changed" in `summary.md` again, as in 1.4, step 1, and correct that section: it was written before these commits. Commit it as in 1.4, step 3.
+
 ## PHASE 2.5: Pre-Scaffolding Notes
 
 Greenfield projects only. Search for the token `<!-- default, update after scaffolding -->` in `CLAUDE.md`, `.claude/project-config.json`, `.claude/agents/*.md` and `.claude/soliton/agents/*.local.md`. If there are no hits, skip this phase.
