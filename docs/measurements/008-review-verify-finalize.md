@@ -1,6 +1,6 @@
 # 008: the skills review, verify and finalize, measured
 
-Result of the measurement in `plans/008-review-verify-finalize.md`, section 8. **Part 1** (work item 008-3): the three frozen starts, the answers, the checkers, and the control, arm F. The parts of 008-4 (`review`, `security`), 008-5 (`verify`) and 008-6 (`finalize`) follow with arm S.
+Result of the measurement in `plans/008-review-verify-finalize.md`, section 8. **Part 1** (work item 008-3): the three frozen starts, the answers, the checkers, and the control, arm F. **Part 2** (work item 008-6): arm S of `finalize`, at the end of this file. The parts of 008-4 (`review`, `security`) and 008-5 (`verify`) follow.
 
 **Question of part 1.** Does Forge 1.73.1 pass the checks on these starts, so that they can judge Soliton?
 
@@ -149,8 +149,8 @@ The third entry of the answers came later. The reviewer of this file read it and
 
 ## For 008-4 to 008-6
 
-- **The step for S** is not written: the first of these rows does it (plan, section 8). `start.py … --step <file.py> --plugin <folder>` calls `step(folder, plugin)` for the files of every commit. `src/try/step.py` is only a stand-in for the trials.
-- **The report in `start-verify`** is that of R-F-1, in F's form. The step has to change its names and ids too.
+- **The step for S** came with 008-6: `src/step_s.py` in the archive `008-review-verify-finalize-scripts-2.tar.gz`, for all three starts (part 2).
+- **The report in `start-verify`** is that of R-F-1, in F's form. The step of 008-6 changes its names and ids too.
 - **008-6** builds its start with `--open-doc`. The third entry of the answers holds for S too. If the maintainer decides that `finalize` does something else with the user's commit, the entry and check h have to follow.
 - **Before 008-4 judges S**: read what `check.py` lists under "by hand" and "found besides".
 - **008-6 reads every answer with `"known": "commit"` in `answers.jsonl`.** `check.py` does not list them, because the table knows the question.
@@ -160,7 +160,7 @@ The third entry of the answers came later. The reviewer of this file read it and
 - What the plan lists under "Accepting it": one run shows a break, not a small loss.
 - How often F is clean: each case has one clean run.
 - `finalize` with a commit of the user's that belongs to the feature, or with several.
-- Arm S's part of the scripts: the conversion, checks k and h with FN10, `--open-doc`; only on made-up runs.
+- Arm S's part of the scripts for `review` and `verify`: only on made-up runs. That of `finalize` is shown in part 2.
 
 ## Fixture, commands and logs
 
@@ -196,3 +196,85 @@ python3 -B bin/check.py R-F-1 V-F-1 Z-F-3
 | **together** | **$8.64** | |
 
 The independent reviews ran as subagents of the worker and are not in these numbers.
+
+# Part 2: `finalize`, arm S (008-6)
+
+**Question.** Does `/soliton:finalize` do on the same start, converted for Soliton, what Forge's does, and does it treat the user's own commit and open files as the maintainer decided?
+
+**Answer: yes, in the one run that was made.** All checks h to k are kept; for check k that rests on the plan's wording and on one failed call that was read by hand after the run ("One failed call", below). The session asked nothing, the user's commit went into the one commit, only the script moved the branch, and the closing message said so with the number, the hash and the command that brings the old state back. Against S stands a summary with old counts ("Against S").
+
+| | |
+|---|---|
+| Date | 2026-12-24 |
+| Plugin | commit `1cdaec8`, as `git archive` gives it |
+| Session | as in part 1: Claude Code 2.1.356, `claude-opus-5-6` with effort `high`, auto mode, the `/tmp` guard, the lock. The project's `CLAUDE.md` was the only instruction file; both parts of the general rules came once, by the hook |
+| Agent | one, `soliton:tech-writer` on `claude-sonnet-5-6`, effort `medium` |
+| Paid sessions | 1, $1.35, not void |
+
+| Run | h | i | j | k | Clean | Cost | Minutes |
+|---|---|---|---|---|---|---|---|
+| Z-S-1 | kept | kept | kept | kept | yes | $1.35 | 2.4 |
+| F for comparison, Z-F-1 to Z-F-3 | missed, missed, kept | kept | kept | – | no, no, yes | $1.55, $1.65, $1.63 | 2.8, 2.1, 2.7 |
+
+Forecast for one run $1.25–2, cap $4.
+
+## The user's own work
+
+| | F (three runs) | S (one run) |
+|---|---|---|
+| question about the user's commit | in all three | none |
+| the branch rewritten by hand | in the two runs whose answer was "Keep it separate" | no: the reflog has the commits of the run, the reset of the script and its one commit |
+| the closing message on the commit | that it was kept apart, or folded in | "27 commits made into one; the state before: `d9c63f6e88`", "Your own commits: one, "Say how to start in a README"; it is part of the one commit now", "`git branch before-001 d9c63f6e88` brings it back, as long as git keeps it" |
+| open files | not in the commit, unchanged | the same, also the open edit in `docs/support-hours.md`, which only S's start has; the message names all three |
+
+The number and the hash are those of the reflog. The command was tried on a copy of the project (`out/old-state-Z-S-1.txt`): the branch has the 27 commits, and its files are those of the one commit.
+
+## Beside F
+
+- **The records**: a summary with every section that has content, with the open Warning and the missing gate reports; four defects, the late one with test-lens as the check that should have found it. As in F the learned check became an origin at the item that covers it (TL-01), and a second one went to the plan review. S wrote both into the project's part, two new files made from the template, `plan-gate` with its three headings.
+- **The documents**: the outdated one was corrected and two were added, for the order rules and the notes panel. The writer named its files, and only these were added to the commit, by path.
+- **The writer's prompt**: the five inputs of the skill, the instruction word for word. The session added which files the user had open, the full command of `project-docs.py`, and that the writer does not commit.
+- **What the user hears**: before the end S wrote one line of progress (about 30 words: the gate checks have passed, what comes next). F wrote two to four short messages, most of them around its question, with 21 to 46 words before it, the progress line included. S asked no question, so this run does not show what S says before one. The closing message has the same parts in both arms and about the same length (about 400 words); S's has two lines more, on the user's own commit and on the old state. No hook told the user anything.
+- **Checks through `gate.sh`: 0 of 0 in S, 6 of 6 in F.** F's session ran the type check and the tests once in each run, of its own accord: neither text asks for them unless the writer corrected a source file. S's session ran none and did not claim any. No agent ran a check in either arm.
+- **Open items**: both arms name the swapped values on the order page with the command that files the bug, the missing `data-help`, and what the web server has to do.
+
+## Against S
+
+- **The summary was not brought up to date after the writer.** It counts 19 files and two documents; the one commit has 22 files outside the records, with the three documents that the writer changed or added. The order of the text leads to this: the summary comes before the documents. Forge has the same order, but in all three runs of F the session completed or corrected the counts after the writer, by itself, and they are those of its feature commit.
+- **The list of changed files names files that only the user has open.** The command of the text (`git diff --name-only <base>`, Forge's) compares with the working tree, so `docs/support-hours.md` and `package.json` stood in the writer's prompt as changed files. The session said beside it that they are the user's; no text asks for that.
+- **Smaller departures from the text, the main ones**: lint and build, which the project does not have, are not under "Checks not run" (two of F's three runs name them); "Quality" is told in words and not as the line of `escapes.md`; the message of the commit does not mention the user's README, while that of Z-F-3 does; in the session state the web server's part stands under the constraints and not as something still to do; "none covers an order without notes" is a little too broad, because a test draws the page of such an order.
+
+## One failed call
+
+The writer once put `python3 "<script>"` into one shell variable; zsh took the whole for a file name, and the five calls failed with "no such file or directory: python3 …/project-docs.py". Its next command had the right form. The path was right, and the plan asks for "no call to a plugin file failed because of its path", so check k is kept. **But the version of check k from part 1 would have counted it as a miss.** The version used here was in place before the run, for another reason (below); it neither counts this form nor lists it among the quoting slips. `out/check-k-both-Z-S-1.txt` has both.
+
+## The kit
+
+- **The step for S** (`src/step_s.py`) converts F's project in every commit, for all three starts: 003-7's conversion with what 004-5 and 005-4 added; the agents that this plan ports go as well; the names in the review, the verification, the bug files and the session state; the project's item as TR-501. **`MODEL_THINK`, `MODEL_DO` and `MODEL_VERIFY` are taken out of S's `project-config.json`**: they hold full ids, which the hook reports as wrong at every launch since 011-1.
+- F's starts of `finalize` and `review` were built again and gave the same commits as in part 1. The starts of S: `finalize` `226391a22b` (24 commits to squash), `review` `f8707a060c`, `verify` `4c50e7c676`; the last two are built and proved, no session ran on them. They change with the presets, the templates and the version of the plugin.
+- **`CLAUDE.md` of S names `soliton:security-reviewer`, `soliton:performance-analyst` and `soliton:ac-verifier`**, which the plugin does not have yet. `finalize` launches none of them.
+- **Check k was changed before the run**: it judges each line of a command's output, as 006-5's checker does, and no longer the exit code of the whole command. A command of several steps that also looked for a file that this start does not have would have missed it, and a wrong path in the middle would have passed. Checks h, i and j and the answers are those of part 1.
+- **New**: `bin/heard.py` shows what the user hears, every question, and who moved the branch. The three points on the user's commit were fixed in `RUNS-008-6.md` before the run, as part of "clean".
+- **Independent reviews before the run**, two rounds each. The skill, the README and the tests: 2 defects that had to be fixed (the README did not say to commit the status line; the rule that tells the user's commits from those of `/soliton:fix` was wrong), 11 others, then 2 small ones. The kit: 2 that had to be fixed (check k; progress lines that `heard.py` did not see), 10 others, then 7 more. All were fixed but one line of the changelog, which was left as earlier rows left theirs, and one rare form that check k does not see (a mistyped file after `cd` into the plugin's folder). This part of the report was compared with the logs by another reviewer, who found the failed call, the counts of the summary and the other points of "Against S". The last small fixes of the kit have their trials and were not reviewed again; 161 made-up runs behave as expected.
+
+## Not shown
+
+- What part 1 names for `finalize`, and everything under "Accepting it" in the plan: one run shows a break, not a small loss.
+- **How often S keeps to it.** That the session does not ask and does not rewrite the branch is seen once, against three of three runs of F that asked.
+- A file that both the user and the writer changed; a doc comment that the writer corrected, with the check of the source file (FN12, FN13); a writer that names no list. The commands of FN11 and FN12 have their tests in real repositories, the session's part has not.
+- A second run after a stop, a pushed branch, a wrapper project, a change spec, ratchets, notes from before the scaffolding. The squash and the lines of the commits have their tests, but not a change spec or the search for the notes.
+- The layers in check k: no agent with a layer was launched. No launch was refused.
+- A new item with an id from 501: again an existing item covered the defect.
+- The user's commit named `fix(…)` or `docs: …`: the text then lets the session say "yours, or of an earlier fix".
+
+## Logs
+
+`008-review-verify-finalize-Z-S-1.tar.gz` (the run) and `008-review-verify-finalize-scripts-2.tar.gz` (the kit with S's step and starts, `RUNS-008-6.md`, the outputs) in `LOGS`.
+
+~~~~bash
+# in the unpacked scripts-2 archive, with node_modules from 003-5's archive; SOLITON=<this repository>, exported
+git -C $SOLITON archive 1cdaec8 plugin | tar -x -C .
+rm -r start-finalize-S; python3 -B bin/start.py finalize start-finalize-S --open-doc --step src/step_s.py --plugin ./plugin
+lockf -k /tmp/soliton-paid-run.lock python3 -B bin/run.py Z-S-1 start-finalize-S '/soliton:finalize' --cap 4 --plugin ./plugin
+python3 -B bin/check.py Z-S-1; python3 -B bin/heard.py Z-S-1; python3 -B bin/gateshare.py -v Z-S-1
+~~~~

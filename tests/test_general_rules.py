@@ -46,7 +46,7 @@ RULES = [
 
 FLOW_TITLE = "# General rules, part 2: the workflow"
 MISSING_SKILLS = ("specify", "plan", "breakdown", "review",
-                  "verify", "finalize", "security", "audit", "review-pr", "decompose", "conduct")
+                  "verify", "security", "audit", "review-pr", "decompose", "conduct")
 FLOW = [
     Departure("X13", "`/soliton:setup` (re-run to regenerate the config files)",
               "`/soliton:setup` (run it again to add what is missing)"),
@@ -70,6 +70,13 @@ FLOW = [
               "unless the skill's full text appears after the summary, load it again with the Skill tool "
               "(`soliton:<name>`, with the same arguments)"),
     Departure("P4", "FORGE_CONTEXT_", "SOLITON_CONTEXT_", 3),
+    Departure("MT9", "At 75 % of the window it asks",
+              "At `SOLITON_CONTEXT_WARN` tokens (not set: 75 % of the window) it asks"),
+    Departure("MT9", "at 85 % it asks", "at `SOLITON_CONTEXT_STOP` (not set: 85 %) it asks"),
+    Departure("MT9", "The window defaults to 200k tokens; set `SOLITON_CONTEXT_WINDOW` (or absolute `SOLITON_CONTEXT_WARN` / "
+                     "`SOLITON_CONTEXT_STOP`) in the `env` block of `.claude/settings.json` to change it.",
+              "The window is `SOLITON_CONTEXT_WINDOW`, by default 200k tokens. All three are set in the `env` block of "
+              "`.claude/settings.json`."),
 ]
 
 # Section 5, "The text".

@@ -5,6 +5,7 @@ gets lost in silence, and nothing stands in the skill that neither Forge nor the
 
 Run: python3 -m unittest discover -s tests -t .
 """
+import importlib.util
 import json
 import os
 import re
@@ -17,6 +18,9 @@ SOURCE = ".claude/commands/frg/setup-wizard.md"
 SKILL = "skills/setup/SKILL.md"
 ROOT = "${CLAUDE_PLUGIN_ROOT}"
 PLACEHOLDER = re.compile(r"\{\{([A-Z_]+)\}\}")
+_spec = importlib.util.spec_from_file_location("mix_layer", os.path.join(PLUGIN, "hooks", "mix-layer.py"))
+hook = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(hook)
 PROFILE = " --profile .claude/quality-profile.json"
 
 
@@ -30,33 +34,53 @@ class Gone:
         self.lines, self.reason = (first, last), reason
 
 
+def block(plan, section, after, n=1):
+    """The n-th block after the words `after` in a section of a plan."""
+    text = read(os.path.join(REPO, "plans", plan)).split(f"\n{section}\n", 1)[1].split(after, 1)[1]
+    return re.findall(r"^~~~~markdown\n(.*?)^~~~~\n", text, re.M | re.S)[n - 1]
+
+
 class New:
     """A text of the plan: the n-th block after the words `after` of section 5, or `text` as it stands here. A later plan
     that changes it adds its departures here."""
     lines = None
 
-    def __init__(self, id, after=None, n=1, text="", end="\n"):
-        self.id, self.after, self.n, self.text, self.end = id, after, n, text, end
+    def __init__(self, id, after=None, n=1, text="", end="\n", departures=()):
+        self.id, self.after, self.n, self.text, self.end, self.departures = id, after, n, text, end, departures
 
     def __str__(self):
-        if not self.after:
-            return self.text
-        plan = read(os.path.join(REPO, "plans", "009-setup.md")).split("\n### Section by section\n", 1)[1]
-        blocks = re.findall(r"^~~~~markdown\n(.*?)^~~~~\n", plan.split(self.after, 1)[1], re.M | re.S)
-        return self.text + blocks[self.n - 1] + self.end
+        text = self.text
+        if self.after:
+            text += block("009-setup.md", "### Section by section", self.after, self.n) + self.end
+        for id, old, new, times in self.departures:
+            if text.count(old) != times:
+                raise AssertionError(f"{id}: its old text occurs {text.count(old)} times, not {times}: {old!r}")
+            text = text.replace(old, new)
+        return text
+
+
+def later(after):
+    """A text of plans/011-agent-models.md, section 6."""
+    return block("011-agent-models.md", "## 6. The texts", after)
 
 
 NOT_THERE_YET = ("\nWhen this session does not have a skill that a step names, say beside the step that it is not in this version "
                  "of Soliton yet.\n")  # the plan's second half, for a version without /soliton:constitute, went with 0.2.0
+# What MT7 and MT8 of plan 011 replace, as plan 009 has it.
+WINDOW_OF_009 = block("009-setup.md", "### Section by section", "\nSW7, for").splitlines(True)[-1]
+WINDOW_IN_SETTINGS_OF_009 = block("009-setup.md", "### Section by section", "\nThe window in SW18:\n").rstrip("\n")
 PIECES = [
     Kept(1, 4,
          Departure("SW1", "for AIDevTeamForge.", "for Soliton."),
          Departure("SW1", "and generate all configuration files.", "and write the project's own part.")),
-    New("SW2", "\nSW2, after", text=f"{SKILL_LINE}\n\n"),
+    New("SW2", "\nSW2, after", text=f"{SKILL_LINE}\n\n", departures=[
+        Departure("MT6", "(no `SOLITON_CONTEXT_WINDOW` there: 200k)", "(no key there that begins with `SOLITON_CONTEXT_`: 200k)")]),
     Kept(5, 57, Departure("SW3", "When generating agents, use", "When writing layers, use")),
     Kept(58, 200),
-    Gone(201, 219, "an agent of the plugin has its model in its file (P14); the context window is asked in SW7"),
-    New("SW7", "\nSW7, for"),
+    Gone(201, 219, "the question on the tiers comes back in SW7 with MT1, for the agents that Soliton has and with the effort; the "
+                   "context window is asked there too"),
+    New("SW7", "\nSW7, for", departures=[
+        Departure("MT1, MT7", WINDOW_OF_009, later("\nMT1, with") + "\n" + later("\nMT7:\n"))]),
     Gone(220, 255, "H1"),
     Gone(256, 269, "H2"),
     Kept(270, 270, Departure("SW10", "Pull Requests and Issue Tracker", "Issue Tracker")),
@@ -102,7 +126,8 @@ PIECES = [
                            "`settings.json` (merge into an existing `env` object).",
                    "write `\"env\": { \"SOLITON_CONTEXT_WINDOW\": \"400000\" }` for **1M** (Claude Code compacts such a "
                    "session by itself near 400K tokens) and `\"1000000\"` for **1M with `/autocompact 1M`** (merge into an "
-                   "existing `env` object).")),
+                   "existing `env` object)."),
+         Departure("MT8", WINDOW_IN_SETTINGS_OF_009, later("\nMT8:\n").rstrip("\n"))),
     New("S33b", "\nS33 and S33b", n=2),
     Gone(431, 432, "the plugin registers its hooks itself"),
     Kept(433, 477,
@@ -110,7 +135,11 @@ PIECES = [
          Departure("SW20", ".claude/templates/constitution.template.md", f"{ROOT}/templates/constitution.project.md")),
     Kept(478, 479),
     Gone(480, 528, "each key but seven repeated a value for the update that merged baselines"),
-    New("S38", "\nS38:"),
+    New("S38", "\nS38:", departures=[
+        Departure("MT2", '  "PROJECT_MODE": "existing",\n',
+                  '  "PROJECT_MODE": "existing",\n  "MODEL_THINK": "", "MODEL_DO": "", "MODEL_VERIFY": "",\n'
+                  '  "EFFORT_THINK": "", "EFFORT_DO": "", "EFFORT_VERIFY": "",\n'),
+        Departure("MT2", "a key of Question 10 that is skipped", "a key of Question 7 or 10 that is skipped")]),
     Kept(529, 535),
     Gone(536, 545, "the same: the keys, and those of H1 to H4"),
     Kept(546, 549,
@@ -158,6 +187,7 @@ WRITTEN = {
     "ISSUE_KEY_PATTERN": "skills/research/SKILL.md",
     "JIRA_MCP_SERVER": "skills/research/SKILL.md",
     "JIRA_SITE": "skills/research/SKILL.md",
+    **{f"{what}_{tier}": "hooks/mix-layer.py" for what in ("MODEL", "EFFORT") for tier in ("THINK", "DO", "VERIFY")},
 }
 # The keys that a script or hook reads and setup does not write.
 NOT_WRITTEN = {
@@ -241,6 +271,44 @@ class FilesTest(unittest.TestCase):
         for name in os.listdir(os.path.join(PLUGIN, "layers")):
             with self.subTest(name):
                 self.assertLessEqual(set(PLACEHOLDER.findall(read(os.path.join(PLUGIN, "layers", name)))), known)
+
+    def test_question_7_offers_what_the_hook_takes(self):
+        choice = section(self.text, "- **My own choice**: ", ". Say with the question:")
+        models, efforts, keys = re.search(r"^for each tier a model \((.*?)\), an effort \((.*?)\), .* → (.*)$", choice).groups()
+        self.assertEqual({"model": models, "effort": efforts},
+                         {field: ", ".join(f"`{word}`" for word in words) for field, words in hook.WORDS.items()})
+        readme = read(os.path.join(PLUGIN, "README.md"))
+        for words in hook.WORDS.values():
+            *first, last = (f"`{word}`" for word in words)
+            self.assertIn(f"with {', '.join(first)} or {last}", readme)
+        self.assertEqual({key for pair in hook.SETTINGS.values() for key in pair if key}, set(re.findall(r"`(\w+)`", keys)))
+
+    def test_the_tiers_of_question_7_are_those_of_the_hook_and_of_the_agents_files(self):
+        rows = re.findall(r"^\| \*\*(\w+)\*\* \| (\w+), `(\w+)` \| ([^|]+) \|", self.text, re.M)
+        self.assertEqual([row[0] for row in rows], ["Think", "Do", "Verify"])
+        readme = read(os.path.join(PLUGIN, "README.md"))
+        names = {"test engineer": "qa-engineer", "acceptance-criteria verifier": "ac-verifier"}
+        for tier, family, effort, agents in rows:
+            self.assertIn(f"\n| **{tier}** | {family}, `{effort}` | {agents} |\n", readme)
+            named = [names.get(agent, agent.replace(" ", "-")) for agent in agents.split(", ")]
+            both = f"MODEL_{tier.upper()}", f"EFFORT_{tier.upper()}"
+            self.assertEqual(sorted(named), sorted(agent for agent, keys in hook.SETTINGS.items() if keys == both))
+            for agent in named:
+                if exists(f"agents/{agent}.md"):
+                    with self.subTest(agent):
+                        file = read(os.path.join(PLUGIN, "agents", f"{agent}.md"))
+                        self.assertIn(f"\neffort: {effort}\n", file)
+                        self.assertRegex(file, rf"\nmodel: claude-{family.lower()}-")
+
+    def test_the_limits_of_the_context_guard_are_the_same_everywhere(self):
+        """MT7, MT8 and the README; that the guard speaks at them: test_context_guard.py."""
+        written = '"SOLITON_CONTEXT_WARN": "200000", "SOLITON_CONTEXT_STOP": "250000"'
+        self.assertIn(written, self.text)
+        self.assertIn("at 200K and 250K for 1M", self.text)
+        self.assertNotIn("SOLITON_CONTEXT_WINDOW", self.text)
+        readme = read(os.path.join(PLUGIN, "README.md"))
+        self.assertIn(written.replace(", ", "` and `"), readme)
+        self.assertIn("asks for a pause at 200K tokens and for a stop at 250K", readme)
 
     def test_a_question_is_there_when_and_only_when_its_skill_or_agent_is(self):
         for id, (target, texts) in HELD_BACK.items():

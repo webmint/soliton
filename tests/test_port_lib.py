@@ -4,11 +4,16 @@ departures of its section 6 (L1 to L5, L7) and the places of P4, and those of pl
 
 Run: python3 -m unittest discover -s tests -t .
 """
+import importlib.util
 import os
 import re
 import unittest
 
 from tests.port_rules import PLUGIN, Departure, check, read
+
+_spec = importlib.util.spec_from_file_location("mix_layer", os.path.join(PLUGIN, "hooks", "mix-layer.py"))
+hook = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(hook)
 
 STEP_FILES = {
     "_implement-pipeline": [
@@ -23,6 +28,13 @@ STEP_FILES = {
         Departure("L4a, PL1", "one level above the agent's own (",
                   "one level above the agent's own (`soliton:engineer`, `soliton:qa-engineer`, "
                   "`soliton:runtime-debugger`: `medium`) ("),
+        Departure("MT3", "one level above the agent's own (",
+                  "one level above the agent's own: for an agent of Soliton the level that `.claude/project-config.json` "
+                  "has for it (`EFFORT_THINK`: the architect and the security reviewer; `EFFORT_VERIFY`: the test "
+                  "engineer; `EFFORT_DO`: the others), and when that is missing, empty or no level, the one in its file ("),
+        Departure("MT4", "(`medium` → `high` → `xhigh`; never `max`).",
+                  "(`low` → `medium` → `high` → `xhigh`; never `max`; for an agent that is at `xhigh` or `max` already, "
+                  "pass no `effort`)."),
         Departure("L5", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"', 2),
         Departure("004, References", "the **Commit Convention** in CLAUDE.md",
                   '`_session-rules.md` → "Commit Convention"'),
@@ -107,6 +119,18 @@ class PortLibTest(unittest.TestCase):
             with self.subTest(agent):
                 own = re.findall(r"^effort: (\w+)$", read(os.path.join(PLUGIN, "agents", f"{agent}.md")), re.M)
                 self.assertEqual(own, [named[0][1]])
+
+    def test_the_repair_effort_names_the_key_that_the_hook_has_for_each_agent(self):
+        text = read(os.path.join(PLUGIN, "lib", "_implement-pipeline.md"))
+        said = re.search(r"has for it \(`(\w+)`: the architect and the security reviewer; `(\w+)`: the test engineer; "
+                         r"`(\w+)`: the others\)", text)
+        think, verify, others = said.groups()
+        special = {"architect": think, "security-reviewer": think, "qa-engineer": verify}
+        repairers = re.findall(r"soliton:([a-z-]+)", re.search(r"the one in its file \((.*?)\)", text).group(1))
+        self.assertIn("engineer", repairers)
+        for agent in {*repairers, *special}:
+            with self.subTest(agent):
+                self.assertEqual(hook.SETTINGS[agent][1], special.get(agent, others))
 
 
 if __name__ == "__main__":

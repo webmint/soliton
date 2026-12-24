@@ -4,6 +4,7 @@ The hook is started as a process, as Claude Code does: JSON on stdin, CLAUDE_PRO
 
 Run: python3 -m unittest discover -s tests -t .
 """
+import importlib.util
 import json
 import os
 import re
@@ -16,6 +17,12 @@ import unittest
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGIN = os.path.join(REPO, "plugin")
 HOOK = os.path.join(PLUGIN, "hooks", "mix-layer.py")
+FORGES_AGENTS = os.path.join(REPO, "reference", "forge-1.73.1", ".claude", "templates", "agents")
+FORCE = "CLAUDE_CODE_SUBAGENT_MODEL_FORCE"
+
+_spec = importlib.util.spec_from_file_location("mix_layer", HOOK)
+hook = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(hook)
 
 LAYER = "# Frontend\n\nComponents live in `src/ui/`.\n"
 TASK = "Add a badge.\n\nKeep it small."
@@ -66,9 +73,9 @@ class HookCase(unittest.TestCase):
             handle.write(content if isinstance(content, bytes) else content.encode("utf-8"))
         return path
 
-    def run_raw(self, raw, project_dir=None, run_in=REPO):
+    def run_raw(self, raw, project_dir=None, run_in=REPO, **more):
         """stdout of the hook. Every run must end with exit 0, say nothing on stderr and write nothing."""
-        env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
+        env = {**{k: v for k, v in os.environ.items() if k not in ("CLAUDE_PROJECT_DIR", FORCE)}, **more}
         if project_dir:
             env["CLAUDE_PROJECT_DIR"] = project_dir
         before = snapshot(self.root)
@@ -414,6 +421,234 @@ class QaEngineerTest(HookCase):
         self.layers("frontend", "code-review", "testing")
         for agent in ("soliton:tech-writer", "soliton:runtime-debugger"):
             self.assertAnswers(agent, {None: None, "frontend": None})
+
+
+class ChoiceTest(HookCase):
+    """The project's choice of model and effort (plans/011-agent-models.md, section 5)."""
+    REASON = "The plugin starts its own agent with the project's model or effort."
+    WRONG = "Soliton: `{}` in {} is `{}`. It takes only {}. `{}` starts with its own {}. Tell the user; do not change the file yourself."
+    ALIASES, LEVELS = "`opus`, `sonnet`, `haiku`, `fable`", "`low`, `medium`, `high`, `xhigh`, `max`"
+    BROKEN = ("Soliton: {} cannot be read, so the project's choice of model and effort does not count. `{}` starts with "
+              "its own. Tell the user; do not change the file yourself.")
+    ALL = {"MODEL_THINK": "fable", "MODEL_DO": "haiku", "MODEL_VERIFY": "opus",
+           "EFFORT_THINK": "max", "EFFORT_DO": "xhigh", "EFFORT_VERIFY": "low"}
+
+    def setUp(self):
+        super().setUp()
+        os.makedirs(self.agents)
+        self.config = os.path.join(self.project, ".claude", "project-config.json")
+
+    def choose(self, content=None, **keys):
+        with open(self.config, "wb") as handle:
+            handle.write(json.dumps(keys).encode() if content is None else content)
+
+    def answer(self, agent="engineer", prompt=TASK, env=None, **fields):
+        """The whole answer of the hook, None for silence."""
+        call = {"description": "A task", "subagent_type": f"soliton:{agent}", "prompt": prompt, **fields}
+        data = {"hook_event_name": "PreToolUse", "tool_name": "Agent", "cwd": self.project, "tool_input": call}
+        out = self.run_raw(json.dumps(data).encode(), self.project, **(env or {}))
+        return json.loads(out) if out else None
+
+    def expected(self, agent="engineer", prompt=TASK, said=None, reason=REASON, **fields):
+        output = {"hookEventName": "PreToolUse"}
+        if fields:
+            output.update(permissionDecision="allow", permissionDecisionReason=reason,
+                          updatedInput={"description": "A task", "subagent_type": f"soliton:{agent}", "prompt": prompt,
+                                        **fields})
+        if said:
+            return {"systemMessage": said, "hookSpecificOutput": {**output, "additionalContext": said}}
+        return {"hookSpecificOutput": output}
+
+    def wrong(self, key, value, agent="engineer"):
+        field = "model" if key.startswith("MODEL") else "effort"
+        return self.WRONG.format(key, self.config, value, self.ALIASES if field == "model" else self.LEVELS,
+                                 f"soliton:{agent}", field)
+
+    def test_each_agent_gets_the_values_of_its_keys(self):
+        for agent, (model, effort) in hook.SETTINGS.items():
+            for keys in ([model], [effort], [model, effort]):
+                self.choose(**{key: self.ALL[key] for key in keys if key})
+                fields = {field: self.ALL[key] for field, key in (("model", model), ("effort", effort)) if key and key in keys}
+                with self.subTest(agent=agent, keys=keys):
+                    self.assertEqual(self.answer(agent), self.expected(agent, **fields) if fields else None)
+
+    def test_the_keys_of_the_other_tiers_do_not_count(self):
+        for agent, keys in hook.SETTINGS.items():
+            self.choose(**{key: value for key, value in self.ALL.items() if key not in keys})
+            with self.subTest(agent=agent):
+                self.assertIsNone(self.answer(agent))
+
+    def test_an_agent_of_another_plugin_or_of_the_project_is_silent(self):
+        self.choose(**self.ALL)
+        for agent in ("architect", "other:architect", "engineer", "soliton:nobody", "soliton:", "general-purpose"):
+            with self.subTest(agent=agent):
+                self.assertIsNone(self.launch(TASK, subagent_type=agent))
+
+    def test_a_project_moved_from_forge(self):
+        """Forge's setup wrote its three keys and knew none for the effort."""
+        self.choose(MODEL_THINK="opus", MODEL_DO="sonnet", MODEL_VERIFY="sonnet", DELIVERY_MODE="interactive")
+        for agent, model in (("architect", "opus"), ("engineer", "sonnet"), ("runtime-debugger", "sonnet"),
+                             ("code-reviewer", "sonnet"), ("qa-engineer", "sonnet"), ("tech-writer-opus", "opus")):
+            with self.subTest(agent=agent):
+                self.assertEqual(self.answer(agent), self.expected(agent, model=model))
+        for agent in ("tech-writer", "explorer"):
+            with self.subTest(agent=agent):
+                self.assertIsNone(self.answer(agent))
+
+    def test_what_the_call_names_itself_wins(self):
+        self.choose(**self.ALL)
+        for given, added in (({"model": "opus"}, {"effort": "xhigh"}), ({"effort": "high"}, {"model": "haiku"})):
+            with self.subTest(given=given):
+                self.assertEqual(self.answer(**given), self.expected(**given, **added))
+        self.assertIsNone(self.answer(model="opus", effort="high"))
+
+    def test_a_field_that_the_call_names_brings_no_message(self):
+        self.choose(MODEL_DO="claude-haiku-5-5", EFFORT_DO="hihg")
+        self.assertIsNone(self.answer(model="opus", effort="high"))
+        self.assertEqual(self.answer(model="opus"), self.expected(said=self.wrong("EFFORT_DO", "hihg")))
+        self.assertEqual(self.answer(effort="high"), self.expected(said=self.wrong("MODEL_DO", "claude-haiku-5-5")))
+        self.choose(b"{")
+        self.assertIsNone(self.answer(model="opus", effort="high"))
+
+    def test_layer_and_choice_in_one_answer(self):
+        self.choose(**self.ALL)
+        prompt, content = "Layer: frontend\n" + TASK, "\ufeff# Інтерфейс\r\n\n  One.  \n"
+        self.layer(content=content)
+        mixed = prompt + "\n\n" + BLOCK.format("frontend", content)
+        reason = "The plugin starts its own agent with the project's layer."
+        self.assertEqual(self.answer(prompt=prompt), self.expected(prompt=mixed, reason=reason, model="haiku", effort="xhigh"))
+        self.assertEqual(self.answer(prompt=mixed), self.expected(prompt=mixed, model="haiku", effort="xhigh"))
+        self.choose(MODEL_DO="best", EFFORT_DO="xhigh")
+        self.assertEqual(self.answer(prompt=prompt), self.expected(prompt=mixed, reason=reason, effort="xhigh",
+                                                                   said=self.wrong("MODEL_DO", "best")))
+
+    def test_a_refusal_is_the_same_with_and_without_a_choice(self):
+        self.layer()
+        self.layer("empty", "")
+        launches = [("engineer", TASK), ("engineer", "Layer: empty\n" + TASK), ("code-reviewer", TASK), ("qa-engineer", TASK)]
+        without = [self.answer(*launch) for launch in launches]
+        self.assertEqual([output["hookSpecificOutput"]["permissionDecision"] for output in without], ["deny"] * 4)
+        for content in (json.dumps(self.ALL).encode(), b'{"MODEL_DO": 7, "MODEL_VERIFY": 7}', b"{"):
+            self.choose(content)
+            with self.subTest(content=content):
+                self.assertEqual([self.answer(*launch) for launch in launches], without)
+
+    def test_no_choice_is_silent(self):
+        self.assertIsNone(self.answer())
+        for value in (None, "", "  \t"):
+            self.choose(MODEL_DO=value, EFFORT_DO=value, SOURCE_ROOT=".")
+            with self.subTest(value=value):
+                self.assertIsNone(self.answer())
+        self.choose()
+        self.assertIsNone(self.answer())
+
+    def test_every_word_counts_in_any_case_and_with_white_space_around(self):
+        for field, key in (("model", "MODEL_DO"), ("effort", "EFFORT_DO")):
+            for word in hook.WORDS[field]:
+                self.choose(**{key: f" {word.upper()}\n"})
+                with self.subTest(word):
+                    self.assertEqual(self.answer(), self.expected(**{field: word}))
+
+    def test_a_wrong_value_is_said_and_not_passed_on(self):
+        for value, shown in (("claude-haiku-5-5", "claude-haiku-5-5"), ("Hihg", "Hihg"), (5, "5"), (0, "0"), (True, "true"),
+                             (["opus"], '["opus"]'), ({"a": 1}, '{"a": 1}'), ("default", "default"), ("inherit", "inherit")):
+            with self.subTest(value=value):
+                model, effort = self.wrong("MODEL_DO", shown), self.wrong("EFFORT_DO", shown)
+                self.choose(MODEL_DO=value)
+                self.assertEqual(self.answer(), self.expected(said=model))
+                self.choose(MODEL_DO=value, EFFORT_DO="low")
+                self.assertEqual(self.answer(), self.expected(said=model, effort="low"))
+                self.choose(MODEL_DO="opus", EFFORT_DO=value)
+                self.assertEqual(self.answer(), self.expected(said=effort, model="opus"))
+                self.choose(MODEL_DO=value, EFFORT_DO=value)
+                self.assertEqual(self.answer(), self.expected(said=f"{model}\n{effort}"))
+        self.choose(MODEL_THINK="high", EFFORT_THINK="opus")  # each word in the other's place
+        self.assertEqual(self.answer("architect"), self.expected("architect", said="\n".join(
+            (self.wrong("MODEL_THINK", "high", "architect"), self.wrong("EFFORT_THINK", "opus", "architect")))))
+
+    def test_a_file_that_cannot_be_read(self):
+        said = {agent: self.expected(agent, said=self.BROKEN.format(self.config, f"soliton:{agent}"))
+                for agent in ("engineer", "architect", "phase-runner")}
+        for content in (b"", b"{", b"[]", b"null", b'"opus"', b"\xff\xfe", b"[" * 100_000):
+            self.choose(content)
+            with self.subTest(content=content[:10]):
+                self.assertEqual({agent: self.answer(agent) for agent in said}, said)
+                self.assertIsNone(self.answer("tech-writer"))
+        os.remove(self.config)
+        os.symlink(os.path.join(self.root, "gone"), self.config)
+        self.assertEqual(self.answer(), said["engineer"])
+        os.remove(self.config)
+        os.makedirs(self.config)
+        self.assertEqual(self.answer(), said["engineer"])
+        self.layer()  # the layer is mixed in all the same
+        output = self.answer(prompt="Layer: frontend\n" + TASK)
+        self.assertEqual(output["systemMessage"], self.BROKEN.format(self.config, "soliton:engineer"))
+        self.assertIn(LAYER, output["hookSpecificOutput"]["updatedInput"]["prompt"])
+
+    def test_one_model_that_the_user_has_set_for_all_agents(self):
+        self.choose(**self.ALL)
+        for value in ("1", "true", "opus"):
+            with self.subTest(value=value):
+                self.assertEqual(self.answer(env={FORCE: value}), self.expected(effort="xhigh"))
+        for value in ("", "0", "false", "FALSE", "no", "Off"):
+            with self.subTest(value=value):
+                self.assertEqual(self.answer(env={FORCE: value}), self.expected(model="haiku", effort="xhigh"))
+        self.choose(MODEL_DO="claude-haiku-5-5")
+        self.assertIsNone(self.answer(env={FORCE: "1"}))
+        self.choose(b"{")
+        self.assertIsNone(self.answer("phase-runner", env={FORCE: "1"}))
+
+    def test_a_project_without_soliton_is_silent(self):
+        self.choose(**self.ALL)
+        shutil.rmtree(os.path.dirname(self.agents))
+        for agent in hook.SETTINGS:
+            with self.subTest(agent=agent):
+                self.assertIsNone(self.answer(agent))
+
+    def test_every_other_field_survives(self):
+        self.choose(MODEL_DO="opus")
+        fields = {"run_in_background": False, "unknown": {"a": [1, 2.5, None, "é"]}}
+        self.assertEqual(self.answer(**fields), self.expected(**fields, model="opus"))
+
+    def test_a_prompt_that_is_no_text_is_silent(self):
+        self.choose(**self.ALL)
+        self.assertIsNone(self.answer("architect", prompt=None))
+
+
+class SettingsTest(unittest.TestCase):
+    """The table: which agent follows which key."""
+
+    def test_every_agent_of_the_plugin_has_its_line(self):
+        agents = {name[:-len(".md")] for name in os.listdir(os.path.join(PLUGIN, "agents")) if name.endswith(".md")}
+        self.assertEqual(agents - set(hook.SETTINGS), set(), "add a line to SETTINGS in plugin/hooks/mix-layer.py")
+
+    def test_the_agents_with_a_layer_have_theirs(self):
+        self.assertLessEqual({agent[len("soliton:"):] for agent in (hook.ENGINEER, *hook.FIXED)}, set(hook.SETTINGS))
+
+    def test_the_agents_outside_the_three_tiers(self):
+        """The rows of the plan's table that no file and no text of the plugin states a second time. An independent
+        reviewer that followed the choice could run on the session's own model."""
+        tiers = {(f"MODEL_{tier}", f"EFFORT_{tier}") for tier in ("THINK", "DO", "VERIFY")}
+        self.assertEqual({agent: keys for agent, keys in hook.SETTINGS.items() if keys not in tiers}, {
+            "architect-lens": ("MODEL_DO", "EFFORT_THINK"),
+            "tech-writer-opus": ("MODEL_THINK", None),
+            "phase-runner-opus": ("MODEL_THINK", None),
+            "phase-runner": ("MODEL_DO", None),
+            **dict.fromkeys(("tech-writer", "independent-reviewer", "independent-reviewer-opus", "explorer",
+                             "phase-runner-haiku"), (None, None)),
+        })
+
+    def test_the_key_of_the_model_is_forges(self):
+        same = []
+        for agent, (model, _effort) in hook.SETTINGS.items():
+            path = os.path.join(FORGES_AGENTS, f"{agent}.template.md")
+            if os.path.isfile(path):
+                with open(path, encoding="utf-8") as handle, self.subTest(agent):
+                    said = re.search(r"^model: (?:\{\{(\w+)\}\}|sonnet)$", handle.read(), re.M)
+                    self.assertEqual(model, said.group(1))
+                same.append(agent)
+        self.assertEqual(sorted(same), ["ac-verifier", "architect", "code-reviewer", "performance-analyst", "qa-engineer",
+                                        "runtime-debugger", "security-reviewer", "tech-writer"])
 
 
 class ProjectFolderTest(HookCase):

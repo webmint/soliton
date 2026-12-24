@@ -318,6 +318,15 @@ def context_tokens(transcript_path: str) -> Optional[int]:
 """, """\
     out = message_for(context_tokens(path) or 0)
 """),
+    # plans/011-agent-models.md, section 6.
+    Departure("MT10", """\
+        " (Window assumed 200k. If this session's window is larger, this threshold is too low: tell the user"
+        " to set SOLITON_CONTEXT_WINDOW in the env block of .claude/settings.json and ask whether to continue.)")
+""", """\
+        " (Window assumed 200k. If this session's window is 1M, this threshold is too low: tell the user"
+        " to set SOLITON_CONTEXT_WARN to 200000 and SOLITON_CONTEXT_STOP to 250000 in the env block of"
+        " .claude/settings.json and ask whether to continue.)")
+"""),
 ]
 
 # In Forge a test stands in tests/scripts/forge/, four levels below the top, and the scripts in scripts/forge/.

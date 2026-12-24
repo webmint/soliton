@@ -1,5 +1,6 @@
 """The step files _autonomous-mode, _review-after-pr and _review-pr-config are Forge's, ported by the rules of
-plans/003-first-skills.md, section 5, with the departures of plans/010-review-pr-conduct.md, section 5, listed here.
+plans/003-first-skills.md, section 5, with the departures of plans/010-review-pr-conduct.md, section 5, and MT5 of
+plans/011-agent-models.md, section 6, listed here.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -19,6 +20,8 @@ AUTONOMOUS_MODE = [
     Departure("AM3", "the specialist agent of the file's layer repairs",
               "the specialist agent of the file's layer (`_agent-assignment.md`; an agent with a layer gets its layer "
               "line first) repairs"),
+    Departure("MT5", "one `effort` level above its definition (`medium` → `high` → `xhigh`; never `max`)",
+              'one `effort` level above its own (`_implement-pipeline.md` → "Repair effort")'),
     Departure("REF", '`CLAUDE.md` → "Talking to the User"', '`_session-rules.md` → "Talking to the User"'),
 ]
 
