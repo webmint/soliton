@@ -239,7 +239,7 @@ Scan the full source tree and identify:
 
 #### 1.2: Pattern Extraction
 
-Read 10-15 representative source files across different parts of the codebase and extract:
+Read 10-15 representative source files across different parts of the codebase and extract what to look for; how far it holds, you count (E-PHASE 2):
 - **Naming conventions**: camelCase vs snake_case, file naming, component naming
 - **Import patterns**: Barrel exports, path aliases, relative vs absolute imports
 - **Error handling style**: How are errors created, propagated, and displayed?
@@ -266,12 +266,32 @@ Check for existing code quality rules:
 - CI/CD checks (`.github/workflows/`)
 - Existing `CONTRIBUTING.md` or `CODE_OF_CONDUCT.md`
 
+#### 1.5: What the Code Does Not Show
+
+Ask the user (AskUserQuestion) what a feature needs and the code cannot tell. Look in the README, `CONTRIBUTING.md`, the scripts and the CI first; ask only what stays open, with what you found as an option:
+- **New texts** (when there are translations): into every language at once, or who adds the others?
+- **Files edited by hand** although a script would write them: name each script that writes into tracked files
+- **Commands never to run** on a developer's machine: deploy, release, migrate, seed
+- **Tests known to fail**, and suites that nobody runs
+- **Where the business rules stand** outside the code
+
+An answer becomes a `[convention]` rule (6.6; business rules: 5.2). No rule recommends a script that writes tracked files before its question is answered.
+
 ### E-PHASE 2: Draft Constitution
 
-Draft `constitution.md` for the project root (PHASE 3 says when it is written). Every rule must be backed by evidence from the codebase; every project-specific ALWAYS/NEVER/PREFER rule (4.1.1, 4.2.1, 4.3.1) gets a concrete code example from it. Tag rules with their source:
+Draft `constitution.md` for the project root (PHASE 3 says when it is written). Every rule must be backed by evidence from the codebase; every project-specific ALWAYS/NEVER/PREFER rule (4.1.1, 4.2.1, 4.3.1) gets a concrete code example from it.
+
+**Count before you write.** Before a sentence says how much ("always", "never", "only", "every", "mostly", "no … exists", a number, which package the others depend on), search all source files for what it says and for what breaks it, in every spelling the code has for the same thing. A name is no library: follow its import, and name only methods that its definition has.
+- Nothing breaks it: write the rule
+- A few places break it: write the rule without an exception for them, name them beside it, and ask with the approval whether they are old code or intended
+- Many break it: there is no such rule. Write what the code does, or a `[recommended]` rule
+
+A rule names no number of today ("no new X beside the 14").
+
+Tag rules with their source:
 
 - `[extracted]` — observed pattern from existing code (include file reference)
-- `[enforced]` — from ESLint/TSConfig/CI rules already in place
+- `[enforced]` — from ESLint/TSConfig/CI rules already in place, and only what they refuse: the rest is a rule of its own with its own tag
 - `[recommended]` — not currently in code but should be, based on near-misses or inconsistencies you found
 
 Now proceed to **PHASE 3** (User Review) below.
@@ -280,7 +300,7 @@ Now proceed to **PHASE 3** (User Review) below.
 
 ## PHASE 3: User Review (both modes)
 
-The draft starts from the current `constitution.md` (the stub `/soliton:setup` wrote, or on a re-run the filled file). Only when it is missing: from `${CLAUDE_PLUGIN_ROOT}/templates/constitution.project.md`, with each `{{…}}` filled from `CLAUDE.md` (`{{TESTING}}`: from the layer `testing`, else from the code; `{{DATE}}`: today). Headings, numbers and order stay as they are, since the other commands cite them, and so does every `[universal]` section, **verbatim**. The section's rules replace each `_…populate…_` line and `<!-- -->` comment; the **Pattern** and **Framework** lines of 3.2 and 3.4 stay. In the header, add `Mode: Greenfield | Existing Codebase`; on a re-run keep `Generated:` and set `Last updated:`.
+The draft starts from the current `constitution.md` (the stub `/soliton:setup` wrote, or on a re-run the filled file). Only when it is missing: from `${CLAUDE_PLUGIN_ROOT}/templates/constitution.project.md`, with each `{{…}}` filled from `CLAUDE.md` (`{{TESTING}}`: from the layer `testing`, else from the code; `{{DATE}}`: today). Headings, numbers and order stay as they are, since the other commands cite them, and so does every `[universal]` section, **verbatim**. The section's rules replace each `_…populate…_` line and `<!-- -->` comment; the values that setup filled in (section 1, the **Pattern** and **Framework** lines of 3.2 and 3.4) stay, unless the code contradicts them: then correct them, on a re-run after asking. In the header, add `Mode: Greenfield | Existing Codebase`; on a re-run keep `Generated:` and set `Last updated:`.
 
 First run: write the file, then ask for approval. Re-run: show the added, changed and removed rules first, and write the file only after approval.
 
@@ -303,21 +323,25 @@ A section with nothing to say reads "None found." No `to populate_` line may rem
 
 Greenfield mode also fills **Section 7: Scaffolding Guide** (G-PHASE 5); existing mode leaves the section out on a first run and keeps it as it is on a re-run.
 
+**The other files.** Agents read the constitution beside `CLAUDE.md`, the memory and the layers (`.claude/soliton/agents/*.local.md`). Compare each statement about the project there with the draft, and preset advice that a rule contradicts (advice on safety stays). Where two differ, the code decides, in a new project the user's answer: correct the draft, or list the other file's line, old → new.
+
 **HARD GATE**: Present the draft to the user and explicitly ask for approval:
 
 "I've drafted the project constitution (`constitution.md`; on a re-run: the changes to it, below). Please review it, especially:
 - **Section 2**: NON-NEGOTIABLE architecture rules
 - **Section 4.2.1**: the project's own NEVER DO list
+- **The other files**: [each line of `CLAUDE.md`, the memory and the layers that says something else, old → new; or: none]
+- **[When places break a rule]**: each place: old code or intended?
 - **[Re-run only]**: the rules added, changed and removed, listed below
 - **[Greenfield only] Section 7**: Scaffolding guide and directory structure
 
-These will be enforced in all future tasks. Should I make any changes?"
+These will be enforced in all future tasks. Should I make any changes? [When lines are listed: And may I change those lines?]"
 
 ## PHASE 4: Integrate (both modes)
 
 After approval:
 1. Update `.claude/memory/MEMORY.md` with a link to the constitution
-2. Verify that `CLAUDE.md` references the constitution
+2. Verify that `CLAUDE.md` references the constitution, and change the listed lines of the other files that the user said yes to, and nothing else there
 3. **Fill the project binding** `.claude/quality-profile.json` (written by `/soliton:setup`; when missing, create it with `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/quality_profile.py" init`). Fill only what the constitution and the codebase answer; leave the rest unset (an empty value) and name the unset keys in the summary:
    - `searchScopes`: the source, test, script and docs directories agents may search (each ending in `/`).
    - `generatedDirs`: optional; generated directories strictly inside a `searchScopes` entry that searches skip (each ending in `/`).
@@ -326,4 +350,4 @@ After approval:
    - `enforcementMap`: add an "Enforcement Map" appendix to the constitution, one row per rule with its tags (`lint:<rule id>`, `test:<path>`, `gate:<item>`, `ratchet:<name>` or `review-only`), and point the key at it (`doc`, `heading`, `rulePattern`, `lintConfigs`, `gateFiles`, for Soliton's checklists in the form that the example in `check-enforcement-map.py` shows). When the map outgrows the constitution, move it to a document of its own and set `rulesDoc` to the constitution, which still declares the rule ids.
 
    Then run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/quality_profile.py" validate` (and, when `enforcementMap` is set, `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check-enforcement-map.py"`) and fix every problem they print.
-4. Tell the user the next steps: commit `constitution.md`, `.claude/quality-profile.json` and the memory entry; then, in an existing project, `/soliton:onboard` (the documentation all agents read; on a re-run `/soliton:refresh-docs`), in a greenfield one the first `/soliton:research` or `/soliton:specify`
+4. Tell the user the next steps: commit `constitution.md`, `.claude/quality-profile.json`, the memory entry and the other files you changed; then, in an existing project, `/soliton:onboard` (the documentation all agents read; on a re-run `/soliton:refresh-docs`), in a greenfield one the first `/soliton:research` or `/soliton:specify`

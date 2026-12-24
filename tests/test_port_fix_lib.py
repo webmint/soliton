@@ -1,12 +1,16 @@
 """The step files of the skill `fix` are Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the
 departures of plans/005-fix.md, section 6 (FC1 to FC3, AA1 to AA4), of plans/007-plan-breakdown.md, section 5 (AA5 to AA7),
-and of plans/008-review-verify-finalize.md, section 5 (AA8), listed here.
+of plans/008-review-verify-finalize.md, section 5 (AA8), and of plans/013-checked-claims.md, section 4 (AS1), listed here.
 
 Run: python3 -m unittest discover -s tests -t .
 """
+import os
+import re
 import unittest
 
-from tests.port_rules import Departure, check
+from tests.port_rules import REPO, Departure, check, read
+
+AS1 = re.search(r"^\*\*AS1\*\*.*?^~~~~markdown\n(.*?)^~~~~\n", read(os.path.join(REPO, "plans", "013-checked-claims.md")), re.M | re.S).group(1)
 
 # FC1: `frg/fix.md` in the same file is replaced by P4 already.
 STEP_FILES = {
@@ -70,6 +74,9 @@ STEP_FILES = {
                   "`CLAUDE.md` names it under \"Available Agents\"; a `performance-analyst` of the project's own in "
                   "`.claude/agents/`. Otherwise it doesn't exist. The other agents with `soliton:`"),
         Departure("AA8", "| performance-analyst |", "| soliton:performance-analyst |"),
+        Departure("AS1", "\n\n**Mechanical tasks** (", f"\n\n{AS1}\n**Mechanical tasks** ("),
+        Departure("AS1", "A row that names another agent keeps it.\n",  # corrected by the review of 013-2
+                  "A row that names another agent keeps it, and a row of `CLAUDE.md`'s file-layer table still goes first.\n"),
     ],
     "_project-docs": [],
 }

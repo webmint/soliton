@@ -7,7 +7,8 @@ without layers, are an addition: without them "one line" left them out. The othe
 names. Question 8 (H1) came with the skill verify (008-5), and with it the file was cut by P8: SKILL.md ends where STEP 3
 began, and write.md holds the rest, in the form of a step file. The two together are compared. The half of Question 10 on
 pull requests (H3) came with the skill review-pr (010-5), with its keys and SW24's three tokens, and Question 9 (H2) with
-the skill conduct (010-6), with its keys, Forge's paragraph on them and two sentences of the summary.
+the skill conduct (010-6), with its keys, Forge's paragraph on them and two sentences of the summary. ST1 to ST8 are
+plans/013-checked-claims.md's, section 4: the skill counts before it claims, and the type check reaches every package.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -78,6 +79,11 @@ def later(after):
     return block("011-agent-models.md", "## 6. The texts", after)
 
 
+def checked(id):
+    """A text of plans/013-checked-claims.md, section 4."""
+    return block("013-checked-claims.md", "## 4. The texts", f"\n{id}:\n")
+
+
 def forges_pr_keys():
     """The keys of a pull request in Forge's example of project-config.json, and PR_REMOTE, which it only lists."""
     keys = re.findall(r'^  "PR_[A-Z_]+": ".*",\n', read(os.path.join(FORGE, SOURCE)), re.M)
@@ -99,6 +105,11 @@ def forges_delivery_keys():
 # What MT7 and MT8 of plan 011 replace, as plan 009 has it.
 WINDOW_OF_009 = block("009-setup.md", "### Section by section", "\nSW7, for").splitlines(True)[-1]
 WINDOW_IN_SETTINGS_OF_009 = block("009-setup.md", "### Section by section", "\nThe window in SW18:\n").rstrip("\n")
+# What ST4 and ST6 of plan 013 replace, as plan 009 has it.
+FIRST_POINTS_OF_009 = "".join(line for line in block("009-setup.md", "### Section by section", "\nS30:").splitlines(True)
+                              if line.startswith(("- the values, ", "- each layer: ")))
+[PRESERVE_OF_009] = [line for line in block("009-setup.md", "### Section by section", "\nS32, up to").splitlines(True)
+                     if line.startswith("- **Preserve ALL preset content**")]
 PIECES = [
     Kept(1, 4,
          Departure("SW1", "for AIDevTeamForge.", "for Soliton."),
@@ -107,11 +118,21 @@ PIECES = [
     New("SW2", "\nSW2, after", text=f"{SKILL_LINE}\n\n", departures=[
         Departure("MT6", "(no `SOLITON_CONTEXT_WINDOW` there: 200k)", "(no key there that begins with `SOLITON_CONTEXT_`: 200k)")]),
     Kept(5, 57, Departure("SW3", "When generating agents, use", "When writing layers, use")),
-    Kept(58, 200),
+    Kept(58, 200,
+         Departure("ST1", "(scan a few source files):", "(count over all source files):"),
+         Departure("ST1", "→ Either/Result pattern (purify-ts, fp-ts, neverthrow)",
+                   "→ Either/Result pattern. Follow the import: purify-ts, fp-ts or neverthrow only when it leads there; when "
+                   "it leads to a file of the project, name that file and only the methods it defines"),
+         Departure("ST1", "- Either/Result monads (purify-ts, fp-ts, neverthrow)",
+                   "- Either/Result monads (purify-ts, fp-ts, neverthrow, or the project's own class)"),
+         Departure("ST2", "- `Cargo.toml` → Rust project\n", "- `Cargo.toml` → Rust project\n\n" + checked("ST2"))),
     Gone(201, 219, "the question on the tiers comes back in SW7 with MT1, for the agents that Soliton has and with the effort; the "
                    "context window is asked there too"),
     New("SW7", "\nSW7, for", departures=[
-        Departure("MT1, MT7", WINDOW_OF_009, later("\nMT1, with") + "\n" + later("\nMT7:\n"))]),
+        Departure("MT1, MT7", WINDOW_OF_009, later("\nMT1, with") + "\n" + later("\nMT7:\n")),
+        Departure("ST3", "| `backend` |\n", "| `backend` |\n| Code with neither user interface nor server: a library, or packages of "
+                  "a monorepo for domain, use cases, state, utilities | `core` |\n"),
+        Departure("ST3", " A library, or a core without a backend framework, has no preset: say so here.", "")]),
     Kept(220, 255,
          Departure("H1", "by reading code only (current behavior).", "by reading code only."),
          Departure("H1", "Add the chrome-devtools MCP server to `.mcp.json`:", "Step 3.10 (in `write.md`) adds this server to "
@@ -136,7 +157,11 @@ PIECES = [
         "finished setup and the summary.\n"),
     Kept(291, 292, Departure("SW11", "Generate Configuration Files", "Write the Project's Part")),
     Gone(293, 294, "what is written, and what happens to a file that is there, says S30"),
-    New("S30", "\nS30:"),
+    New("S30", "\nS30:", departures=[
+        Departure("ST4", FIRST_POINTS_OF_009, checked("ST4")),
+        # Two corrections of its wording by the review of 013-2.
+        Departure("ST4", "what of the preset you left out (3.2)", "what of the preset you left out or changed (3.2)"),
+        Departure("ST4", "that no layer covers:", "that no layer and no agent of the project's own covers:")]),
     Kept(295, 334,
          Departure("SW12", ".claude/templates/CLAUDE.template.md", f"{ROOT}/templates/CLAUDE.project.md"),
          Departure("SW13", "- `{{AGENT_LIST}}` — list of agents generated for this project\n",
@@ -150,6 +175,15 @@ PIECES = [
                    "`| <dir> (isolated) | <agent> only |` for each. With no layer and no agent of the project's own: one line, "
                    "`` `soliton:engineer` — all code ``, and below it the architect's and the performance "
                    "analyst's where they are named\n"),
+         Departure("ST3", "pages, components and their styles ``)", "pages, components and their styles ``; for `core` its "
+                                                                    "folders)"),
+         Departure("ST5", "the project's own script (`typecheck`, `type-check`), else by stack:",
+                   "what the CI runs for types, else the project's own scripts (`typecheck`, `type-check`, or one for each part, "
+                   "such as `typecheck:<part>`), else by stack:"),
+         Departure("ST5", "`gate.sh` shortens the output. Wrapper mode: the same prefix",
+                   "`gate.sh` shortens the output. It has to check every package: several scripts become one command (the package "
+                   "manager's own form for all, or ` && `), and when packages have to be built first, the build stands before it. "
+                   "Wrapper mode: the same prefix"),
          Departure("SW14", "- `{{WRAPPER_MODE_SECTION}}` — for wrapper projects, include the Wrapper Mode section (see "
                            "below). For standalone projects, replace with empty string.\n", "")),
     Gone(335, 350, "the template has no such placeholders; `_source-repo.md` and the general rules hold the wrapper's rules"),
@@ -159,8 +193,10 @@ PIECES = [
     New("S31", "\nS31, after"),
     Gone(355, 363, "no baseline: an update of the plugin merges nothing"),
     Gone(364, 403, "agents become layers; the conditions stand in SW7"),
-    New("S32", "\nS32, up to", end=""),
-    Kept(404, 405, Departure("SW17", "never replace template content", "never replace preset content")),
+    New("S32", "\nS32, up to", end="", departures=[Departure("ST6", PRESERVE_OF_009, checked("ST6"))]),
+    Kept(404, 405, Departure("SW17", "never replace template content", "never replace preset content"),
+         Departure("ST7", "patterns you discovered during detection", "patterns you discovered and counted during detection"),
+         Departure("ST7", "never replace preset content", "never replace preset content but for the two exceptions above")),
     New("S32b", "\nS32, up to", n=2),
     Gone(406, 416, "models (P14), baselines"),
     Kept(417, 418),
@@ -221,7 +257,11 @@ PIECES = [
         Departure("H1", "\"@upstash/context7-mcp@latest\"] }\n  ```\n",
                   "\"@upstash/context7-mcp@latest\"] }\n  ```\n"
                   "  When `AC_VERIFICATION` is `auto` or `browser-only`, also `chrome-devtools`, as it stands in Question 8.\n")]),
-    Kept(550, 551),
+    Kept(550, 551,
+         Departure("ST8", "and the greenfield token are intended).\n",
+                   "and the greenfield token are intended). Existing project: run the Type Check Command once to its end. When the "
+                   "command is wrong or misses a package, correct it and say so in the summary, but ask before you change a line "
+                   "that was there before this run; errors in the code go into the summary with their first lines.\n")),
     Gone(552, 598, "the summary is written anew"),
     # SW25, a sentence for skills that a version does not have yet, went with `conduct`: every skill that a step names is there.
     New("S4", "\nS4:", end="", departures=[

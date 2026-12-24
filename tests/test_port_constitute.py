@@ -1,5 +1,5 @@
 """The skill constitute is Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the departures of
-plans/009-setup.md, section 6 (CO1 to CO5), listed here.
+plans/009-setup.md, section 6 (CO1 to CO5), and of plans/013-checked-claims.md, section 4 (CT1 to CT7), listed here.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -7,13 +7,21 @@ import os
 import re
 import unittest
 
-from tests.port_rules import PLUGIN, SKILL_LINE, Departure, check, read
+from tests.port_rules import PLUGIN, REPO, SKILL_LINE, Departure, check, read
 
 SKILL = "skills/constitute/SKILL.md"
 TEMPLATE = "templates/constitution.project.md"
 BUDGET = 20000  # P8: Forge's budget for a command, in bytes
 NOT_SET_UP = ("When the project has no folder `.claude/soliton/`, stop and tell the user: \"This project is not set up for "
               "Soliton: there is no `.claude/soliton/`. Run `/soliton:setup` first, then `/soliton:constitute` again.\"")
+
+
+def checked(after, n=1):
+    """The n-th block after the words `after` in plans/013-checked-claims.md, section 4."""
+    text = read(os.path.join(REPO, "plans", "013-checked-claims.md")).split("\n## 4. The texts\n", 1)[1].split(after, 1)[1]
+    return re.findall(r"^~~~~markdown\n(.*?)^~~~~\n", text, re.M | re.S)[n - 1]
+
+
 CONSTITUTE = [
     Departure("CO1", "## Prerequisites\n", f"{NOT_SET_UP}\n\n{SKILL_LINE}\n\n## Prerequisites\n"),
     Departure("CO2", "- `.claude/agents/` must contain at least one agent\n", ""),
@@ -24,6 +32,28 @@ CONSTITUTE = [
     Departure("CO5", "`lintConfigs`, `gateFiles`)",
               "`lintConfigs`, `gateFiles`, for Soliton's checklists in the form that the example in "
               "`check-enforcement-map.py` shows)"),
+    Departure("CT1", "across different parts of the codebase and extract:",
+              "across different parts of the codebase and extract what to look for; how far it holds, you count (E-PHASE 2):"),
+    Departure("CT2", "- Existing `CONTRIBUTING.md` or `CODE_OF_CONDUCT.md`\n",
+              "- Existing `CONTRIBUTING.md` or `CODE_OF_CONDUCT.md`\n\n" + checked("\nCT2:\n")),
+    Departure("CT3", "gets a concrete code example from it. Tag rules with their source:",
+              "gets a concrete code example from it.\n\n" + checked("\nCT3:\n") + "\nTag rules with their source:"),
+    Departure("CT4", "rules already in place\n",
+              "rules already in place, and only what they refuse: the rest is a rule of its own with its own tag\n"),
+    Departure("CT5", "the **Pattern** and **Framework** lines of 3.2 and 3.4 stay.",
+              "the values that setup filled in (section 1, the **Pattern** and **Framework** lines of 3.2 and 3.4) stay, unless "
+              "the code contradicts them: then correct them, on a re-run after asking."),
+    Departure("CT6", "**HARD GATE**", checked("\nCT6, the paragraph") + "\n**HARD GATE**"),
+    Departure("CT6", "- **Section 4.2.1**: the project's own NEVER DO list\n",
+              "- **Section 4.2.1**: the project's own NEVER DO list\n" + checked("\nCT6, the paragraph", 2) +
+              "- **[When places break a rule]**: each place: old code or intended?\n"),  # CT3's question, by the review of 013-2
+    Departure("CT6", "Should I make any changes?\"",
+              "Should I make any changes? [When lines are listed: And may I change those lines?]\""),
+    Departure("CT7", "references the constitution\n",
+              "references the constitution, and change the listed lines of the other files that the user said yes to, and nothing "
+              "else there\n"),
+    Departure("CT7", "`.claude/quality-profile.json` and the memory entry;",
+              "`.claude/quality-profile.json`, the memory entry and the other files you changed;"),
 ]
 
 

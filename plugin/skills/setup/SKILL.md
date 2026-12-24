@@ -156,8 +156,8 @@ Silently scan the project to detect as much as possible before asking questions.
 - `src/stores/` → Store-based state management
 - `src/screens/` or `src/navigation/` → Mobile screen-based architecture
 
-**Error handling patterns** (scan a few source files):
-- `Either`, `Left`, `Right` imports → Either/Result pattern (purify-ts, fp-ts, neverthrow)
+**Error handling patterns** (count over all source files):
+- `Either`, `Left`, `Right` imports → Either/Result pattern. Follow the import: purify-ts, fp-ts or neverthrow only when it leads there; when it leads to a file of the project, name that file and only the methods it defines
 - Mostly `try/catch` → Traditional error handling
 
 **Runtimes:**
@@ -171,6 +171,8 @@ Silently scan the project to detect as much as possible before asking questions.
 - Python `pyproject.toml` / `setup.py` → Python project
 - `go.mod` → Go project
 - `Cargo.toml` → Rust project
+
+**Count before you write.** The files you read show what to look for, not how far it holds. Before a sentence in `CLAUDE.md`, a layer or the memory says how much ("every", "never", "only", "mostly", a number, "all others depend on it"), search all source files of SOURCE_ROOT for what it says and for what breaks it, in every spelling the code has for the same thing. Write what the counts bear out, with the exceptions. Leave out what you did not count: `/soliton:constitute` finds the project's rules.
 
 ## STEP 2: Present Findings & Ask Questions
 
@@ -204,7 +206,7 @@ Use AskUserQuestion for each category. Batch related questions. Example flow:
 ### Question 4: Error Handling Strategy
 **Existing**: "I found [pattern indicators]. How does this project handle errors?"
 **Greenfield**: "How should this project handle errors?"
-- Either/Result monads (purify-ts, fp-ts, neverthrow)
+- Either/Result monads (purify-ts, fp-ts, neverthrow, or the project's own class)
 - Try/catch with custom error types
 - Traditional try/catch
 - HTTP error codes (backend)
@@ -229,6 +231,7 @@ A layer is a file of this project, `.claude/soliton/agents/<name>.local.md`, wit
 | Frontend detected (web — has `react-dom`, `vue`, `svelte`, `angular`, etc., or its own pages and components) | `frontend` |
 | Mobile framework detected (React Native, Expo, Flutter, Swift/Xcode, Kotlin/Android); without a web frontend it takes the place of `frontend` | `mobile` |
 | Backend framework detected (Express, NestJS, FastAPI, etc.) | `backend` |
+| Code with neither user interface nor server: a library, or packages of a monorepo for domain, use cases, state, utilities | `core` |
 | Database detected (prisma, typeorm, sequelize, mongoose, knex, drizzle, SQLAlchemy, etc.) | `db` |
 | Docker/CI detected (Dockerfile, .github/workflows/, .gitlab-ci.yml) | `infra` |
 | Existing codebase with deprecated code or migration keywords in recent commits | `migration` |
@@ -239,7 +242,7 @@ For each: "How should the layer `[name]` ([the folders it is for]) be made?"
 - **No layer**
 
 Then:
-- "Does another kind of code need a layer of its own?" (default: no). Its name has only lower-case letters, digits and hyphens and starts with a letter or a digit; its text is the user's. A library, or a core without a backend framework, has no preset: say so here.
+- "Does another kind of code need a layer of its own?" (default: no). Its name has only lower-case letters, digits and hyphens and starts with a letter or a digit; its text is the user's.
 - When `.claude/agents/` holds an agent of the project's own for one of these kinds of code, ask instead: keep that agent and write no layer (recommended), or write the layer, which then goes before the agent. The agent's file stays as it is either way.
 - `code-review` (for the reviewer) and `testing` (for the test engineer) are not asked for. With at least one layer from above both are written, from their presets: Soliton refuses these two agents in a project that has layers but not theirs. With none, no layer is written at all, and every agent works with the general rules and `CLAUDE.md`.
 
