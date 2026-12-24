@@ -26,7 +26,7 @@ All paths are under `reference/forge-1.73.1/`.
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 014-1 | This plan; the skill in three parts, the register, setup's gate, the tests and the documentation (sections 4 to 6); then the comparison (section 7) | behaviour | — | claude-opus-5-6 / high | ready |
+| 014-1 | This plan; the skill in three parts, the register, setup's gate, the tests and the documentation (sections 4 to 6); then the comparison (section 7) | behaviour | — | claude-opus-5-6 / high | merged |
 
 **It writes** `plans/014-audit.md`; `plugin/skills/audit/SKILL.md`, `report.md`, `prompts.md`; `plugin/scripts/audit-register.py`; `plugin/skills/setup/write.md` (two places) and `SKILL.md` (one); `plugin/lib/_session-flow.md` (one name); `plugin/README.md`; `CHANGELOG.md`; `tests/test_port_audit.py`, `test_audit_register.py`; the lines on `audit` in `tests/port_rules.py`, `test_general_rules.py`, `test_port_setup.py`; `docs/measurements/014-audit.md`. The plugin's version stays: raising it is the maintainer's pull request.
 
