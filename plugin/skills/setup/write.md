@@ -163,7 +163,8 @@ Write `.claude/project-config.json` with the values that Soliton's skills and sc
   "ISSUE_TRACKER": "none",
   "ISSUE_KEY_PATTERN": "",
   "JIRA_MCP_SERVER": "",
-  "JIRA_SITE": ""
+  "JIRA_SITE": "",
+  "RELATED_WORKSPACES": ""
 }
 ```
 
@@ -177,6 +178,8 @@ Write `.claude/project-config.json` with the values that Soliton's skills and sc
 5. If none found, default to `main`
 
 **Optional delivery keys** (Question 9; a missing key means its default, so older configs need no migration): `DELIVERY_MODE` (`interactive` | `autonomous`; missing = `interactive`), and in autonomous mode `DELIVERY_GATES`, `MERGE_MODE`, `REVIEW_PR_AFTER_OPEN`, `ROADMAP_FILE`, `PUSH_REMOTE`, `PUSH_BRANCH_PREFIXES`. Every value is a JSON string, as for the other keys.
+
+**Optional parts key** (Question 11): `RELATED_WORKSPACES`, written as one string on **Yes** and as `""` on **No**, like the skipped Question 10 keys. `""` and `"N/A"` mean off.
 
 ### 3.9: Create the Project Binding
 

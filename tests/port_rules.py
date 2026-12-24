@@ -61,10 +61,9 @@ AGENT_LINE = "`<PLUGIN>` in a file of this plugin is `${CLAUDE_PLUGIN_ROOT}`."
 GATE = '`"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" <name> -- <command>`'
 
 # P11: a target the ported files name -> the skill, or the block of the brief, that brings it, by its path in the plugin.
+# Plans 014 and 015 emptied it: every command of Forge that the brief keeps is a skill.
 # Sections of the general rules and of the project's CLAUDE.md: `general_sections` in tests/test_repo.py.
-NOT_PORTED = {
-    "skills/decompose/SKILL.md": "decompose",
-}
+NOT_PORTED = {}
 
 # P11: the targets that the plan in work brings itself -> the item. 003-7 emptied it.
 THIS_PLAN = {}

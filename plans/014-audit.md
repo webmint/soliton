@@ -96,7 +96,7 @@ It never skips for a missing folder. "Do NOT commit. Do NOT stage." is Forge's n
 | ST9 | 3.9 | SW22 goes, Forge's sentence stands again: "The audit gate is on by default, active from the first feature spec (an audit after every 3 merged feature specs), so a project is audited while its patterns are still cheap to fix." |
 | ST10 | the summary, "Next Steps", 1 | after "and commit them": " (the audit counts code older than that commit as old)", Forge's words |
 | ST11 | `SKILL.md`, the stop for a project of Forge | "set `auditGate` to `{}` and" goes from what to do by hand (found by the review of the texts). Its reason was SW22's: the audit was missing. With it a project that moves would lose a gate that works, and nothing would say so |
-| — | `_session-flow.md`, G2 | `audit` leaves the list of missing skills |
+| — | `_session-flow.md`, G2 | `audit` leaves the list of missing skills. Plan 015 was merged first, so the sentence "Not in this version yet" goes, and with it the README's paragraph on what does not exist yet |
 | — | `plugin/README.md` | a section on `/soliton:audit`: what it reads, the report, the register, the triage, the day that divides old code from new and what happens without it; what the architect's two passes cost; the gate and how to turn it on, off or to `advisory`, with the key to change without `gh` or with Jira; the list of skills that stop in a project that is not set up; the two entries on `auditGate`; "What works" and "What does not exist yet" |
 
 **What the gate that is on brings with it, as in Forge**: its default asks for open issues with `gh`. In a project without `gh` or on another host the script says that these issues are unknown and still counts the finished features; the README says which key to change.

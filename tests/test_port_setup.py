@@ -7,7 +7,8 @@ without layers, are an addition: without them "one line" left them out. The othe
 names. Question 8 (H1) came with the skill verify (008-5), and with it the file was cut by P8: SKILL.md ends where STEP 3
 began, and write.md holds the rest, in the form of a step file. The two together are compared. The half of Question 10 on
 pull requests (H3) came with the skill review-pr (010-5), with its keys and SW24's three tokens, and Question 9 (H2) with
-the skill conduct (010-6), with its keys, Forge's paragraph on them and two sentences of the summary. ST1 to ST8 are
+the skill conduct (010-6), with its keys, Forge's paragraph on them and two sentences of the summary. Question 11 and what
+Question 10 says of the skill decompose (H4) came with that skill (015-1), with the key and Forge's paragraph on it. ST1 to ST8 are
 plans/013-checked-claims.md's, section 4: the skill counts before it claims, and the type check reaches every package.
 
 Run: python3 -m unittest discover -s tests -t .
@@ -146,13 +147,7 @@ PIECES = [
                    "with `--remote-debugging-port=9222` and a `--user-data-dir` of its own; another port goes into the "
                    "environment variable `CHROME_DEBUG_PORT`.\n")),
     Kept(256, 269),
-    Kept(270, 278,
-         Departure("SW10, H4", ", `/soliton:research` (reads an issue the topic names) and `/soliton:decompose`.",
-                   " and `/soliton:research` (reads an issue the topic names).")),
-    Kept(279, 285,
-         Departure("SW10, H4", " and, for `/soliton:decompose`, tools that create an issue, list a project's issue types, "
-                               "search issues (an epic's children), create an issue link and list link types", "")),
-    Gone(286, 290, "H4"),
+    Kept(270, 290),
     Cut("Read `${CLAUDE_PLUGIN_ROOT}/skills/setup/write.md` whole now, before you write anything, and on a further run "
         "before you say that there is nothing to offer, and follow it: STEP 3 writes the project's part, STEP 4 the mark of a "
         "finished setup and the summary.\n"),
@@ -232,11 +227,14 @@ PIECES = [
         Departure("H3", '  "ISSUE_TRACKER": "none",\n', forges_pr_keys() + '  "ISSUE_TRACKER": "none",\n'),
         Departure("H3", "is `\"\"`. The other keys", "is `\"\"`. `PR_CHECK_COMMAND` is never proposed: it runs the PR author's "
                         "code (`_review-pr-config.md`). Placeholders `<N>` and `<KEY>` stay literal: commands replace them at "
-                        "run time. The other keys")]),
+                        "run time. The other keys"),
+        Departure("H4", '  "JIRA_SITE": ""\n', '  "JIRA_SITE": "",\n  "RELATED_WORKSPACES": ""\n')]),
     Kept(529, 535),
     Gone(536, 537, "the same: the keys"),
     Kept(538, 539),
-    Gone(540, 545, "the same: the keys, and those of H3 and H4"),
+    Gone(540, 541, "the same: the keys, and those of H3"),
+    Kept(542, 543),
+    Gone(544, 545, "the same: the values of the keys"),
     Kept(546, 549,
          Departure("SW21", 'quality_profile.py" init --integration-ref origin/<DEFAULT_BRANCH>`',
                    f'quality_profile.py" init --integration-ref <ref>{PROFILE}`'),
