@@ -152,4 +152,4 @@ None. **Settled here, to overrule:**
 
 ## 8. Status
 
-`approved`, 2026-12-24: the maintainer's order of that date, the details by the coordinator. Independent review: two rounds; must-fix points 5, 0, all repaired, and so are the smaller points of both rounds.
+`done`, 2026-12-24, accepted provisionally until the trial on a real project; both arms kept every check in one run each (`docs/measurements/015-decompose.md`). Approved 2026-12-24: the maintainer's order of that date, the details by the coordinator. Independent review: two rounds; must-fix points 5, 0, all repaired, and so are the smaller points of both rounds.
