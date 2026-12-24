@@ -47,6 +47,7 @@
 ### Changed
 - For a session with a 1M window `/soliton:setup` now writes `SOLITON_CONTEXT_WARN` = 200000 and `SOLITON_CONTEXT_STOP` = 250000 instead of a window of 400,000 tokens, so the plugin asks for a pause at 200K instead of 300K and for a stop at 250K instead of 340K: every turn reads the whole context again, and a smaller one costs less. A project that has `SOLITON_CONTEXT_WINDOW` keeps it. The context guard's advice for a 1M session without these keys now names the same two values.
 - A skill that stops because the project is not set up for Soliton now names `/soliton:setup` instead of the plugin's README.
+- The general rules now say that a check which no step asks for goes through `gate.sh` too: a look before the work, one more after the last commit, a run with the old code or on a temporary copy. They also say that `| tail` and `| grep` behind a check are dropped like `| head`, and that `-C` takes the full path of a temporary copy. The writer, `soliton:tech-writer` and `soliton:tech-writer-opus`, reads in its own text that its checks go through the script. Sessions and agents ran such checks past the script, in Forge 1.73.1 too; the words are new, and whether they help is not measured yet.
 
 ### Fixed
 - The context guard no longer reports the size from before a compaction. Right after `/compact` it could ask for a pause although the context was small again; now it is silent until the first answer after the compaction brings a new size, and `--report` says until then that the size is not known yet. Forge 1.73.1 has the fault too.

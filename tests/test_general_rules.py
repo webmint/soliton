@@ -42,6 +42,14 @@ RULES = [
     Departure("G7", "goes to Explore subagents (the Agent tool's `model`: `MODEL_LIGHT` of "
                     "`.claude/project-config.json`, missing = `haiku`), in parallel",
               "goes to `soliton:explorer` agents, in parallel"),
+    # plans/012-checks-through-gate.md, section 5
+    Departure("GS1", '`"<PLUGIN>/scripts/gate.sh" <name> -- <command>` (a check',
+              '`"<PLUGIN>/scripts/gate.sh" <name> -- <command>`, also a check that no step asks for: a look before the '
+              "work, one more after the last commit, a run with the old code or on a copy (a check"),
+    Departure("GS1", "a trailing `| head` is dropped", "a trailing `| head`, `| tail` or `| grep` is dropped"),
+    Departure("GS2", "relative to the project root, never to the current directory",
+              "relative to the project root, or the full path of a temporary copy, never relative to the current "
+              "directory"),
 ]
 
 FLOW_TITLE = "# General rules, part 2: the workflow"
