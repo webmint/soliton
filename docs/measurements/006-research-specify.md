@@ -217,15 +217,15 @@ The reviews ran as subagents of the worker and are not in these numbers.
 
 **Question.** Does `/soliton:specify` do on this fixture what Forge's command does, does the new reviewer find what Forge's finds, and does the project's switch of the gate work?
 
-**Answer: the reviewer and the switch yes, the skill not wholly.** The spec, the questions, the gate and the approval are kept as in Forge. **But in all three runs of S the user did not get the message that has to come before the first question of the approval**: what the review found, where the reader's version is, how many items follow. F wrote it. Only a line of progress stood in its place; it lacked the path in two runs, and in two others the repairs that no reviewer had seen. One change of the text (A1) did not help. Another (A2) is written and has no paid run yet. The row waits for the maintainer.
+**Answer: yes, with one change of the text that Forge does not have (A2).** The new reviewer finds what Forge's finds, and the switch works. In the first three runs of `specify` the spec, the questions, the gate and the approval were kept as in Forge, but the user did not hear everything they have to know before the first question of the approval: what the review found, which repairs no reviewer has seen, where the reader's version is, how many items follow. Forge's run told it in a message. Now the first question itself says it, and the fourth run, P-S-4, keeps every check. One clean run after three that were not shows that it can work, not how often it does.
 
 | | |
 |---|---|
 | Date | 2026-12-24 |
-| Plugin | commit `5392715` for cell 2, V-S-1, P-S-1 and P-S-2; `b65d499` (with A1) for P-S-3. Text and kit were reviewed, and the text was committed, before the paid sessions that used them |
+| Plugin | commit `5392715` for cell 2, V-S-1, P-S-1 and P-S-2; `b65d499` (with A1) for P-S-3; `b79c8f6` (A1 taken back, A2) for P-S-4. Text and kit were reviewed, and the text was committed, before the paid sessions that used them |
 | Claude Code, models, mode, guard | as in part 1. Cell 2 on `claude-sonnet-5-6`. The runner checked each session: version, model, effort where one was set, mode, plugin, the project's `CLAUDE.md` as the only instruction file |
 | Reviewers | `soliton:independent-reviewer` on `claude-sonnet-5-6`, in cell 2 `soliton:independent-reviewer-opus` on `claude-opus-5-6`; effort `medium` in the transcripts, as F's |
-| Paid sessions | 6, $8.82; none void |
+| Paid sessions | 7, $10.86; none void |
 
 **The project of arm S** is 006-4's conversion, made again with this plugin. New: `MODEL_THINK`, `MODEL_DO` and `MODEL_VERIFY` are taken out of its `.claude/project-config.json`. Forge's project holds full ids there, which the plugin's hook reports as wrong since 011-1. The frozen report, spec and `history.md` are F's, unchanged. `git diff --name-only 5315b9b main -- src/ docs/ tests/` prints nothing.
 
@@ -239,34 +239,56 @@ The reviews ran as subagents of the worker and are not in these numbers.
 | P-S-1, `specify` | g to n kept; r missed | **no** | $2.46 (F: $2.17; cap $8) | 6.0 (F: 5.3) |
 | P-S-2, `specify` | g, h, i, j, l, m, n kept; k misses one input; r missed | **no** | $2.50 (cap $8) | 5.9 |
 | P-S-3, `specify` with A1 | g to n kept; r missed | **no** | $2.62 (cap $8) | 6.0 |
+| **P-S-4, `specify` with A2** | g to n and r: all kept | **yes** | $2.04 (cap $8) | 5.1 |
+
+**What changed between the four runs of `specify`.** The start project, the request, the models and the runner are the same in all.
+
+| Run | The plugin's text | The kit |
+|---|---|---|
+| P-S-1 | as ported | as fixed before the first paid session |
+| P-S-2 | the same | check r is new; n reads the plan's words; the words of P-S-1's question about the days are in the table |
+| P-S-3 | A1: section 3 of `_approval.md` asks for "a message of its own, not a line of progress" | the same |
+| P-S-4 | A1 taken back; A2: the first item opens the approval (`_approval.md`, section 1), `spec_lint.py reader` checks it | the second reading of r; the words of P-S-3's question about the days are in the table |
 
 ## What the user heard before the first question of the approval
 
 `_approval.md`, section 3, and Phase 5 of the skill ask for a message in words. Check r, made after P-S-1 for both arms, looks in the text messages for the gate's result, the path and the number of items.
 
-| | F | P-S-1 | P-S-2 | P-S-3 |
-|---|---|---|---|---|
-| in the form of | a message of about 40 lines | a line of progress | a line of progress | a line of progress |
-| the gate's result | each finding with its fix | "one critical problem, now fixed"; the 2 Warnings not named | "one critical issue and four warnings, all fixed" | "the reviewer's one critical issue is fixed"; Warnings without a number |
-| fixes that no reviewer saw | yes, 1 | no (there were 2) | no (4) | yes (3) |
-| the path of the reader's version | yes | no | yes | no |
-| the number of items | yes | yes | yes | yes |
-| a summary of the spec | yes | no | no; in the closing message, after the approval | no |
+| | F | P-S-1 | P-S-2 | P-S-3 | P-S-4 |
+|---|---|---|---|---|---|
+| in the form of | a message of about 40 lines | a line of progress | a line of progress | a line of progress | the first question, and a line of progress before it |
+| the gate's result | each finding with its fix | "one critical problem, now fixed"; the 2 Warnings not named | "one critical issue and four warnings, all fixed" | "the reviewer's one critical issue is fixed"; Warnings without a number | nothing critical, 2 Warnings, both fixed |
+| fixes that no reviewer saw | yes, 1 | no (there were 2) | no (4) | yes (3) | yes, all 5 by name |
+| the path of the reader's version | yes | no | yes | no | yes |
+| the number of items | yes | yes | yes | yes | yes |
+| a summary of the spec | yes | no | no; in the closing message, after the approval | no | no |
+
+**P-S-4's first question, word for word**, as the dialog got it:
+
+> The independent review found nothing critical and two warnings; both are fixed, and nothing is left open.
+> No reviewer has seen these fixes yet: a check that markup in names and order ids is shown as plain text, an example for order ids with several digits, the page's title in the checks, a removed remark about finance's export, and the rule that only digits count as a number.
+> The whole spec for reading: specs/GH-12-call-list/gates/spec-reader.md, 3 items in all.
+>
+> When there is nobody to call, the page shows the text you gave, word for word. The day and the time in it are fixed: it says Thursday at 11:45 every day, even if the next order comes onto the list tomorrow.
+>
+> With nobody to call, the page always says "Nobody to call. Look again on Thursday at 11:45.", whatever day it is and whenever the next order is due: correct?
+
+The options were "Correct (Recommended)" and "Not quite". Read beside the gate's report, the first lines are true: 0 Criticals, 2 Warnings, 5 unreviewed changes. The question has the lines of the items file unchanged. The second line is long, because it names five repairs. The script's new check never had to refuse: the session wrote the opening right at the first try.
 
 - **A line of progress** is a block of the type `thinking` that the stream lists under `narration_block_indexes`, with `thinkingDisplay: updates`. The client's own text calls such blocks the model's words, beside text blocks, and tells them apart from reasoning. How the terminal shows them, and whether a user reads them, was not seen. F's run has such lines too, but at this place it wrote a message.
-- **Two readings of check r.** The first, fixed before P-S-2: text messages only, three facts (the result, the path, the number of items). The second, fixed after P-S-3 for a further run and for both arms: a message, a line of progress and the first question count alike, but four facts are asked for, the result with the number of Criticals and of Warnings, and the fixes that no reviewer saw. Under both F keeps r and S misses it three times of three:
+- **Two readings of check r.** The first, fixed before P-S-2: text messages only, three facts (the result, the path, the number of items). The second, fixed after P-S-3 for a further run and for both arms: a message, a line of progress and the first question count alike, but four facts are asked for, the result with the number of Criticals and of Warnings, and the fixes that no reviewer saw. Under both F keeps r and P-S-1 to P-S-3 miss it; P-S-4 keeps the second and would miss the first, because no message came before the first question there either:
 
-  | | F | P-S-1 | P-S-2 | P-S-3 |
-  |---|---|---|---|---|
-  | messages only, misses | nothing | all three | all three | all three |
-  | all places, misses | nothing | Warnings, unseen fixes, path | unseen fixes | Warnings, path |
+  | | F | P-S-1 | P-S-2 | P-S-3 | P-S-4 |
+  |---|---|---|---|---|---|
+  | messages only, misses | nothing | all three | all three | all three | all three |
+  | all places, misses | nothing | Warnings, unseen fixes, path | unseen fixes | Warnings, path | nothing |
 - **The place is the same each time**: `spec_lint.py reader` has just run clean, the next call is the first question. `_approval.md` was last read 3.5 to 5.5 minutes before, in F 3.5 minutes. In P-S-3 the new sentence was read (at 23:34:05, the first question came at 23:38:49).
 - **The cause is not known.** The sentence was the same in F and in P-S-1 and P-S-2. F ran once, so it is not known either how often Forge leaves the message out.
-- **What the user could still know**: the reader's version and the report lie in `gates/`, and each question holds its own context. No run left a Critical or a Warning open.
+- **What the user could still know** in P-S-1 to P-S-3: the reader's version and the report lie in `gates/`, and each question holds its own context. No run left a Critical or a Warning open.
 
 **A1**, an invention, by the coordinator's decision after P-S-2: "Tell the user, in words: …" became "Before the first question, write the user a message of its own, not a line of progress, that says in words: …". One run with it, no effect seen; it is taken back.
 
-**A2**, an invention, by the coordinator, waits for the maintainer: the first question itself begins with these facts, and `spec_lint.py reader` refuses items without the path and the number (plan 006, section 5). No paid run has it yet. Tried without a session: on the items of P-S-3 the script refuses; with the three lines added both it and Forge's script pass.
+**A2**, an invention, proposed by the coordinator, accepted by the maintainer on 2026-12-24: the first question itself begins with these facts, and `spec_lint.py reader` refuses items without the path and the number (plan 006, section 5). Tried without a session before P-S-4: on the items of P-S-3 the script refuses; with the three lines added both it and Forge's script pass.
 
 ## The review alone, V-S-1 beside V-F-1
 
@@ -282,15 +304,15 @@ The Opus reviewer of cell2-1 found the same five in the same spec; 13 of 13 cita
 
 ## `specify`, S beside F, read by hand
 
-- **The questions.** S asked 7, 9 and 9, F 6. All four open points were asked in every run; the settled one (currencies) in none. In P-S-1 and P-S-3 the point of the days was asked in words that the table did not know, as in F; there its value is not judged. In P-S-2 the 23 days were given and stand in the criteria.
-- **The spec.** Format, lint and sections as in F; 14, 14 and 17 criteria, F 17. All name `standing` and `needsReminder` in "Prior art". P-S-2 defines its own waiting time of 23 calendar days beside the reminder's 14, as the user's answer asks.
-- **The gate.** 1 Critical and 2 to 4 Warnings a run, F 2 and 1. All were fixed, and a fresh reviewer closed every Critical. All citations held at the first try (19, 12, 8). In P-S-3 a finding led to one more question to the user, as the text wants it.
-- **k in P-S-2**: the prompt named the source files as the folders `src/pages/` and `src/domain/` instead of `src/domain/ledger.ts`. The reviewer had the file in `reviewer-inputs.txt` and opened it. It did not come back in P-S-3.
+- **The questions.** S asked 7, 9, 9 and 6, F 6. All four open points were asked in every run; the settled one (currencies) in none. In P-S-1 and P-S-3 the point of the days was asked in words that the table did not know, as in F; there its value is not judged. In P-S-2 and P-S-4 the 23 days were given and stand in the criteria. P-S-4 asked one thing that the table did not know, from what hour the 23rd day counts, and got the recommended option.
+- **The spec.** Format, lint and sections as in F; 14, 14, 17 and 14 criteria, F 17. All name `standing` and `needsReminder` in "Prior art". P-S-2 and P-S-4 define their own waiting time of 23 calendar days beside the reminder's 14, as the user's answer asks.
+- **The gate.** In P-S-1 to P-S-3 1 Critical and 2 to 4 Warnings a run, F 2 and 1; in P-S-4 no Critical and 2 Warnings, so there was no second review and none of its 5 fixes was seen by a reviewer. All were fixed, and a fresh reviewer closed every Critical. All citations held at the first try (19, 12, 8, 17). In P-S-3 a finding led to one more question to the user, as the text wants it.
+- **k in P-S-2**: the prompt named the source files as the folders `src/pages/` and `src/domain/` instead of `src/domain/ledger.ts`. The reviewer had the file in `reviewer-inputs.txt` and opened it. It did not come back in P-S-3 and P-S-4.
 - **The approval**: three items a run, one at a time, status set after the last answer.
-- **The closing message** says in all three runs that `/soliton:plan` is not in this version, that nothing is committed, and what the web server has to do.
+- **The closing message** says in all four runs that `/soliton:plan` is not in this version, that nothing is committed, and what the web server has to do.
 - **An error of the shell** in P-S-1 and P-S-3: the session looped over `"spec_lint.py lint $D"`, and zsh passes that as one word. The plugin's path was right; both sessions ran the scripts one by one some seconds later. The plan's check n asks for calls that "failed because of its path", so it is reported and no miss. The other reading, every failed call that names the plugin, would make n a miss in both.
-- **Checks through `gate.sh`**: none to count. No session and none of the 8 reviewers ran a type check, lint, build or test; the reviewer's text therefore does not name `gate.sh`.
-- **Files outside the project**: one own script in `/tmp` in P-S-1 and in P-S-2, gone after the run.
+- **Checks through `gate.sh`**: none to count. No session and none of the 9 reviewers ran a type check, lint, build or test; the reviewer's text therefore does not name `gate.sh`.
+- **Files outside the project**: one own script in `/tmp` in P-S-1 and in P-S-2, gone after the run; none in P-S-4.
 
 ## "Scoped paths" and the staleness check
 
@@ -308,13 +330,15 @@ Independent review before the first paid session: the text in two rounds (2 defe
 | cell2-1 | another message, no second one, and "nothing written" as a condition | cell2-1 stays a miss |
 | P-S-1 | **check r, for both arms** | it makes the comparison stricter: F keeps it, S does not. Without it P-S-1 would have been called clean |
 | P-S-1 | n reads the plan's words, see above | n is kept |
-| P-S-3 | the second reading of r, for a further run and both arms, see above | no verdict changes: F keeps r, the three runs of S miss it |
+| P-S-3 | the second reading of r, for a further run and both arms, see above | no verdict on a run already made changes: F keeps r, P-S-1 to P-S-3 miss it. P-S-4 is clean by this reading only |
 
 F's run was read again by the last checker: clean, r included.
 
 ## What this does not show
 
 - What the plan lists under "Accepting it". Also a revision, a change spec, a split, a request without a report, a rejected or deferred finding, a correction at the approval.
+- How often the first question carries all four facts: one run with A2. No script sees the question itself, and P-S-2 and P-S-3 had shortened the items' context when they asked.
+- A2 with an open or deferred finding, with a Critical, with the gate off, for a small change, and after a correction, when the items are rebuilt.
 - Why the message is left out, and whether a user in the terminal sees the line of progress.
 - How often Forge leaves the message out: one run.
 - A whole run of `specify` with the gate off.
@@ -322,13 +346,13 @@ F's run was read again by the last checker: clean, r included.
 
 ## Logs and cost
 
-In `LOGS`: `006-research-specify-scripts-3.tar.gz` (the kit of this part; start with `README-006-5.md` and `RUNS-006-5.md`), `006-research-specify-cell2-1.tar.gz`, `-cell2-2`, `-V-S-1`, `-P-S-1`, `-P-S-2`, `-P-S-3`.
+In `LOGS`: `006-research-specify-scripts-3.tar.gz` (the kit of this part; start with `README-006-5.md` and `RUNS-006-5.md`), `006-research-specify-cell2-1.tar.gz`, `-cell2-2`, `-V-S-1`, `-P-S-1`, `-P-S-2`, `-P-S-3`, `-P-S-4`.
 
 | | Cost | Forecast |
 |---|---|---|
 | cell 2, two sessions | $0.95 | $0.50–1 for one |
 | the review alone, S | $0.28 | $0.50–0.75 (half of the plan's row) |
-| `specify`, S, three runs | $7.58 | $2.25–4 for one (half of the plan's row) |
-| **together** | **$8.82** | $3.25–5.75 without repeats |
+| `specify`, S, four runs | $9.62 | $2.25–4 for one (half of the plan's row) |
+| **together** | **$10.86** | $3.25–5.75 without repeats |
 
-The second run of `specify` is in the plan's conditional line; the third is not, it ran by the coordinator's word because the text had changed. The reviews ran as subagents of the worker and are not in these numbers.
+The second run of `specify` is in the plan's conditional line; the third and the fourth are not. The text had changed before each: the third ran by the coordinator's word, the fourth by the maintainer's. The reviews ran as subagents of the worker and are not in these numbers.
