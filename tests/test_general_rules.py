@@ -53,7 +53,7 @@ RULES = [
 ]
 
 FLOW_TITLE = "# General rules, part 2: the workflow"
-MISSING_SKILLS = ("audit", "decompose")
+MISSING_SKILLS = ("audit",)
 FLOW = [
     Departure("X13", "`/soliton:setup` (re-run to regenerate the config files)",
               "`/soliton:setup` (run it again to add what is missing)"),
@@ -72,8 +72,8 @@ FLOW = [
     Departure("G9", "unless the command's full text appears after the summary, re-read it from "
                     "`.claude/commands/frg/<name>.md` at the project root",
               "unless the skill's full text appears after the summary, load it again with the Skill tool "
-              "(`soliton:<name>`, with the same arguments; `conduct` is not loaded by the Skill tool: read "
-              "`<PLUGIN>/skills/conduct/SKILL.md`)"),
+              "(`soliton:<name>`, with the same arguments; `conduct` and `decompose` are not loaded by the Skill tool: read "
+              "`<PLUGIN>/skills/<name>/SKILL.md`)"),
     Departure("P4", "FORGE_CONTEXT_", "SOLITON_CONTEXT_", 3),
     Departure("MT9", "At 75 % of the window it asks",
               "At `SOLITON_CONTEXT_WARN` tokens (not set: 75 % of the window) it asks"),
@@ -162,14 +162,14 @@ class TextsTest(unittest.TestCase):
         self.assertEqual(sorted(MISSING_SKILLS),
                          sorted(name for name in named if not os.path.exists(os.path.join(PLUGIN, "skills", name))))
 
-    def test_the_one_skill_that_the_skill_tool_does_not_load_is_named(self):
-        """The case that plan 004 left to the one that brings `conduct`; `decompose` joins it with its own plan."""
+    def test_the_skills_that_the_skill_tool_does_not_load_are_named(self):
+        """The case that plan 004 left to the ones that bring them: `conduct` (010-6) and `decompose` (015-1)."""
         skills = os.path.join(PLUGIN, "skills")
         closed = [name for name in os.listdir(skills) if os.path.isfile(os.path.join(skills, name, "SKILL.md"))
                   and "\ndisable-model-invocation: true\n" in read(os.path.join(skills, name, "SKILL.md")).split("\n---\n", 1)[0] + "\n"]
-        self.assertEqual(closed, ["conduct"])
+        self.assertEqual(sorted(closed), ["conduct", "decompose"])
         flow = read(os.path.join(PLUGIN, "lib", PARTS["2"])).split("### After a Compaction\n", 1)[1].split("\n### ", 1)[0]
-        self.assertIn("`conduct` is not loaded by the Skill tool: read `<PLUGIN>/skills/conduct/SKILL.md`", flow)
+        self.assertIn("`conduct` and `decompose` are not loaded by the Skill tool: read `<PLUGIN>/skills/<name>/SKILL.md`", flow)
 
     def test_each_part_fits_into_one_string_of_a_hook(self):
         for part, name in PARTS.items():

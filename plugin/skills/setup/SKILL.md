@@ -312,7 +312,7 @@ If AC_VERIFICATION is "off" or "api-only", do NOT add chrome-devtools to `.mcp.j
 (Default to "Conductor" if the user skips. Manual writes `DELIVERY_MODE: "interactive"` and leaves the other delivery keys out.)
 
 ### Question 10: Pull Requests and Issue Tracker
-Used by `/soliton:review-pr` (review of a PR with no spec) and `/soliton:research` (reads an issue the topic names). In wrapper mode, run its git commands inside the Source Root. Detect the host from `git remote get-url origin` and propose the matching preset from `${CLAUDE_PLUGIN_ROOT}/lib/_review-pr-config.md`:
+Used by `/soliton:review-pr` (review of a PR with no spec), `/soliton:research` (reads an issue the topic names) and `/soliton:decompose`. In wrapper mode, run its git commands inside the Source Root. Detect the host from `git remote get-url origin` and propose the matching preset from `${CLAUDE_PLUGIN_ROOT}/lib/_review-pr-config.md`:
 - `github.com` in the URL → the GitHub (`gh`) preset; `gitlab` in the URL → the GitLab (`glab`) preset.
 - Any other host, or no remote → ask for the commands (`<N>` = PR number, `<KEY>` = issue key), or skip them (`/soliton:review-pr` then stops with the keys to set). A host without PR refs uses `refs/heads/<HEAD>` as `PR_HEAD_REF` (`<HEAD>`: the head branch in the view output). Credentials (an API token) stay in the environment, referenced as `$VAR`, never in `project-config.json`.
 
@@ -322,9 +322,14 @@ Used by `/soliton:review-pr` (review of a PR with no spec) and `/soliton:researc
 
 "Which issue tracker does the team use?"
 - **None** (default) — `ISSUE_TRACKER: "none"`.
-- **Jira** — an MCP server with tools that read one issue by key, its reporter and its comments (the Atlassian server's `getJiraIssue`, `listJiraIssueComments`). Ask for the server name as it appears in its tool names `mcp__<server>__…` (default `atlassian`; propose a connected server with the read tool) → `JIRA_MCP_SERVER`, and for the site when the account has several (`acme.atlassian.net`) → `JIRA_SITE`. Key pattern default `[A-Z][A-Z0-9]+-[0-9]+`.
+- **Jira** — an MCP server with tools that read one issue by key, its reporter and its comments (the Atlassian server's `getJiraIssue`, `listJiraIssueComments`) and, for `/soliton:decompose`, tools that create an issue, list a project's issue types, search issues (an epic's children), create an issue link and list link types. Ask for the server name as it appears in its tool names `mcp__<server>__…` (default `atlassian`; propose a connected server with the read tool) → `JIRA_MCP_SERVER`, and for the site when the account has several (`acme.atlassian.net`) → `JIRA_SITE`. Key pattern default `[A-Z][A-Z0-9]+-[0-9]+`.
 - **GitHub Issues** — read with `gh issue view`. Key pattern default `#[0-9]+`; with the GitHub preset, propose `in:title,body` in `PR_SEARCH_COMMAND` (PRs name issues in the description: `Closes #123`).
 
 Show the key pattern default and let the user replace it → `ISSUE_KEY_PATTERN`.
+
+### Question 11: Other Repositories
+Used by `/soliton:decompose`. "Does work in this workspace span other repositories (a separate front end or back end)?"
+- **No** (default) — `RELATED_WORKSPACES: ""`.
+- **Yes** — ask for this workspace's role, what it delivers (one or more, for a repository with several), then for each other part its role and its workspace path (the directory that holds its `CLAUDE.md`, absolute or relative to this workspace). Each role is in English, without `=` or `;`, and used once. A part whose workspace is not installed yet gets an empty path. A non-empty path that holds no `CLAUDE.md` is not written: ask again, or take an empty path. Write one string, parts separated by `;`, each `<role>=<path>`, this workspace's roles at `.` → `RELATED_WORKSPACES` (`"backend API=.; web front end=../web-ws; mobile app="`).
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/setup/write.md` whole now, before you write anything, and on a further run before you say that there is nothing to offer, and follow it: STEP 3 writes the project's part, STEP 4 the mark of a finished setup and the summary.
