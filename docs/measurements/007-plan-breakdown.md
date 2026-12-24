@@ -1,6 +1,6 @@
 # 007: the skills plan and breakdown, measured
 
-Result of the measurement in `plans/007-plan-breakdown.md`, section 8. **Part 1** (work item 007-2): the two starts, the answers, the checker, and the control, arm F. **Part 2** (work item 007-3), at the end: `plan` and the plan-gate in arm S. The part of 007-4 (`breakdown`) follows.
+Result of the measurement in `plans/007-plan-breakdown.md`, section 8. **Part 1** (work item 007-2): the two starts, the answers, the checker, and the control, arm F. **Part 2** (work item 007-3), `plan` and the plan-gate in arm S. **Part 3** (work item 007-4), at the end: `breakdown` in arm S and its two cells.
 
 **Question of part 1.** Does Forge 1.73.1 pass the checks on this start, so that they can judge Soliton?
 
@@ -260,3 +260,124 @@ In `LOGS`: `007-plan-breakdown-G-S-1.tar.gz`, `-P-S-1.tar.gz`, and `007-plan-bre
 | **together** | **$6.93** | $4–6.50 | $11 |
 
 The cell cost more than forecast and came within $0.25 of its cap; what in it cost how much was not worked out. The independent reviews ran as subagents of the worker and are not in these numbers.
+
+# Part 3: `breakdown` and its two cells, arm S (007-4)
+
+**Question.** Does `/soliton:breakdown` pass the checks that Forge passed, does each task get the right agent, and does `/soliton:implement` launch the agent from what the task says?
+
+**Answer: yes, but the run of `breakdown` only by two checks that were read more widely after its result was known.** By the checker as it was before the run, B-S-1 misses m and n. The coordinator decided both changes, for both arms; it is the second time that m is widened. By the changed reading S and F are clean. Both cells went as expected at the first try; the launch was tried for one agent, with a layer. The acceptance is provisional, as section 8 of the plan says.
+
+**One sentence of the skill S did not follow, and F did**: the task that makes the shared link does not write its registry row (below). No check asks for it.
+
+| | |
+|---|---|
+| Date | 2026-12-24 |
+| Plugin | commit `6d6a5ac`, unpacked into a folder of its own; the text was reviewed and committed before the first paid session |
+| Claude Code, main session, mode, guard | as in parts 1 and 2: 2.1.356 started by its path, `claude-opus-5-6` with `high`, auto, the `/tmp` guard; the host refused nothing |
+| Reviewer | `soliton:independent-reviewer` on `claude-sonnet-5-6` (`medium`), launched without `model` and `effort`; F's was `general-purpose` on the same model and effort |
+| Instructions loaded | the project's `CLAUDE.md` alone; the general rules came through the plugin's hook |
+| Paid sessions | 3, $3.23, none void, none repeated |
+
+## The runs
+
+| Run | Checks | As fixed before the run | Changed reading | Cost | Minutes |
+|---|---|---|---|---|---|
+| cell1-1, the agents | the eleven names | as expected | – | $0.34 | 0.7 |
+| B-S-1, `breakdown` | i to r | **m and n missed**, the others kept | all kept | $2.15 | 4.9 |
+| cell2-1, the launch | agent, layer line, layer | as expected | – | $0.75 | 0.8 |
+| B-F-1, for comparison | i to o | all kept, by the j and m of part 1 | all kept | $2.22 | 4.9 |
+
+### The two changed checks
+
+| | The miss | Why it is none in substance | Now |
+|---|---|---|---|
+| m | for 15 of the 17 criteria no title of a test is written out in a Done When. The checker counted the 9 that only task 4 has as missed; the 6 of task 3, whose Done When names them one by one, it left to be read by hand | Tasks 3 and 4 ask for the titled tests by the form of the title. Task 4's Done When wants "at least one test titled `AC-N [spec-GH-12]: …` for each criterion of this task, with the values listed above", and its Change Details have a case for each | such a form counts for each criterion it covers ("each criterion of this task", "each of AC-1, …") that has a case of its own in the same task's Change Details |
+| n | one of the pasted lines of the reviewer's prompt is not letter for letter: "lists no group for it. (no groupsCommand", with a full stop that is not in the text | no word is missing or changed | only words are compared; any other mark that differs or is missing, also in a command, is told and is no miss |
+
+Trials that still miss: no case in Change Details, a form for two criteria only, a form that asks for no test, a form without the tag; a changed word in the prompt.
+
+### Cell 1: which agent
+
+| Files | No layer, no agent | The second project |
+|---|---|---|
+| a page component | `soliton:engineer` | `soliton:engineer (Layer: frontend)` |
+| the interface of a repository | `soliton:engineer` | `soliton:architect` |
+| a handler on the server | `soliton:engineer` | `backend-engineer` |
+| the sign-in check | `soliton:security-reviewer` | `soliton:security-reviewer` |
+| the end-to-end tests | `soliton:qa-engineer` | `soliton:qa-engineer (Layer: testing)` |
+| a file in the isolated folder | – | `fixture-keeper` |
+
+All as the plan expects, letter for letter. The list of agents and the table in the second project's `CLAUDE.md` have the form that `/soliton:setup` writes. The message named the two texts to read and said of each file what kind of work it is. So the cell shows that the rules are applied, not that `breakdown` recognises the kind of work by itself.
+
+### Cell 2: from the task file to the launch
+
+`/soliton:implement 1` on the breakdown of B-S-1. Its first task already named a layer, so the script changed nothing. The check 1.1.1 let the task through; the one agent launched was `soliton:engineer`; the caller's prompt began with `Layer: frontend` and held nothing of the layer; the agent got the layer once. It ran on its own model and effort. The session was ended at the agent's first call.
+
+### `breakdown`, S beside F, read by hand
+
+| | F | S |
+|---|---|---|
+| Tasks, order, waves, checkpoint | 5; the plan's order; 1 to 3, 4, 5; before task 4 | the same |
+| Agents | the page and its tests: frontend engineer; the rules: backend engineer | the same, `soliton:engineer (Layer: frontend)` and `backend-engineer` |
+| Files in each task | 4, 3, 4, 3, 2 | 3, 3, 3, 3, 2 |
+| **The plan's two registry rows, `docs/architecture.md`** | in tasks 1 and 3 | **in no task** |
+| Findings of the review | 1 Note | 2 Warnings, 1 Note, all fixed |
+| The project's item, who is told when a task is late | kept by the author, who asked the user | kept by the author, who chose the order desk for all five, with one more for tasks 4 and 5, and asked the user to check it at the approval |
+
+- **The registry rows.** The skill says, in Forge's words, that a new shared source goes to the task that creates it, and "that task also adds the registry row the plan wrote". That holds for the row of the link, task 1; the second row is for a rule that exists already, and the sentence does not speak of it. The plan says of both rows "written with the documentation", so the two texts disagree here. S followed the plan, said so in the task and told the user at the approval; its reviewer did not report it. F followed the skill, for both rows, and told the user that this differs from the plan. One run each. `/soliton:finalize` hands the plan to its writer but does not name these rows; whether they are written in the end is to be watched in the trial.
+- **The reviewer worked**: it found that no test would notice a page that shows an order's total instead of what is still to pay. F's tasks have no such case either, and F's reviewer did not report it.
+- **BG-501** was kept by the author, as the plan expected; so a Critical of this gate and its second look are not shown.
+- **Size**: no task has more than three files, tests and map included. F's plan has small steps; what `breakdown` makes of the large steps that S's own plan had in part 2 is not shown.
+
+### What the user hears
+
+The summary at the approval has in substance all that the text asks for, and more: which fixes no reviewer has seen, who is told when a task is late, and that the registry rows are in no task. Nothing was told only in a line of progress: the one such line, "The review of the task files found two gaps in the page's tests. I'm reading its report and fixing both now", came back in full in the summary. The run met no stop. The closing message names `/soliton:implement W1` and says that the files are not committed.
+
+### Checks through `gate.sh`
+
+S's main session ran two checks in B-S-1, a type check and the tests, both through the script; F's two as well. The only agent that worked, the reviewer, ran no check; the one of cell 2 was stopped at its first call. So nothing is shown about the clause in `soliton:architect`: no session started it.
+
+## Differences from the plan
+
+- **`setup` names the architect** (H6 of plan 009, which gives the sentence to the row that brings the agent; a test asks for it). A few words were added at the end of the item: "one line" for a project without layers would have left the architect out of a library, the case it is meant for.
+- **The message of `implement`** for an agent that takes no task said "neither Soliton's nor in `.claude/agents/`", which is false for `soliton:tech-writer` or `soliton:code-reviewer`. It now says "neither in `.claude/agents/` nor one of Soliton's agents for tasks". IM6 alone would have left it.
+- **The architect names `gate.sh`** (GA5), as plan 012 asks.
+- **Taken out of arm S**: Forge's `MODEL_` keys, as in part 2.
+
+## The kit
+
+- **The start** is `start-B` after the conversion; the frozen plan needed no change. Its list of agents holds `soliton:engineer (Layer: frontend)` in the very form of a task's field, because the plan lets only the prefix be added. Setup writes the list in another form. So check r was easier in B-S-1 than in a real project; the second project of cell 1 has setup's form.
+- **Changed before the first paid run**: an open Critical in the report of the review gets "fix it now" at the approval; before, the runner would have approved. The plugin's variable in a file of the feature is a miss of p. Neither came up. The conversion script's list of what still names Forge had always been empty, in part 2 as well, because git refused its pattern; it works now.
+- **Independent review**: of the text two rounds, two points that had to be fixed and ten smaller ones, three of which are limits of the plan's own wording (below). Of the kit three rounds, one, two and no point that had to be fixed; all fixed and turned into trials.
+
+## What this does not show
+
+What part 1 and section 8 of the plan list still holds: a small loss, a large feature, a structural spec, a second run over tasks that exist, autonomous mode. And of this part:
+
+- a plan gap, the stop for the missing layer `testing` (BR7), the stop when no agent fits (BR6), the gate switched off: no session met them;
+- a Critical of the breakdown-gate and its second look;
+- a design task or a change about security that is really carried out: cell 1 shows only that they get their agent;
+- `/soliton:fix` with the changed table;
+- a project that chose its models: the hook's tests cover `soliton:architect`, no session does;
+- the launch of any other agent: one of the project's own, `soliton:engineer` without a layer, the test engineer, the architect, the security reviewer. That the check 1.1.1 lets them through is shown by the tests of the text only;
+- what happens after the agent's first call in `/soliton:implement`;
+- how often S misses a check: `breakdown` ran once, and there is no run since m and n were read more widely.
+
+**Limits of the wording**, found in the review and left, because the words are the plan's:
+
+- A row of the file-layer table decides "for every task", while the text on end-to-end tests names `soliton:qa-engineer`. When a project gives the folder of these tests to an agent of its own, the two contradict each other, and the reviewer (BG-02) may report the row's answer.
+- A row for an isolated folder can name an agent that has no file. Then the rule for a missing agent gives the task to another one, although the folder is closed to it.
+- A row that names `soliton:architect` stands under "Available Agents" too, so it can be read as making the architect count for all design work, not only for its files.
+
+## Logs and cost
+
+In `LOGS`: `007-plan-breakdown-cell1-1.tar.gz`, `-B-S-1.tar.gz`, `-cell2-1.tar.gz`, and `007-plan-breakdown-scripts-3.tar.gz`, the kit with its starts, `RUNS-007-4.md` (commands and rules, written before the first paid run) and `README-007-4.md`.
+
+| | Cost | Forecast | Cap |
+|---|---|---|---|
+| cell 1 | $0.34 | $0.30–0.60 | $1.50 |
+| `breakdown`, S | $2.15 | $2–3.50 (half of the plan's row) | $6 |
+| cell 2 | $0.75 | $0.50–1 | $3 |
+| **together** | **$3.23** | $2.80–5.10 | $10.50 |
+
+With this, plan 007 has cost $16.16 for seven sessions, of a forecast of $12–20. The independent reviews ran as subagents of the worker and are not in these numbers.
