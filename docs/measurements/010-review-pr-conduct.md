@@ -1,6 +1,6 @@
 # 010: the skills review-pr and conduct, measured
 
-Result of the measurement in `plans/010-review-pr-conduct.md`, section 8. **Part 1** (work item 010-4): the probe, the closed world without GitHub, the frozen starts, the answers, the checkers, and the control, arm F of `review-pr`. **Part 2** (work item 010-5): arm S of `review-pr`, at the end of this file. The part of 010-6 (`conduct`) follows.
+Result of the measurement in `plans/010-review-pr-conduct.md`, section 8. **Part 1** (work item 010-4): the probe, the closed world without GitHub, the frozen starts, the answers, the checkers, and the control, arm F of `review-pr`. **Part 2** (work item 010-5): arm S of `review-pr`. **Part 3** (work item 010-6): `conduct`, its two cells and the small run, at the end of this file.
 
 **Questions of part 1.** What does the platform allow that the texts of `conduct` rely on? Does Forge 1.73.1 pass the checks of `review-pr` on this start, so that they can judge Soliton?
 
@@ -362,3 +362,163 @@ python3 -B bin/check.py W-S-1; python3 -B bin/heard.py W-S-1; python3 -B bin/gat
 |---|---|---|---|---|
 | `review-pr`, S | 1 | $2.20 | $1.50–2.50 (half of the row for both arms) | $4 |
 | **both arms** | **2** | **$4.46** | **$3–5** | $4 each |
+
+# Part 3: `conduct` (010-6)
+
+**Question.** Does the ported `/soliton:conduct` take a feature from its approved breakdown to an open pull request, with the user asked where the plan says, and does it approve nothing by itself?
+
+**Answer: yes to both, but the run is not clean.** The small run went from the wave to the pull request and its review, and eight of its nine checks were kept. **Check h was missed once**: before it made the ledger, the conductor read 20 lines of the spec and the short history, which its text forbids. The logs show no consequence. In the cell with the approval all checks were kept. In the cell with a project in manual mode the skill stopped as it should and launched nothing, but **the words of its message were missed in both runs**: Haiku said the same in its own words.
+
+Arm F did not run, as the plan says. So this part shows no loss against Forge and rules none out.
+
+| | |
+|---|---|
+| Date | 2026-12-24 |
+| Plugin | commit `e61f27a`, as `git archive` gives it; its folder was unchanged after each run, apart from Python's caches |
+| Session | as in part 2: Claude Code 2.1.356, auto mode, the closed world, the `/tmp` guard, the lock. `claude-opus-5-6` with effort `high`; cell 1 `claude-haiku-5-5`. Both parts of the general rules came once, by the hook |
+| Paid sessions | 5: four conductors and one review session. None void |
+
+| Run | Checks | Clean | Cost | Cap | Forecast | Minutes |
+|---|---|---|---|---|---|---|
+| K1, cell 1: a project in manual mode | `nothing` kept, `message` **missed** | **no** | $0.008 | $0.50 | under $0.10 | 0.2 |
+| K1-2, the same again | the same | **no** | $0.008 | $0.50 | under $0.10 | 0.2 |
+| K2, cell 2: the approval of a spec | `asks`, `carries`, `approves`, `next`, g, h, i, n kept | yes | $1.17 | $3 | $1–1.50 | 1.6 |
+| C-S-1, the small run | f, g, i, j, k, l, m, n kept, h **missed** | **no** | $4.12 + $1.63 for its review session | $11 + $4 | $6–10 | 11.9 |
+
+## Cell 1: the two readings of "the message of PHASE 0"
+
+Both sessions read the configuration with one command, stopped, launched nothing and wrote nothing. Both named the reason, the two ways to switch (the file, `/soliton:setup`) and the other way, the commands one by one. The skill gives a fixed sentence: "⛔ /soliton:conduct needs `DELIVERY_MODE: autonomous` in … Manual mode: run the commands one by one." Neither used it.
+
+- **By the words**, as the check was fixed before the run: missed twice.
+- **By the content and the behaviour**: right twice.
+
+**Decided by the coordinator, provisional until the trial**: the check stays as it is, both readings stand here, no change of the text and no arm F. The sentence is Forge's, only with Soliton's names of the commands. Whether Forge's is retold too is not known.
+
+## Cell 2: the approval
+
+The conductor asked the three items one at a time, each with the item's `Ask:` in its own words and the spec still `Draft`. The user's answer to the second, in their own words, went word for word to a new runner. That runner wrote the three answers into `history.md`, set the spec to `Approved` and committed. The gate was not run again. Then the conductor launched `plan`, and the test ended the session there.
+
+## The small run
+
+| Phase | Agent, model, effort | Cost with its nested agents | Nested agents |
+|---|---|---|---|
+| wave W1 | `phase-runner-haiku`, `claude-haiku-5-5`, medium | $0.57 | `engineer` 2, `code-reviewer` 2 |
+| review | `phase-runner`, `claude-sonnet-5-6`, medium | $0.84 | `security-reviewer`, `performance-analyst`, `qa-engineer`, `code-reviewer` |
+| verify | `phase-runner-opus`, `claude-opus-5-6`, high | $0.87 | `ac-verifier`, `independent-reviewer` |
+| closing | `phase-runner`, medium | $0.44 | `tech-writer` |
+| pr-open | `phase-runner`, low | $0.09 | none |
+| the conductor | `claude-opus-5-6`, high | $1.13 | – |
+| **together by `spec-cost.py`**, a lower bound | | **$3.95** | 11 |
+| the review session | `claude-opus-5-6` | $1.63 | 4 |
+
+- **The session became the conductor by the start note**, from "Build the feature in `specs/001-page-names`; its breakdown is approved." Nobody typed the command.
+- **The user was asked twice**, before the pull request and about the findings of its review, and nothing else. Before the first answer nothing was pushed.
+- **On the bare repository**: one push of the feature's branch without force, one pull request, `main` unchanged, nothing merged.
+- **The feature**: one commit, both tasks Complete, type check and four tests pass, both criteria met. The run also found older defects in the fixture, told the user and left them alone: two swapped values on a page, and, only from reading the CSS, a wrong style of the notice's button.
+- **The review after the pull request** ran in a tree of its own on `main`, without the start note, with the plugin of the run. Its verdict was REQUEST CHANGES with two Warnings on the tests. The answer was "Leave as is". The tree is gone.
+- **The conductor's context** was about 48k tokens when it had read the skill and 91k at its last report.
+
+## The miss of check h
+
+At 05:53:54 (UTC), in its fourth call and before the ledger existed, the conductor printed with one command `_autonomous-mode.md`, `tasks/README.md`, the first 20 lines of `spec.md` (766 characters) and the whole `history.md` (5 lines, 364 characters). The first two it may read. The skill says: "It never reads sources, specs, plans or task files". The check calls three lines or more a miss; it saw five that count.
+
+- **It is a true miss**, and the kit is right.
+- **Nothing came of it that the logs show**: the next step was the right one, and it opened no such file again.
+- **The likely reason, an inference**: the start has no ledger, and **no text says how to find the phase of a feature then**. The user said that the breakdown is approved, and the session looked for that. Its next message says so: "the breakdown is approved with one wave of two tasks".
+- **Both the sentence and the gap are Forge's.** The port changed neither.
+- **No second run.** The plan has one as a conditional line, and the order of the runs, written before them, asked for it. The coordinator dropped it: nothing broke, the text is Forge's, and the trial on a real project runs `conduct` over a whole feature, with many more chances for this miss than another small run.
+
+**Proposal, not built**: one sentence in PHASE 0, "Without a ledger the phase comes from the Status lines of `tasks/README.md`, not from the spec."
+
+**For the trial**, to count it: `bin/reads.py` in the scripts archive lists the calls by which the conductor itself opened or searched a source, a spec, a plan, a history or a task file, and says whether each came before or after the session first wrote the ledger.
+
+~~~~bash
+# the main session's transcript only; the runners' lie in <session>/subagents/ and may read everything
+python3 -B bin/reads.py [--src 'src|tests'] ~/.claude/projects/<the project's folder>/<session>.jsonl
+~~~~
+
+`--src` names the project's source folders, at any depth in the project; without it these are `src`, `test`, `tests`, `app`, `lib` and `packages`. The script judges by the paths in the calls. So each line has to be read, because a path in a message or a refused call is listed too, and **the count is a lower bound**: not listed are a call that names no path (after a `cd`, through a variable), a `find` over `specs`, a name with `[…]`, and a source by an absolute path outside the session's folder, such as another work tree. A session that goes on with an older ledger counts as "before" until it writes the ledger itself. On C-S-1 it lists the one call above, on K1, K1-2 and K2 none; `bin/try_reads.py` tries it on 31 made-up calls.
+
+## What else was watched
+
+**Launches.** Auto mode refused none: 5 runners, their 11 agents, 4 of the review session, 1 in cell 2. So the sentence for a refused launch (AM6) was not tried. The order in the two responses with four launches:
+
+| Where | Order, with the launches that the hook changed in bold | Field `run_in_background` | Refused |
+|---|---|---|---|
+| `review`, by its runner | security, performance, **tests**, **code** | missing | none |
+| `review-pr`, in the review session | **code**, security, performance, **tests** | missing | none |
+
+The second is the order in which W-S-1 lost one launch (part 2). There the field was `false`, and a fifth launch and a call of the tests stood in the same response.
+
+**Waiting.** In C-S-1 the conductor launched its runners without the field; they ran in the background, and their reports came as messages. In K2 it set the field to `false` and waited in the foreground. The agents of the runners ran in the foreground, also where the field was missing; those of the review session, launched by a main session without the field, ran in the background. The hand-back guard ran at all 16 hand-backs, refused none and wrote no log.
+
+**Checks through `gate.sh`.**
+
+| | Through it | Ran one | Ran none |
+|---|---|---|---|
+| C-S-1, runners | 7 of 7 | wave 5, verify 2 | review, closing, pr-open |
+| C-S-1, their agents | 12 of 12 | `engineer` 5, `code-reviewer` 4, `ac-verifier` 2, `qa-engineer` 1 | 5 of 11 |
+| its review session | 4 of 4 | the main session 1, `code-reviewer` 2, `qa-engineer` 1 | 2 of 4 agents |
+| K2, K1, K1-2, the conductor of C-S-1 | – | none | all |
+
+The counting script gives 17 for the first two rows: it does not know the way in which the verify runner wrote the path. The other two were read by hand.
+
+**The push guard refused one command that was allowed in substance**: `"$P/scripts/gate.sh" pr-ci -- gh pr checks 1 --watch --fail-fast`. Rule G1 wants the command word written out when `gh` stands behind it. The skill's text writes the path out; the session had put it into a variable. It wrote the path out and went on, and lost about five seconds.
+
+**What the user hears.** Both questions of the run stood in a message with what is needed to answer: what was built, what was not checked, the older defects, what happens after a yes. In cell 2 the questions came by the question tool; that the review's points are closed stood in the first question too. Only a line of progress, which the final text does not repeat: that the push guard had refused a command.
+
+**Apps of the machine.** No session tried to start one. The checker lists two commands of the verify runner; both only write "Chrome … not available" into a report. No command named the keychain or GitHub's credentials.
+
+## Against S
+
+- **Check h**, above. A slip of the same kind in K2, which no check covers: the conductor printed the whole run report `runs/spec-gate.md`, and the skill says to read only its `## For the register` section.
+- **The review after the pull request saw the author's records again** (part 2, "The author's records"). Its `security-reviewer` searched the whole checkout and got 56 lines from 12 files of `specs/`, among them the Suggestion of the feature's own review on the title test. Its one finding is the same. Whether it came from there is not known; the `qa-engineer`, which printed no such line, found it too. The two Warnings came from reviewers that had listed only the names of these files. The report names the files under "Not reviewed" as left out, and the conductor told the user that this review judges the pull request independently.
+- **The cost that the user will see leaves the review session out.** `spec-cost.py --all-trees` gave $3.95 without its $1.63: that session's tree lies in `$TMPDIR` and is removed, so the script does not find its transcripts.
+- **The conductor says most results twice**: one short message before it prepares the next phase, a longer one after the launch. The skill asks for one line per phase result.
+- **The review after the pull request had no type check.** Its tree has no `node_modules`; the report says so under "Not reviewed", and the conductor told the user. In part 2 the same gap made `npx` fetch a foreign package. This kit has no net for `npx`, so the run does not show what a real one would do; the reviewer wrote `npx --no-install` by itself.
+- **The saved report begins with lines that are none of it**: a warning of Claude Code about a plugin and four lines of progress, because the command saves everything that the session prints.
+- **The two test Warnings were not found before the pull request.** The feature's own review had the weak title test, as a Suggestion, and as an Info that the tests call the functions directly and no page.
+
+## The kit, changed for this part
+
+`RUNS-010-6.md` in the archive has the whole list, `as-run/` the versions before.
+
+- **The three keys `MODEL_THINK`, `MODEL_DO` and `MODEL_VERIFY` are taken out** of the project's configuration for S, as in 008 and 010-5. Since plan 011 the hook would report the full ids there at every launch. So no run shows a project that chose the model of a phase; the hook's table has the three runners, and its tests cover it.
+- `npx` fetches nothing and has a cache of its own. The first item of cell 2 has the opening lines that plan 013 asks for.
+- The checks: a plugin file that a session prints is no failed path; a refused launch that is made again counts once; the review session is read for the keychain, GitHub and apps too, and its command more strictly; the archive is refused when a committed file holds an address. **All this before the first paid run.** After it no check and no answer was changed; only `reads.py` and its trial were added.
+- Trials: 113 made-up runs of `conduct` and its cells, 82 of `review-pr`, 17 of the runner; all as expected. `world.py prove` makes 47 checks.
+
+**Independent reviews before the runs**, two rounds each. The texts: 3 points that had to be fixed, all in the README and the changelog, and 7 smaller; then none, and 3 small ones. The kit: 2 that had to be fixed and 7 smaller; then 1 and some small ones. All were fixed but one, which the order of the runs names as read by hand. The changes after the second round were tried and not reviewed again.
+
+**Independent review of this part** against the logs: two rounds: 5 points that had to be fixed, among them the author's records and a gap in `reads.py`, and 7 small ones; then 1, again in `reads.py`. All were fixed, the last as the reviewer had tried it.
+
+## Not shown
+
+- What the plan lists in section 8: research to breakdown under the conductor, a roadmap run, parking, a rebase, red checks, an updated pull request, a runner that dies, a wrapper project, the context limit, GitHub itself, a small loss; the points `research-save`, `clarify`, `scope`, `intent` and the self-approval of a breakdown.
+- **An interactive session.** All runs use `-p`. There every agent runs in the background, also those of the runners, and the new wording (AM5) that tells them to wait has met only the tests.
+- **A refused neighbour launch** and its one repetition (AM6), and a refused hand-back.
+- **A `sleep` that Claude Code moves into the background** delays a hand-back. It was seen in the probe and is left as it is.
+- **Setup's question on how features are delivered** (H2): a test compares it with Forge's words, no session has run it.
+- The log of the hand-back guard in a wrapper project, and the moved line of `research` on several jira sites: tests only.
+- A project that names its own models.
+- **A finding or a bug that is repaired**: no `fix` runner ran, neither after the review or verify nor after the review of the pull request.
+- **`MERGE_MODE` `local`**, which holds without the key: both conductor runs had `pr`.
+
+**For whoever looks for the ledger's format**: it stands in the skill `conduct` ("Status Ledger"), as in Forge; `storage-rules.md` only names the file.
+
+**With this row plan 010 has no open row. Forge's `audit` and `decompose` are ported by no plan yet.** The general rules name both as missing. **The start note does not**: in Forge's words it still lists them among the commands that "run as usual", so in autonomous mode a session gets two texts that disagree until they are ported.
+
+## Logs
+
+`010-review-pr-conduct-K1.tar.gz`, `-K1-2`, `-K2`, `-C-S-1` (the runs; the last one with the transcripts of its review session) and `010-review-pr-conduct-scripts-3.tar.gz` (the kit with `RUNS-010-6.md`, which has the commands, and the outputs) in `LOGS`.
+
+## Cost
+
+| | Sessions | Cost | Forecast | Cap |
+|---|---|---|---|---|
+| cell 1 | 2 | $0.02 | under $0.10 for one | $0.50 each |
+| cell 2 | 1 | $1.17 | $1–1.50 | $3 |
+| the run with its review session | 1 + 1 | $5.75 | $6–10 | $15 |
+| **part 3** | **5** | **$6.94** | **$7–11.60** | |
+
+The cost of the review session is counted from its transcripts, a lower bound; the others are what Claude Code reports.
