@@ -1,6 +1,7 @@
 """The step files and the storage rules are Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the
-departures of its section 6 (L1 to L5, L7) and the places of P4, and those of plans/004-general-part.md, sections 4
-("References") and 6 ("Who reads the checklists", which replaces L6), listed here. The checklists: test_checklists.py.
+departures of its section 6 (L1 to L5, L7) and the places of P4, PL2 of plans/007-plan-breakdown.md, and those of
+plans/004-general-part.md, sections 4 ("References") and 6 ("Who reads the checklists", which replaces L6), listed here.
+The checklists: test_checklists.py.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -25,9 +26,10 @@ STEP_FILES = {
                   "Launch the **`soliton:code-reviewer`** agent, with `Layer: code-review` as the first line of its "
                   "prompt when the project has that layer, on all"),
         Departure("L4", "`.claude/agents/*.md`, ", "`.claude/agents/*.md`, `.claude/soliton/agents/*.local.md`, "),
-        Departure("L4a, PL1", "one level above the agent's own (",
+        Departure("L4a, PL1, PL2", "one level above the agent's own (",
                   "one level above the agent's own (`soliton:engineer`, `soliton:qa-engineer`, "
-                  "`soliton:runtime-debugger`: `medium`) ("),
+                  "`soliton:runtime-debugger`: `medium`; `soliton:architect`, `soliton:security-reviewer`: "
+                  "`high`) ("),
         Departure("MT3", "one level above the agent's own (",
                   "one level above the agent's own: for an agent of Soliton the level that `.claude/project-config.json` "
                   "has for it (`EFFORT_THINK`: the architect and the security reviewer; `EFFORT_VERIFY`: the test "
@@ -111,14 +113,14 @@ class PortLibTest(unittest.TestCase):
 
     def test_the_repair_effort_starts_from_the_agents_own(self):
         text = read(os.path.join(PLUGIN, "lib", "_implement-pipeline.md"))
-        named = re.findall(r"\(((?:`soliton:[a-z-]+`(?:, )?)+): `(\w+)`\)", text)
-        self.assertEqual(len(named), 1)
-        agents = re.findall(r"soliton:([a-z-]+)", named[0][0])
-        self.assertEqual(agents, ["engineer", "qa-engineer", "runtime-debugger"])
-        for agent in agents:
+        listed = re.search(r"the one in its file \((.*?)\)", text).group(1)
+        said = {agent: effort for names, effort in re.findall(r"((?:`soliton:[a-z-]+`(?:, )?)+): `(\w+)`", listed)
+                for agent in re.findall(r"soliton:([a-z-]+)", names)}
+        self.assertEqual(sorted(said), ["architect", "engineer", "qa-engineer", "runtime-debugger", "security-reviewer"])
+        for agent, effort in said.items():
             with self.subTest(agent):
                 own = re.findall(r"^effort: (\w+)$", read(os.path.join(PLUGIN, "agents", f"{agent}.md")), re.M)
-                self.assertEqual(own, [named[0][1]])
+                self.assertEqual(own, [effort])
 
     def test_the_repair_effort_names_the_key_that_the_hook_has_for_each_agent(self):
         text = read(os.path.join(PLUGIN, "lib", "_implement-pipeline.md"))

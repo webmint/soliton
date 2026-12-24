@@ -1,6 +1,6 @@
 """The five checklists are Forge's with the departures C1 to C6 of plans/004-general-part.md, section 6, C7 of
-plans/006-research-specify.md, section 5, and C8 of plans/007-plan-breakdown.md, section 5; the ids of all checklists hold
-together; the template for the project's part has the form that the general files describe.
+plans/006-research-specify.md, section 5, and C8 to C10 of plans/007-plan-breakdown.md, section 5; the ids of all
+checklists hold together; the template for the project's part has the form that the general files describe.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -65,9 +65,11 @@ CHECKLISTS = {
                   "`soliton:qa-engineer` (QA lens, PG-Q)")),
     "breakdown-gate": departures(
         "breakdown-gate",
-        Departure("C4", "every task's agent has a file in `.claude/agents/`",
-                  "every task's agent is `soliton:engineer` with a layer of the project, when it has layers, or has a "
-                  "file in `.claude/agents/`"),
+        Departure("C9", "(`qa-engineer`)", "(`soliton:qa-engineer`)"),
+        Departure("C4, C10", "every task's agent has a file in `.claude/agents/`",
+                  "every task's agent exists as the intro of `_agent-assignment.md` says; `soliton:engineer` names a layer "
+                  "in brackets when the project has one for an engineer, `soliton:qa-engineer` names `testing` when the "
+                  "project has that layer, and no other agent names one"),
         Departure("C6", '`general-purpose` on `sonnet` (`_independent-gate.md` → "Model")',
                   'as `_independent-gate.md` → "Reviewers" and "Model" say')),
     "task-review": departures(

@@ -34,7 +34,7 @@ LENS, REVIEWER = "agents/architect-lens.md", "agents/security-reviewer.md"
 PATHS = 'The project\'s source folders are in `CLAUDE.md` → "Project Structure", below the Source Root it names.'
 OVERVIEW = '`CLAUDE.md` → "Project Overview"'
 THE_PROJECTS = 'the project\'s (`CLAUDE.md` → "Architecture")'
-# The body that `architect`, an agent for tasks, will have too.
+# The body of `architect`, the agent for tasks, too (tests/test_port_breakdown.py).
 ARCHITECTS_BODY = [
     Departure("AR3", "specializing in {{FRAMEWORK}} development with {{LANGUAGE}}. Your primary workspace covers the "
                      "core/backend layers of the application.\n",

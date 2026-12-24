@@ -32,7 +32,7 @@ All paths are under `reference/forge-1.73.1/`.
 | 007-1 | `hub-files.py` with its tests, the step file `_plan-templates` with its test (sections 5 and 7) | mechanical | — | claude-opus-5-6 / medium | merged |
 | 007-2 | The start for both skills, the answers, the checker, Forge's two runs; first part of `docs/measurements/007-plan-breakdown.md` (section 8) | mechanical | 006-3 (merged) | claude-opus-5-6 / high | merged |
 | 007-3 | The skill `plan`, the agents `architect-lens` and `security-reviewer`, the plan-gate's part of `_independent-gate` and `plan-gate`, the documentation; then its cell and its run (sections 5, 6 and 8) | behaviour | 003-7, 004-5, 004-6, 005-4, 006-5, 007-1, 007-2 | claude-opus-5-6 / high | merged |
-| 007-4 | The skill `breakdown`, the agent `architect`, the assignment table, `breakdown-gate`, what changes in `implement` and the pipeline, the documentation; then its cells and its run (sections 5 to 8) | behaviour | 007-3 | claude-opus-5-6 / high | ready |
+| 007-4 | The skill `breakdown`, the agent `architect`, the assignment table, `breakdown-gate`, what changes in `implement` and the pipeline, the documentation; then its cells and its run (sections 5 to 8) | behaviour | 007-3 | claude-opus-5-6 / high | merged |
 
 - **Before 006-5 is merged** two rows can start, 007-1 and 007-2, both at once after the approval: what they need is merged. They may run side by side and beside every row of plans 003 to 006. Both are `mechanical`: nothing in the plugin reads or runs what they add before 007-3. The paid runs of 007-2 wait for the lock like all others.
 - **The two behaviour rows go one after the other**, and neither while a behaviour row of another plan is in flight. `plan` first: `breakdown` needs an approved plan. 006-4 (`research`) may come before or after them: `plan` works without a report.
@@ -381,4 +381,4 @@ Basis: Forge's changelog gives $1.76 to $2.22 for `plan` on a small spec with th
 
 ## 12. Status
 
-`approved`, 2026-12-23, with answer (a) to question 1. The maintainer's word to the coordinator's recommendations on plans 007, 008 and 009 was "так на все" (yes to all). Every row starts when what it depends on is merged; the behaviour rows of plan 009 come before those of this plan.
+`done`, 2026-12-24, accepted provisionally until the trial on a real project. Approved 2026-12-23, with answer (a) to question 1. The maintainer's word to the coordinator's recommendations on plans 007, 008 and 009 was "так на все" (yes to all). Every row starts when what it depends on is merged; the behaviour rows of plan 009 come before those of this plan.
