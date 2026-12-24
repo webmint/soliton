@@ -2,9 +2,9 @@
 
 A spec-driven development harness for Claude Code. It takes a request from research through specification, plan, task breakdown, implementation, review and verification to a pull request, with independent gates between the steps. It composes each project's agents from Soliton's base for the role and the project's own stack layer, which the project writes or generates at setup.
 
-Status: early, version 0.2.0. **What works**: setting a project up (`/soliton:setup`), writing its rules (`/soliton:constitute`) and its documents (`/soliton:onboard`, `/soliton:refresh-docs`), finding what exists for a request (`/soliton:research`), writing and approving its spec (`/soliton:specify`), filing a bug (`/soliton:report-bug`), fixing a small bug or making a small change (`/soliton:fix`), and building the tasks of an approved breakdown (`/soliton:implement`); with them nine agents, `soliton:engineer`, `soliton:code-reviewer`, `soliton:qa-engineer`, `soliton:independent-reviewer`, `soliton:independent-reviewer-opus`, `soliton:tech-writer`, `soliton:tech-writer-opus`, `soliton:runtime-debugger` and `soliton:explorer`, eight layer presets in `layers/`, and the general rules for every session.
+Status: early, version 0.2.0. **What works**: setting a project up (`/soliton:setup`), writing its rules (`/soliton:constitute`) and its documents (`/soliton:onboard`, `/soliton:refresh-docs`), finding what exists for a request (`/soliton:research`), writing and approving its spec (`/soliton:specify`), filing a bug (`/soliton:report-bug`), fixing a small bug or making a small change (`/soliton:fix`), building the tasks of an approved breakdown (`/soliton:implement`), and finishing a feature in one clean commit (`/soliton:finalize`); with them nine agents, `soliton:engineer`, `soliton:code-reviewer`, `soliton:qa-engineer`, `soliton:independent-reviewer`, `soliton:independent-reviewer-opus`, `soliton:tech-writer`, `soliton:tech-writer-opus`, `soliton:runtime-debugger` and `soliton:explorer`, eight layer presets in `layers/`, and the general rules for every session. `/soliton:specify` and `/soliton:finalize` were added after 0.2.0 came out: an installation from before that gets them with the next version.
 
-**What does not exist yet**, although texts of the plugin name it: `/soliton:plan` and `/soliton:breakdown` (from a spec to tasks), `/soliton:review`, `/soliton:security`, `/soliton:verify` and `/soliton:finalize` (the end of a feature), `/soliton:audit`, `/soliton:decompose`, `/soliton:review-pr` and `/soliton:conduct`, and with the last one autonomous mode. So a small change goes all the way with this version; a whole feature needs its plan and tasks written by hand, see "Building an approved breakdown".
+**What does not exist yet**, although texts of the plugin name it: `/soliton:plan` and `/soliton:breakdown` (from a spec to tasks), `/soliton:review`, `/soliton:security` and `/soliton:verify` (the check of a finished feature), `/soliton:audit`, `/soliton:decompose`, `/soliton:review-pr` and `/soliton:conduct`, and with the last one autonomous mode. So a small change goes all the way with this version; a whole feature needs its plan and tasks written by hand, see "Building an approved breakdown", and its criteria checked by hand, see "Finishing a feature".
 
 ## Installing and updating
 
@@ -36,7 +36,7 @@ You need Claude Code, `python3` 3.9 or newer, and on Windows also Git Bash. The 
 |---|---|
 | `CLAUDE.md` | facts of the project: stack, commands, structure, architecture, its layers and agents. No general rules: those come from the plugin |
 | `.claude/soliton/agents/<name>.local.md` | the layers, see below |
-| `.claude/soliton/setup-complete` | when setup ran, with which version, and the layers. The folder `.claude/soliton/` says that the repository uses Soliton: without it `/soliton:constitute`, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:specify`, `/soliton:fix` and `/soliton:implement` stop and most hooks do nothing |
+| `.claude/soliton/setup-complete` | when setup ran, with which version, and the layers. The folder `.claude/soliton/` says that the repository uses Soliton: without it `/soliton:constitute`, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:specify`, `/soliton:fix`, `/soliton:implement` and `/soliton:finalize` stop and most hooks do nothing |
 | `.claude/settings.json` | permissions, so that the skills do not ask at every step; the marketplace and the plugin, for everyone who works in the repository; that the servers of `.mcp.json` start without a question; the context window; no AI attribution, unless you want it |
 | `.claude/project-config.json` | the source root, the default branch, the issue tracker; the model and the effort of the agents, `MODEL_THINK`, `MODEL_DO`, `MODEL_VERIFY`, `EFFORT_THINK`, `EFFORT_DO` and `EFFORT_VERIFY`, empty unless you chose some |
 | `.claude/quality-profile.json` | the branch that work is merged into; the other keys are optional and still empty, `/soliton:constitute` and `/soliton:onboard` fill some |
@@ -94,7 +94,7 @@ It writes the file and then asks for your approval. **Read it**, above all secti
 - **Beside the documents** it adds pitfalls that no document holds to `.claude/memory/MEMORY.md`, and fills in `.claude/quality-profile.json` how to find new exports and much-edited files and where the table of canonical sources stands, an empty table at the end of `docs/architecture.md`.
 - **Read the documents**, above all the lines "Not known" under "Not here": these are questions that the code does not answer. Then commit `docs/`, `.claude/quality-profile.json` and `.claude/memory/MEMORY.md` yourself: `/soliton:refresh-docs` compares with that commit.
 - **The closing lines** offer to name a task in "Conductor mode", which this version does not have; `/soliton:research` is the way to go on.
-- **A new project** does not need it: there each finished feature is to bring its document, with `/soliton:finalize`, which does not exist yet. Until then `/soliton:refresh-docs` writes documents for code that has none.
+- **A new project** does not need it: there each finished feature brings its document, with `/soliton:finalize`. `/soliton:refresh-docs` writes documents for code that has none.
 
 `/soliton:refresh-docs` brings the documents in line after the code has changed. It finds the documents whose sources changed since they were last checked, and new code that no document covers, shows you what it would touch and waits for your yes. Then `soliton:tech-writer` changes only those documents, the skill checks the result, and commits it as `docs: …`; a lesson for the memory file gets a commit of its own, unless that file has changes of yours: then it stays uncommitted, and the skill says so. Nothing is pushed. In a wrapper workspace a corrected doc comment is committed in the inner repository, in that repository's form.
 
@@ -112,7 +112,7 @@ What to know about it:
 
 - **Price**: about 6,800 tokens for each session and each agent.
 - **Who does not get them**: Claude Code's own `Explore`, `Plan` and `web-fetch`, and `soliton:explorer`. A forked agent inherits them with the conversation. An agent of the project's own whose file says `omitClaudeMd` gets them all the same.
-- **When they are missing**: where hooks are switched off or cannot run (no `python3`, on Windows no Git Bash). A skill that needs the rules, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:specify`, `/soliton:fix` or `/soliton:implement`, notices it, says so and reads them itself; when it may not, it stops. Nothing else notices it. They are also missing until the next start, resume, `/clear` or compaction when the plugin was loaded, or `.claude/soliton/` was made, during a session.
+- **When they are missing**: where hooks are switched off or cannot run (no `python3`, on Windows no Git Bash). A skill that needs the rules, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:specify`, `/soliton:fix`, `/soliton:implement` or `/soliton:finalize`, notices it, says so and reads them itself; when it may not, it stops. Nothing else notices it. They are also missing until the next start, resume, `/clear` or compaction when the plugin was loaded, or `.claude/soliton/` was made, during a session.
 - **After an update of the plugin** a resumed session holds the old rules and, later in the conversation, the new ones.
 - **An agent that compacted itself and is then resumed** may hold them twice.
 
@@ -121,7 +121,7 @@ What to know about it:
 What to know about the checklists:
 
 - **Two parts**: the general items come with the plugin, in `checklists/`, and an update replaces them. The project's part adds items with ids from 501, takes out a general item with a reason (`- **TR-NN** off: <reason>`), or switches the whole checklist off (`**Gate**: off`). Without this file the checklist is on and has only the general items.
-- **To start your part**, which setup does not write: copy `templates/checklist.local.md` of this plugin to `.claude/soliton/checklists/<gate>.local.md`, with the gate's name in the first line: `task-review`, `test-lens`, `spec-gate`, `plan-gate` or `breakdown-gate`. For `plan-gate` also put in the three headings that the template names. Commit the file.
+- **To start your part**, which setup does not write: `/soliton:finalize` makes it with the first check that it adds, see "Finishing a feature"; or copy `templates/checklist.local.md` of this plugin to `.claude/soliton/checklists/<gate>.local.md`, with the gate's name in the first line: `task-review`, `test-lens`, `spec-gate`, `plan-gate` or `breakdown-gate`. For `plan-gate` also put in the three headings that the template names. Commit the file.
 - **The end of an item**, after the dash, says where it comes from. For an item of your own a few words are enough, for example `our release review, March`.
 - **Taking an item out** removes that item only. A check that the reviewer or the skill also makes by itself stays, such as the one on code comments (TR-27, TR-28).
 - **Who reads them now**: the code review of `/soliton:implement` and `/soliton:fix`, `task-review` and `test-lens`; the review of `/soliton:specify`, `spec-gate`. The other two belong to `/soliton:plan` and `/soliton:breakdown`, which do not exist yet.
@@ -188,7 +188,7 @@ It finds the cause, for a runtime error with `soliton:runtime-debugger`, looks f
 - **Which engineer** makes the change follows from the files. For the interface that is the layer `frontend`, for the server `backend`, and so on; an agent of the project's own in `.claude/agents/`, such as `backend-engineer`, takes the place of a layer that is missing. A project without any layer, and without an agent of its own for that work, gets the general `soliton:engineer`. The diagnosis names the agent.
 - **`CLAUDE.md`** needs the sections that setup writes, "Project Overview", with framework and language, and "Project Structure", with the source folders: the debugger and the writer have no layer and read them there.
 - **`docs/`**: the writer updates the document that covers the changed files, when the change made it wrong, and marks it as checked. A repair that only restores what was meant needs no new text. A project without documents needs none; for new behaviour the writer may begin one. It also corrects a doc comment in the source that the change made wrong.
-- **The closing lines** can name `/soliton:review`, `/soliton:verify` and `/soliton:finalize`. They do not exist yet. Only a change spec needs them: until then squash its `[WIP]` and `[checkpoint]` commits yourself.
+- **The closing lines** can name `/soliton:review` and `/soliton:verify`, which do not exist yet, and `/soliton:finalize`. Only a change spec needs them: "Finishing a feature" says what to do.
 
 After a crash, run the same command again: it finds what is done and asks how to go on.
 
@@ -196,10 +196,10 @@ After a crash, run the same command again: it finds what is done and asks how to
 
 `/soliton:implement` builds the tasks of a feature: `/soliton:implement 3` one task, `1-5`, `1,3,5` or `W2` several, `all` every pending one. Each task goes to the agent it names, is checked, is reviewed by `soliton:code-reviewer` and is committed as `[WIP]`; when a check fails, a new agent repairs it; when the review finds something, you are asked first. With several tasks, the build and all tests run at the end of each wave.
 
-`/soliton:specify` writes the spec. The other skills around it do not exist yet, so two things are done by hand:
+`/soliton:specify` writes the spec. The skills right before and right after `/soliton:implement` do not exist yet, so two things are done by hand:
 
 - The plan and the breakdown have to be there, approved like the spec, as `plan.md` and `tasks/` beside `spec.md` in `specs/<number>-<name>/`. The form of `tasks/` and of the status lines is in `lib/storage-rules.md`; how to write a plan is in `lib/_writing.md`. The full templates come with the skills that write them.
-- The report at the end names `/soliton:review`, `/soliton:verify` and `/soliton:finalize`. Until they exist, squash the `[WIP]` and `[checkpoint]` commits yourself.
+- The report at the end names `/soliton:review`, `/soliton:verify` and `/soliton:finalize`. Only the last one exists: check the feature yourself before you run it, see the next section.
 
 What the project needs: `/soliton:setup` has run, `/soliton:constitute` has filled `constitution.md`, and each task names its agent. The task's Agent field is `soliton:engineer (Layer: frontend)`, `soliton:qa-engineer (Layer: testing)` for a task that only writes end-to-end tests, `soliton:runtime-debugger`, or the name of an agent file of the project's own in `.claude/agents/`; the last two have no layer. In a project without any layer the bracket is left out.
 
@@ -208,6 +208,29 @@ What the project needs: `/soliton:setup` has run, `/soliton:constitute` has fill
 In the default permission mode Claude Code still asks for each write under `.claude/`; auto mode does not.
 
 Start the session in the project's folder. The hooks look for the project from the folder the session was started in: from a folder above it, no layer is added and no pause is asked for.
+
+## Finishing a feature
+
+`/soliton:finalize` ends a feature whose tasks are all built: `/soliton:finalize specs/<number>-<name>`, or without a name on the feature's branch. It
+
+- writes `summary.md`, the text for the pull request: what was built, the decisions, what is still open, which checks did not run;
+- lists in `escapes.md` every defect that was found during the feature and which check should have found it earlier. For each one that slipped through it adds one general check to the project's part of a checklist, `.claude/soliton/checklists/<gate>.local.md`, or notes at a check that exists that it was needed again;
+- has `soliton:tech-writer` bring `docs/` up to date;
+- makes one commit of all commits of the feature, `feat(…): …`. Nothing is pushed.
+
+**Before you run it**: `/soliton:verify`, which says that a feature is complete, does not exist yet. Until it does, check the acceptance criteria yourself, correct what is wrong with `/soliton:fix`, set `**Status**: Complete` in the feature's `spec.md`, and commit that change: `git commit -m "[WIP] Verification: <name>" -- specs/<number>-<name>/spec.md`. Without that line the skill stops, and without the commit the line stays out of the feature's one commit. It also stops when a task is not complete, or has no notes, no review record or no commit. A change spec that `/soliton:fix` has built has no tasks and needs only the status. What a review or a check left open gets into the summary from `review.md` and `verification.md`; without these files the summary cannot name it.
+
+What happens to your own work in the repository:
+
+- **Commits that you made by hand** on the branch `spec/<number>-<name>`, or on another branch after the feature's first commit, always go into the one commit. Their content stays; their messages and your name on them do not. The skill does not ask. Its closing message says how many commits became one, which of them were yours (one that could also come from `/soliton:fix` is named as such), and gives the hash of the old state with the command that brings it back, `git branch <name> <hash>`. That works as long as git keeps the old commits, by default at least 30 days, and only in this clone. A tag of your own on one of them keeps it for good.
+- **To keep a commit of yours apart**, make it on a branch that starts from the main branch, not from the feature's: the skill stops when another branch holds commits of the feature.
+- **Open files**, changed or new, stay as they are and are not in the commit, also under `docs/`. The exception is a file that the skill or the writer has to change too: it is committed with your edits, and the closing message names it.
+- **Staged changes**: the skill stops at the start and changes nothing. Commit or unstage them first.
+- **Commits that are already on a remote** are left as they are: the summary and the documents are written, no squash is made, and the skill says so.
+
+In a wrapper workspace the same holds in the inner repository. There the skill proposes the message of the one commit and waits for your yes.
+
+When a run was interrupted, run the skill again. Before the one commit was made it writes the summary and the documents anew; after that it does only what is missing.
 
 ## The engineer, the reviewer, the test engineer and the project's layers
 
