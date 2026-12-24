@@ -323,14 +323,14 @@ A section with nothing to say reads "None found." No `to populate_` line may rem
 
 Greenfield mode also fills **Section 7: Scaffolding Guide** (G-PHASE 5); existing mode leaves the section out on a first run and keeps it as it is on a re-run.
 
-**The other files.** Agents read the constitution beside `CLAUDE.md`, the memory and the layers (`.claude/soliton/agents/*.local.md`). Compare each statement about the project there with the draft, and preset advice that a rule contradicts (advice on safety stays). Where two differ, the code decides, in a new project the user's answer: correct the draft, or list the other file's line, old → new.
+**The other files.** Agents read the constitution beside `CLAUDE.md`, the memory and the layers (`.claude/soliton/agents/*.local.md`). Compare each statement about the project there with the draft, and preset advice that a rule contradicts (advice on safety stays). Where two differ, the code decides, in a new project the user's answer: correct the draft, or list the other file's line, old → new, both whole, word for word; only what is contradicted changes, the rest stays.
 
 **HARD GATE**: Present the draft to the user and explicitly ask for approval:
 
 "I've drafted the project constitution (`constitution.md`; on a re-run: the changes to it, below). Please review it, especially:
 - **Section 2**: NON-NEGOTIABLE architecture rules
 - **Section 4.2.1**: the project's own NEVER DO list
-- **The other files**: [each line of `CLAUDE.md`, the memory and the layers that says something else, old → new; or: none]
+- **The other files**: [each listed line and its file, old → new, both whole; or: none]
 - **[When places break a rule]**: each place: old code or intended?
 - **[Re-run only]**: the rules added, changed and removed, listed below
 - **[Greenfield only] Section 7**: Scaffolding guide and directory structure
@@ -341,7 +341,7 @@ These will be enforced in all future tasks. Should I make any changes? [When lin
 
 After approval:
 1. Update `.claude/memory/MEMORY.md` with a link to the constitution
-2. Verify that `CLAUDE.md` references the constitution, and change the listed lines of the other files that the user said yes to, and nothing else there
+2. Verify that `CLAUDE.md` references the constitution, and change the listed lines of the other files that the user said yes to, as listed, and nothing else there
 3. **Fill the project binding** `.claude/quality-profile.json` (written by `/soliton:setup`; when missing, create it with `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/quality_profile.py" init`). Fill only what the constitution and the codebase answer; leave the rest unset (an empty value) and name the unset keys in the summary:
    - `searchScopes`: the source, test, script and docs directories agents may search (each ending in `/`).
    - `generatedDirs`: optional; generated directories strictly inside a `searchScopes` entry that searches skip (each ending in `/`).

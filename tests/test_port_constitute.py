@@ -22,6 +22,13 @@ def checked(after, n=1):
     return re.findall(r"^~~~~markdown\n(.*?)^~~~~\n", text, re.M | re.S)[n - 1]
 
 
+def corrected(text, old, new):
+    """A block of the plan with a correction made after the first run of 013-2 (docs/measurements/013-checked-claims.md, c5)."""
+    if text.count(old) != 1:
+        raise AssertionError(f"not once in the plan's block: {old!r}")
+    return text.replace(old, new)
+
+
 CONSTITUTE = [
     Departure("CO1", "## Prerequisites\n", f"{NOT_SET_UP}\n\n{SKILL_LINE}\n\n## Prerequisites\n"),
     Departure("CO2", "- `.claude/agents/` must contain at least one agent\n", ""),
@@ -43,15 +50,21 @@ CONSTITUTE = [
     Departure("CT5", "the **Pattern** and **Framework** lines of 3.2 and 3.4 stay.",
               "the values that setup filled in (section 1, the **Pattern** and **Framework** lines of 3.2 and 3.4) stay, unless "
               "the code contradicts them: then correct them, on a re-run after asking."),
-    Departure("CT6", "**HARD GATE**", checked("\nCT6, the paragraph") + "\n**HARD GATE**"),
+    Departure("CT6", "**HARD GATE**", corrected(
+        checked("\nCT6, the paragraph"), "line, old → new.",
+        "line, old → new, both whole, word for word; only what is contradicted changes, the rest stays.") +
+        "\n**HARD GATE**"),
     Departure("CT6", "- **Section 4.2.1**: the project's own NEVER DO list\n",
-              "- **Section 4.2.1**: the project's own NEVER DO list\n" + checked("\nCT6, the paragraph", 2) +
+              "- **Section 4.2.1**: the project's own NEVER DO list\n" + corrected(
+                  checked("\nCT6, the paragraph", 2),
+                  "each line of `CLAUDE.md`, the memory and the layers that says something else, old → new;",
+                  "each listed line and its file, old → new, both whole;") +
               "- **[When places break a rule]**: each place: old code or intended?\n"),  # CT3's question, by the review of 013-2
     Departure("CT6", "Should I make any changes?\"",
               "Should I make any changes? [When lines are listed: And may I change those lines?]\""),
     Departure("CT7", "references the constitution\n",
-              "references the constitution, and change the listed lines of the other files that the user said yes to, and nothing "
-              "else there\n"),
+              "references the constitution, and change the listed lines of the other files that the user said yes to, as listed, "
+              "and nothing else there\n"),  # "as listed": with the correction of CT6
     Departure("CT7", "`.claude/quality-profile.json` and the memory entry;",
               "`.claude/quality-profile.json`, the memory entry and the other files you changed;"),
 ]
