@@ -64,7 +64,6 @@ GATE = '`"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" <name> -- <command>`'
 # Sections of the general rules and of the project's CLAUDE.md: `general_sections` in tests/test_repo.py.
 NOT_PORTED = {
     "skills/audit/SKILL.md": "audit",
-    "skills/breakdown/SKILL.md": "breakdown",
     "skills/conduct/SKILL.md": "conduct",
     "skills/decompose/SKILL.md": "decompose",
     "skills/review/SKILL.md": "review",

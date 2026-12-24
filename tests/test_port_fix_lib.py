@@ -1,5 +1,6 @@
 """The step files of the skill `fix` are Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the
-departures of plans/005-fix.md, section 6 (FC1 to FC3, AA1 to AA4).
+departures of plans/005-fix.md, section 6 (FC1 to FC3, AA1 to AA4), and of plans/007-plan-breakdown.md, section 5 (AA5 to
+AA7), listed here.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -46,9 +47,24 @@ STEP_FILES = {
                   "for an engineer at all, else architect)", 2),
         Departure("AA3", "goes to `qa-engineer`",
                   "goes to `soliton:qa-engineer`, with `(Layer: testing)` when the project has that layer"),
-        Departure("AA4", "Add them as rows `| <dir> (isolated) | <agent> only |`;",
+        Departure("AA4, AA7", "Add them as rows `| <dir> (isolated) | <agent> only |`; every other agent treats them as "
+                              "read-only.",
                   "It adds them as rows `| <dir> (isolated) | <agent> only |` to the file-layer table of its "
-                  "`CLAUDE.md`, and a row there goes before the table above;"),
+                  "`CLAUDE.md`; every other agent treats them as read-only. That table has the two columns of the one "
+                  "above and stands under \"Available Agents\". A row without `(isolated)` gives files to an agent and "
+                  "closes them to nobody. Every row names `soliton:engineer` with any layer of the project for an "
+                  "engineer, another agent of the table above, or one of the project's own, and goes before the table "
+                  "above and before the mechanical table of `/soliton:breakdown`."),
+        Departure("AA5", "Otherwise it doesn't exist. The other agents with `soliton:`",
+                  "Otherwise it doesn't exist. What `soliton:architect` stands for, likewise: that agent, when `CLAUDE.md` "
+                  "names it under \"Available Agents\"; an `architect` of the project's own in `.claude/agents/`. "
+                  "Otherwise it doesn't exist. The other agents with `soliton:`"),
+        Departure("AA6", "no layer for an engineer at all, else `architect`;",
+                  "no layer for an engineer at all, else `soliton:architect`;"),
+        Departure("AA6", "| architect |", "| soliton:architect |", 2),
+        Departure("AA6", "| architect first,", "| soliton:architect first,"),
+        Departure("AA6", "else architect)", "else soliton:architect)", 2),
+        Departure("AA6", "| security-reviewer |", "| soliton:security-reviewer |"),
     ],
     "_project-docs": [],
 }

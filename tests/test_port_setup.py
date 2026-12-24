@@ -1,7 +1,9 @@
 """The skill setup is Forge's setup-wizard where plans/009-setup.md, section 5, keeps it: PIECES holds Forge's file cut at
 the lines of that section's table. A kept piece is Forge's text with its departures (SW1 to SW24), a piece that is gone
 has its reason here, and between two kept pieces stands a new text, word for word the plan's block. So no line of Forge's
-gets lost in silence, and nothing stands in the skill that neither Forge nor the plan has. The other tests hold the skill to the files it names.
+gets lost in silence, and nothing stands in the skill that neither Forge nor the plan has. SW13 has H6, which came with the architect (007-4); its
+last words, on the architect in a project without layers, are an addition: without them "one line" left it out. The other
+tests hold the skill to the files it names.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -101,10 +103,12 @@ PIECES = [
                    "- `{{AGENT_LIST}}` — who works on this project's code, one line each: every layer of Question 7 "
                    "(`` `soliton:engineer` (`Layer: frontend`) — pages, components and their styles ``), and every agent "
                    "of the project's own in `.claude/agents/` with what it is for. The other agents of Soliton are not "
-                   "listed: Claude Code names them to every session by itself. When only one agent may touch certain "
+                   "listed: Claude Code names them to every session by itself. Except `soliton:architect` in a library, a "
+                   "core without a backend framework, and a project with both frontend and backend: tasks reach it "
+                   "only when it is named here. When only one agent may touch certain "
                    "folders, add the file-layer table below the list: a table `| Files in... | Agent |` with one row "
                    "`| <dir> (isolated) | <agent> only |` for each. With no layer and no agent of the project's own: one line, "
-                   "`` `soliton:engineer` — all code ``\n"),
+                   "`` `soliton:engineer` — all code ``, and below it the architect's where it is named\n"),
          Departure("SW14", "- `{{WRAPPER_MODE_SECTION}}` — for wrapper projects, include the Wrapper Mode section (see "
                            "below). For standalone projects, replace with empty string.\n", "")),
     Gone(335, 350, "the template has no such placeholders; `_source-repo.md` and the general rules hold the wrapper's rules"),
