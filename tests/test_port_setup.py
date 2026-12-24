@@ -117,6 +117,7 @@ PIECES = [
          Departure("SW1", "and generate all configuration files.", "and write the project's own part."),
          Departure("P8", "generated text this file names", "generated text this skill names")),
     New("SW2", "\nSW2, after", text=f"{SKILL_LINE}\n\n", departures=[
+        Departure("ST11", "(in it, set `auditGate` to `{}` and remove every command", "(in it, remove every command"),
         Departure("MT6", "(no `SOLITON_CONTEXT_WINDOW` there: 200k)", "(no key there that begins with `SOLITON_CONTEXT_`: 200k)")]),
     Kept(5, 57, Departure("SW3", "When generating agents, use", "When writing layers, use")),
     Kept(58, 200,
@@ -245,10 +246,6 @@ PIECES = [
                    "`DEFAULT_BRANCH`, from the user (\"Which branch is finished work merged into?\"), in a repository without "
                    "a commit from `git symbolic-ref --short HEAD`. In wrapper mode both are branches of the workspace's own "
                    "repository, not of the inner one."),
-         Departure("SW22, H5", "The audit gate is on by default, active from the first feature spec (an audit after every 3 "
-                               "merged feature specs), so a project is audited while its patterns are still cheap to fix.",
-                   "In the file it has just written, set `auditGate` to `{}`: the audit it asks for is not in this version "
-                   "of Soliton."),
          Departure("SW23", " When `<scripts>` is not installed, write the same file by hand: a JSON object with every key "
                            "of the validator set to `[]`, `{}` or `\"\"`.".replace("<scripts>", f"{ROOT}/scripts/"), "")),
     New("S310", "\nS310:", departures=[
@@ -263,6 +260,8 @@ PIECES = [
     Gone(552, 598, "the summary is written anew"),
     # SW25, a sentence for skills that a version does not have yet, went with `conduct`: every skill that a step names is there.
     New("S4", "\nS4:", end="", departures=[
+        Departure("ST10", "adjust if needed, and commit them [", "adjust if needed, and commit them (the audit counts code "
+                                                                  "older than that commit as old) ["),
         Departure("H2", "4. Run /soliton:constitute to generate your project's constitution\n",
                   "4. Run /soliton:constitute to generate your project's constitution (the conductor will not start without it)\n"),
         Departure("H2", '6. Start working: /soliton:specify "your first feature"\n',
@@ -278,10 +277,10 @@ HELD_BACK = {
     "H2": ("skills/conduct/SKILL.md", ["### Question 9:", "DELIVERY_MODE", "MERGE_MODE", "PUSH_BRANCH_PREFIXES"]),
     "H3": ("skills/review-pr/SKILL.md", ["Which commands show a pull request?", "PR_VIEW_COMMAND", "`<N>`"]),
     "H4": ("skills/decompose/SKILL.md", ["### Question 11:", "RELATED_WORKSPACES", "/soliton:decompose"]),
+    "H5": ("skills/audit/SKILL.md", ["The audit gate is on by default", "(the audit counts code older than that commit as old)"]),
     "H6": ("agents/architect.md", ["`soliton:architect`"]),
     "H7": ("agents/performance-analyst.md", ["`soliton:performance-analyst`"]),
 }
-AUDIT = ("skills/audit/SKILL.md", "In the file it has just written, set `auditGate` to `{}`")  # H5: this one goes when its skill comes
 
 # The keys that setup writes -> a file of the plugin that reads each.
 WRITTEN = {
@@ -439,7 +438,6 @@ class FilesTest(unittest.TestCase):
             for text in texts:
                 with self.subTest(id, text=text):
                     self.assertEqual(text in self.text, exists(target), f"{target} brings it back")
-        self.assertEqual(AUDIT[1] in self.text, not exists(AUDIT[0]), "H5: the audit gate goes on with the skill audit")
 
     def test_the_marketplace_and_the_plugin_have_their_names(self):
         market = json.loads(read(os.path.join(REPO, ".claude-plugin", "marketplace.json")))["name"]

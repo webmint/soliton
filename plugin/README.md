@@ -2,9 +2,7 @@
 
 A spec-driven development harness for Claude Code. It takes a request from research through specification, plan, task breakdown, implementation, review and verification to a pull request, with independent gates between the steps. It composes each project's agents from Soliton's base for the role and the project's own stack layer, which the project writes or generates at setup.
 
-Status: early, version 0.2.0. **What works**: setting a project up (`/soliton:setup`), writing its rules (`/soliton:constitute`) and its documents (`/soliton:onboard`, `/soliton:refresh-docs`), splitting a request that is too large for one feature into tickets (`/soliton:decompose`), finding what exists for a request (`/soliton:research`), writing and approving its spec (`/soliton:specify`), planning how to build it (`/soliton:plan`), dividing the plan into tasks (`/soliton:breakdown`), filing a bug (`/soliton:report-bug`), fixing a small bug or making a small change (`/soliton:fix`), building the tasks of an approved breakdown (`/soliton:implement`), reviewing the finished feature (`/soliton:review`), checking it against its criteria and your request (`/soliton:verify`), looking for security weaknesses at any time (`/soliton:security`), finishing a feature in one clean commit (`/soliton:finalize`), reviewing any pull request (`/soliton:review-pr`), and all of it in one go, from your request to an open pull request (`/soliton:conduct`); with them seventeen agents, `soliton:engineer`, `soliton:code-reviewer`, `soliton:qa-engineer`, `soliton:architect`, `soliton:architect-lens`, `soliton:security-reviewer`, `soliton:performance-analyst`, `soliton:ac-verifier`, `soliton:independent-reviewer`, `soliton:independent-reviewer-opus`, `soliton:tech-writer`, `soliton:tech-writer-opus`, `soliton:runtime-debugger`, `soliton:explorer`, `soliton:phase-runner`, `soliton:phase-runner-opus` and `soliton:phase-runner-haiku`, nine layer presets in `layers/`, and the general rules for every session. `/soliton:specify`, `/soliton:plan`, `/soliton:breakdown`, `/soliton:review`, `/soliton:verify`, `/soliton:security`, `/soliton:finalize`, `/soliton:review-pr`, `/soliton:conduct` and `/soliton:decompose` were added after 0.2.0 came out: an installation from before that gets them with the next version.
-
-**What does not exist yet**, although texts of the plugin name it: `/soliton:audit`.
+Status: early, version 0.2.0. **What works**: setting a project up (`/soliton:setup`), writing its rules (`/soliton:constitute`) and its documents (`/soliton:onboard`, `/soliton:refresh-docs`), splitting a request that is too large for one feature into tickets (`/soliton:decompose`), finding what exists for a request (`/soliton:research`), writing and approving its spec (`/soliton:specify`), planning how to build it (`/soliton:plan`), dividing the plan into tasks (`/soliton:breakdown`), filing a bug (`/soliton:report-bug`), fixing a small bug or making a small change (`/soliton:fix`), building the tasks of an approved breakdown (`/soliton:implement`), reviewing the finished feature (`/soliton:review`), checking it against its criteria and your request (`/soliton:verify`), looking for security weaknesses at any time (`/soliton:security`), finishing a feature in one clean commit (`/soliton:finalize`), reviewing any pull request (`/soliton:review-pr`), auditing the whole code from time to time (`/soliton:audit`), and a whole feature in one go, from your request to an open pull request (`/soliton:conduct`); with them seventeen agents, `soliton:engineer`, `soliton:code-reviewer`, `soliton:qa-engineer`, `soliton:architect`, `soliton:architect-lens`, `soliton:security-reviewer`, `soliton:performance-analyst`, `soliton:ac-verifier`, `soliton:independent-reviewer`, `soliton:independent-reviewer-opus`, `soliton:tech-writer`, `soliton:tech-writer-opus`, `soliton:runtime-debugger`, `soliton:explorer`, `soliton:phase-runner`, `soliton:phase-runner-opus` and `soliton:phase-runner-haiku`, nine layer presets in `layers/`, and the general rules for every session. `/soliton:specify`, `/soliton:plan`, `/soliton:breakdown`, `/soliton:review`, `/soliton:verify`, `/soliton:security`, `/soliton:finalize`, `/soliton:review-pr`, `/soliton:conduct`, `/soliton:decompose` and `/soliton:audit` were added after 0.2.0 came out: an installation from before that gets them with the next version.
 
 ## Installing and updating
 
@@ -36,10 +34,10 @@ You need Claude Code, `python3` 3.9 or newer, and on Windows also Git Bash. The 
 |---|---|
 | `CLAUDE.md` | facts of the project: stack, commands, structure, architecture, its layers and agents. No general rules: those come from the plugin |
 | `.claude/soliton/agents/<name>.local.md` | the layers, see below |
-| `.claude/soliton/setup-complete` | when setup ran, with which version, and the layers. The folder `.claude/soliton/` says that the repository uses Soliton: without it `/soliton:constitute`, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:specify`, `/soliton:plan`, `/soliton:breakdown`, `/soliton:fix`, `/soliton:implement`, `/soliton:review`, `/soliton:verify`, `/soliton:security`, `/soliton:finalize`, `/soliton:review-pr`, `/soliton:conduct` and `/soliton:decompose` stop and most hooks do nothing |
+| `.claude/soliton/setup-complete` | when setup ran, with which version, and the layers. The folder `.claude/soliton/` says that the repository uses Soliton: without it `/soliton:constitute`, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:specify`, `/soliton:plan`, `/soliton:breakdown`, `/soliton:fix`, `/soliton:implement`, `/soliton:review`, `/soliton:verify`, `/soliton:security`, `/soliton:finalize`, `/soliton:review-pr`, `/soliton:conduct`, `/soliton:decompose` and `/soliton:audit` stop and most hooks do nothing |
 | `.claude/settings.json` | permissions, so that the skills do not ask at every step; the marketplace and the plugin, for everyone who works in the repository; that the servers of `.mcp.json` start without a question; the context window; no AI attribution, unless you want it |
 | `.claude/project-config.json` | the source root, the default branch, the commands that show a pull request, see "Reviewing a pull request", the issue tracker; the other repositories that one request can span (`RELATED_WORKSPACES`), see "Splitting a large request into tickets"; how a feature is delivered (`DELIVERY_MODE` and the keys beside it), see "Autonomous mode"; how `/soliton:verify` checks the criteria (`AC_VERIFICATION`, `AC_VERIFICATION_URL`, `AC_VERIFICATION_API_BASE`), see "Checking a feature against its criteria"; the model and the effort of the agents, `MODEL_THINK`, `MODEL_DO`, `MODEL_VERIFY`, `EFFORT_THINK`, `EFFORT_DO` and `EFFORT_VERIFY`, empty unless you chose some |
-| `.claude/quality-profile.json` | the branch that work is merged into; the other keys are optional and still empty, `/soliton:constitute` and `/soliton:onboard` fill some |
+| `.claude/quality-profile.json` | the branch that work is merged into, and the audit gate, see "Auditing the whole code"; the other keys are optional and still empty, `/soliton:constitute` and `/soliton:onboard` fill some |
 | `constitution.md`, `.claude/memory/MEMORY.md`, `docs/` | a constitution with general rules and empty sections for the project's own, first notes, two stubs |
 | `.gitignore`, `.mcp.json` | three lines for files of a run; the documentation server `context7`, and the browser server `chrome-devtools` when the criteria are to be checked in the browser |
 
@@ -48,7 +46,7 @@ You need Claude Code, `python3` 3.9 or newer, and on Windows also Git Bash. The 
 - **The type check is to reach every package.** When the project checks its parts one by one, setup joins them into one command, with a build before it when the check needs one; a package that it still does not reach is named in the overview. It runs that command once, after your yes, and tells you about errors in the code. The same command runs after every task later, so it may take a while.
 - **Claude Code may ask about, or refuse, the write of `.claude/settings.json`**, because it widens permissions. Then setup shows you the text, and you save the file yourself.
 - **Commit the files yourself**, then start a new session: the general rules reach a session at its start.
-- **Then run `/soliton:constitute`** (next section): until `constitution.md` is filled in, `/soliton:specify`, `/soliton:plan`, `/soliton:breakdown`, `/soliton:fix`, `/soliton:implement`, `/soliton:review`, `/soliton:verify`, `/soliton:security`, `/soliton:review-pr` and `/soliton:conduct` stop at the start. `/soliton:research`, `/soliton:decompose` and `/soliton:report-bug` work at once.
+- **Then run `/soliton:constitute`** (next section): until `constitution.md` is filled in, `/soliton:specify`, `/soliton:plan`, `/soliton:breakdown`, `/soliton:fix`, `/soliton:implement`, `/soliton:review`, `/soliton:verify`, `/soliton:security`, `/soliton:review-pr`, `/soliton:conduct` and `/soliton:audit` stop at the start. `/soliton:research`, `/soliton:decompose` and `/soliton:report-bug` work at once.
 - **A project that runs Forge** (AIDevTeamForge) is not converted: setup stops, changes nothing and says what to remove by hand.
 - **The code in a repository of its own inside this one** (a wrapper workspace) is supported: setup asks for it and writes nothing into the inner repository.
 
@@ -115,7 +113,7 @@ What to know about it:
 
 - **Price**: about 6,800 tokens for each session and each agent.
 - **Who does not get them**: Claude Code's own `Explore`, `Plan` and `web-fetch`, and `soliton:explorer`. A forked agent inherits them with the conversation. An agent of the project's own whose file says `omitClaudeMd` gets them all the same.
-- **When they are missing**: where hooks are switched off or cannot run (no `python3`, on Windows no Git Bash). A skill that needs the rules, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:specify`, `/soliton:plan`, `/soliton:breakdown`, `/soliton:fix`, `/soliton:implement`, `/soliton:review`, `/soliton:verify`, `/soliton:security`, `/soliton:finalize`, `/soliton:review-pr`, `/soliton:conduct` or `/soliton:decompose`, notices it, says so and reads them itself; when it may not, it stops. Nothing else notices it. They are also missing until the next start, resume, `/clear` or compaction when the plugin was loaded, or `.claude/soliton/` was made, during a session.
+- **When they are missing**: where hooks are switched off or cannot run (no `python3`, on Windows no Git Bash). A skill that needs the rules, `/soliton:onboard`, `/soliton:refresh-docs`, `/soliton:research`, `/soliton:specify`, `/soliton:plan`, `/soliton:breakdown`, `/soliton:fix`, `/soliton:implement`, `/soliton:review`, `/soliton:verify`, `/soliton:security`, `/soliton:finalize`, `/soliton:review-pr`, `/soliton:conduct`, `/soliton:decompose` or `/soliton:audit`, notices it, says so and reads them itself; when it may not, it stops. Nothing else notices it. They are also missing until the next start, resume, `/clear` or compaction when the plugin was loaded, or `.claude/soliton/` was made, during a session.
 - **After an update of the plugin** a resumed session holds the old rules and, later in the conversation, the new ones.
 - **An agent that compacted itself and is then resumed** may hold them twice.
 
@@ -124,7 +122,7 @@ What to know about it:
 What to know about the checklists:
 
 - **Two parts**: the general items come with the plugin, in `checklists/`, and an update replaces them. The project's part adds items with ids from 501, takes out a general item with a reason (`- **TR-NN** off: <reason>`), or switches the whole checklist off (`**Gate**: off`). Without this file the checklist is on and has only the general items.
-- **To start your part**, which setup does not write: `/soliton:finalize` makes it with the first check that it adds, see "Finishing a feature"; or copy `templates/checklist.local.md` of this plugin to `.claude/soliton/checklists/<gate>.local.md`, with the gate's name in the first line: `task-review`, `test-lens`, `spec-gate`, `plan-gate` or `breakdown-gate`. For `plan-gate` also put in the three headings that the template names. Commit the file.
+- **To start your part**, which setup does not write: `/soliton:finalize` and `/soliton:audit` make it with the first check that they add, see "Finishing a feature"; or copy `templates/checklist.local.md` of this plugin to `.claude/soliton/checklists/<gate>.local.md`, with the gate's name in the first line: `task-review`, `test-lens`, `spec-gate`, `plan-gate` or `breakdown-gate`. For `plan-gate` also put in the three headings that the template names. Commit the file.
 - **The end of an item**, after the dash, says where it comes from. For an item of your own a few words are enough, for example `our release review, March`.
 - **Taking an item out** removes that item only. A check that the reviewer or the skill also makes by itself stays, such as the one on code comments (TR-27, TR-28).
 - **Who reads them now**: the code review of `/soliton:implement` and `/soliton:fix`, `task-review` and `test-lens`; `/soliton:review`, `test-lens` whole and of `task-review` your own items; `/soliton:review-pr`, both whole; the review of `/soliton:specify`, `spec-gate`; the review of `/soliton:plan`, `plan-gate`; the review of `/soliton:breakdown`, `breakdown-gate`.
@@ -186,7 +184,7 @@ Optional, each with what happens without it:
 - **Documents, `searchScopes` and `canonicalSources`**, as for `/soliton:research`.
 - **An issue tracker**, with the two keys named there: the feature is named after the key in your request; without a tracker features are numbered. The skill does not read the issue itself; `/soliton:research "#12"` does.
 - **`integrationRef`** in `.claude/quality-profile.json`, the branch that work is merged into, which setup writes: without it the skill compares a report with the default branch.
-- **`auditGate`** in the same file: without it nothing asks whether an audit of the code is due before a new spec. `/soliton:audit` does not exist yet, so leave it empty.
+- **`auditGate`** in the same file, which setup writes: after every three finished features the skill asks for an audit of the code before a new spec, see "Auditing the whole code". Without it nothing asks.
 - **Your own items for the review, or its switch**: `.claude/soliton/checklists/spec-gate.local.md`, see "What to know about the checklists" above. Without the file the review runs with the general items; with `**Gate**: off` in it the skill goes from the spec straight to your approval.
 
 ## Planning how to build it
@@ -213,7 +211,7 @@ Optional, each with what happens without it. The first six points are keys of `.
 - **`layers`**, which part of the code may call which: without it `constitution.md` decides.
 - **`searchScopes`, `canonicalSources` and `integrationRef`**, as for `/soliton:specify`: without the second the plan says that there is no registry and rests on the searches.
 - **`generatedDirs`**, the folders with generated code, which the search leaves out and in which the skill and the architect look for a type that exists already: without it the search goes through them too, and they are found from the settings of the generator.
-- **`auditGate`**: without it the skill looks for open themes in the last report of an audit, when there is one. `/soliton:audit` does not exist yet, so leave it empty.
+- **`auditGate`**: it says where the reports of `/soliton:audit` stand, whose open themes the plan takes up; without it the skill looks for them in the last report, when there is one.
 - **Your own items for the review, or its switch**: `.claude/soliton/checklists/plan-gate.local.md`, with the three headings `## Architect lens`, `## Security lens` and `## QA lens`; see "What to know about the checklists" above. Without the file the review runs with the general items; with `**Gate**: off` in it the skill goes from the plan straight to your approval, and the layer `testing` is not needed for it.
 
 ## Dividing the plan into tasks
@@ -373,6 +371,52 @@ Each finding has its place, its weight (Critical, High, Medium or Info) and a re
 
 It reads the code and does not start the application, so it does not replace a test of the running system. What the project needs: `/soliton:setup` has run and `/soliton:constitute` has filled `constitution.md`. It needs no layer.
 
+## Auditing the whole code
+
+`/soliton:audit` is a second opinion on the whole code, from time to time and outside any feature. `/soliton:review` looks at one feature; the audit looks across all of them for what no single review can see: names and comments that lie, two files that cannot both be right, weaknesses in old code, untested branches, and one rule written in several places. It changes no source code and commits nothing.
+
+- `/soliton:audit`: all of the code. From 50 files on it goes module by module, above 200 it reads the most exposed ones;
+- `/soliton:audit --since-last`: the files changed since the last audit, and those with its open themes. This is the one for every few features; the part on structure still covers all of the code;
+- `/soliton:audit src/orders/`, a file, some lines of it, or `--uncommitted`: a deep look at one place, with a shorter report, no Structure section and no triage.
+
+`soliton:code-reviewer`, `soliton:architect`, `soliton:qa-engineer` and `soliton:security-reviewer` read the code with the order to doubt everything, and then the architect reads it once more for its structure: which concept has more than one definition, where a new variant would have to be added in many places, what lies in the wrong layer. **Every finding has to quote the code word for word**; the skill looks up each quotation and drops the finding when it does not stand there. The report says how many it dropped.
+
+**What it costs.** Forge has an architect only in some projects; here the architect's two passes run in every one, on Opus unless the project chose another model, and they are a good part of the price of an audit of all the code: about a quarter in the measured one, $1.20 of $4.75 for 18 small files. In a project of 50 to 200 files the first pass runs once for each module, and the second can be split into three. The narrow forms have only the first.
+
+**What it writes**, all of it in the project, for you to look at and commit:
+
+| Where | What |
+|---|---|
+| `audits/<date>-audit.md` | the report: the ten findings with the highest rank first (one defect can take several places there), then all by weight, the structure, the root causes, and a drafted triage |
+| `audits/register/` | what is open, kept from audit to audit and shared by everyone in the repository. A finding whose line is gone is closed by itself |
+| `audits/.gitattributes`, `audits/.gitignore` | so that git merges the register without conflicts, and leaves out the audit's temporary files |
+| `.claude/soliton/checklists/<gate>.local.md` | at most one general check for each root cause, for the gate that should have caught it |
+
+**New code and old code.** A critical or high finding in new code gets a file of its own in the register, except one that quotes fewer than 20 characters and a high one beyond 15 new ones in an audit or 60 open ones. A theme with a critical finding in new code blocks, see the triage below. Old code is debt, counted for its file; it never blocks. The line between the two is the day on which the first file under `.claude/soliton/` was committed, normally the commit with what setup wrote; the age of a finding is that of the line it quotes. As long as nothing under that folder is committed, the day is today, and the script of the register says so to Claude: then only lines that are not committed, or were committed today, are new, and everything else is debt. Commit the folder before the first audit. In a clone without the whole history run `git fetch --unshallow` first. `audit-register.py accept <id> --reason "…"` keeps a finding that you will not repair out of the count; ask Claude to run it.
+
+**The triage is yours.** The last table of the report has a row for each theme: what to do with it, whether it blocks, and the machine check that keeps it from coming back. Correct it, file an issue for each blocking theme with the labels `source:audit` and `severity:critical`, and put its number in place of `(to file)`, always as `#12`. Then commit `audits/` and the checklists, and merge them. Ask Claude to check the table with `audit-gate.py triage-check` before.
+
+**The audit gate.** In a project that setup makes now, `/soliton:specify` asks for an audit after every three finished features, and as long as the last one is not triaged or a blocking issue is open. You can start the spec anyway, and it notes your reason; in autonomous mode the feature stops there and waits for you. An audit counts when its report is on the branch that work is merged into. A project from before this version has an empty gate, `"auditGate": {}` in `.claude/quality-profile.json`, and nothing asks there. To turn it on, write:
+
+```json
+"auditGate": {
+  "every": 3,
+  "auditReports": "audits/*-audit.md",
+  "triageHeading": "## Theme triage",
+  "mergedSpecMarker": "specs/*/summary.md",
+  "specFile": "specs/*/spec.md",
+  "blockingIssues": {
+    "command": "gh issue list --state open --label source:audit --label severity:critical --json number,title,labels --limit 200",
+    "labels": ["source:audit", "severity:critical"]
+  }
+}
+```
+
+- **Off**: `"auditGate": {}`. **More rarely**: a larger `every`. **Advice only**: add `"mode": "advisory"`; the gate then says that an audit is due and stops nothing.
+- **Without `gh`, or with Jira or another tracker**: change `auditGate.blockingIssues.command`. It can be any command that prints a JSON list of the open issues, each with `number`, `title` and `labels`. `number` has to be a whole number, so for PROJ-12 the command prints `12`, and the triage table says `#12`. Without a tracker set it to `""`: then the triage table is the record, with `-` in the column "Issue". Left as it is, a command that cannot run stops nothing: the gate counts the features, says that the blocking issues are not known, and does not notice when one is open.
+
+What the project needs: `/soliton:setup` has run and `/soliton:constitute` has filled `constitution.md`. In a project with layers there have to be `code-review` and `testing`; when one is missing, the skill stops at the start and says which. Ratchets, a list of canonical sources, planning documents and declared layers in `.claude/quality-profile.json` make the part on structure sharper; without them the architect searches by itself.
+
 ## Finishing a feature
 
 `/soliton:finalize` ends a feature whose tasks are all built: `/soliton:finalize specs/<number>-<name>`, or without a name on the feature's branch. It
@@ -440,7 +484,7 @@ What happens without you, and where it stops:
 
 | Step | Done without you | You are asked, or it stops |
 |---|---|---|
-| research, spec, plan | writes them, settles open points from your documents or takes the recommended option, and records each | **you approve every spec and every plan**, item by item. Also: a costly product decision, sources that contradict each other, a rule of the constitution that would have to change, a request that is really several or only a small change |
+| research, spec, plan | writes them, settles open points from your documents or takes the recommended option, and records each | **you approve every spec and every plan**, item by item. Also: an audit that is due before the spec, a costly product decision, sources that contradict each other, a rule of the constitution that would have to change, a request that is really several or only a small change |
 | tasks | approves the breakdown itself after a clean independent review | a serious finding that stays open; a gap in the plan |
 | building, review, repairs | commits on the feature's branch; one repair for each serious finding, then a new review, at most three rounds | what is still broken after that; changes of yours in the files it needs |
 | checking against the request | repairs what fails, at most three rounds | places that your request does not settle; a rejected feature |
