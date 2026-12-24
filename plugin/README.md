@@ -381,13 +381,13 @@ It reads the code and does not start the application, so it does not replace a t
 
 `soliton:code-reviewer`, `soliton:architect`, `soliton:qa-engineer` and `soliton:security-reviewer` read the code with the order to doubt everything, and then the architect reads it once more for its structure: which concept has more than one definition, where a new variant would have to be added in many places, what lies in the wrong layer. **Every finding has to quote the code word for word**; the skill looks up each quotation and drops the finding when it does not stand there. The report says how many it dropped.
 
-**What it costs.** Forge has an architect only in some projects; here the architect's two passes run in every one, on Opus unless the project chose another model, and they are a good part of the price of an audit of all the code. In a project of 50 to 200 files the first pass runs once for each module, and the second can be split into three. The narrow forms have only the first.
+**What it costs.** Forge has an architect only in some projects; here the architect's two passes run in every one, on Opus unless the project chose another model, and they are a good part of the price of an audit of all the code: about a quarter in the measured one, $1.20 of $4.75 for 18 small files. In a project of 50 to 200 files the first pass runs once for each module, and the second can be split into three. The narrow forms have only the first.
 
 **What it writes**, all of it in the project, for you to look at and commit:
 
 | Where | What |
 |---|---|
-| `audits/<date>-audit.md` | the report: the ten most important findings first, then all by weight, the structure, the root causes, and a drafted triage |
+| `audits/<date>-audit.md` | the report: the ten findings with the highest rank first (one defect can take several places there), then all by weight, the structure, the root causes, and a drafted triage |
 | `audits/register/` | what is open, kept from audit to audit and shared by everyone in the repository. A finding whose line is gone is closed by itself |
 | `audits/.gitattributes`, `audits/.gitignore` | so that git merges the register without conflicts, and leaves out the audit's temporary files |
 | `.claude/soliton/checklists/<gate>.local.md` | at most one general check for each root cause, for the gate that should have caught it |
