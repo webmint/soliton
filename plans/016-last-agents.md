@@ -94,7 +94,7 @@ By the maintainer's decision on plan 005 for the writer and the debugger, which 
 
 ### Documentation
 
-`plugin/README.md`: the paragraph on what works, which counts and names the agents (seventeen become nineteen); the table of tiers; "Dividing the plan into tasks" (a point for each, what the line looks like, what happens without it; the count "Three things you can decide"; the agents that a row may name); "Fixing a small bug"; the Agent field in "Building an approved breakdown"; the section on the engineer and the layers (asking directly, no layer, "Checks"). One line in `CHANGELOG.md`. That the auditor uses a browser only when the project has the server `chrome-devtools` is said there.
+`plugin/README.md`: the paragraph on what works, which counts and names the agents (seventeen become nineteen); the table of tiers; "Dividing the plan into tasks" (a point for each, what the line looks like, what happens without it; the count "Three things you can decide"; the agents that a row may name); "Fixing a small bug"; the Agent field in "Building an approved breakdown"; the section on the engineer and the layers (asking directly, no layer, "Checks"). One line in `CHANGELOG.md`. What the auditor does with and without the server `chrome-devtools` is said there.
 
 ## 5. Tests
 
@@ -153,4 +153,4 @@ Basis: the launch alone cost $0.75 with Opus in the main session (007-4, cell 2)
 
 ## 8. Status
 
-`approved, 2026-12-24`, by the coordinator, with answer (a) to question 1. Independent review: two rounds; must-fix points 1, 0, repaired, and so are the smaller points of both rounds. The ported text: two rounds, no must-fix; the smaller points are repaired but one that is older than this plan, which goes to the coordinator.
+`done`, 2026-12-24: both agents start and work, and one part of check d is missed as written in run A, accepted by the coordinator (`docs/measurements/016-last-agents.md`). Approved 2026-12-24 by the coordinator, with answer (a) to question 1. Independent review: two rounds; must-fix points 1, 0, repaired, and so are the smaller points of both rounds. The ported text: two rounds, no must-fix; the smaller points are repaired but one that is older than this plan, which goes to the coordinator.
