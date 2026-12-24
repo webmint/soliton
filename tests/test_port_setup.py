@@ -5,7 +5,8 @@ gets lost in silence, and nothing stands in the skill that neither Forge nor the
 architect (007-4), and H7, which came with the performance analyst (008-4); its last words, on these two in a project
 without layers, are an addition: without them "one line" left them out. The other tests hold the skill to the files it
 names. Question 8 (H1) came with the skill verify (008-5), and with it the file was cut by P8: SKILL.md ends where STEP 3
-began, and write.md holds the rest, in the form of a step file. The two together are compared.
+began, and write.md holds the rest, in the form of a step file. The two together are compared. The half of Question 10 on
+pull requests (H3) came with the skill review-pr (010-5), with its keys and SW24's three tokens.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -76,6 +77,14 @@ def later(after):
     return block("011-agent-models.md", "## 6. The texts", after)
 
 
+def forges_pr_keys():
+    """The keys of a pull request in Forge's example of project-config.json, and PR_REMOTE, which it only lists."""
+    keys = re.findall(r'^  "PR_[A-Z_]+": ".*",\n', read(os.path.join(FORGE, SOURCE)), re.M)
+    if len(keys) != 4:
+        raise AssertionError(f"Forge's example has {len(keys)} keys PR_…, not 4")
+    return "".join(keys) + '  "PR_REMOTE": "",\n'
+
+
 NOT_THERE_YET = ("\nWhen this session does not have a skill that a step names, say beside the step that it is not in this version "
                  "of Soliton yet.\n")  # the plan's second half, for a version without /soliton:constitute, went with 0.2.0
 # What MT7 and MT8 of plan 011 replace, as plan 009 has it.
@@ -106,14 +115,12 @@ PIECES = [
                    "with `--remote-debugging-port=9222` and a `--user-data-dir` of its own; another port goes into the "
                    "environment variable `CHROME_DEBUG_PORT`.\n")),
     Gone(256, 269, "H2"),
-    Kept(270, 270, Departure("SW10", "Pull Requests and Issue Tracker", "Issue Tracker")),
-    New("SW10", text="Used by `/soliton:research` (reads an issue the topic names).\n\n"),
-    Gone(271, 278, "H3"),
+    Kept(270, 278,
+         Departure("SW10, H4", ", `/soliton:research` (reads an issue the topic names) and `/soliton:decompose`.",
+                   " and `/soliton:research` (reads an issue the topic names).")),
     Kept(279, 285,
          Departure("SW10, H4", " and, for `/soliton:decompose`, tools that create an issue, list a project's issue types, "
-                               "search issues (an epic's children), create an issue link and list link types", ""),
-         Departure("SW10, H3", "; with the GitHub preset, propose `in:title,body` in `PR_SEARCH_COMMAND` (PRs name issues "
-                               "in the description: `Closes #123`)", "")),
+                               "search issues (an epic's children), create an issue link and list link types", "")),
     Gone(286, 290, "H4"),
     Cut("Read `${CLAUDE_PLUGIN_ROOT}/skills/setup/write.md` whole now, before you write anything, and on a further run "
         "before you say that there is nothing to offer, and follow it: STEP 3 writes the project's part, STEP 4 the mark of a "
@@ -174,7 +181,11 @@ PIECES = [
                   '  "AC_VERIFICATION_API_BASE": "",\n  "ISSUE_TRACKER": "none",\n'),
         Departure("H1", "(STEP 0.5). ", "(STEP 0.5). `AC_VERIFICATION` is always `auto`, `browser-only`, `api-only` or "
                                         "`off` (Question 8 skipped: the value it suggests for this project, else `off`). "),
-        Departure("H1", "a key of Question 7 or 10 that", "a key of Question 7 or 10, or an address of Question 8, that")]),
+        Departure("H1", "a key of Question 7 or 10 that", "a key of Question 7 or 10, or an address of Question 8, that"),
+        Departure("H3", '  "ISSUE_TRACKER": "none",\n', forges_pr_keys() + '  "ISSUE_TRACKER": "none",\n'),
+        Departure("H3", "is `\"\"`. The other keys", "is `\"\"`. `PR_CHECK_COMMAND` is never proposed: it runs the PR author's "
+                        "code (`_review-pr-config.md`). Placeholders `<N>` and `<KEY>` stay literal: commands replace them at "
+                        "run time. The other keys")]),
     Kept(529, 535),
     Gone(536, 545, "the same: the keys, and those of H1 to H4"),
     Kept(546, 549,
@@ -198,8 +209,7 @@ PIECES = [
         Departure("H1", "\"@upstash/context7-mcp@latest\"] }\n  ```\n",
                   "\"@upstash/context7-mcp@latest\"] }\n  ```\n"
                   "  When `AC_VERIFICATION` is `auto` or `browser-only`, also `chrome-devtools`, as it stands in Question 8.\n")]),
-    Kept(550, 551, Departure("SW24", "(`<N>`, `<KEY>`, `<HEAD>` and the greenfield token are intended)",
-                             "(the greenfield token is intended)")),
+    Kept(550, 551),
     Gone(552, 598, "the summary is written anew"),
     New("S4, SW25", "\nS4:", end=NOT_THERE_YET),
 ]
@@ -208,7 +218,8 @@ PIECES = [
 # question back, in Forge's words, and its lines above from Gone to Kept.
 HELD_BACK = {
     "H1": ("skills/verify/SKILL.md", ["### Question 8:", "AC_VERIFICATION", "chrome-devtools"]),
-    "H2": ("skills/conduct/SKILL.md", ["### Question 9:", "DELIVERY_MODE", "MERGE_MODE", "PUSH_REMOTE"]),
+    # PUSH_REMOTE is no sign of it: Question 10 names it as the default of PR_REMOTE, as `_review-pr-config.md` does.
+    "H2": ("skills/conduct/SKILL.md", ["### Question 9:", "DELIVERY_MODE", "MERGE_MODE", "PUSH_BRANCH_PREFIXES"]),
     "H3": ("skills/review-pr/SKILL.md", ["Which commands show a pull request?", "PR_VIEW_COMMAND", "`<N>`"]),
     "H4": ("skills/decompose/SKILL.md", ["### Question 11:", "RELATED_WORKSPACES", "/soliton:decompose"]),
     "H6": ("agents/architect.md", ["`soliton:architect`"]),
@@ -389,6 +400,11 @@ class FilesTest(unittest.TestCase):
         keys = json.loads(re.search(r"```json\n(.*?)```", block, re.S).group(1))
         brought = [key for id, names in KEYS.items() if exists(HELD_BACK[id][0]) for key in names]
         self.assertEqual(sorted(keys), sorted([*WRITTEN, *brought]))
+        self.assertNotIn("PR_CHECK_COMMAND", keys)  # named, never proposed: it runs the author's code
+        self.assertEqual(self.text.count("PR_CHECK_COMMAND"), 1)
+        if "PR_VIEW_COMMAND" in keys:
+            reader = read(os.path.join(PLUGIN, "skills/review-pr/SKILL.md")) + read(os.path.join(PLUGIN, "lib/_review-pr-config.md"))
+            self.assertEqual([key for key in KEYS["H3"] if key not in reader], [])
         for key, file in WRITTEN.items():
             if exists(file):
                 self.assertIn(key, read(os.path.join(PLUGIN, file)), file)
