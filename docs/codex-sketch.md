@@ -173,7 +173,7 @@ The table is written after the catch-up with the newer versions of Forge, or it 
 
 Not settled: whether a file tool of Codex that is not a shell command keeps to the profile (the documentation does not say, and in the run the model did not try one); and the tools of the system, since `git` and `python3` of Xcode worked in the profile only with error messages about their caches. Before the work starts, a run that asks for a text by its path has to be refused, and the finished texts are searched for sentences taken from Soliton's.
 
-A separate user of the computer or a container would be a harder wall. They are needed only if the profile fails this test.
+**The simplest wall is another computer** (the maintainer's proposal, 2026-12-24), one that never had Soliton or Forge on it. It gets the folder of step 3 as an archive, not as a clone, and sends back the finished folder the same way. Then no file tool can reach the texts and the profile is a second guard only. Web search, network and MCP stay off there too, because this repository is public. On this computer the profile is needed, and a separate user or a container if it fails the test above.
 
 ## 10. Questions before the first stage
 
