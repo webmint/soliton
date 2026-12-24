@@ -381,4 +381,4 @@ Basis: Forge's changelog gives $1.76 to $2.22 for `plan` on a small spec with th
 
 ## 12. Status
 
-`approved`, 2026-12-23, with answer (a) to question 1. The maintainer's word to the coordinator's recommendations on plans 007, 008 and 009 was "так на все" (yes to all). Every row starts when what it depends on is merged; the behaviour rows of plan 009 come before those of this plan.
+`done`, 2026-12-24, accepted provisionally until the trial on a real project. Approved 2026-12-23, with answer (a) to question 1. The maintainer's word to the coordinator's recommendations on plans 007, 008 and 009 was "так на все" (yes to all). Every row starts when what it depends on is merged; the behaviour rows of plan 009 come before those of this plan.
