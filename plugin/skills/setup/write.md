@@ -9,8 +9,10 @@ Based on detection + user answers, write the project's own part of Soliton. The 
 ### 3.0: Overview
 
 Settle the branches of 3.8 and 3.9 first, and ask now what those steps ask; in wrapper mode for the source's branch when `git -C <SOURCE_ROOT> symbolic-ref --quiet --short refs/remotes/origin/HEAD` names none. Then, before the first write, show the user:
-- the values, each with where it comes from: the file you found it in, the user's answer, or a default;
-- each layer: its folders, its own values, and what you wrote for it: the type-safety rules and the patterns you found (3.2);
+- the values, each with where it comes from: the file you found it in, your count, the user's answer, or a default; and "not checked" beside a server that is not connected;
+- the Type Check Command, the packages it does not reach, and that you run it once after the yes;
+- each layer: its folders, its own values, what you wrote for it: the type-safety rules and the patterns you found, and what of the preset you left out or changed (3.2);
+- each folder with source code that no layer and no agent of the project's own covers: in a project with layers no engineer of Soliton starts there; offer to add it to a layer you write now, and for one that is there name it;
 - each file: new, or what is added to it, or "stays as it is";
 - by name, what `.claude/settings.json` gets: the permissions, that the plugin `soliton` from the GitHub repository `webmint/soliton` is switched on for everyone who works in this repository, and that these servers of `.mcp.json` start without a question: [their names].
 
@@ -27,7 +29,7 @@ Replace ALL placeholders:
 - `{{LANGUAGE}}` — primary language
 - `{{BUILD_TOOL}}` — build tool
 - `{{BUILD_COMMAND}}` — actual build command. Detection: (1) `scripts.build` in package.json → `npm run build` / `yarn build` / `pnpm build` depending on lockfile, (2) `scripts["build:prod"]` → same pattern, (3) Makefile `build` target → `make build`, (4) Go project → `go build ./...`, (5) Rust project → `cargo build`, (6) None found → `N/A`. For wrapper mode, prefix with `cd SOURCE_ROOT &&`
-- `{{TYPE_CHECK_COMMAND}}` — the project's own script (`typecheck`, `type-check`), else by stack: TypeScript `npx tsc --noEmit` (Vue: `npx vue-tsc --noEmit`), Python `mypy .` when mypy is configured, Go `go vet ./...`, Rust `cargo check`; none: `N/A`. The plain command, without `| head`: a pipe hides its exit code, and `gate.sh` shortens the output. Wrapper mode: the same prefix
+- `{{TYPE_CHECK_COMMAND}}` — what the CI runs for types, else the project's own scripts (`typecheck`, `type-check`, or one for each part, such as `typecheck:<part>`), else by stack: TypeScript `npx tsc --noEmit` (Vue: `npx vue-tsc --noEmit`), Python `mypy .` when mypy is configured, Go `go vet ./...`, Rust `cargo check`; none: `N/A`. The plain command, without `| head`: a pipe hides its exit code, and `gate.sh` shortens the output. It has to check every package: several scripts become one command (the package manager's own form for all, or ` && `), and when packages have to be built first, the build stands before it. Wrapper mode: the same prefix
 - `{{LINT_COMMAND}}` — the project's lint command, in the same form
 - `{{STATE_MANAGEMENT}}` — state management solution (or "N/A")
 - `{{API_LAYER}}` — GraphQL/REST/tRPC
@@ -38,7 +40,7 @@ Replace ALL placeholders:
 - `{{SOURCE_ROOT}}` — `.` for standalone projects, or the inner folder name for wrapper mode (e.g., `client-project`)
 - `{{PROJECT_STRUCTURE}}` — generate a tree of the actual project structure (scanning SOURCE_ROOT)
 - `{{DEV_COMMANDS}}` — actual dev/build/test/lint commands from package.json scripts (from SOURCE_ROOT)
-- `{{AGENT_LIST}}` — who works on this project's code, one line each: every layer of Question 7 (`` `soliton:engineer` (`Layer: frontend`) — pages, components and their styles ``), and every agent of the project's own in `.claude/agents/` with what it is for. The other agents of Soliton are not listed: Claude Code names them to every session by itself. Except `soliton:architect` in a library, a core without a backend framework, and a project with both frontend and backend, and `soliton:performance-analyst` in a frontend or API project: tasks reach them only when they are named here. When only one agent may touch certain folders, add the file-layer table below the list: a table `| Files in... | Agent |` with one row `| <dir> (isolated) | <agent> only |` for each. With no layer and no agent of the project's own: one line, `` `soliton:engineer` — all code ``, and below it the architect's and the performance analyst's where they are named
+- `{{AGENT_LIST}}` — who works on this project's code, one line each: every layer of Question 7 (`` `soliton:engineer` (`Layer: frontend`) — pages, components and their styles ``; for `core` its folders), and every agent of the project's own in `.claude/agents/` with what it is for. The other agents of Soliton are not listed: Claude Code names them to every session by itself. Except `soliton:architect` in a library, a core without a backend framework, and a project with both frontend and backend, and `soliton:performance-analyst` in a frontend or API project: tasks reach them only when they are named here. When only one agent may touch certain folders, add the file-layer table below the list: a table `| Files in... | Agent |` with one row `| <dir> (isolated) | <agent> only |` for each. With no layer and no agent of the project's own: one line, `` `soliton:engineer` — all code ``, and below it the architect's and the performance analyst's where they are named
 - `{{COMMIT_ATTRIBUTION}}` — commit attribution rule based on Question 6 answer:
   - **If No (default)**: replace with:
     ```
@@ -66,10 +68,10 @@ Fill the commands section with REAL commands from the project's `package.json` s
 One file for each layer of Question 7, plus `code-review` and `testing` when there is any. **Write them after all other files of this step**: from the moment `.claude/soliton/` exists, Soliton's hooks act in this project.
 
 **From a preset**: copy `<PLUGIN>/layers/<name>.md` to `.claude/soliton/agents/<name>.local.md` as it is, then edit the copy:
-- **Preserve ALL preset content** — do NOT condense, simplify, or remove sections from the preset. Its words stay; choose each value so that the sentence holds with them (`{{FRAMEWORK}}` without a framework: what the code is really built with, such as "Plain HTML")
+- **Preserve the preset's words** — do NOT condense, simplify or reword them; choose each value so that the sentence holds with them (`{{FRAMEWORK}}` without a framework: what the code is really built with, such as "Plain HTML"). Two exceptions, shown in the overview: a section or bullet goes when the code of this layer has nothing it speaks of (Docker without a Dockerfile, an app store without an app, components in packages without one), and a statement about tools or steps says what this project does (a pipeline without a test step). Advice on safety or quality that the code breaks is no exception: it stays
 - Replace each placeholder with the value for the code this layer is for: in a project with a TypeScript front end and a Python back end, `backend` gets the Python framework, tests and folders. `code-review` and `testing` get the values of the whole project. `{{PROJECT_PATHS}}`: the project's actual source directories for this layer (greenfield: planned paths, marked as the Greenfield note says). `{{TESTING}}`: the test framework. `{{DEFAULT_BRANCH}}`: the branch that 3.8 finds, in wrapper mode the source's. A value the project does not have: `N/A` where it stands alone after a label, and inside a sentence words that say what the project does instead
 - Replace `{{TYPE_SAFETY_RULES}}` with language-appropriate type safety rules. Generate 3-5 bullet points covering: escape-hatch types to avoid, null/optional safety patterns, unsafe cast/assertion patterns, and any language-specific type concerns. Base these on `{{LANGUAGE}}` — use your knowledge of the language's type system. Example for TypeScript: "No `any` types without justification, use optional chaining for nullable access, no unsafe type assertions." Example for Dart: "No `dynamic` without justification, proper null safety with `late`/`required`, avoid `as` casts." For unfamiliar languages, generate generic rules: "Avoid escape-hatch types, handle nullable values explicitly, no unsafe type casts."
-- Add project-specific patterns you discovered during detection (existing projects) or framework best-practice patterns (greenfield) — add these as NEW sections or append to existing sections, never replace preset content
+- Add project-specific patterns you discovered and counted during detection (existing projects) or framework best-practice patterns (greenfield) — add these as NEW sections or append to existing sections, never replace preset content but for the two exceptions above
 
 **The user's own text**: word for word, under a heading with the layer's name. An empty layer is refused at every launch: without a text write no file, and name the layer in the summary.
 
@@ -189,7 +191,7 @@ Create `.claude/quality-profile.json`, the per-project binding of the generic qu
   ```
   When `AC_VERIFICATION` is `auto` or `browser-only`, also `chrome-devtools`, as it stands in Question 8.
 
-Read back every generated file: no `{{…}}` may remain (`<N>`, `<KEY>`, `<HEAD>` and the greenfield token are intended).
+Read back every generated file: no `{{…}}` may remain (`<N>`, `<KEY>`, `<HEAD>` and the greenfield token are intended). Existing project: run the Type Check Command once to its end. When the command is wrong or misses a package, correct it and say so in the summary, but ask before you change a line that was there before this run; errors in the code go into the summary with their first lines.
 
 ## STEP 4: Summary
 

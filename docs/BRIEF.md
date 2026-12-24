@@ -142,5 +142,5 @@ Measured on Claude Code 2.1.356, 2026-12-23; S5 is answered from the documentati
 2. Remote: settled on 2026-12-23 (section 2, item 12).
 3. Forge's future: freeze at 1.73.x with defect fixes only, or keep both alive to a set point.
 4. Which Forge commands not to port: settled on 2026-12-23, none is left out. `constitute` and `refresh-docs` come with `plans/009-setup.md`, `decompose` with the last step (`plans/003-first-skills.md`, section 4).
-5. The role families for bases (section 5): settled by the plans that port the roles, 002 to 008. The stack families for layer presets: settled by `plans/009-setup.md`, section 4: `frontend`, `backend`, `mobile`, `db`, `infra` and `migration`, beside the fixed layers `code-review` and `testing`.
+5. The role families for bases (section 5): settled by the plans that port the roles, 002 to 008. The stack families for layer presets: settled by `plans/009-setup.md`, section 4: `frontend`, `backend`, `mobile`, `db`, `infra` and `migration`, beside the fixed layers `code-review` and `testing`; and by `plans/013-checked-claims.md`: `core`, for code with neither user interface nor server.
 6. Skill or command: settled on 2026-12-23, every ported command becomes a skill.

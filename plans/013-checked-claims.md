@@ -29,7 +29,7 @@ What `/soliton:setup` and `/soliton:constitute` write about a project is true, a
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
 | 013-1 | The made-up project, its answers, the checkers with their trials; the first part of the result file (section 6) | mechanical | — | claude-opus-5-6 / high | merged |
-| 013-2 | The texts, the preset `core`, the tests, the documentation (sections 4 and 5); then the two runs | behaviour | 013-1 | claude-opus-5-6 / high | ready |
+| 013-2 | The texts, the preset `core`, the tests, the documentation (sections 4 and 5); then the two runs | behaviour | 013-1 | claude-opus-5-6 / high | merged |
 
 - **One behaviour row**: the texts serve one aim and are measured by one pair of runs. 013-1 is a row of its own because it can run now, beside whatever behaviour row is in flight, and because the checks are then fixed by someone who does not write the texts.
 - **When**: 013-2 before the feature of the field trial, and beside no other behaviour row; 012-1, whose plan is not on `main` yet, is one. The open rows of plans 006, 007, 008 and 010 may be merged before or after it, and none waits for it.
@@ -303,4 +303,4 @@ None that blocks the plan. **Your approval also decides** that these two skills 
 
 ## 8. Status
 
-`approved` by the maintainer on 2026-12-24, with the four points of section 7 as they are settled there and with the start before earlier plans are `done`. Independent review: two rounds; must-fix points 13, 0, all fixed, and so are the smaller points of both rounds.
+`done`, 2026-12-24, by the coordinator's word; the reading on the real project follows (section 6). Setup kept every check; `constitute` missed c5 once and, after a correction of CT6 and CT7, one sentence beside the five traps of c3; the coordinator dropped the run that section 6 foresees after that second miss (`docs/measurements/013-checked-claims.md`). Approved by the maintainer on 2026-12-24, with the four points of section 7 as they are settled there and with the start before earlier plans are `done`. Independent review: two rounds; must-fix points 13, 0, all fixed, and so are the smaller points of both rounds.
