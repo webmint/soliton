@@ -28,7 +28,7 @@ What `/soliton:setup` and `/soliton:constitute` write about a project is true, a
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 013-1 | The made-up project, its answers, the checkers with their trials; the first part of the result file (section 6) | mechanical | — | claude-opus-5-6 / high | ready |
+| 013-1 | The made-up project, its answers, the checkers with their trials; the first part of the result file (section 6) | mechanical | — | claude-opus-5-6 / high | merged |
 | 013-2 | The texts, the preset `core`, the tests, the documentation (sections 4 and 5); then the two runs | behaviour | 013-1 | claude-opus-5-6 / high | ready |
 
 - **One behaviour row**: the texts serve one aim and are measured by one pair of runs. 013-1 is a row of its own because it can run now, beside whatever behaviour row is in flight, and because the checks are then fixed by someone who does not write the texts.
