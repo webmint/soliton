@@ -1,5 +1,6 @@
 """The skill finalize is Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the departures of
-plans/008-review-verify-finalize.md, section 5, and those of its question 1 (section 11), listed here.
+plans/008-review-verify-finalize.md, section 5, and those of its question 1 (section 11), listed here. FN14 came
+with 008-5.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -86,6 +87,10 @@ FINALIZE = [
               "the user's edits (not a source file whose check failed, see above): do not ask, Phase 4 names it."
               " A source file that is open now, was not in the note and that "
               "the writer did not name: name it to the user, do not add it.\n"),
+    Departure("FN14", "the writer did not name: name it to the user, do not add it.\n",
+              "the writer did not name: name it to the user, do not add it.\n\n"
+              "When this phase committed anything, take the numbers of \"Files changed\" in `summary.md` again, as in 1.4, step "
+              "1, and correct that section: it was written before these commits. Commit it as in 1.4, step 3.\n"),
     Departure("FN8", "`CLAUDE.md`, `.claude/project-config.json` and `.claude/agents/*.md`",
               "`CLAUDE.md`, `.claude/project-config.json`, `.claude/agents/*.md` and `.claude/soliton/agents/*.local.md`"),
     Departure("FN8", "with the same value, so the next `update.sh` substitutes it into the agents and `CLAUDE.md` too",

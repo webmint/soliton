@@ -67,7 +67,6 @@ NOT_PORTED = {
     "skills/conduct/SKILL.md": "conduct",
     "skills/decompose/SKILL.md": "decompose",
     "skills/review-pr/SKILL.md": "review-pr",
-    "skills/verify/SKILL.md": "verify",
     "scripts/audit-register.py": "audit",
 }
 
