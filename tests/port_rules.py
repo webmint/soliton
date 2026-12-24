@@ -56,7 +56,8 @@ SKILL_LINE = ("`<PLUGIN>` in the step files, the checklists and the further part
               "the project, a commit message or a report, write neither, only the file's name.")
 AGENT_LINE = "`<PLUGIN>` in a file of this plugin is `${CLAUDE_PLUGIN_ROOT}`."
 
-# GA1 to GA4 (plans/005-fix.md, section 7): how an agent that runs checks calls them, named where it reads what to run.
+# GA1 to GA4 (plans/005-fix.md, section 7) and what later plans add to them: how an agent that runs checks calls them,
+# named where it reads what to run.
 GATE = '`"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" <name> -- <command>`'
 
 # P11: a target the ported files name -> the skill, or the block of the brief, that brings it, by its path in the plugin.
@@ -66,7 +67,6 @@ NOT_PORTED = {
     "skills/breakdown/SKILL.md": "breakdown",
     "skills/conduct/SKILL.md": "conduct",
     "skills/decompose/SKILL.md": "decompose",
-    "skills/plan/SKILL.md": "plan",
     "skills/review/SKILL.md": "review",
     "skills/review-pr/SKILL.md": "review-pr",
     "skills/security/SKILL.md": "security",
