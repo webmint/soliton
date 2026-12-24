@@ -410,4 +410,4 @@ Basis: no run of these commands has been measured, so the forecast is an inferen
 
 ## 12. Status
 
-`approved`, 2026-12-23, with answer (b) to question 1. The maintainer's word to the coordinator's recommendations on plans 007, 008 and 009 was "так на все" (yes to all). Every row starts when what it depends on is merged; the behaviour rows of plan 009 come before those of this plan.
+`done`, 2026-12-24, accepted provisionally until the trial on a real project. Approved 2026-12-23, with answer (b) to question 1. The maintainer's word to the coordinator's recommendations on plans 007, 008 and 009 was "так на все" (yes to all). Every row starts when what it depends on is merged; the behaviour rows of plan 009 come before those of this plan.
