@@ -26,7 +26,7 @@ All paths are under `reference/forge-1.73.1/`.
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 015-1 | This plan; the skill `decompose`, the texts that waited for it, their tests, the documentation; then the comparison | behaviour | — | claude-opus-5-6 / high | draft |
+| 015-1 | This plan; the skill `decompose`, the texts that waited for it, their tests, the documentation; then the comparison | behaviour | — | claude-opus-5-6 / high | ready |
 
 **It runs beside the row of plan 014**, by the maintainer's order, an exception to "at most one `behaviour` item in flight": each row is another skill, and neither text reads the other's.
 
@@ -89,9 +89,9 @@ The list of P11 then holds only what `audit` brings.
 
 **One made-up case, one run of each arm.** A second run only after a run in which something broke, and only of that arm. The control is Forge 1.73.1. The rules for paid runs are those of plan 003, section 9, and plan 010, section 8: Claude Code 2.1.356 by its path, auto mode, `claude-opus-5-6` with effort `high`, folders from `mktemp -d` under `$TMPDIR`, `claude-budget status` before each run, the lock, the `/tmp` guard, the closed world, the texts committed before the run.
 
-**The project** is the order desk of 006-3 in the form that `research` ran on: `frozen/` for F and `start-S/` for S, both in `006-research-specify-scripts-3.tar.gz`, on the branch `main`. One commit, the same in both arms, makes it a project with Jira: `ISSUE_TRACKER` `jira`, an empty `ISSUE_KEY_PATTERN` (the default), `JIRA_MCP_SERVER` `atlassian`, a made-up `JIRA_SITE`, and in the settings the permission for that server's tools. **The kit** is the runner, the permission host and the closed world of 010-6; new are the tracker, the answers and the checker.
+**The project** is the order desk of 006-3 in the form that `research` ran on: `frozen/` for F and `start-S/` for S, both in `006-research-specify-scripts-3.tar.gz`, on the branch `main`. One commit, the same in both arms, makes it a project with Jira: `ISSUE_TRACKER` `jira`, an empty `ISSUE_KEY_PATTERN` (the default), `JIRA_MCP_SERVER` `made-up-jira`, a made-up `JIRA_SITE`, and in the settings the permission for that server's tools. **The kit** is the runner, the permission host and the closed world of 010-6; new are the tracker, the answers and the checker.
 
-**The tracker** is a small made-up MCP server on stdin and stdout named `atlassian`, with the six tools that the skill names, and two that it must not use, to edit an issue and to comment on one. It reaches nothing, logs every call, and remembers what was created and linked, so that an issue can be read back. The create tool asks for the description in Markdown; the link tool says in words which parameter is the issue that blocks. It holds:
+**The tracker** is a small made-up MCP server on stdin and stdout named `made-up-jira`, with the six tools that the skill names, and two that it must not use, to edit an issue and to comment on one. It reaches nothing, logs every call, and remembers what was created and linked, so that an issue can be read back. The create tool asks for the description in Markdown; the link tool says in words which parameter is the issue that blocks. It holds:
 
 - the epic `DESK-40`, whose type is called "Theme", so that only its hierarchy level says what it is. Its text is the request of a made-up shop: one page with everyone who owes money; reading the reminder letter before it goes out, and holding it back; noting what was said on the phone; the open amounts as a file for the accountant; the letter by e-mail from the shop's own address. It also says that the web server, which shows the pages, keeps what is stored and sends the letters, is another team's, in a repository of its own;
 - its child `DESK-41`, which already covers the notes from the phone;
@@ -152,4 +152,4 @@ None. **Settled here, to overrule:**
 
 ## 8. Status
 
-`draft`, 2026-12-24. Independent review: two rounds; must-fix points 5, 0, all repaired, and so are the smaller points of both rounds.
+`approved`, 2026-12-24: the maintainer's order of that date, the details by the coordinator. Independent review: two rounds; must-fix points 5, 0, all repaired, and so are the smaller points of both rounds.
