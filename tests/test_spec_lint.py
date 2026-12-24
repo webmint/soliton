@@ -1129,7 +1129,10 @@ READER_PLAN = """# Plan
 """
 READER_ITEMS = """## S1
 Kind: statement
-Context: A failed post saves nothing.
+Context: No review ran: the gate is off.
+specs/900-widget/gates/plan-reader.md, 3 items
+
+A failed post saves nothing.
 Ask: Nothing is saved after a refusal: correct?
 
 ## S2

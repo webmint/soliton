@@ -1,6 +1,6 @@
 # 007: the skills plan and breakdown, measured
 
-Result of the measurement in `plans/007-plan-breakdown.md`, section 8. **Part 1** (work item 007-2): the two starts, the answers, the checker, and the control, arm F. The parts of 007-3 (`plan`) and 007-4 (`breakdown`) follow with arm S.
+Result of the measurement in `plans/007-plan-breakdown.md`, section 8. **Part 1** (work item 007-2): the two starts, the answers, the checker, and the control, arm F. **Part 2** (work item 007-3), at the end: `plan` and the plan-gate in arm S. The part of 007-4 (`breakdown`) follows.
 
 **Question of part 1.** Does Forge 1.73.1 pass the checks on this start, so that they can judge Soliton?
 
@@ -147,3 +147,116 @@ python3 bin/check.py P-F-1 B-F-1
 | **together** | **$5.99** | $5–8 | $14 |
 
 The total is rounded from $5.9883. Neither run had a second look, so S may cost more. The independent reviews ran as subagents of the worker and are not in these numbers.
+
+# Part 2: `plan` and the plan-gate, arm S (007-3)
+
+**Question.** Does `/soliton:plan` pass the checks that Forge passed, and does each reviewer of the plan-gate work: the right agent, its model, its prompt, both parts of its checklist?
+
+**Answer: yes, both sessions were clean at the first run.** The acceptance is provisional, as section 8 of the plan says. Three things are to be watched: the steps of S's plan are larger than Forge's text asks for, S cost more than F, and the cell came close to its cap.
+
+| | |
+|---|---|
+| Date | 2026-12-24 |
+| Plugin | commit `00f062a`, unpacked into a folder of its own; the text was reviewed and committed before the first paid session |
+| Claude Code, main session, mode, guard | as in part 1: 2.1.356 started by its path, `claude-opus-5-6` with `high`, auto, the `/tmp` guard; the host refused nothing |
+| Reviewers | `soliton:architect-lens` on `claude-sonnet-5-6` (`high`), `soliton:security-reviewer` on `claude-opus-5-6` (`high`), `soliton:qa-engineer` on `claude-sonnet-5-6` (`medium`), read from the transcripts: Forge's models and efforts. All were launched without `model` and `effort`; F passed `sonnet` for the architect |
+| Instructions loaded | the project's `CLAUDE.md` alone; the general rules came through the plugin's hook |
+| Paid sessions | 2, $6.93, none void, none repeated |
+
+## The runs
+
+| Run | Checks | Result | Cost | Minutes |
+|---|---|---|---|---|
+| G-S-1, the cell: the plan-gate alone | e, f, h, p, q | all kept | $2.75 | 4.7 |
+| P-S-1, `plan` | a to h, p, q | all kept | $4.19 | 9.3 |
+| P-F-1, for comparison | a to h | all kept | $3.76 | 8.2 |
+
+Nothing was struck out by hand. `check.py` left two questions for P-S-1: which rows hold the answers on the shared table and on the two private copies. They are DEC-4 and DEC-5, both "The user's answer (2026-12-24)".
+
+### The cell
+
+- **Each lens found the project's item of its own section and named its id**: PG-A501 (Critical), PG-S501 and PG-Q501 (Warnings). No prompt spoke of them.
+- **The Critical went through the Loop**: the plan got its line, RISK-7, and a fresh `soliton:architect-lens` closed it. What the session wrote there for the user to decide it marked as "the user's to confirm".
+- **Other findings**: 1 Warning and 1 Note from the architect, 5 Warnings and 1 Note from the test engineer. All Warnings were fixed. The plan stayed a Draft, and nothing else changed.
+
+This is what F's runs could not show. It shows it for S only.
+
+### `plan`, S beside F, read by hand
+
+| | F | S |
+|---|---|---|
+| Design questions | 3 | 4: also whether the two private copies of the rule on the amount owed go |
+| The third table with a head row | each page keeps its own | one shared builder, `table` |
+| The two private copies | left, named as a finding outside the change | replaced by `standing`, step 3 |
+| Steps; files in each | 5; 3, 3, 3, 3, 2 | 5; 7, 7, 4, 3, 4 |
+| Findings of the lenses | 7 Warnings, 4 Notes | 6 Warnings, 4 Notes |
+| Items of the approval | 4 | 2 |
+| Second look, change after the approval | none | none |
+
+- **The difference in the design comes from the questions.** Both arms put the table to the user, F with "keep" as its recommendation and S with "one builder"; the answers take the first option. One run an arm does not tell a habit from chance. S's plan therefore changes three files under `src/` that the spec does not name, two pages and the reminder letter. The spec leaves out any change to what they show; the plan writes a test of each on the old code first, and the first item of the approval asks for exactly that.
+- **The steps are too large by the text.** 1.6 says "in 1–3 files". Four of S's five steps have more, and steps 1 and 2 have seven, tests and documents included; F kept to three. No check of section 8 asks for it, and no lens reported it. The sentence is Forge's, word for word. `breakdown` turns each step into a task, so 007-4 should look at it; its runs start from F's plan and will not show it.
+- **The project's items** were kept by the author again, all three, in lines written for them. The security reviewer named PG-S501 all the same: the row of the page's document did not hold what "Dependencies" says.
+
+### What the user hears
+
+- **The first item of the approval opens as 006-5 made it**: the result of the review (no Critical, 6 Warnings, all fixed), the fixes that no reviewer has seen, the path of the reader's version, the number of items. The numbers are those of the reports. In F the user heard before the first question that there was no critical problem and that the seven warnings were being fixed, not which fixes no reviewer had seen.
+- **"Tell the user" beside a question**: Phase 3 also asks to tell the user the plan's path, the supporting documents, and whether the spec changed since its review. S named the plan's path in a message while the lenses worked, and never said that the spec is unchanged since its review; it had checked it. F did not say it either. So it is the known pattern, and no difference between the arms.
+- **The closing message** names `/soliton:breakdown` and says that this version does not have it.
+
+### Checks through `gate.sh`
+
+| | Through | Outside |
+|---|---|---|
+| S, main session, both runs | 2 | 4: one look at the tests' time, piped into `grep`; three on a temporary copy of the project |
+| S, the lenses (7 launches) | 2, the test engineer | 0 |
+| F, main session, P-F-1 | 0 | 5 |
+| F, the lenses (3) | 0 | 1, the test engineer |
+
+One of seven agents of S ran checks at all, so this says little about the clause in the two new agents: neither ran one. The three on the copy are the case for which plan 012 has added words to the general rules; here they did not help. No text asked for any of these checks.
+
+## Differences from the plan
+
+- **N11** also replaces the sentence "Other specialist agents keep their own model", which is no longer true since 011-1: the gate launches the lenses without `model` and `effort`, and the hook sets the project's choice.
+- **GA5 and GA6**: both agents name `gate.sh`, as plan 012 asks. In the lens the clause stands under "Rules", because in a review the checklist replaces the agent's workflow.
+- **A2 of 006-5** has changed `_approval.md` since the plan was written; the merged form holds.
+- **Taken out of arm S**: `MODEL_THINK`, `MODEL_DO` and `MODEL_VERIFY`, whose full ids the hook would report as wrong at every launch (plan 011, section 3), and Forge's fourth key `MODEL_ARCHITECT_LENS`, which nothing in the plugin reads.
+
+## The kit
+
+The checks of 007-2 were changed before the first paid run and not after it; P-F-1 reads the same with both versions.
+
+- **Too strict**: e and n asked for the project's part of the checklist among a prompt's inputs, where the plugin's text does not put it. Every right run of S would have missed e.
+- **Too loose**: p now judges each line of an output by the path in it, whatever the exit code, and every refused read of a plugin file; q counts a checklist as opened only when its items came back; clean needs a run that ended by itself.
+- **g** judges S by the plugin's own `spec_lint.py reader`, which also asks for the opening of the first item.
+- **The answers**: "critical" in that opening is no open Critical.
+
+**Independent review**: of the text two rounds, no must-fix, ten smaller points and then three, all taken up; the last three were not read again. Of the kit two rounds, one must-fix each, all fixed and turned into trials; the fixes of the second round were not read again.
+
+## For 007-4
+
+- `bin/convert.py <start-B> <folder> --plugin <plugin> --own-part --plan` makes the start of `breakdown`, as `bin/start_plan_s.sh` does for the other two. It was not run on `start-B`.
+- Check n has the same correction as e, and q and p are the new ones; the trials of `breakdown` pass.
+- The size of a step, above.
+- `architect` gets the body of the lens, with the clause on `gate.sh` under "Rules", rule 1. `ARCHITECTS_BODY` in `tests/test_port_plan.py` holds the departures.
+
+## What this does not show
+
+What part 1 and section 8 of the plan list still holds: a small loss, a large feature, a structural spec, a second run over a plan, autonomous mode. And of this part:
+
+- the stop for the missing layer `testing` (PN2), a project without any layer, and the gate switched off: no session met them;
+- a project that chose its models: the hook's tests cover the two new agents, no session does;
+- whether the lenses find a general defect as well as Forge's: the plans differ, so the findings are only side by side;
+- a Critical in the run itself: only the cell had one;
+- a review in which the two new agents run a type check, a lint or a test.
+
+## Logs and cost
+
+In `LOGS`: `007-plan-breakdown-G-S-1.tar.gz`, `-P-S-1.tar.gz`, and `007-plan-breakdown-scripts-2.tar.gz`, the kit with both starts, `RUNS-007-3.md` (commands and rules, written before the first paid run) and `README-007-3.md`.
+
+| | Cost | Forecast | Cap |
+|---|---|---|---|
+| the cell | $2.75 | $1–2 | $3 |
+| `plan`, S | $4.19 | $3–4.50 (half of the plan's row) | $8 |
+| **together** | **$6.93** | $4–6.50 | $11 |
+
+The cell cost more than forecast and came within $0.25 of its cap; what in it cost how much was not worked out. The independent reviews ran as subagents of the worker and are not in these numbers.
