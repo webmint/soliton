@@ -35,7 +35,7 @@ All paths are under `reference/forge-1.73.1/`.
 | 010-2 | `pr-tree.py`, `spec-cost.py`, `model-prices.json`; their tests (section 7) | mechanical | — | claude-opus-5-6 / medium | merged |
 | 010-3 | The three step files and the test of the points (section 5) | mechanical | — | claude-opus-5-6 / medium | merged |
 | 010-4 | The probe; the local remote and the made-up `gh`; the frozen starts, the answers, the checkers; the Forge run of `review-pr`; first part of `docs/measurements/010-review-pr-conduct.md` (section 8) | mechanical | 006-3, 008-3 | claude-opus-5-6 / high | merged |
-| 010-5 | The skill `review-pr`, setup's half question on pull requests (H3), the documentation; then the comparison | behaviour | 005-4, 007-3, 008-4, 009-6, 010-2, 010-3, 010-4 | claude-opus-5-6 / high | ready |
+| 010-5 | The skill `review-pr`, setup's half question on pull requests (H3), the documentation; then the comparison | behaviour | 005-4, 007-3, 008-4, 009-6, 010-2, 010-3, 010-4 | claude-opus-5-6 / high | merged |
 | 010-6 | The skill `conduct`, the three agents, the registration of the hooks, GR1, `_session-flow.md`, setup's question on delivery (H2), the documentation; then the cells and the run | behaviour | 005-4, 006-4, 006-5, 007-3, 007-4, 008-4 to 008-6, 009-6, 010-1 to 010-5 | claude-opus-5-6 / high | ready |
 
 - **What can start before the skills of plans 005 to 009 are merged**: 010-1, 010-2 and 010-3, as soon as this plan is approved. Everything they need is on `main`. In 010-4 the probe, the made-up `gh` and the start for `conduct` can too; its start for `review-pr` is made from a start of 008-3, so the row as a whole waits for that one.

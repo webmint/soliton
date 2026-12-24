@@ -146,6 +146,11 @@ Write `.claude/project-config.json` with the values that Soliton's skills and sc
   "AC_VERIFICATION": "auto",
   "AC_VERIFICATION_URL": "http://localhost:5173",
   "AC_VERIFICATION_API_BASE": "",
+  "PR_VIEW_COMMAND": "gh pr view <N> --json number,title,body,author,headRefName,headRefOid,baseRefName,url,closingIssuesReferences",
+  "PR_DIFF_COMMAND": "gh pr diff <N>",
+  "PR_SEARCH_COMMAND": "gh pr list --search \"<KEY> in:title\" --state all --json number,title,url",
+  "PR_HEAD_REF": "pull/<N>/head",
+  "PR_REMOTE": "",
   "ISSUE_TRACKER": "none",
   "ISSUE_KEY_PATTERN": "",
   "JIRA_MCP_SERVER": "",
@@ -153,7 +158,7 @@ Write `.claude/project-config.json` with the values that Soliton's skills and sc
 }
 ```
 
-`PROJECT_MODE` is `greenfield` or `existing` (STEP 0.5). `AC_VERIFICATION` is always `auto`, `browser-only`, `api-only` or `off` (Question 8 skipped: the value it suggests for this project, else `off`). Every value is a JSON string; a key of Question 7 or 10, or an address of Question 8, that is skipped or does not apply is `""`. The other keys of an existing file stay.
+`PROJECT_MODE` is `greenfield` or `existing` (STEP 0.5). `AC_VERIFICATION` is always `auto`, `browser-only`, `api-only` or `off` (Question 8 skipped: the value it suggests for this project, else `off`). Every value is a JSON string; a key of Question 7 or 10, or an address of Question 8, that is skipped or does not apply is `""`. `PR_CHECK_COMMAND` is never proposed: it runs the PR author's code (`_review-pr-config.md`). Placeholders `<N>` and `<KEY>` stay literal: commands replace them at run time. The other keys of an existing file stay.
 
 **Detecting DEFAULT_BRANCH**: Use this cascade during Step 1:
 1. `git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null` → parse branch name
@@ -175,7 +180,7 @@ Create `.claude/quality-profile.json`, the per-project binding of the generic qu
   ```
   When `AC_VERIFICATION` is `auto` or `browser-only`, also `chrome-devtools`, as it stands in Question 8.
 
-Read back every generated file: no `{{…}}` may remain (the greenfield token is intended).
+Read back every generated file: no `{{…}}` may remain (`<N>`, `<KEY>`, `<HEAD>` and the greenfield token are intended).
 
 ## STEP 4: Summary
 

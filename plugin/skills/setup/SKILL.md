@@ -294,13 +294,19 @@ Step 3.10 (in `write.md`) adds this server to `.mcp.json`:
 ```
 If AC_VERIFICATION is "off" or "api-only", do NOT add chrome-devtools to `.mcp.json` — it would be useless for these projects. When you add it, say: the server finds a Chrome that was started with `--remote-debugging-port=9222` and a `--user-data-dir` of its own; another port goes into the environment variable `CHROME_DEBUG_PORT`.
 
-### Question 10: Issue Tracker
-Used by `/soliton:research` (reads an issue the topic names).
+### Question 10: Pull Requests and Issue Tracker
+Used by `/soliton:review-pr` (review of a PR with no spec) and `/soliton:research` (reads an issue the topic names). In wrapper mode, run its git commands inside the Source Root. Detect the host from `git remote get-url origin` and propose the matching preset from `${CLAUDE_PLUGIN_ROOT}/lib/_review-pr-config.md`:
+- `github.com` in the URL → the GitHub (`gh`) preset; `gitlab` in the URL → the GitLab (`glab`) preset.
+- Any other host, or no remote → ask for the commands (`<N>` = PR number, `<KEY>` = issue key), or skip them (`/soliton:review-pr` then stops with the keys to set). A host without PR refs uses `refs/heads/<HEAD>` as `PR_HEAD_REF` (`<HEAD>`: the head branch in the view output). Credentials (an API token) stay in the environment, referenced as `$VAR`, never in `project-config.json`.
+
+"Which commands show a pull request?" — show the proposed `PR_VIEW_COMMAND`, `PR_DIFF_COMMAND`, `PR_SEARCH_COMMAND` and `PR_HEAD_REF`; the user accepts, edits any of them, or skips them.
+
+"Which remote holds the pull requests?" — only when `git remote` lists more than `origin` (a fork workflow usually has `upstream`): propose `upstream` when it exists → `PR_REMOTE`; with the GitHub preset, also suggest `gh repo set-default <upstream repo>` so `gh` reads the PRs from the same repository. Otherwise skip it (the default is `PUSH_REMOTE`, else `origin`).
 
 "Which issue tracker does the team use?"
 - **None** (default) — `ISSUE_TRACKER: "none"`.
 - **Jira** — an MCP server with tools that read one issue by key, its reporter and its comments (the Atlassian server's `getJiraIssue`, `listJiraIssueComments`). Ask for the server name as it appears in its tool names `mcp__<server>__…` (default `atlassian`; propose a connected server with the read tool) → `JIRA_MCP_SERVER`, and for the site when the account has several (`acme.atlassian.net`) → `JIRA_SITE`. Key pattern default `[A-Z][A-Z0-9]+-[0-9]+`.
-- **GitHub Issues** — read with `gh issue view`. Key pattern default `#[0-9]+`.
+- **GitHub Issues** — read with `gh issue view`. Key pattern default `#[0-9]+`; with the GitHub preset, propose `in:title,body` in `PR_SEARCH_COMMAND` (PRs name issues in the description: `Closes #123`).
 
 Show the key pattern default and let the user replace it → `ISSUE_KEY_PATTERN`.
 
