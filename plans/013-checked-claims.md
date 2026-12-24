@@ -303,4 +303,4 @@ None that blocks the plan. **Your approval also decides** that these two skills 
 
 ## 8. Status
 
-`approved` by the maintainer on 2026-12-24, with the four points of section 7 as they are settled there and with the start before earlier plans are `done`. Independent review: two rounds; must-fix points 13, 0, all fixed, and so are the smaller points of both rounds.
+`done`, 2026-12-24, by the coordinator's word; the reading on the real project follows (section 6). Setup kept every check; `constitute` missed c5 once and, after a correction of CT6 and CT7, one sentence beside the five traps of c3; the coordinator dropped the run that section 6 foresees after that second miss (`docs/measurements/013-checked-claims.md`). Approved by the maintainer on 2026-12-24, with the four points of section 7 as they are settled there and with the start before earlier plans are `done`. Independent review: two rounds; must-fix points 13, 0, all fixed, and so are the smaller points of both rounds.
