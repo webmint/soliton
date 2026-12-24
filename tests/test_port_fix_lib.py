@@ -74,6 +74,14 @@ STEP_FILES = {
                   "`CLAUDE.md` names it under \"Available Agents\"; a `performance-analyst` of the project's own in "
                   "`.claude/agents/`. Otherwise it doesn't exist. The other agents with `soliton:`"),
         Departure("AA8", "| performance-analyst |", "| soliton:performance-analyst |"),
+        Departure("AA9", "Otherwise it doesn't exist. The other agents with `soliton:`",
+                  "Otherwise it doesn't exist. What `soliton:api-designer` and `soliton:design-auditor` stand for, likewise: "
+                  "that agent, when `CLAUDE.md` names it under \"Available Agents\"; an agent of the project's own with the "
+                  "same name (`api-designer`, `design-auditor`) in `.claude/agents/`. Otherwise it doesn't exist. When "
+                  "one of these four stands for the project's own agent, write its name without `soliton:`, although the row "
+                  "has it. The other agents with `soliton:`"),
+        Departure("AA9", "| api-designer |", "| soliton:api-designer |"),
+        Departure("AA9", "| design-auditor |", "| soliton:design-auditor |"),
         Departure("AS1", "\n\n**Mechanical tasks** (", f"\n\n{AS1}\n**Mechanical tasks** ("),
         Departure("AS1", "A row that names another agent keeps it.\n",  # corrected by the review of 013-2
                   "A row that names another agent keeps it, and a row of `CLAUDE.md`'s file-layer table still goes first.\n"),

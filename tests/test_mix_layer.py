@@ -419,7 +419,7 @@ class QaEngineerTest(HookCase):
 
     def test_the_agents_without_a_layer_are_no_launch_of_this_hook(self):
         self.layers("frontend", "code-review", "testing")
-        for agent in ("soliton:tech-writer", "soliton:runtime-debugger"):
+        for agent in ("soliton:tech-writer", "soliton:runtime-debugger", "soliton:api-designer", "soliton:design-auditor"):
             self.assertAnswers(agent, {None: None, "frontend": None})
 
 
@@ -647,8 +647,8 @@ class SettingsTest(unittest.TestCase):
                     said = re.search(r"^model: (?:\{\{(\w+)\}\}|sonnet)$", handle.read(), re.M)
                     self.assertEqual(model, said.group(1))
                 same.append(agent)
-        self.assertEqual(sorted(same), ["ac-verifier", "architect", "code-reviewer", "performance-analyst", "qa-engineer",
-                                        "runtime-debugger", "security-reviewer", "tech-writer"])
+        self.assertEqual(sorted(same), ["ac-verifier", "api-designer", "architect", "code-reviewer", "design-auditor",
+                                        "performance-analyst", "qa-engineer", "runtime-debugger", "security-reviewer", "tech-writer"])
 
 
 class ProjectFolderTest(HookCase):

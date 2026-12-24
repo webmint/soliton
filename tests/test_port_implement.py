@@ -33,14 +33,14 @@ IMPLEMENT = [
               "`<AGENT>` the task's agent, launched as 3.1 says, with its layer line;"),
     Departure("P4", "from before 1.70.8", "from before Forge 1.70.8"),
     Departure(
-        "I4, IM1 to IM7",
+        "I4, IM1 to IM8",
         "5. Every queued task's \"Agent\" has a file in `.claude/agents/`; otherwise STOP with: \"Task [N] names agent "
         f"`[name]`, which is not in `.claude/agents/`. Correct the task's Agent field, {AGAIN}\" Autonomous mode: return "
         "`blocked` with `blockers: STOP 4 (agent [name] missing)`.\n",
         "5. Every queued task can be launched. Check in this order, and STOP at the first that fails:\n"
         "   - the task's \"Agent\" is `soliton:engineer`, `soliton:qa-engineer`, `soliton:runtime-debugger`, "
-        "`soliton:architect`, `soliton:security-reviewer` or `soliton:performance-analyst`, or has a file in "
-        "`.claude/agents/`; otherwise: \"Task [N] names agent `[name]`, which is neither in `.claude/agents/` nor one of "
+        "`soliton:architect`, `soliton:security-reviewer`, `soliton:performance-analyst`, `soliton:api-designer` or "
+        "`soliton:design-auditor`, or has a file in `.claude/agents/`; otherwise: \"Task [N] names agent `[name]`, which is neither in `.claude/agents/` nor one of "
         f"Soliton's agents for tasks. Correct the task's Agent field, {AGAIN}\"\n"
         "   - only `soliton:engineer` and `soliton:qa-engineer` have a layer; otherwise: \"Task [N] gives agent `[name]` "
         "a layer, but only `soliton:engineer` and `soliton:qa-engineer` take one. Correct the task's Agent field, "

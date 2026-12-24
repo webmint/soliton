@@ -8,7 +8,9 @@ names. Question 8 (H1) came with the skill verify (008-5), and with it the file 
 began, and write.md holds the rest, in the form of a step file. The two together are compared. The half of Question 10 on
 pull requests (H3) came with the skill review-pr (010-5), with its keys and SW24's three tokens, and Question 9 (H2) with
 the skill conduct (010-6), with its keys, Forge's paragraph on them and two sentences of the summary. Question 11 and what
-Question 10 says of the skill decompose (H4) came with that skill (015-1), with the key and Forge's paragraph on it. ST1 to ST8 are
+Question 10 says of the skill decompose (H4) came with that skill (015-1), with the key and Forge's paragraph on it. H8 and H9
+(the API designer and the design auditor) and H10 (an agent of the project's own goes before Soliton's of the same name, in the
+list for all four) are plans/016-last-agents.md's. ST1 to ST8 are
 plans/013-checked-claims.md's, section 4: the skill counts before it claims, and the type check reaches every package.
 
 Run: python3 -m unittest discover -s tests -t .
@@ -132,6 +134,9 @@ PIECES = [
                    "context window is asked there too"),
     New("SW7", "\nSW7, for", departures=[
         Departure("MT1, MT7", WINDOW_OF_009, later("\nMT1, with") + "\n" + later("\nMT7:\n")),
+        Departure("MT11", "| architect, security reviewer |", "| architect, security reviewer, API designer |"),
+        Departure("MT11", "| engineer, runtime debugger, performance analyst |",
+                  "| engineer, runtime debugger, performance analyst, design auditor |"),
         Departure("ST3", "| `backend` |\n", "| `backend` |\n| Code with neither user interface nor server: a library, or packages of "
                   "a monorepo for domain, use cases, state, utilities | `core` |\n"),
         Departure("ST3", " A library, or a core without a backend framework, has no preset: say so here.", "")]),
@@ -157,7 +162,12 @@ PIECES = [
         Departure("ST4", FIRST_POINTS_OF_009, checked("ST4")),
         # Two corrections of its wording by the review of 013-2.
         Departure("ST4", "what of the preset you left out (3.2)", "what of the preset you left out or changed (3.2)"),
-        Departure("ST4", "that no layer covers:", "that no layer and no agent of the project's own covers:")]),
+        Departure("ST4", "that no layer covers:", "that no layer and no agent of the project's own covers:"),
+        Departure("H10", "and for one that is there name it;\n",
+                  "and for one that is there name it;\n- each agent of the project's own named `architect`, "
+                  "`performance-analyst`, `api-designer` or `design-auditor`: it keeps its work, and Soliton's agent of that "
+                  "name is not written into `CLAUDE.md` (3.1); when `CLAUDE.md` names Soliton's already, say that the tasks "
+                  "go to that one until the user removes the line;\n")]),
     Kept(295, 334,
          Departure("SW12", ".claude/templates/CLAUDE.template.md", f"{ROOT}/templates/CLAUDE.project.md"),
          Departure("SW13", "- `{{AGENT_LIST}}` — list of agents generated for this project\n",
@@ -171,6 +181,14 @@ PIECES = [
                    "`| <dir> (isolated) | <agent> only |` for each. With no layer and no agent of the project's own: one line, "
                    "`` `soliton:engineer` — all code ``, and below it the architect's and the performance "
                    "analyst's where they are named\n"),
+         Departure("H8, H9, H10", "and a project with both frontend and backend, and `soliton:performance-analyst` in a frontend "
+                                  "or API project: tasks reach",
+                   "and a project with both frontend and backend, `soliton:performance-analyst` in a frontend or API "
+                   "project, `soliton:api-designer` in an API project (REST or GraphQL), and `soliton:design-auditor` in a "
+                   "frontend project with a styling framework, each only when `.claude/agents/` has no agent of that name: "
+                   "tasks reach"),
+         Departure("H8, H9", "the architect's and the performance analyst's where they are named",
+                   "those of these four agents where they are named"),
          Departure("ST3", "pages, components and their styles ``)", "pages, components and their styles ``; for `core` its "
                                                                     "folders)"),
          Departure("ST5", "the project's own script (`typecheck`, `type-check`), else by stack:",
@@ -280,6 +298,8 @@ HELD_BACK = {
     "H5": ("skills/audit/SKILL.md", ["The audit gate is on by default", "(the audit counts code older than that commit as old)"]),
     "H6": ("agents/architect.md", ["`soliton:architect`"]),
     "H7": ("agents/performance-analyst.md", ["`soliton:performance-analyst`"]),
+    "H8": ("agents/api-designer.md", ["`soliton:api-designer`"]),
+    "H9": ("agents/design-auditor.md", ["`soliton:design-auditor`"]),
 }
 
 # The keys that setup writes -> a file of the plugin that reads each.
@@ -410,7 +430,7 @@ class FilesTest(unittest.TestCase):
         rows = re.findall(r"^\| \*\*(\w+)\*\* \| (\w+), `(\w+)` \| ([^|]+) \|", self.text, re.M)
         self.assertEqual([row[0] for row in rows], ["Think", "Do", "Verify"])
         readme = read(os.path.join(PLUGIN, "README.md"))
-        names = {"test engineer": "qa-engineer", "acceptance-criteria verifier": "ac-verifier"}
+        names = {"test engineer": "qa-engineer", "acceptance-criteria verifier": "ac-verifier", "API designer": "api-designer"}
         for tier, family, effort, agents in rows:
             self.assertIn(f"\n| **{tier}** | {family}, `{effort}` | {agents} |\n", readme)
             named = [names.get(agent, agent.replace(" ", "-")) for agent in agents.split(", ")]

@@ -27,13 +27,13 @@ STEP_FILES = {
                   "Launch the **`soliton:code-reviewer`** agent, with `Layer: code-review` as the first line of its "
                   "prompt when the project has that layer, on all"),
         Departure("L4", "`.claude/agents/*.md`, ", "`.claude/agents/*.md`, `.claude/soliton/agents/*.local.md`, "),
-        Departure("L4a, PL1 to PL3", "one level above the agent's own (",
+        Departure("L4a, PL1 to PL4", "one level above the agent's own (",
                   "one level above the agent's own (`soliton:engineer`, `soliton:qa-engineer`, "
-                  "`soliton:runtime-debugger`, `soliton:performance-analyst`: `medium`; `soliton:architect`, "
-                  "`soliton:security-reviewer`: `high`) ("),
+                  "`soliton:runtime-debugger`, `soliton:performance-analyst`, `soliton:design-auditor`: `medium`; "
+                  "`soliton:architect`, `soliton:security-reviewer`, `soliton:api-designer`: `high`) ("),
         Departure("MT3", "one level above the agent's own (",
                   "one level above the agent's own: for an agent of Soliton the level that `.claude/project-config.json` "
-                  "has for it (`EFFORT_THINK`: the architect and the security reviewer; `EFFORT_VERIFY`: the test "
+                  "has for it (`EFFORT_THINK`: the architect, the security reviewer and the API designer; `EFFORT_VERIFY`: the test "
                   "engineer; `EFFORT_DO`: the others), and when that is missing, empty or no level, the one in its file ("),
         Departure("MT4", "(`medium` → `high` → `xhigh`; never `max`).",
                   "(`low` → `medium` → `high` → `xhigh`; never `max`; for an agent that is at `xhigh` or `max` already, "
@@ -117,8 +117,8 @@ class PortLibTest(unittest.TestCase):
         listed = re.search(r"the one in its file \((.*?)\)", text).group(1)
         said = {agent: effort for names, effort in re.findall(r"((?:`soliton:[a-z-]+`(?:, )?)+): `(\w+)`", listed)
                 for agent in re.findall(r"soliton:([a-z-]+)", names)}
-        self.assertEqual(sorted(said), ["architect", "engineer", "performance-analyst", "qa-engineer", "runtime-debugger",
-                                        "security-reviewer"])
+        self.assertEqual(sorted(said), ["api-designer", "architect", "design-auditor", "engineer", "performance-analyst",
+                                        "qa-engineer", "runtime-debugger", "security-reviewer"])
         for agent, effort in said.items():
             with self.subTest(agent):
                 own = re.findall(r"^effort: (\w+)$", read(os.path.join(PLUGIN, "agents", f"{agent}.md")), re.M)
@@ -126,10 +126,10 @@ class PortLibTest(unittest.TestCase):
 
     def test_the_repair_effort_names_the_key_that_the_hook_has_for_each_agent(self):
         text = read(os.path.join(PLUGIN, "lib", "_implement-pipeline.md"))
-        said = re.search(r"has for it \(`(\w+)`: the architect and the security reviewer; `(\w+)`: the test engineer; "
-                         r"`(\w+)`: the others\)", text)
+        said = re.search(r"has for it \(`(\w+)`: the architect, the security reviewer and the API designer; `(\w+)`: "
+                         r"the test engineer; `(\w+)`: the others\)", text)
         think, verify, others = said.groups()
-        special = {"architect": think, "security-reviewer": think, "qa-engineer": verify}
+        special = {"architect": think, "security-reviewer": think, "api-designer": think, "qa-engineer": verify}
         repairers = re.findall(r"soliton:([a-z-]+)", re.search(r"the one in its file \((.*?)\)", text).group(1))
         self.assertIn("engineer", repairers)
         for agent in {*repairers, *special}:

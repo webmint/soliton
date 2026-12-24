@@ -38,9 +38,11 @@ FIXED = {
 SETTINGS = {
     "architect": ("MODEL_THINK", "EFFORT_THINK"),
     "security-reviewer": ("MODEL_THINK", "EFFORT_THINK"),
+    "api-designer": ("MODEL_THINK", "EFFORT_THINK"),
     "engineer": ("MODEL_DO", "EFFORT_DO"),
     "runtime-debugger": ("MODEL_DO", "EFFORT_DO"),
     "performance-analyst": ("MODEL_DO", "EFFORT_DO"),
+    "design-auditor": ("MODEL_DO", "EFFORT_DO"),
     "code-reviewer": ("MODEL_VERIFY", "EFFORT_VERIFY"),
     "qa-engineer": ("MODEL_VERIFY", "EFFORT_VERIFY"),
     "ac-verifier": ("MODEL_VERIFY", "EFFORT_VERIFY"),

@@ -68,7 +68,6 @@ ARCHITECT_FOR_TASKS = [
 ]
 
 # What stands in the two tables besides agents of the plugin.
-OF_THE_PROJECT = ("api-designer", "design-auditor")
 PHRASES = (
     "Same agent as the data source task (typically X)",
     "Same agent as the primary consumer (typically X if wiring UI, X if wiring domain services)",
@@ -141,7 +140,7 @@ class NamesTest(unittest.TestCase):
         self.assertGreater(len(cells), 20)
         for cell in cells:
             with self.subTest(cell):
-                self.assertIn(NAME.sub("X", cell), ("X", *OF_THE_PROJECT, *PHRASES))
+                self.assertIn(NAME.sub("X", cell), ("X", *PHRASES))
 
     def test_every_agent_of_the_plugin_there_exists_and_implement_takes_it(self):
         text = read(os.path.join(PLUGIN, "skills", "implement", "SKILL.md"))

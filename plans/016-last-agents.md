@@ -22,7 +22,7 @@ All paths are under `reference/forge-1.73.1/.claude/`.
 | their tiers | the same, lines 206 and 207 |
 | their rows in the assignment table | `commands/_agent-assignment.md`, lines 27 and 30; in the plugin since plan 005, without the prefix |
 
-**No new invention in the two agents.** New wording are the sentences that name `CLAUDE.md` in place of a placeholder, in the form of plans 007 and 008. The clause is the invention of plan 005 that plan 012 asks of every agent with Bash; in the auditor it is a sixth rule beside Forge's five. One proposal in setup is an invention: question 1.
+**No new invention in the two agents.** New wording are the sentences that name `CLAUDE.md` in place of a placeholder, in the form of plans 007 and 008. The clause is the invention of plan 005 that plan 012 asks of every agent with Bash; in the auditor it is a sixth rule beside Forge's five. H10 in setup is an invention, approved with the plan: question 1.
 
 ## 3. Work items
 
@@ -70,11 +70,12 @@ By the maintainer's decision on plan 005 for the writer and the debugger, which 
 
 | Id | Where | Change |
 |---|---|---|
-| AA9 | `lib/_agent-assignment.md`, the intro, after AA8's sentence | new: "What `soliton:api-designer` and `soliton:design-auditor` stand for, likewise: that agent, when `CLAUDE.md` names it under "Available Agents"; an agent of the project's own with the same name (`api-designer`, `design-auditor`) in `.claude/agents/`. Otherwise it doesn't exist." |
+| AA9 | `lib/_agent-assignment.md`, the intro, after AA8's sentence | new: "What `soliton:api-designer` and `soliton:design-auditor` stand for, likewise: that agent, when `CLAUDE.md` names it under "Available Agents"; an agent of the project's own with the same name (`api-designer`, `design-auditor`) in `.claude/agents/`. Otherwise it doesn't exist. When one of these four stands for the project's own agent, write its name without `soliton:`, although the row has it." The last sentence came with the review of the text: `implement` would take a copied `soliton:api-designer` and start Soliton's. It speaks of the architect, the performance analyst and these two |
 | AA9 | the same, the two rows | the prefix `soliton:` |
 | IM8 | `skills/implement/SKILL.md`, 1.1.1, item 5 | both join the list of Soliton's agents for tasks (as IM7). They take no layer, and the next point says so already |
 | PL4 | `lib/_implement-pipeline.md`, "Repair effort" | `EFFORT_THINK` also for the API designer; in the list of the agents' own levels `soliton:design-auditor` with `medium`, `soliton:api-designer` with `high` (as L4a and MT3) |
-| H8, H9 | `skills/setup/write.md`, `{{AGENT_LIST}}` | the exceptions that are listed also name `soliton:api-designer` "in an API project (REST or GraphQL)" and `soliton:design-auditor` "in a frontend project with a styling framework", Forge's conditions; the last half sentence names all four |
+| H8, H9 | `skills/setup/write.md`, `{{AGENT_LIST}}` | the exceptions that are listed also name `soliton:api-designer` "in an API project (REST or GraphQL)" and `soliton:design-auditor` "in a frontend project with a styling framework", Forge's conditions; the last half sentence, on a project without layers, speaks of all four |
+| H10 | the same place, and 3.0, the overview | **An invention** (question 1): the exceptions end with "each only when `.claude/agents/` has no agent of that name". It holds for all four, so also for `soliton:architect` and `soliton:performance-analyst`. The overview gets a point: "each agent of the project's own named `architect`, `performance-analyst`, `api-designer` or `design-auditor`: it keeps its work, and Soliton's agent of that name is not written into `CLAUDE.md` (3.1); when `CLAUDE.md` names Soliton's already, say that the tasks go to that one until the user removes the line" |
 | MT11 | `skills/setup/SKILL.md`, the table of tiers | "API designer" in Think, "design auditor" in Do |
 
 `review`, `review-pr`, `audit`, `plan` and `conduct` launch neither agent, in F as in S, and stay as they are.
@@ -87,7 +88,7 @@ By the maintainer's decision on plan 005 for the writer and the debugger, which 
 | a front end with a styling framework | `design-auditor` installed; tasks on accessibility go to it | setup writes its line; the same |
 | a pure front end, for the designer; a pure back end, for the auditor | not installed: such a task goes to the Do-tier specialist of the layer its files sit in | no line, so the agent does not exist for the table: the same |
 | set up before this plan | – | nothing changes until its `CLAUDE.md` gets the line, by hand or by a further run of setup, which offers a line that is missing |
-| with an `api-designer` or `design-auditor` of its own in `.claude/agents/` | – | it keeps getting the tasks as long as `CLAUDE.md` does not name Soliton's. A task file that names it runs as before (`implement` 1.1.1 accepts a file in `.claude/agents/`), and the hook touches no name without `soliton:`. When setup writes the list: question 1 |
+| with an `api-designer` or `design-auditor` of its own in `.claude/agents/` | – | it keeps getting the tasks as long as `CLAUDE.md` does not name Soliton's. A task file that names it runs as before (`implement` 1.1.1 accepts a file in `.claude/agents/`), and the hook touches no name without `soliton:`. Setup does not write Soliton's line beside such an agent (H10) |
 
 **What is new for everybody**, as with every agent of the plugin: both can be launched in every project, and Claude Code shows their descriptions to every session, about 200 tokens together (an estimate from their length).
 
@@ -100,7 +101,7 @@ By the maintainer's decision on plan 005 for the writer and the debugger, which 
 - `tests/test_port_last_agents.py` (new): both agents are Forge's templates with the departures of section 4 (`check`); no placeholder is left; tools and effort are Forge's.
 - `test_mix_layer.py`: `SETTINGS` has both (the test that every file in `plugin/agents/` has its line exists), with the model key of Forge's template (its fixed list of agents that have one grows by two); a launch of each in a project with layers gets no layer and no refusal, and the project's choice of its tier.
 - `test_port_breakdown.py`: `OF_THE_PROJECT` goes; every name in the tables is an agent of the plugin or a known phrase.
-- `test_port_fix_lib.py` (AA9), `test_port_implement.py` (IM8), `test_port_lib.py` (PL4), `test_port_setup.py` (H8, H9, MT11): the departures. In `test_port_lib.py` also the two tests on the repair effort, which list the agents and quote the sentence; in `test_port_setup.py` also the names in the table of tiers, where "API designer" does not give its file's name by itself.
+- `test_port_fix_lib.py` (AA9), `test_port_implement.py` (IM8), `test_port_lib.py` (PL4), `test_port_setup.py` (H8, H9, H10, MT11): the departures. In `test_port_lib.py` also the two tests on the repair effort, which list the agents and quote the sentence; in `test_port_setup.py` also the names in the table of tiers, where "API designer" does not give its file's name by itself.
 - `test_port_fix.py` finds the clause in every agent with Bash by itself.
 
 ## 6. The proof
@@ -141,13 +142,15 @@ Basis: the launch alone cost $0.75 with Opus in the main session (007-4, cell 2)
 
 ## 7. Questions for the maintainer
 
+**Answered on 2026-12-24 by the coordinator: 1 (a)**, for all four agents, on the maintainer's principle that a project's own files win when the plugin is mixed in; the maintainer is told and can take it back. The points settled below stand.
+
 1. **A project that has its own `api-designer` or `design-auditor` when setup writes the list.** With H8 and H9 alone the list names both, and the table takes Soliton's first; a further run of setup would offer the line too. So the project's own agent would lose its tasks without anybody having chosen that. With `architect` and `performance-analyst` it is so today.
    - (a) Setup's sentence gets the half sentence "each only when `.claude/agents/` has no agent of that name", for all four. **Recommended**: it is what Question 7 recommends for an engineer of the project's own, "keep that agent". **An invention**, and it changes two agents that are there already.
    - (b) The same for the two new agents only.
    - (c) Nothing: as with the two that are there.
 
-**Settled here, to overrule:** the row is accepted without a comparison with Forge, an exception to `CLAUDE.md`'s rule (section 6); no layer for either agent (section 4); tasks reach them only where `CLAUDE.md` names them, as with the architect and the performance analyst; the proof ends before the review.
+**Settled here, to overrule:** the row is accepted without a comparison with Forge, an exception to `CLAUDE.md`'s rule (section 6); no layer for either agent (section 4); tasks reach them only where `CLAUDE.md` names them, as with the architect and the performance analyst; the proof ends before the review. The result names as a thing to watch that a task for the two carries no conventions of `frontend` or `backend`.
 
 ## 8. Status
 
-`draft`, 2026-12-24. Independent review: two rounds; must-fix points 1, 0, repaired, and so are the smaller points of both rounds.
+`approved, 2026-12-24`, by the coordinator, with answer (a) to question 1. Independent review: two rounds; must-fix points 1, 0, repaired, and so are the smaller points of both rounds. The ported text: two rounds, no must-fix; the smaller points are repaired but one that is older than this plan, which goes to the coordinator.

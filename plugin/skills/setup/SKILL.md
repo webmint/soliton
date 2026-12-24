@@ -250,8 +250,8 @@ Then ask: "Agents are grouped into three tiers based on the reasoning they requi
 
 | Tier | Soliton's own | Agents | Purpose |
 |------|---------------|--------|---------|
-| **Think** | Opus, `high` | architect, security reviewer | Design decisions, interface contracts, security analysis — requires deep reasoning |
-| **Do** | Sonnet, `medium` | engineer, runtime debugger, performance analyst | Building code following established patterns — benefits from speed |
+| **Think** | Opus, `high` | architect, security reviewer, API designer | Design decisions, interface contracts, security analysis — requires deep reasoning |
+| **Do** | Sonnet, `medium` | engineer, runtime debugger, performance analyst, design auditor | Building code following established patterns — benefits from speed |
 | **Verify** | Sonnet, `medium` | code reviewer, test engineer, acceptance-criteria verifier | Code review, AC verification, test generation — needs to understand intent but not design from scratch |
 
 - **Soliton's own** (default): every agent keeps the exact model version and the effort that Soliton ships
