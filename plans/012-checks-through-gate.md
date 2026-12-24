@@ -63,7 +63,7 @@ S's eight outside are three sessions: `constitute` (before), `fix` case B (befor
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 012-1 | The rule's new words, the clause for the writer, their tests (sections 5 and 6) | behaviour | 009-8 | claude-opus-5-6 / medium | ready |
+| 012-1 | The rule's new words, the clause for the writer, their tests (sections 5 and 6) | behaviour | 009-8 | claude-opus-5-6 / medium | merged |
 
 - **One row**: all three texts serve one behaviour and are counted together.
 - **It writes** `plugin/lib/_session-rules.md`; `plugin/agents/tech-writer.md`, `tech-writer-opus.md`; `plugin/README.md` (the point "Checks" also names the writer); `CHANGELOG.md`; `tests/test_general_rules.py`, `test_port_fix.py`. The version stays.
