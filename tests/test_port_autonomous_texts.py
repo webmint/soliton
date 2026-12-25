@@ -26,7 +26,7 @@ AUTONOMOUS_MODE = [
               "the specialist agent of the file's layer (`_agent-assignment.md`; an agent with a layer gets its layer "
               "line first) repairs"),
     Departure("MT5", "one `effort` level above its definition (`medium` → `high` → `xhigh`; never `max`)",
-              'one `effort` level above its own (`_implement-pipeline.md` → "Repair effort")'),
+              'one `effort` level above its own (`_code-review.md` → "Repair effort")'),
     Departure("REF", '`CLAUDE.md` → "Talking to the User"', '`_session-rules.md` → "Talking to the User"'),
     # In place of AM4: what holds with `claude -p` and in an interactive session.
     Departure("AM5", "launch every agent without `run_in_background`, so its report comes back as the tool result; parallel "
@@ -37,10 +37,10 @@ AUTONOMOUS_MODE = [
               "the step that needs them."),
     Departure("AM5", "refuses an agent launched in the background, and", "refuses an agent launched with `run_in_background`, and"),
     # Forced by the union: the hook that adds a layer changes a launch, and auto mode then refuses a neighbour of it.
-    Departure("AM6", "return `status: blocked (permission denied: <the exact action>)`.",
-              f"return `status: blocked (permission denied: <the exact action>)`. One exception: an agent launch refused "
-              f"because \"{CHANGED_NEIGHBOUR}\" is made once more, the same launch, alone in its response; refused "
-              "again: `blocked`."),
+    # Forge 1.81.0 has an exception of its own in the same place; the two are one sentence (plan 017, section 7).
+    Departure("AM6", 'Exception: `_recovery.md` → "No Marker".',
+              f'Two exceptions: `_recovery.md` → "No Marker"; and an agent launch refused because "{CHANGED_NEIGHBOUR}" '
+              "is made once more, the same launch, alone in its response; refused again: `blocked`."),
 ]
 
 REVIEW_AFTER_PR = [
@@ -86,7 +86,7 @@ class StepFilesTest(unittest.TestCase):
         rule = [line for line in read(os.path.join(PLUGIN, "lib", "_autonomous-mode.md")).splitlines()
                 if line.startswith("- **Permission denied**")]
         self.assertEqual(len(rule), 1)
-        self.assertEqual([rule[0].count(CHANGED_NEIGHBOUR), rule[0].count("One exception:")], [1, 1])
+        self.assertEqual([rule[0].count(CHANGED_NEIGHBOUR), rule[0].count("Two exceptions:")], [1, 1])
         self.assertTrue(rule[0].endswith("refused again: `blocked`."))
 
 

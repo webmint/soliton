@@ -1,5 +1,6 @@
 """The skill research is Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the departures of
-plans/006-research-specify.md, section 5 (R1 to R4), listed here.
+plans/006-research-specify.md, section 5 (R1 to R3), and U8 of plans/017-forge-1.81.md, section 7, listed here. R4 is gone: Forge 1.81.0 itself asks
+what it added.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -16,9 +17,9 @@ NOT_SET_UP = ("When the project has no folder `.claude/soliton/`, stop and tell 
 AFTER_ARGUMENTS = "Can be vague; when empty, Phase 1 step 5 asks for it.\n"
 RESEARCH = [
     Departure("R1", AFTER_ARGUMENTS, f"{AFTER_ARGUMENTS}\n{NOT_SET_UP}\n\n{SKILL_LINE}\n\n{RULES_LINE}\n"),
-    Departure("R2", "read that issue the way `/soliton:review-pr` PHASE 1 step 6 does (same keys: `JIRA_MCP_SERVER`, "
-                    "`JIRA_SITE`; in wrapper mode `gh issue view` runs inside the Source Root) and fold",
-              "read that issue and fold"),
+    Departure("R2", "each under its own label line) the way `/soliton:review-pr` PHASE 1 step 6 does (same keys: "
+                    "`JIRA_MCP_SERVER`, `JIRA_SITE`; in wrapper mode `gh issue view` runs inside the Source Root) and fold",
+              "each under its own label line) and fold"),
     Departure("R2", "The issue cannot be read (tools not available)",
               "`jira`: use the tool of the `mcp__<JIRA_MCP_SERVER>__` server (a missing key, `\"\"` or `\"N/A\"` means "
               "`atlassian`) that reads one issue by key (on the Atlassian server: `getJiraIssue`). When that tool needs a "
@@ -30,11 +31,11 @@ RESEARCH = [
     # plans/010-review-pr-conduct.md: behind "The issue cannot be read" the line could be taken for that case.
     Departure("R2", " **Autonomous mode** (`_autonomous-mode.md`, point `jira-site`): proceed without the issue; the "
                     "`**Issue**` line says why.", ""),
-    Departure("R4", "options 1 and 2 of `/soliton:specify` 0.3 (the next commands work on the spec branch), which create "
-                    "`spec/<directory>` now",
-              "ask the user: 1. Switch to [default-branch] (Recommended: the spec starts from the code everyone builds "
-              "on), 2. Branch off the current branch (the next commands work on the spec branch); both create "
-              "`spec/<directory>` now"),
+    # Read by its path, the text of `specify` holds the plugin's folder as a variable that no shell knows; the command here
+    # has the path, as `review-pr` gives it for the script of `review`.
+    Departure("U8", "run step 0.4 of `${CLAUDE_PLUGIN_ROOT}/skills/specify/SKILL.md` now, its",
+              "run step 0.4 of `${CLAUDE_PLUGIN_ROOT}/skills/specify/SKILL.md` now, its script as "
+              '`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/audit-gate.py"`, its'),
     Departure("R3", "(follow the **Commit Convention** section in CLAUDE.md)",
               '(follow `_session-rules.md` → "Commit Convention")'),
 ]

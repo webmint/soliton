@@ -70,33 +70,18 @@ GATE = '`"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" <name> -- <command>`'
 NOT_PORTED = {}
 
 # P11: the targets that the plan in work brings itself -> the item. 003-7 emptied it.
-THIS_PLAN = {}
+# Plan 017 (section 4): a file moves whole, so its text may name what a later row brings.
+THIS_PLAN = {
+    "lib/_code-review.md": "017-4",
+    "lib/_review-report.md": "017-4",
+    "lib/_serious-defect.md": "017-4",
+    "lib/_verify-issues.md": "017-4",
+    "lib/_docs-run.md": "017-5",
+}
 
 # Plan 017: Forge's files whose text in the plugin is still that of 1.73.1, and those new in 1.81.1 that the plugin does
 # not have yet -> the row that brings them to 1.81.1. A row removes its lines; 017-5 empties the list and takes it out.
 STILL_BEFORE = {
-    **dict.fromkeys((
-        ".claude/commands/frg/research.md",
-        ".claude/commands/frg/specify.md",
-        ".claude/commands/frg/plan.md",
-        ".claude/commands/frg/breakdown.md",
-        ".claude/commands/frg/report-bug.md",
-        ".claude/commands/frg/constitute.md",
-        ".claude/commands/frg/audit.md",
-        ".claude/commands/_approval.md",
-        ".claude/commands/_independent-gate.md",
-        ".claude/commands/_intent-check.md",
-        ".claude/commands/_specify-checks.md",
-        ".claude/commands/_plan-checks.md",
-        ".claude/commands/_plan-templates.md",
-        ".claude/commands/_writing.md",
-        ".claude/commands/_test-rules.md",
-        ".claude/commands/_autonomous-mode.md",
-        ".claude/storage-rules.md",
-        ".claude/checklists/spec-gate.md",
-        ".claude/checklists/plan-gate.md",
-        ".claude/checklists/breakdown-gate.md",
-    ), "017-3"),
     **dict.fromkeys((
         ".claude/commands/frg/implement.md",
         ".claude/commands/frg/fix.md",

@@ -37,12 +37,14 @@ specs/
       002-short-task-title.md
       003-short-task-title.md
     reviews/                       # task-<NNN>.md: code review record per task (<PLUGIN>/scripts/task-review.py);
-                                   # accepted.md: what /soliton:fix's review accepted (comment-lint false positives, kept copies)
+                                   # accepted.md: what /soliton:fix's review accepted (comment-lint false positives, kept copies and suppressions) and which findings it found not true
+                                   # and the independent review's findings the user left, with the reason
     review.md                      # Review findings: security, performance, tests (/soliton:review)
     verification.md                # Verify report (/soliton:verify)
     summary.md                     # Feature summary (/soliton:finalize)
     gates/                         # Independent gate reports: spec-gate.md, plan-gate-<lens>.md, breakdown-gate.md;
-                                   # approval: <spec|plan>-reader.md and <spec|plan>-items.md (`_approval.md`)
+                                   # breakdown-check.txt (<PLUGIN>/scripts/check-breakdown.py);
+                                   # approval: <spec|plan>-reader.md, -items.md and .asked.md (`_approval.md`)
     escapes.md                     # Escape analysis (/soliton:finalize): every defect, the gate that should have caught it
     runs/                          # Run reports of conductor runners (autonomous mode only): <phase>[-task-NNN | -W<n> | -<n>].md
 
@@ -61,10 +63,10 @@ docs/
 
 ### Feature Directories
 - **Format**: `<KEY|NNN>-feature-name`. `<KEY|NNN>` is the feature's ticket key when it has one, in the form "The key in names" gives (`PROJ-1305-user-report`, `GH-123-user-report`); otherwise a zero-padded sequential number (`001-user-auth`). Every `<KEY|NNN>` in the commands means this.
-- **The ticket**: the key of the request (the arguments, or the roadmap row in autonomous mode), matched with `ISSUE_KEY_PATTERN` from `.claude/project-config.json` when it is set and `ISSUE_TRACKER` is not `none`. A match that names a standard, an algorithm or an encoding (`SHA-256`, `UTF-8`, `ISO-8601`), or that the tracker does not know, is not a key. One feature has exactly one ticket: when the request holds several keys, ask which one names the feature. **Autonomous mode** (`_autonomous-mode.md`, point `ticket`): never chosen: return `blocked (user gate ticket)` with the keys found, before creating anything. No key: the number form.
+- **The ticket**: the key of the request (the arguments, or the roadmap row in autonomous mode), matched with `ISSUE_KEY_PATTERN` from `.claude/project-config.json` when it is set and `ISSUE_TRACKER` is not `none`. A match that names a standard, an algorithm or an encoding (`SHA-256`, `UTF-8`, `ISO-8601`), that the tracker does not know, that only names a built feature to rework, or that stands only inside a file the request names or in its path, is not a key. One feature has exactly one ticket: when the request holds several keys, ask which one names the feature; a remediation request (`/soliton:specify` 0.4) takes the first issue it names, unasked. **Autonomous mode** (`_autonomous-mode.md`, point `ticket`): for any other request never chosen: return `blocked (user gate ticket)` with the keys found, before creating anything. No key: the number form.
 - **The key in names**: in directory and branch names a GitHub key `#123` is written `GH-123` (`specs/GH-123-user-report/`): a `#` in a path starts a shell comment. Every other key is written as the tracker writes it. Text keeps the tracker's form (`#123` in a spec, a commit message, a PR description).
 - **The spec branch** is `spec/<directory name>`.
-- **Created by** `/soliton:research` when it saves its report, or by `/soliton:specify` when no directory exists yet. An existing directory of the same ticket (its name starts with `<KEY>-` in the form above, or, for a directory made before Forge 1.47.0, with the GitHub key as written: `#123-`) is that feature: reuse it.
+- **Created by** `/soliton:research` when it saves its report. An existing directory of the same ticket (its name starts with `<KEY>-` in the form above, or, for a directory made before Forge 1.47.0, with the GitHub key as written: `#123-`) is that feature: reuse it.
 - Existing directories keep their names; both forms are valid everywhere.
 - Feature name part: lowercase kebab-case, 2-4 words
 
@@ -94,15 +96,15 @@ The thresholds are starting values, kept as constants in `<PLUGIN>/scripts/spec_
 - **Where**: `/soliton:research` after it shows its report, before the save question, on its estimate of the spec's parts, criteria and Affected Areas rows; `/soliton:specify` once the criteria of a `**Format**: 2` spec are written, with `python3 "<PLUGIN>/scripts/spec_lint.py" scope specs/<KEY|NNN>-*`. A choice already recorded (the report's "Split" section, the spec's `**Scope**:` line) is not asked again.
 - **The parts**: each command says where its parts come from. A part can be delivered and checked alone: a user can use it and see it work on its own (a document a user can create and save, not only create), never one step of a flow. A behaviour that constrains another (a failure case, a limit, a check, what happens when something is down) is not a part: it joins the part it constrains; any other item that cannot be delivered alone joins the part it builds on, or the earliest part when it builds on none. For a Structural spec (at `/soliton:research`, a request that names no behaviour change) whose signal is its layers, the parts are its layers.
 - **When a signal fires**: say which signals fired, with the numbers. With two or more parts, ask with `AskUserQuestion`: one option first, marked (Recommended), with its reason, then 1–2 other splits, and "keep it whole" with what that risks. The user decides; "keep it whole" is a valid answer. With fewer than two parts there is nothing to split along: say so with the signals, and ask whether to keep it whole (Recommended) or name a split.
-- **The recommended option**: two parts. This feature is a part that builds on no other part; among such parts, the one the most other parts build on, directly or through other parts; on a tie, the first in order. Every other part goes, in order, into one second request, which gets its own Size Check when it is researched or specified.
+- **The recommended option**: two parts. This feature is a part that builds on no other part; among such parts, the one the most other parts build on, directly or through other parts; on a tie, the first in order. Every other part goes, in order, into one second request, which gets its own Size Check when it is researched.
 - **Autonomous mode** (`_autonomous-mode.md`, point `scope`): never chosen: return `blocked (user gate scope)` with the signals that fired, their numbers and the options, the (Recommended) mark and its reason kept.
 - **Recording the choice**: the options as offered, with the (Recommended) mark and its reason, each other request of a split written out, then the user's answer in the user's words. The intent check sees only this record, so a part it names is answered, not a new question.
-  - `/soliton:research`: in the report's "Split" section. A report that is not saved records nothing, and `/soliton:specify` asks again.
+  - `/soliton:research`: in the report's "Split" section.
   - `/soliton:specify`: a `### Q-N` entry in `history.md`, source `size check` (`_intent-check.md` → "The Request Record"), holding the same, and the header line `**Scope**: whole, <reason>` or `**Scope**: part 1 of <m>`, `<m>` being the number of requests the split makes (2 for the recommended option). A choice the report recorded is copied into that entry the same way, options and requests included.
 - **Split**: one feature directory, for the part kept now (this feature). The request is never rewritten.
   - `/soliton:research` saves the report for the part kept: its `**This part**:` field names that part, and its "Split" section lists the other requests of the split, each without this feature's ticket key.
   - `/soliton:specify` writes the spec for the part kept (the report's `**This part**:`), or cuts an existing spec down to it; the Out of Scope lines for the other requests name the `Q-N` answer. The run goes on.
-  - The run that took the answer returns the other requests to the user: in its final message, or, as an autonomous runner, under `follow-ups:`. Each starts as its own feature, with its own ticket when there is a tracker: `/soliton:research "<request>"` or `/soliton:specify "<request>"`, never this feature's report path (that report is the kept part's).
+  - The run that took the answer returns the other requests to the user: in its final message, or, as an autonomous runner, under `follow-ups:`. Each starts as its own feature, with its own ticket when there is a tracker: `/soliton:research "<request>"`.
 
 ## Task File Format
 
@@ -141,7 +143,7 @@ Each task file (`specs/<KEY|NNN>-feature/tasks/NNN-title.md`) contains:
 ## Contracts
 
 ### Expects (checked before execution)
-- [precondition: what must be true in the codebase before this task runs]
+- [precondition: what is true in the codebase after the tasks that run before this one]
 
 ### Produces (checked after execution)
 - [postcondition: what must be true in the codebase after this task completes]
@@ -162,6 +164,7 @@ Each task file (`specs/<KEY|NNN>-feature/tasks/NNN-title.md`) contains:
 **Files changed**: [actual files]
 **Contract**: Expects [X/Y verified] | Produces [X/Y verified]
 **Reuse checks**: [the agent's `Reuse check:` lines, one per new exported symbol, or "none"]
+**Suppressions**: [the agents' `Suppression:` lines, or "none"]
 **Notes**: [as `_writing.md` → "Tasks" says]
 ```
 
@@ -219,16 +222,16 @@ Run a wave with `/soliton:implement W1`. The batch gate (full build + full test 
 ## File Lifecycle
 
 ```
-/soliton:research  → displays report in console; when saved, creates specs/<KEY|NNN>-name/ and its spec branch and commits specs/<KEY|NNN>-name/research-report.md
+/soliton:research  → displays report in console; when saved (`/soliton:specify` needs it), creates specs/<KEY|NNN>-name/ and its spec branch and commits specs/<KEY|NNN>-name/research-report.md
 /soliton:specify  → creates specs/<KEY|NNN>-name/spec.md (+ gates/spec-gate.md, spec-reader.md, spec-items.md; history.md for a Format 2 spec)
 /soliton:plan     → creates specs/<KEY|NNN>-name/plan.md (+ research.md, data-model.md, contracts.md if needed; gates/plan-gate-<lens>.md, plan-reader.md, plan-items.md)
-/soliton:breakdown    → creates specs/<KEY|NNN>-name/tasks/README.md, 001-xxx.md, 002-xxx.md, ... (+ gates/breakdown-gate.md)
+/soliton:breakdown    → creates specs/<KEY|NNN>-name/tasks/README.md, 001-xxx.md, 002-xxx.md, ... (+ gates/breakdown-check.txt, breakdown-gate.md)
 /soliton:implement → updates the task file (status, completion notes) and its row in tasks/README.md; writes reviews/task-<NNN>.md
 /soliton:review   → creates specs/<KEY|NNN>-name/review.md (security, performance, test findings)
-/soliton:verify   → writes and commits specs/<KEY|NNN>-name/verification.md (the verify report); updates and commits spec.md's status, the task index and MEMORY.md; appends intent-check answers to the request record (history.md for a Format 2 spec); Phase 9 triage may create bugs/NNN-xxx.md
+/soliton:verify   → writes and commits specs/<KEY|NNN>-name/verification.md (the verify report); updates and commits spec.md's status and MEMORY.md; appends intent-check answers to the request record (history.md for a Format 2 spec); Phase 9 triage may create bugs/NNN-xxx.md
 /soliton:finalize  → writes specs/<KEY|NNN>-name/summary.md (PR-ready feature summary, Phase 1.4) and specs/<KEY|NNN>-name/escapes.md and appends learned items to .claude/soliton/checklists/; squashes WIP commits, generates feature docs in docs/
 /soliton:report-bug   → creates bugs/NNN-description.md
-/soliton:fix      → updates bugs/NNN-description.md status to Fixed (when given a bug file); for a change spec (`**Type**: change`, no plan.md, no tasks/), writes the code and sets the spec In Progress
+/soliton:fix      → updates bugs/NNN-description.md status to Fixed (each bug file it was given); for a change spec (`**Type**: change`, no plan.md, no tasks/), writes the code and sets the spec In Progress
 /soliton:audit    → creates audits/YYYY-MM-DD-audit.md (dated, not overwritten; standalone, not in workflow chain); broad mode updates audits/register/
 /soliton:decompose    → creates decompositions/YYYY-MM-DD-<slug>.md (not committed; standalone, not in workflow chain); with Jira, creates issues and their links after confirmation
 /soliton:conduct  → autonomous mode only: runs the commands above as subagents; keeps the local ledger .claude/delivery-status.md (never committed); each runner writes specs/<KEY|NNN>-name/runs/<phase>.md
@@ -266,6 +269,7 @@ The ids that specs, plans, tasks and gate reports define and cite.
 | `DEC-2` | decision | one sequence per feature: the spec's Decisions section starts it; the rows of the plan's "Key Design Decisions" table continue it; tasks cite it |
 | `Q-1` | question for the user, open or answered | one sequence per feature |
 | `RISK-1` | risk | the spec's Risks table; the plan continues it when it adds one |
+| `REV-1` | finding of `/soliton:review` | one sequence in the feature's `review.md`; a finding keeps its id over the reruns |
 | `CRIT-1`, `WARN-1`, `NOTE-1` | gate finding: critical, warning, note | in each gate file |
 | `[spec-007]`, `[spec-PROJ-123]` | spec tag in a test title, `AC-3 [spec-007]: …` | the number or ticket key that starts the feature's directory name |
 
@@ -289,7 +293,8 @@ The ids that specs, plans, tasks and gate reports define and cite.
 - **Structure**: every document has the same header and sections, defined in `<PLUGIN>/lib/_project-docs.md` with the rules for writing one. A document without that header is in free form (written by hand or by an older Forge); it stays valid, and `/soliton:refresh-docs --convert` rewrites it after asking.
 - **Finding one**: `python3 "<PLUGIN>/scripts/project-docs.py" index` prints what each document covers; with `--for <paths>`, only the documents of those files.
 - **Placing one**: the document of an area mirrors the place of its code; `python3 "<PLUGIN>/scripts/project-docs.py" place <source paths>` prints it. With `DOCS_LAYOUT` in `.claude/project-config.json`, every Soliton text that names `docs/architecture.md`, `docs/overview.md`, `docs/api/` or `docs/guides/` means the place that `project-docs.py places` prints.
-- **When docs are updated**: at `/soliton:finalize`, for the whole feature, from its spec, plan and changed files; also at the end of `/soliton:fix`, on `/soliton:onboard` and on `/soliton:refresh-docs`. Internal refactoring, a fix that restores the described behaviour and test-only changes are skipped.
+- **When docs are updated**: at `/soliton:finalize`, for the whole feature, from its spec, plan and changed files; also at the end of a `/soliton:fix` that belongs to no feature still being built, on `/soliton:onboard` and on `/soliton:refresh-docs`. Internal refactoring, a fix that restores the described behaviour and test-only changes are skipped.
+- **Run files**: `.docs-run/` at the project root holds the plan and the reports of an unfinished batched run of `/soliton:onboard` or `/soliton:refresh-docs` (`<PLUGIN>/lib/_docs-run.md`). It is never committed, and only that run deletes it or a user who starts anew.
 - **Update before create**: a new file only for an area no document covers, never one per task. A document is moved only when the user agreed.
 
 ## Bug Report Rules
@@ -307,7 +312,7 @@ The ids that specs, plans, tasks and gate reports define and cite.
 ### Status Lifecycle
 - `Open` — reported, not yet being fixed
 - `In Progress` — currently being fixed via `/soliton:fix`
-- `Fixed` — fix applied and verified
+- `Fixed` — fix applied and verified, or found not to be a defect (the Fix Notes say so)
 
 ### Bug File Format
 
@@ -365,7 +370,7 @@ The ids that specs, plans, tasks and gate reports define and cite.
 - `/soliton:report-bug` — standalone manual bug reporting
 
 ### How Bug Files Are Resolved
-- `/soliton:fix bugs/NNN-xxx.md` — reads the bug file, fixes the issue, updates status to Fixed
+- `/soliton:fix bugs/NNN-xxx.md` — reads the bug file, fixes the issue, updates status to Fixed; several bug files in one run too
 - Manual: user can edit the status directly if fixing outside the workflow
 
 ## Memory Entry Rules

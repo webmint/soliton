@@ -15,7 +15,8 @@ SKILL = "skills/specify/SKILL.md"
 NOT_SET_UP = ("When the project has no folder `.claude/soliton/`, stop and tell the user: \"This project is not set up for "
               "Soliton: there is no `.claude/soliton/`. Run `/soliton:setup` first, then run `/soliton:specify` with the "
               "same arguments again.\"")
-AFTER_ARGUMENTS = "If empty, ask the user to describe what they want.\n"
+AFTER_ARGUMENTS = ("- `$ARGUMENTS` — The feature directory `/soliton:research` saved, the path of its report, or the request it was "
+                   "given. If empty, the directory of the current `spec/<directory>` branch.\n")
 SPECIFY = [
     Departure("S1", AFTER_ARGUMENTS, f"{AFTER_ARGUMENTS}\n{NOT_SET_UP}\n\n{SKILL_LINE}\n\n{RULES_LINE}\n"),
     Departure("P4", "from before 1.39.0", "from before Forge 1.39.0"),

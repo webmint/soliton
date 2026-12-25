@@ -1,7 +1,7 @@
 """The five checklists are Forge's with the departures C1 to C6 of plans/004-general-part.md, section 6, C7 of
-plans/006-research-specify.md, section 5, C8 to C10 of plans/007-plan-breakdown.md, section 5, and C11 of
-plans/008-review-verify-finalize.md, section 5; the ids of all checklists hold together; the template for the project's
-part has the form that the general files describe.
+plans/006-research-specify.md, section 5, C8 to C10 of plans/007-plan-breakdown.md, section 5, C11 of
+plans/008-review-verify-finalize.md, section 5, and U6 of plans/017-forge-1.81.md, section 7; the ids of all checklists
+hold together; the template for the project's part has the form that the general files describe.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -71,6 +71,7 @@ CHECKLISTS = {
                   "every task's agent exists as the intro of `_agent-assignment.md` says; `soliton:engineer` names a layer "
                   "in brackets when the project has one for an engineer, `soliton:qa-engineer` names `testing` when the "
                   "project has that layer, and no other agent names one"),
+        Departure("U6", "BG-06 (the agent's file)", "BG-06 (the agent and its layer)"),
         Departure("C6", '`general-purpose` on `sonnet` (`_independent-gate.md` → "Model")',
                   'as `_independent-gate.md` → "Reviewers" and "Model" say')),
     "task-review": departures(
@@ -133,7 +134,8 @@ class GeneralChecklistsTest(unittest.TestCase):
             row = re.search(rf"^\| {gate} \|.*$", table, re.M).group()
             inputs = re.search(r"^\*\*Inputs\*\*:.*$", general_checklists()[gate], re.M).group()
             for name in ("CLAUDE.md", "constitution.md", "history.md", "contracts.md", "data-model.md",
-                         "docs/architecture.md", "quality-profile.json", "_agent-assignment.md", "CI configuration"):
+                         "docs/architecture.md", "quality-profile.json", "_agent-assignment.md", "CI configuration",
+                         "_test-rules.md", "breakdown-check.txt"):
                 self.assertEqual(name in inputs, name in row, f"{gate}: {name}")
 
     def test_no_general_checklist_reads_as_switched_off(self):

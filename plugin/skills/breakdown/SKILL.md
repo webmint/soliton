@@ -4,7 +4,7 @@ description: Task Breakdown from Specification
 
 # /soliton:breakdown — Task Breakdown from Specification
 
-Takes an approved specification and breaks it into ordered, atomic tasks with dependencies and agent assignments.
+Breaks an approved plan into ordered tasks with dependencies and agents.
 
 ## Usage
 ```
@@ -36,7 +36,7 @@ The general rules of Soliton hold for the whole run. A hook puts them into your 
 
 Read these files in order:
 1. The feature's `spec.md` (the directory resolved under Arguments)
-2. The feature's `plan.md` — technical decisions and file impact
+2. The feature's `plan.md`
 3. The feature's supporting docs if they exist: `research.md`, `data-model.md`, `contracts.md`
 4. `constitution.md` — architecture rules and constraints
    - **Guard**: If `constitution.md` contains `to populate_`, stop: "⛔ constitution.md has not been populated yet. Run `/soliton:constitute` before using `/soliton:breakdown`."
@@ -49,47 +49,48 @@ Read these files in order:
 
 For every file in the plan's File Impact, and every file of the spec's Affected Areas that File Impact omits:
 1. **A file that exists**: read it completely; find the change points (functions or blocks, never line numbers); estimate the scope (how many lines; a rename or a logic change).
-2. **A file to be created**: its directory per the constitution's scaffolding guide; its pattern reference (the constitution's Section 7.2, or the document Section 7 points to); what must exist before it (types, interfaces, modules).
+2. **A file to be created**: its directory per the constitution's scaffolding guide; its pattern reference (the constitution's Section 7.2, or the document Section 7 points to); what must exist before it.
 3. **Both**: the verifiable semantics (the exports, interfaces, functions and imports that must exist after the change), the basis of the cross-task contracts; and any directory, config or package the plan names.
 
-**Plan gaps.** The breakdown divides the plan: it reads the files above and does not search the codebase beyond them, edit `plan.md` or its documents, or add a file, an export, a seam, a registry row or a decision the plan does not have. A plan gap is what a task cannot be written without: a file the work must change that no Build Order step lists (excepted: the tests of a step's code, the registry row the plan wrote, the manifest and lockfile of a boundary test's dev dependency, `_test-rules.md` → "The real boundary"), an export a task needs that no step produces and neither the Reuse Map nor a file read above has, a criterion no step serves, a directory, config or package the plan does not name. Collect every gap found here and in Phase 3, then STOP before Phase 4 writes any file: "The plan misses: [each gap, with the step or criterion it blocks]. Run `/soliton:plan specs/<directory>` again." Autonomous mode: return `blocked` with `blockers: STOP 6 (plan gap: <gaps>)`.
+**Plan gaps.** The breakdown divides the plan: it reads the files above and does not search the codebase beyond them, edit `plan.md` or its documents, or add a file, an export, a seam, a registry row or a decision the plan does not have (excepted: a missing name and a missing boundary test, below). A plan gap is what a task cannot be written without: a file the work must change that no Build Order step lists (excepted: the tests of a step's code, the registry row the plan wrote), an export a task needs that no step produces and neither the Reuse Map nor a file read above has, a criterion no step serves, a directory, config or package the plan does not name. Collect every gap found here and in Phase 3, then STOP before Phase 4 writes any file: "The plan misses: [each gap, with the step or criterion it blocks]. Run `/soliton:plan specs/<directory>` again." Autonomous mode: return `blocked` with `blockers: STOP 6 (plan gap: <gaps>)`.
+
+**A value still open** (`_writing.md` → "A Value Not Given Yet") that a task cannot be written without: STOP at the same point: "[value] is needed for [task]. Give it, or leave the part out: `/soliton:specify specs/<directory>`." Autonomous mode: return `blocked` with `blockers: STOP 6 (spec change: <value> is needed)`.
+
+**A missing name.** The plan describes a thing of its own (a map, a helper, a type: what it holds or does, and where) without naming it, and a task or a check must refer to it: no plan gap, name it by the conventions of its file. An import alias, a local or a constant that a task can name itself is left to that task. Still a plan gap: a name that code outside this feature's files will import, a public package API, a contract field, a schema, a route, a stored or configured name, and any open choice of behaviour. Write the names only in Phase 4, just before `tasks/README.md` (one the gate finds: then save the README again), into the plan where it describes the thing (the step's Change, the decision, the Reuse Map row), and into the step's Produces when another file of this feature imports it; change nothing else there: the plan stays Approved. `plan.md` is then committed as the task files are: by a runner, not in a run by hand.
+
+**A missing boundary test.** A step adds or changes behaviour across an external boundary (read `${CLAUDE_PLUGIN_ROOT}/lib/_test-rules.md` → "The real boundary" now), and the plan leaves out its boundary test, the test's dev dependency, or the manifest and lockfile of the package that holds the test: no plan gap. Add it to the task and, with the missing names, to the plan (the step's Change and Files, File Impact, Dependencies).
+
+**A new dev dependency**, in neither the plan nor that package's manifest (the monorepo root's does not count), is the user's decision. After Phase 3, before Phase 4 writes any file, ask: "The boundary test of task [N] needs [dependency] in [manifest]; the plan does not name it. 1. Add it (Recommended) 2. [a form that needs none, when there is one] 3. Do not add it: [the lower test] proves the criterion, nothing proves it at the real boundary". A plan-gap stop names it instead. Record the answer in the plan as `_plan-checks.md` → "Open Decisions", **Answers**, says. Autonomous mode: return `blocked (user gate breakdown)` with the question; its answer settles only this, and the run goes on from here.
 
 ## PHASE 3: Generate Task Breakdown
 
-Create atomic tasks following these rules:
-
 ### Task Granularity Rules
-- **One task = one logical change** that can be verified independently
-- A task should touch **1-3 files** maximum (exception: rename/replace across many files)
-- Each task must have a clear **done condition**
-- Tasks should take **5-30 minutes** to implement (not hours)
-- If a task would take longer, split its step along its files (Task Ordering Rules)
+- **One task = one logical change** that can be verified independently, with a clear **done condition**
+- At most **1-3 files** (tests, manifests and lockfiles not counted; a rename may touch more)
+- A task takes **5-30 minutes** to implement; a longer one is split (Order, below)
 
 ### Task Risk
-Rate each task Low, Med or High with one reason (High: a change many tasks build on, possible data loss, security, a public contract). The order, the checkpoints and the waves below use it; the README's Risk Assessment records it.
+Rate each task Low, Med or High with one reason (High: a change many tasks build on, possible data loss, security, a public contract); the README's Risk Assessment records it.
 
 ### Task Ordering Rules
-- **Order**: each step of the plan's `## Build Order` becomes a task, in step order, and Depends on names the tasks made from the steps its After lists (the last task of each). A step too large for one task or needing two agents splits along its files into tasks that depend on each other in order (where neither part uses the other, the higher-risk part first); a one-file step stays one task; two steps never share a task.
+- **Order**: each step of the plan's `## Build Order` becomes a task, in step order, and Depends on names the tasks made from the steps its After lists (the last task of each). A step too large for one task or needing two agents splits along its code files into tasks that depend on each other in order (where neither part uses the other, the higher-risk part first); a step with one code file stays one task; two steps never share a task.
+- **A test stays with the code it tests**: same task, same agent, also when a step is split; a test of several parts goes to the last of them.
 - **Structural specs** (spec **Type** `structural`): every task's done conditions include "existing tests pass unchanged". No new end-to-end tests, unless the plan names a gap in the existing ones that the migration needs pinned first.
-- **AC-titled tests** — every AC with observable behaviour is covered by at least one test whose title starts with its AC id and carries the spec tag, e.g. `AC-3 [spec-007]: shows the total after a discount`. AC numbers repeat across specs, so the tag (`${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Labels") keeps a grep unique. Except an AC the plan's Serves proves by a command (it is a done condition of its task instead) or by hand (its task's Description says "the user checks at `/soliton:verify`: …", never a done condition: no session can meet it). The plan's end-to-end test step becomes the end-to-end task (agent: `soliton:qa-engineer`, with `(Layer: testing)` when the project has that layer); a feature with UI whose plan has none, in a project with an end-to-end runner, is a plan gap. A task adding or changing behaviour across an external boundary has a done condition for its boundary test: read `${CLAUDE_PLUGIN_ROOT}/lib/_test-rules.md` → "The real boundary"
-- **Tests go with the code under test** — a test task or test file belongs to the agent and the task that changes the code it tests, not to the agent that owns the test directory
+- **AC-titled tests** — every AC with observable behaviour is covered by at least one test whose title starts with its AC id and carries the spec tag, e.g. `AC-3 [spec-007]: shows the total after a discount`. The tag: `${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Labels". Except an AC the plan's Serves proves by a command (it is a done condition of its task instead) or by hand (its task's Description says "the user checks at `/soliton:verify`: …", never a done condition: no session can meet it). The plan's end-to-end test step becomes the end-to-end task (agent: `soliton:qa-engineer`, with `(Layer: testing)` when the project has that layer); a feature with UI whose plan has none, in a project with an end-to-end runner, is a plan gap. A task adding or changing behaviour across an external boundary has the done condition of `_test-rules.md` → "The real boundary"
 
 ### Agent Assignment Rules
 
-Agent assignment is a two-step decision: first determine the task's **nature** (does it involve design decisions, or is it mechanical pattern-following?), then assign based on both nature and file layer. One agent per task; a task that needs two (the table's "soliton:architect first, then soliton:engineer (Layer: frontend)" row included) is two tasks of its step, the first one's Produces the second one's Expects.
+Two steps: the task's **nature**, then the agent by nature and file layer. One agent per task; a task that needs two (the table's "soliton:architect first, then soliton:engineer (Layer: frontend)" row included) is two tasks of its step, the first one's Produces the second one's Expects.
 
 #### 1. Classify Task Nature
 
-For each task, determine whether it is **design-decision** or **mechanical**:
+- **Design-decision**: The task chooses interfaces, data shapes, algorithms, orchestration logic or contracts that later tasks depend on. The codebase has no pattern to follow.
+- **Mechanical**: The task follows an example in the codebase: its structure is followed, its logic is called, never copied.
 
-- **Design-decision**: The task requires choosing interfaces, data shapes, algorithms, orchestration logic, or contracts that downstream tasks depend on. There is no existing pattern in the codebase to copy — the implementer must make judgment calls.
-- **Mechanical**: The task follows an established pattern already present in the codebase (e.g., wrapping a data source with try/catch error mapping, registering dependencies in a DI container, adding a route entry). The implementer follows an existing example's structure and reuses its shared parts — zero design decisions; logic that the example holds is consumed, never copied.
-
-**Signals a task is mechanical**:
+**Signals of a mechanical task**:
 - The plan or the constitution names the example (a `reuse` or `extend` Reuse Map row, the step's Change, the constitution's pattern reference)
-- The task's output is fully determined by its inputs (e.g., repo impl is determined by the repo interface + data source interface)
-- The task file would be <30 lines of boilerplate with no conditional logic
-- The task description could be reduced to "do what feature X did, but for feature Y"
+- The task's output is fully determined by its inputs
+- The task is <30 lines of boilerplate with no conditional logic
 
 #### 2. Assign Agent
 
@@ -97,15 +98,15 @@ For every task: a row of the file-layer table in `CLAUDE.md` that names its file
 
 For **design-decision** tasks, read `${CLAUDE_PLUGIN_ROOT}/lib/_agent-assignment.md` and assign by file layer using the assignment table.
 
-For **mechanical** tasks, assign to the agent who owns the **nearest dependency** — the upstream producer or the downstream consumer — whichever makes the task a natural extension of work that agent is already doing:
+For **mechanical** tasks, assign to the agent who owns the **nearest dependency**, the upstream producer or the downstream consumer:
 
-| Mechanical task type | Assign to | Rationale |
-|----------------------|-----------|-----------|
-| Glue layer between data source and domain (e.g., repository impl that wraps a data source with error mapping) | Same agent as the data source task (typically soliton:engineer (Layer: db)) | The repo impl is tightly coupled to the data source interface; the same agent can produce both |
-| DI/service registration following an existing pattern | Same agent as the primary consumer (typically soliton:engineer (Layer: frontend) if wiring UI, soliton:architect if wiring domain services) | Registration is a mechanical step in connecting the consumer to its dependencies |
-| Route/navigation entry for a new page | soliton:engineer (Layer: frontend); for mobile routes soliton:engineer (Layer: mobile) | Route registration is UI wiring, not architectural design |
-| Config/environment additions following existing pattern | soliton:engineer (Layer: infra) | Infrastructure concern regardless of what the config enables |
-| State management boilerplate with no business logic (e.g., simple CRUD store, pass-through BLoC) | soliton:engineer (Layer: frontend) | When the state layer has no orchestration logic, it's UI plumbing |
+| Mechanical task type | Assign to |
+|----------------------|-----------|
+| Glue layer between data source and domain (a repository implementation that maps a data source's errors) | Same agent as the data source task (typically soliton:engineer (Layer: db)) |
+| DI/service registration following an existing pattern | Same agent as the primary consumer (typically soliton:engineer (Layer: frontend) if wiring UI, soliton:architect if wiring domain services) |
+| Route/navigation entry for a new page | soliton:engineer (Layer: frontend); for mobile routes soliton:engineer (Layer: mobile) |
+| Config/environment additions following existing pattern | soliton:engineer (Layer: infra) |
+| State management boilerplate with no business logic (a simple CRUD store) | soliton:engineer (Layer: frontend) |
 
 Every task, design or mechanical, names an agent that exists as the intro of `_agent-assignment.md` says: when the chosen one doesn't, apply its missing-agent rule. Write the name as that file gives it, with the layer in brackets where there is one (`soliton:engineer (Layer: frontend)`), without quotes or code marks: `/soliton:implement` launches the agent from this field. When that rule ends at `general-purpose`, STOP: "No agent fits task [N] ([the table row]): add a layer for it in `.claude/soliton/agents/` or an agent in `.claude/agents/`, then run `/soliton:breakdown` again." Autonomous mode: return `blocked` with `blockers: STOP 4 (no agent for task [N])`.
 
@@ -117,32 +118,26 @@ For each task, generate (read `${CLAUDE_PLUGIN_ROOT}/lib/_writing.md` → "Tasks
 
 - Every row of the plan's Reuse Map lands in the `Reuse` field of at least one task: a `reuse` or `extend` row in every task that writes a consumer of it, a `new` row in the task that creates the shared source (that task also adds the registry row the plan wrote).
 - Every theme the plan's "Open Themes Touched" fixes in place gets a task (or a part of the task that touches its files) whose `Reuse` field says `fixes #n in <paths>` and whose Done When proves the fix.
-- A task creates no exported symbol that neither its step's Produces nor the Reuse Map lists (a test helper's excepted); one it cannot do without is a plan gap (Phase 2).
+- A task creates no exported symbol that neither its step's Produces nor the Reuse Map lists (a test helper's excepted); one it cannot do without: Phase 2, "Plan gaps" and "A missing name".
 
 ### Contract Generation Rules
 
 For each task, generate a `## Contracts` section with `### Expects` and `### Produces` subsections:
 
-- **Expects (preconditions)**: What must be true in the codebase before this task can execute correctly. For the first task in a chain, these describe existing codebase state. For downstream tasks, these should match an upstream task's "Produces".
-- **Produces (postconditions)**: What must be true in the codebase after this task completes. These are independently verified by `/soliton:implement` via grep/read.
+- **Expects (preconditions)**: What must be true in the codebase after every task that runs before this one (all with a lower number, its wave's too: they run one after another): an earlier task's "Produces", or a fact about today's code that no earlier task changes. A fact that one does change ("file B is identical to file A", when an earlier task edits A) is written as the state after that task.
+- **Produces (postconditions)**: What must be true in the codebase after this task completes. `/soliton:implement` checks them.
 
 **Rules**:
-- 2-5 items per section. Keep them concrete and code-verifiable (verifiable by reading the source file).
-- Reference **semantic identifiers** (function names, export names, interface names, field names) — never line numbers. Line numbers shift as earlier tasks modify files.
-- Examples of good contracts:
+- 2-5 items per section, each verifiable by reading the source file.
+- Reference **identifiers that appear literally in the source** (`get cartTotals()`, not "has a getter"), never line numbers.
+- Good contracts:
   - `src/types/Cart.ts` exports interface `CartTotals` with fields `subtotal: number`, `total: number`
-  - `CartBLoC.ts` has a public getter named `cartTotals` returning `CartTotals`
-  - `CartSummary.vue` imports `CartBLoC` from `src/domain/cart/`
-- Contracts must reference **literal strings that appear in source code** — export names, function names, interface names, field names, class names. Avoid referencing abstract concepts (e.g., "has a getter") — reference the literal declaration pattern instead (e.g., "`get cartTotals()`" appears in `CartBLoC.ts`).
-- Examples of bad contracts:
-  - "Cart totals work correctly" (not verifiable)
-  - "Line 45 of CartBLoC.ts returns the right value" (line numbers shift)
-  - "Performance is acceptable" (not code-verifiable)
+- Bad: "Cart totals work correctly" (not code-verifiable)
 
 ### Doc Reference Rules
 
-For each task, determine if the agent needs documentation context beyond what's in the task description. Context docs come from the paths the plan, the spec, the constitution or `CLAUDE.md` name (a neighbouring feature's doc, `docs/architecture.md` for a documented pattern, a `docs/api/*.md` file for an endpoint), or from `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/project-docs.py" index --for <the task's files>` (one marked `stale` is named with that word: the code wins); a self-contained task (new types, isolated logic) needs none.
-- **Maximum 2 doc references per task**, each with the sections the task needs (`docs/features/auth.md` (Contracts, Rules)) unless it needs the whole document — if more context is needed, name its section (path and heading) in the task description
+Context docs (what the agent needs beyond the task description) come from the paths the plan, the spec, the constitution or `CLAUDE.md` name (a neighbouring feature's doc, `docs/architecture.md` for a documented pattern, a `docs/api/*.md` file for an endpoint), or from `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/project-docs.py" index --for <the task's files>` (one marked `stale` is named with that word: the code wins); a self-contained task (new types, isolated logic) needs none.
+- **Maximum 2 doc references per task**, each with the sections the task needs (`docs/features/auth.md` (Contracts, Rules)) or whole; a further one (path and heading) goes in the task description
 
 ### Review Checkpoint Placement
 
@@ -152,36 +147,36 @@ Set each task's `**Review checkpoint**:` header to `Yes` at:
 2. **Layer boundary crossings** — first presentation-layer task after domain/data-layer tasks
 3. **High-risk tasks** — any task rated High (Task Risk)
 
-All other tasks get `No`. A checkpoint the user adds or removes at approval changes the task's header, the README's Review Checkpoints table and the wave split (a wave starts at a checkpoint task).
+All other tasks get `No`. A checkpoint the user adds or removes at approval changes the task's header, the README's table and the wave split.
 
 ### Contract Consistency Check
 
 After generating all tasks, verify contract chain integrity:
 - Every "Produces" item must be consumed by at least one downstream task's "Expects" OR directly map to a spec acceptance criterion
-- Every "Expects" item must either be true in a file read in Phase 2 or a Reuse Map row's source, OR be produced by an upstream task's "Produces"
-- Every AC maps to at least one task, and every task to an AC or, in `**Spec criteria**`, to the plan item it serves: `none (<plan item>)` (a seam from Copies and Hubs, a theme fix, a structural spec's machine check)
-- Fix what fails: an Expects with no source gets a dependency on the producing task when its step comes earlier; an Expects produced only later or by no task, and an AC with no task, is a plan gap (Phase 2); a task's `### Produces` item that no task expects and no AC needs is kept when its step's Produces lists it, else dropped or kept and listed under "Contract orphans" in the summary
+- Every "Expects" item is produced by an upstream task's "Produces", OR is true in a file read in Phase 2 or a Reuse Map row's source and still true after every earlier task. When the Files table of one lists its file, read that task's Change Details: only a change that makes the item false counts
+- Every task maps to an AC or, in `**Spec criteria**`, to the plan item it serves: `none (<plan item>)` (a seam from Copies and Hubs, a theme fix, a structural spec's machine check)
+- Fix what fails: an Expects that an earlier task breaks states what that task leaves, with a dependency on it; a task that needs the old state goes first when both are parts of one step, else it is a plan gap; an Expects with no source gets a dependency on the producing task when its step comes earlier; an Expects produced only later or by no task, and an AC with no task, is a plan gap (Phase 2); a task's `### Produces` item that no task expects and no AC needs is kept when its step's Produces lists it, else dropped or kept and listed under "Contract orphans" in the summary
 
 ### Wave Rules
 
-Group the tasks into **waves**: runs of up to 4 consecutive tasks in dependency order, executed together with `/soliton:implement W<n>`; the full build and test suite run once at the wave's end.
+Group the tasks into **waves** of up to 4 consecutive, related tasks, executed together with `/soliton:implement W<n>`; the full build and test suite run once at the wave's end.
 
-- A wave contains only tasks whose dependencies are completed by earlier waves or by earlier tasks of the same wave. Tasks in one wave do not edit the same file unless one depends on the other.
+- Tasks in one wave do not edit the same file unless one depends on the other.
 - Start a new wave:
-  - at a dependency fan-in (a task that depends on two or more tasks);
+  - at a dependency fan-in (a task that depends on two or more tasks, none of which depends on another);
   - after a large task (many files, or High in Task Risk);
-  - after 4 tasks;
   - before a task that has a review checkpoint.
 - A task that runs the full end-to-end suite may be a wave on its own.
-- A single-task wave is fine; do not merge unrelated tasks to fill a wave.
 
 ## PHASE 4: Save the Breakdown
 
-Save each task as its own file `specs/<KEY|NNN>-feature/tasks/NNN-short-title.md` (`${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Task File Format"), and the index `tasks/README.md` (read `${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Task Index Format" now) with `**Status**: Draft`. A new breakdown over an old one (Prerequisites item 5) first deletes the old task files, README and `gates/breakdown-gate.md` (its findings cite the old numbers).
+Save each task as its own file `specs/<KEY|NNN>-feature/tasks/NNN-short-title.md` (`${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Task File Format"), and the index `tasks/README.md` (its "Task Index Format", read it now) with `**Status**: Draft`. A new breakdown over an old one (Prerequisites item 5) first deletes the old task files, README and `gates/breakdown-gate.md`.
+
+**Mechanical check** (also without a gate): `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check-breakdown.py" specs/<KEY|NNN>-feature` writes `gates/breakdown-check.txt`. Fix each `FAIL` and run it again after every change of the tasks; one that needs the plan changed is a plan gap (Phase 2). `cannot tell` lines are the gate reviewer's; without a gate, yours.
 
 ## PHASE 4.5: Independent Gate (breakdown-gate)
 
-Read `${CLAUDE_PLUGIN_ROOT}/lib/_independent-gate.md` and run the **breakdown-gate** on `specs/[<KEY|NNN>-feature]/tasks/`. Apply its loop before presenting the breakdown. A Critical, or a Warning its Loop never defers, that needs a change to the plan is a plan gap, not a plan edit: record it under Dispositions as `plan gap — <what>`, set the README `**Status**: Rejected`, then STOP as Phase 2 says.
+Read `${CLAUDE_PLUGIN_ROOT}/lib/_independent-gate.md` and run the **breakdown-gate** on `specs/[<KEY|NNN>-feature]/tasks/`. Apply its loop before presenting the breakdown. A Critical, or a Warning its Loop never defers, that needs more from the plan than a missing name or boundary test (Phase 2; a new dev dependency is asked) is a plan gap: record it under Dispositions as `plan gap — <what>`, set the README `**Status**: Rejected`, then STOP as Phase 2 says.
 
 ## PHASE 5: User Approval
 
@@ -189,26 +184,26 @@ Read `${CLAUDE_PLUGIN_ROOT}/lib/_independent-gate.md` and run the **breakdown-ga
 
 **Autonomous mode** (`_autonomous-mode.md`, point `breakdown`): self-approve as that file's "Self-Approval at a HARD GATE" says, instead of waiting, and put the summary below in the run report.
 
-Present a summary (`_session-rules.md` → "Talking to the User"):
+Present (`_session-rules.md` → "Talking to the User"):
 
 "I've broken down the spec into **[N] tasks** at `specs/[<KEY|NNN>-feature]/tasks/`:
 
-[List each task: number, title, agent, and dependency info — one line each]
+[each task on one line: number, title, agent, dependencies]
 
 Dependency chain: [simplified graph]
 
-Riskiest tasks: [list high-risk tasks and why]
+Riskiest tasks: [each High task and why]
 
 Review checkpoints: [count] (before tasks [list])
-Contract orphans: [any Produces items not consumed by downstream Expects, or 'none']
+Contract orphans: [each, or 'none']
+Names I added to the plan: [each name, what it is and its file, or 'none']
+Boundary tests I added to the plan: [each test, its dev dependency and manifest, or 'none']
 
 [the gate result from `_independent-gate.md` → "At the HARD GATE"]
 
 Please review the task files. You can:
 1. Approve → I record the approval; then run `/soliton:implement W1`
 2. Request changes → I'll update the tasks (a change the plan lacks is a plan gap: run `/soliton:plan` again)
-3. Reject → I mark it Rejected; run `/soliton:plan` again, then `/soliton:breakdown`
-
-Tasks should be executed in order (dependencies are marked)."
+3. Reject → I mark it Rejected; run `/soliton:plan` again, then `/soliton:breakdown`"
 
 On "Approve", set `**Status**: Approved` in `tasks/README.md` and add `Approved by user (<date>)` under its header (with the Edit tool); the task files stay `Pending`. On "Reject", set `**Status**: Rejected`. Requested changes leave it Draft.

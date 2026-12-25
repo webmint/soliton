@@ -1,7 +1,7 @@
 """The step files and the storage rules are Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the
 departures of its section 6 (L1 to L5, L7) and the places of P4, PL2 of plans/007-plan-breakdown.md, PL3 of
 plans/008-review-verify-finalize.md, and those of plans/004-general-part.md, sections 4 ("References") and 6 ("Who reads
-the checklists", which replaces L6), listed here.
+the checklists", which replaces L6), and U1 of plans/017-forge-1.81.md, section 7, listed here.
 The checklists: test_checklists.py.
 
 Run: python3 -m unittest discover -s tests -t .
@@ -65,7 +65,10 @@ STEP_FILES = {
         Departure("004, References", '`CLAUDE.md` → "Talking to the User"',
                   '`_session-rules.md` → "Talking to the User"'),
     ],
-    "_plan-checks": [Departure("P4", "older than 1.56.0:", "older than Forge 1.56.0:")],
+    "_plan-checks": [
+        Departure("U1", "None (a spec from before 1.77.0):", "None (a spec that began without a report):"),
+        Departure("P4", "older than 1.56.0:", "older than Forge 1.56.0:"),
+    ],
 }
 
 # "Research reports saved before Forge 1.39.0" and "by an older Forge" speak of Forge itself and stay (P4).

@@ -1,7 +1,7 @@
 """The five step files of `specify` and `research` are Forge's, ported by the rules of plans/003-first-skills.md, section 5,
 with the departures of plans/006-research-specify.md, section 5 (N1 to N9, T1, T2 and the places of P4), and of
 plans/007-plan-breakdown.md, section 5 (N10 to N13), listed here. N11 also replaces the sentence after it, which the
-project's choice of model (plans/011-agent-models.md) made untrue. A2 is an invention of 006-5: in three runs the user was
+project's choice of model (plans/011-agent-models.md) made untrue. U1 is of plans/017-forge-1.81.md, section 7. A2 is an invention of 006-5: in three runs the user was
 told the result of the review only in a line of progress before the first question, and not completely; now the first
 question says it itself.
 
@@ -28,6 +28,9 @@ When no review ran, the first line says so and why (the project switched the gat
 STEP_FILES = {
     "_specify-checks": [],
     "_approval": [
+        Departure("U1", "a spec approved before 1.80.0 has none: its last commit before the revision",
+                  "when it is not there, for a spec approved without that copy: its last commit before the revision"),
+        Departure("U1", "a round begun under 1.79.0", "a later round without that copy"),
         Departure("A2", "the numbers stay fixed until the items are rebuilt.\n",
                   "the numbers stay fixed until the items are rebuilt.\n" + OPENING),
     ],
@@ -37,11 +40,12 @@ STEP_FILES = {
                   "The gate runs unless the project's part of its checklist, "
                   "`.claude/soliton/checklists/<gate>.local.md`, says `**Gate**: off`. No such file means on."),
         Departure("N2", "- Otherwise skip it and write", "- When it is off, skip it and write"),
-        Departure("N2", " The checklists are project-owned: a project switches a gate off on that line (deleting the "
-                        "file does not work: `update.sh` restores missing checklists).", ""),
-        Departure("N3", "reads the gate's `**Gate**:` line at the gate step. When the gate is off (or its checklist is "
-                        "missing), it",
-                  "reads the `**Gate**:` line of the project's part at the gate step. When the gate is off, it"),
+        Departure("N2", " A project switches a gate off on that line of its checklist (`update.sh` restores a deleted "
+                        "one).", ""),
+        Departure("N3", "reads the gate's `**Gate**:` line at the gate step. When the gate is off, its checklist is "
+                        "missing or the spec is a change spec, it",
+                  "reads the `**Gate**:` line of the project's part at the gate step. When the gate is off or the spec is "
+                  "a change spec, it"),
         Departure("N4", "| spec-gate | `general-purpose` |",
                   '| spec-gate | the independent reviewer ("Model" below) |'),
         Departure("N4", "| breakdown-gate | `general-purpose` |",

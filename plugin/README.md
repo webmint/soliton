@@ -51,7 +51,7 @@ You need Claude Code, `python3` 3.9 or newer, and on Windows also Git Bash. The 
   - **To change the answer** from no to yes, take that line out and run setup again, or write `"promptCacheTtl": "1h"` into `.claude/settings.json` yourself. From yes to no, take that key out and write the line of the no, or let the next run ask and record it.
   - Both files are the team's. If you alone want something else, set `promptCacheTtl` in `.claude/settings.local.json`. `CLAUDE_CODE_PROMPT_CACHE_TTL` in your environment goes before all of them.
 - **Commit the files yourself**, then start a new session: the general rules reach a session at its start.
-- **Then run `/soliton:constitute`** (next section): until `constitution.md` is filled in, `/soliton:specify`, `/soliton:plan`, `/soliton:breakdown`, `/soliton:fix`, `/soliton:implement`, `/soliton:review`, `/soliton:verify`, `/soliton:security`, `/soliton:review-pr`, `/soliton:conduct` and `/soliton:audit` stop at the start. `/soliton:research`, `/soliton:decompose` and `/soliton:report-bug` work at once.
+- **Then run `/soliton:constitute`** (next section): until `constitution.md` is filled in, `/soliton:specify`, `/soliton:plan`, `/soliton:breakdown`, `/soliton:fix`, `/soliton:implement`, `/soliton:review`, `/soliton:verify`, `/soliton:security`, `/soliton:review-pr`, `/soliton:conduct`, `/soliton:audit` and `/soliton:research` stop at the start. `/soliton:decompose` and `/soliton:report-bug` work at once.
 - **A project that runs Forge** (AIDevTeamForge) is not converted: setup stops, changes nothing and says what to remove by hand.
 - **The code in a repository of its own inside this one** (a wrapper workspace) is supported: setup asks for it and writes nothing into the inner repository.
 
@@ -90,7 +90,7 @@ It writes the file and then asks for your approval. With it comes a list: each l
 - **The general sections**, marked `[universal]`, are the same in every project. They belong to your file like the rest, so an update of the plugin does not change them.
 - **Run it again** when the code has grown or a decision has changed. It asks first, keeps your own rules word for word, shows what it would add, change and remove, and changes the constitution only after your approval. In a new project that has grown to 20 source files it sets `PROJECT_MODE` in `.claude/project-config.json` to `existing` before it shows the changes, tells you, and works from the code. Where a general section differs from the plugin's, it shows the difference and asks.
 - **By hand** works too: put the project's rules in place of each line in italics that names `/soliton:constitute`, or delete the line. What counts is that the text `to populate_` is nowhere left in the file.
-- **The closing lines** name, in a project with code, `/soliton:onboard` or `/soliton:refresh-docs`, which write the documents, and in a new one `/soliton:research` or `/soliton:specify`.
+- **The closing lines** name, in a project with code, `/soliton:onboard` or `/soliton:refresh-docs`, which write the documents, and in a new one `/soliton:research`.
 
 ## Writing the project's documents
 
@@ -153,13 +153,15 @@ What the project needs: `/soliton:setup` has run. Optional, in `.claude/project-
 
 ## Finding what exists for a request
 
-`/soliton:research "what you want"` is the first step of a feature, and optional. It finds the code that the request touches, with every definition and its copies, the project's documents and the rules of `constitution.md` that apply, and shows a report. The report says what exists. It gives no advice: what to build is decided in the spec, how in the plan. When the request brings in something new to the project, such as a library or an outside service, it also looks that up on the web.
+`/soliton:research "what you want"` is the first step of every feature: `/soliton:specify` starts no new spec without its report. A small bug or change that `/soliton:fix` can make needs none. It finds the code that the request touches, with every definition and its copies, the project's documents and the rules of `constitution.md` that apply, and shows a report. Every report also says, for each package that the request touches, whether it has a test runner, whether the CI runs its tests and which lint rules are switched off there; and, where the request concerns it, what leaving or reloading the page and a sign-out do to the state in question. A file that the request names, such as a bug report, is read too. The report says what exists. It gives no advice: what to build is decided in the spec, how in the plan. When the request brings in something new to the project, such as a library or an outside service, it also looks that up on the web.
 
-For a large request it also asks whether to split it into several features. Then the skill asks whether to save the report. With "yes" it becomes `specs/<ticket or number>-<name>/research-report.md`, on a branch of its own, `spec/<ticket or number>-<name>`, in one `[WIP]` commit. A folder that the ticket already has, without a spec, is used again, and its report replaced, after a question. When you are on a branch other than the default one or the feature's own, the skill asks where the new branch starts. Without "yes" nothing is written. No code is changed in any case, and nothing is pushed.
+For a large request it also asks whether to split it into several features. Then the skill asks whether to save the report, and recommends it. With "yes" it becomes `specs/<ticket or number>-<name>/research-report.md`, on a branch of its own, `spec/<ticket or number>-<name>`, in one `[WIP]` commit. A folder that the ticket already has, without a spec, is used again, and its report replaced, after a question. When you are on a branch other than the default one or the feature's own, the skill asks where the new branch starts. Without "yes" nothing is written; you can still ask for it to be saved later in the session. No code is changed in any case, and nothing is pushed.
 
 The closing lines name `/soliton:specify` with the folder of the report, the next step.
 
-What the project needs: `/soliton:setup` has run, and the repository has a first commit. With a `constitution.md` that is filled in, the report also holds the rules that apply.
+When an audit is due, the skill says so before it searches, see "Auditing the whole code". A request to rework a finished feature starts a new one, also when it names the old one.
+
+What the project needs: `/soliton:setup` has run, `/soliton:constitute` has filled `constitution.md`, and the repository has a first commit.
 
 Optional, each with what happens without it:
 
@@ -169,17 +171,17 @@ Optional, each with what happens without it:
 
 ## Writing the spec
 
-`/soliton:specify "what you want"` writes down what is to be built, before anyone plans how. It starts from your words or from a report of `/soliton:research`: `/soliton:specify specs/<ticket or number>-<name>`. When the code of the report has changed since on the default branch, the skill says so and does not use its findings.
+`/soliton:specify specs/<ticket or number>-<name>` writes down what is to be built, before anyone plans how. It starts from the finished report of `/soliton:research` in that folder; on the feature's branch the name can be left out, and your request in words finds its report too. **Without a report it stops**, writes nothing and prints the command for the research. A feature that has a spec already goes on without one. When the code of the report has changed since on the default branch, the skill says so and does not use its findings.
 
-1. **It asks what your request leaves open**, up to four questions at a time, each with a recommended answer: what a missing value does, what is counted, what an empty page says, the order of a list. It does not ask what your words, `constitution.md`, `CLAUDE.md` or a convention of the project settle, and not how the thing is built.
+1. **It asks what your request leaves open**, up to four questions at a time, each with a recommended answer: what a missing value does, what is counted, what an empty page says, the order of a list, and what the user sees when nobody knows whether a save went through, for example after a network error. A value that only you know, such as an address or an account, it never makes up: you type it, or answer "not known yet" or "leave it out". It does not ask what your words, `constitution.md`, `CLAUDE.md` or a convention of the project settle, and not how the thing is built.
 2. **It writes the spec**, with a number for each acceptance criterion, and your request and every answer word for word beside it, in `history.md`.
 3. **Another agent reviews it**, `soliton:independent-reviewer`, on another model than your session and without knowing how the spec came about: against your request, the code, the project's rules and the checklist `spec-gate`. The skill repairs what the reviewer finds, or tells you at the approval what it left and why, and a fresh reviewer looks at the serious findings again.
-4. **You approve it** by answering a few items, one at a time: what is still open, what deletes or overwrites something, and two or three statements of the form "…: correct?". The first question begins with the result of the review, the repairs that no reviewer has seen, and the number of questions. For reading there is `gates/spec-reader.md`, the whole spec in plain words. A correction changes the spec, and its review and the question come again for that part. Only after the last answer is the spec `Approved`.
+4. **You approve it** by answering a few items, one at a time: what is still open, what deletes or overwrites something, and two or three statements of the form "…: correct?". The first question begins with the result of the review, the repairs that no reviewer has seen, and the number of questions. For reading there is `gates/spec-reader.md`, the whole spec in plain words. Your corrections are made after the last answer, all together; the changed parts are reviewed again, and **the next round asks only what is new**. What the repairs added and you did not ask for is asked when it touches stored data, access, money or an answer of yours; the rest is listed under "Chosen without asking you", in the spec for reading and again with the approval, and you can change any point by its number, also later. Only when nothing is open is the spec `Approved`.
 
-Everything lies in `specs/<ticket or number>-<name>/` on the branch `spec/<ticket or number>-<name>`. When you start from your own words on a branch other than the default one or a feature's own, the skill asks where the new branch starts; you can also stay without one. The skill changes no code and commits nothing: commit the folder yourself.
+Everything lies in `specs/<ticket or number>-<name>/` on the branch `spec/<ticket or number>-<name>`. The skill changes no code and commits nothing: commit the folder yourself.
 
 - **A small change**, at most five source files and nothing new in the product, does not need all this. The skill offers a change spec, which has no review and goes to `/soliton:fix` after your approval.
-- **A large one**: it offers to split it, unless `/soliton:research` already asked.
+- **A large one**: it offers to split it, unless `/soliton:research` already asked. The other part starts with `/soliton:research`.
 - **The closing lines** name `/soliton:plan`, the next step.
 
 What the project needs: `/soliton:setup` has run, `/soliton:constitute` has filled `constitution.md`, and the repository has a first commit. When `DEFAULT_BRANCH` in `.claude/project-config.json` is missing, the skill finds the branch itself or asks.
@@ -187,9 +189,9 @@ What the project needs: `/soliton:setup` has run, `/soliton:constitute` has fill
 Optional, each with what happens without it:
 
 - **Documents, `searchScopes` and `canonicalSources`**, as for `/soliton:research`.
-- **An issue tracker**, with the two keys named there: the feature is named after the key in your request; without a tracker features are numbered. The skill does not read the issue itself; `/soliton:research "#12"` does.
+- **An issue tracker**, with the two keys named there: a key in your words finds the feature's folder. The skill does not read the issue itself; `/soliton:research "#12"` does.
 - **`integrationRef`** in `.claude/quality-profile.json`, the branch that work is merged into, which setup writes: without it the skill compares a report with the default branch.
-- **`auditGate`** in the same file, which setup writes: after every three finished features the skill asks for an audit of the code before a new spec, see "Auditing the whole code". Without it nothing asks.
+- **`auditGate`** in the same file, which setup writes: after every three finished features the skill, and `/soliton:research` before it, ask for an audit of the code before a new spec, see "Auditing the whole code". Without it nothing asks.
 - **Your own items for the review, or its switch**: `.claude/soliton/checklists/spec-gate.local.md`, see "What to know about the checklists" above. Without the file the review runs with the general items; with `**Gate**: off` in it the skill goes from the spec straight to your approval.
 
 ## Planning how to build it
@@ -197,10 +199,10 @@ Optional, each with what happens without it:
 `/soliton:plan specs/<ticket or number>-<name>` turns an approved spec into a technical plan; on the feature's branch the name can be left out. It changes no code.
 
 1. **It searches for what exists.** Every new function, table or shared type of the plan has a row in the "Reuse Map" with the search that was made and the decision: reuse, extend, or new and why. Copies of a rule in the files it touches get one definition first, or you decide that they stay.
-2. **It asks the design choices that nothing settles**, up to four questions at a time, each with a recommended answer: which module holds the new behaviour, what happens after a failure, how something is stored. It does not ask what the spec, `constitution.md`, `CLAUDE.md` or a pattern of the code decides. For a library or a technique that is new to the project it looks up the documentation first.
-3. **It writes the plan**: the decisions with what was rejected, the files, the risks, and the "Build Order", numbered steps that each say which criteria they serve and how these are proved.
+2. **It asks the design choices that nothing settles**, up to four questions at a time, each with a recommended answer: which module holds the new behaviour, what happens after a failure, how something is stored, how a test reaches an outside service. A value that only you know is asked, never made up; while it is open, the code gets a required setting for it that fails at the start when it is empty. It does not ask what the spec, `constitution.md`, `CLAUDE.md` or a pattern of the code decides. For a library or a technique that is new to the project it looks up the documentation first.
+3. **It writes the plan**: the decisions with what was rejected, the files, the risks, and the "Build Order", numbered steps that each say which criteria they serve and how these are proved. A step that talks to something outside the code, such as a database or a payment service, names the test that does it for real, and the package the test needs. That something "cannot be tested" needs a reason that can be looked up.
 4. **Three agents review it at the same time**, none of which knows how the plan came about: `soliton:architect-lens` the architecture, `soliton:security-reviewer` the security, `soliton:qa-engineer` the tests. Each works through its section of the checklist `plan-gate`. The skill repairs what they find, or tells you at the approval what it left and why, and a fresh reviewer looks at the serious findings again.
-5. **You approve it** as you approve a spec: a few items, one at a time, the first of which begins with the result of the review. For reading there is `gates/plan-reader.md`, the whole plan in plain words. Only after the last answer is the plan `Approved`.
+5. **You approve it** as you approve a spec: a few items, one at a time, the first of which begins with the result of the review. For reading there is `gates/plan-reader.md`, the whole plan in plain words. An answer that changes what the spec says goes back to `/soliton:specify` first. Only when nothing is open is the plan `Approved`.
 
 The plan is `plan.md` in the feature's folder, with `research.md`, `data-model.md` and `contracts.md` beside it when the feature needs them. The skill commits nothing: commit the folder yourself. Run on a feature that has a plan, it writes the plan anew, with a new review and a new approval; while the spec is unchanged, your earlier answers on the design stand.
 
@@ -223,14 +225,15 @@ Optional, each with what happens without it. The first six points are keys of `.
 
 `/soliton:breakdown specs/<ticket or number>-<name>` divides an approved plan into small tasks; on the feature's branch the name can be left out. It changes no code.
 
-1. **It makes the tasks**: each step of the plan's "Build Order" becomes one; a step that is too large, or that needs two agents, becomes several. A task names its files, what it reuses, the criteria it serves, what has to be true before and after it, and how to tell that it is done. The tests are in the task whose code they test.
+1. **It makes the tasks**: each step of the plan's "Build Order" becomes one; a step that is too large, or that needs two agents, becomes several. A task names its files, what it reuses, the criteria it serves, what has to be true before and after it, and how to tell that it is done. The tests are in the task whose code they test, also when a step is divided.
 2. **It names the agent for each task**, with the project's layer, and orders the tasks in waves of up to four. A risky task, or one where several come together, gets a review checkpoint: there `/soliton:implement` stops and shows you what is built before it goes on.
-3. **Another agent reviews the tasks**, `soliton:independent-reviewer`, which does not know how they came about: against the plan, the spec, the code and the checklist `breakdown-gate`. The skill repairs what it finds, or tells you what it left and why. The tasks of a mere restructuring (`**Type**: structural` in the spec) get no review.
-4. **You approve them**: the skill shows a list of the tasks with their agents, the order, the riskiest ones, the checkpoints and the result of the review. You approve, ask for changes, or reject. Only after your yes is the breakdown `Approved`.
+3. **A script checks what can be counted**: every criterion has a task, the order and the waves hold, the index says the same as the files, and each task's agent and layer exist. Its result is `gates/breakdown-check.txt`.
+4. **Another agent reviews the tasks**, `soliton:independent-reviewer`, which does not know how they came about: against the plan, the spec, the code and the checklist `breakdown-gate`. The skill repairs what it finds, or tells you what it left and why. The tasks of a mere restructuring (`**Type**: structural` in the spec) get no review.
+5. **You approve them**: the skill shows a list of the tasks with their agents, the order, the riskiest ones, the checkpoints, what it added to the plan and the result of the review. You approve, ask for changes, or reject. Only after your yes is the breakdown `Approved`.
 
 The tasks are in the feature's folder: `tasks/README.md`, the index, and a file for each task. The skill commits nothing: commit the folder yourself.
 
-- **When the plan misses something** that a task cannot be written without, the skill does not fill it in. It stops, names what is missing, and sends you back to `/soliton:plan`.
+- **When the plan misses something** that a task cannot be written without, the skill does not fill it in. It stops, names what is missing, and sends you back to `/soliton:plan`. Two things it adds itself, writes into the plan and names at the approval: a name for something that the plan only describes, and the test against an outside service that the plan left out. When that test needs a new package, you are asked first. It also stops when a task cannot be written without a value that only you know: give it, or leave the part out with `/soliton:specify`.
 - **Run again**, it asks whether to keep the tasks or write new ones. When you rejected them, or the plan is newer, it replaces them without asking: commit first what you changed in them by hand. When a task has been started, it stops.
 - **The closing lines** name `/soliton:implement W1`, the next step.
 
@@ -264,7 +267,7 @@ Optional, each with what happens without it:
 
 `/soliton:report-bug "what is wrong"` writes a report to `bugs/NNN-short-description.md` in the project, for later. It takes `--file <path>` and `--severity Critical|Warning|Info`, and several bugs in one message. The number is the one after the highest in all worktrees of the repository. The skill asks when the bug is already open, and neither fixes nor commits anything.
 
-Its closing message names `/soliton:fix`, which repairs the bug from this file, and `/soliton:specify` for a larger one.
+Its closing message names `/soliton:fix`, which repairs the bug from this file, and `/soliton:research` for a larger one.
 
 ## Fixing a small bug, making a small change
 
@@ -403,7 +406,7 @@ It reads the code and does not start the application, so it does not replace a t
 
 **The triage is yours.** The last table of the report has a row for each theme: what to do with it, whether it blocks, and the machine check that keeps it from coming back. Correct it, file an issue for each blocking theme with the labels `source:audit` and `severity:critical`, and put its number in place of `(to file)`, always as `#12`. Then commit `audits/` and the checklists, and merge them. Ask Claude to check the table with `audit-gate.py triage-check` before.
 
-**The audit gate.** In a project that setup makes now, `/soliton:specify` asks for an audit after every three finished features, and as long as the last one is not triaged or a blocking issue is open. You can start the spec anyway, and it notes your reason; in autonomous mode the feature stops there and waits for you. An audit counts when its report is on the branch that work is merged into. A project from before this version has an empty gate, `"auditGate": {}` in `.claude/quality-profile.json`, and nothing asks there. To turn it on, write:
+**The audit gate.** In a project that setup makes now, `/soliton:research` asks for an audit after every three finished features, before it searches, and as long as the last one is not triaged or a blocking issue is open. You can start anyway, and the report notes your reason; `/soliton:specify` looks again and asks only when that reason is not there; in autonomous mode the feature stops there and waits for you. An audit counts when its report is on the branch that work is merged into. A project from before this version has an empty gate, `"auditGate": {}` in `.claude/quality-profile.json`, and nothing asks there. To turn it on, write:
 
 ```json
 "auditGate": {
@@ -492,8 +495,8 @@ What happens without you, and where it stops:
 
 | Step | Done without you | You are asked, or it stops |
 |---|---|---|
-| research, spec, plan | writes them, settles open points from your documents or takes the recommended option, and records each | **you approve every spec and every plan**, item by item. Also: an audit that is due before the spec, a costly product decision, sources that contradict each other, a rule of the constitution that would have to change, a request that is really several or only a small change |
-| tasks | approves the breakdown itself after a clean independent review | a serious finding that stays open; a gap in the plan |
+| research, spec, plan | writes them, settles open points from your documents or takes the recommended option, and records each | **you approve every spec and every plan**, item by item. Also: an audit that is due, before the research; a value that only you know; a costly product decision, sources that contradict each other, a rule of the constitution that would have to change, a request that is really several or only a small change |
+| tasks | approves the breakdown itself after a clean independent review | a serious finding that stays open; a gap in the plan; a value only you know that a task needs; a new package that a test needs |
 | building, review, repairs | commits on the feature's branch; one repair for each serious finding, then a new review, at most three rounds | what is still broken after that; changes of yours in the files it needs |
 | checking against the request | repairs what fails, at most three rounds | places that your request does not settle; a rejected feature |
 | finishing | the summary, the documents, one commit | files in the tree that nobody committed |
