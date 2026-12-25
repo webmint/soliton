@@ -15,7 +15,7 @@ Settle the branches of 3.8 and 3.9 first, and ask now what those steps ask; in w
 - each folder with source code that no layer and no agent of the project's own covers: in a project with layers no engineer of Soliton starts there; offer to add it to a layer you write now, and for one that is there name it;
 - each agent of the project's own named `architect`, `performance-analyst`, `api-designer` or `design-auditor`: it keeps its work, and Soliton's agent of that name is not written into `CLAUDE.md` (3.1); when `CLAUDE.md` names Soliton's already, say that the tasks go to that one until the user removes the line;
 - each file: new, or what is added to it, or "stays as it is";
-- by name, what `.claude/settings.json` gets: the permissions, that the plugin `soliton` from the GitHub repository `webmint/soliton` is switched on for everyone who works in this repository, and that these servers of `.mcp.json` start without a question: [their names].
+- by name, what `.claude/settings.json` gets: the permissions, that the plugin `soliton` from the GitHub repository `webmint/soliton` is switched on for everyone who works in this repository, and that these servers of `.mcp.json` start without a question: [their names]; and the answer on the prompt cache, when it was asked: on Yes `"promptCacheTtl": "1h"` in `.claude/settings.json`, on No, also a No that is only the default taken, `"PROMPT_CACHE_1H": "off"` in `.claude/project-config.json`.
 
 Ask: "Write this?" — **Yes** / **Change something** (then show the overview again). The yes covers what was shown and nothing else.
 
@@ -71,7 +71,7 @@ One file for each layer of Question 7, plus `code-review` and `testing` when the
 **From a preset**: copy `<PLUGIN>/layers/<name>.md` to `.claude/soliton/agents/<name>.local.md` as it is, then edit the copy:
 - **Preserve the preset's words** — do NOT condense, simplify or reword them; choose each value so that the sentence holds with them (`{{FRAMEWORK}}` without a framework: what the code is really built with, such as "Plain HTML"). Two exceptions, shown in the overview: a section or bullet goes when the code of this layer has nothing it speaks of (Docker without a Dockerfile, an app store without an app, components in packages without one), and a statement about tools or steps says what this project does (a pipeline without a test step). Advice on safety or quality that the code breaks is no exception: it stays
 - Replace each placeholder with the value for the code this layer is for: in a project with a TypeScript front end and a Python back end, `backend` gets the Python framework, tests and folders. `code-review` and `testing` get the values of the whole project. `{{PROJECT_PATHS}}`: the project's actual source directories for this layer (greenfield: planned paths, marked as the Greenfield note says). `{{TESTING}}`: the test framework. `{{DEFAULT_BRANCH}}`: the branch that 3.8 finds, in wrapper mode the source's. A value the project does not have: `N/A` where it stands alone after a label, and inside a sentence words that say what the project does instead
-- Replace `{{TYPE_SAFETY_RULES}}` with language-appropriate type safety rules. Generate 3-5 bullet points covering: escape-hatch types to avoid, null/optional safety patterns, unsafe cast/assertion patterns, and any language-specific type concerns. Base these on `{{LANGUAGE}}` — use your knowledge of the language's type system. Example for TypeScript: "No `any` types without justification, use optional chaining for nullable access, no unsafe type assertions." Example for Dart: "No `dynamic` without justification, proper null safety with `late`/`required`, avoid `as` casts." For unfamiliar languages, generate generic rules: "Avoid escape-hatch types, handle nullable values explicitly, no unsafe type casts."
+- Replace `{{TYPE_SAFETY_RULES}}` with 3-5 bullet points for `{{LANGUAGE}}`: escape-hatch types to avoid, null/optional safety patterns, unsafe cast/assertion patterns, and language-specific type concerns. TypeScript, for example: "No `any` types without justification, use optional chaining for nullable access, no unsafe type assertions." An unfamiliar language gets generic rules: "Avoid escape-hatch types, handle nullable values explicitly, no unsafe type casts."
 - Add project-specific patterns you discovered and counted during detection (existing projects) or framework best-practice patterns (greenfield) — add these as NEW sections or append to existing sections, never replace preset content but for the two exceptions above
 
 **The user's own text**: word for word, under a heading with the layer's name. An empty layer is refused at every launch: without a text write no file, and name the layer in the summary.
@@ -81,6 +81,8 @@ One file for each layer of Question 7, plus `code-review` and `testing` when the
 Read `<PLUGIN>/templates/settings.project.json` and write `.claude/settings.json`. An existing file is merged, object by object: inside `permissions`, `env`, `enabledPlugins` and `extraKnownMarketplaces` too, only the missing keys are added, and each missing rule goes to the end of `permissions.allow`. Ask the user only where the same key already has another value.
 
 **Context window** (Question 7): write `"env": { "SOLITON_CONTEXT_WARN": "200000", "SOLITON_CONTEXT_STOP": "250000" }` for **1M**, with or without `/autocompact 1M` (merge into an existing `env` object). For 200k, add nothing. When `env` already has a key that begins with `SOLITON_CONTEXT_`, it stays as it is and none is added: that is the project's answer.
+
+**Prompt cache** (Question 7): on **Yes** add the key `"promptCacheTtl": "1h"` (Claude Code 2.1.242 or later; the main session only). Not `ENABLE_PROMPT_CACHING_1H`: it also makes the subagents' cache writes dearer, and their calls rarely pause for five minutes. On **No** write no cache key here; 3.8 records the answer.
 
 **Commit attribution** (Question 6): if the answer is **No**, also add this key to `settings.json`, so Claude Code itself stops adding attribution and no longer contradicts the CLAUDE.md rule:
 ```json
@@ -153,6 +155,7 @@ Write `.claude/project-config.json` with the values that Soliton's skills and sc
   "DELIVERY_GATES": "",
   "MERGE_MODE": "pr",
   "REVIEW_PR_AFTER_OPEN": "on",
+  "REVIEW_BEFORE_PUSH": "on",
   "ROADMAP_FILE": "",
   "PUSH_REMOTE": "origin",
   "PUSH_BRANCH_PREFIXES": "spec/ fix/ refactor/ chore/",
@@ -178,9 +181,11 @@ Write `.claude/project-config.json` with the values that Soliton's skills and sc
 4. Check if `develop` exists: `git show-ref --verify --quiet refs/heads/develop`
 5. If none found, default to `main`
 
-**Optional delivery keys** (Question 9; a missing key means its default, so older configs need no migration): `DELIVERY_MODE` (`interactive` | `autonomous`; missing = `interactive`), and in autonomous mode `DELIVERY_GATES`, `MERGE_MODE`, `REVIEW_PR_AFTER_OPEN`, `ROADMAP_FILE`, `PUSH_REMOTE`, `PUSH_BRANCH_PREFIXES`. Every value is a JSON string, as for the other keys.
+**Optional delivery keys** (Question 9; a missing key means its default, so older configs need no migration): `DELIVERY_MODE` (`interactive` | `autonomous`; missing = `interactive`), and in autonomous mode `DELIVERY_GATES`, `MERGE_MODE`, `PR_APPROVAL`, `REVIEW_PR_AFTER_OPEN`, `REVIEW_BEFORE_PUSH`, `ROADMAP_FILE`, `PUSH_REMOTE`, `PUSH_BRANCH_PREFIXES`. Every value is a JSON string.
 
 **Optional parts key** (Question 11): `RELATED_WORKSPACES`, written as one string on **Yes** and as `""` on **No**, like the skipped Question 10 keys. `""` and `"N/A"` mean off.
+
+**The No to the prompt cache** (Question 7): `"PROMPT_CACHE_1H": "off"`. The key has this one value and is written only on No, in a first run too, also when it is only the default taken. With it no run asks again. It is a record and switches nothing: Claude Code does not read it. On Yes, and when a cache name was found, leave the key out, not even as `""`. Never record a No as `"promptCacheTtl": "5m"`: that shortens the hour of a subscription.
 
 ### 3.9: Create the Project Binding
 
@@ -241,5 +246,5 @@ Read back every generated file: no `{{…}}` may remain (`<N>`, `<KEY>`, `<HEAD>
 3. Start a new session: Soliton's general rules reach a session at its start
 4. Run /soliton:constitute to generate your project's constitution (the conductor will not start without it)
 5. [Existing projects only] Run /soliton:onboard to generate comprehensive codebase documentation
-6. Start working: Conductor mode: name your first task or ticket in a new session; Manual mode: /soliton:specify "your first feature"
+6. Start working: Conductor mode: name your first task or ticket in a new session; Manual mode: /soliton:research "your first feature"
 ```

@@ -12,6 +12,8 @@ Question 10 says of the skill decompose (H4) came with that skill (015-1), with 
 (the API designer and the design auditor) and H10 (an agent of the project's own goes before Soliton's of the same name, in the
 list for all four) are plans/016-last-agents.md's. ST1 to ST8 are
 plans/013-checked-claims.md's, section 4: the skill counts before it claims, and the type check reaches every package.
+Forge's file is that of 1.81.0 since 017-2; what came with it are the question on the prompt cache, with U3 and U4 of
+plans/017-forge-1.81.md, section 7 (a further run asks it too, and a No is recorded), and the key REVIEW_BEFORE_PUSH.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -19,6 +21,8 @@ import importlib.util
 import json
 import os
 import re
+import subprocess
+import tempfile
 import unittest
 
 from tests.port_rules import PLUGIN, REPO, SKILL_LINE, Departure, forge_file, port, read
@@ -98,9 +102,9 @@ def forges_pr_keys():
 def forges_delivery_keys():
     """The keys of Question 9: those in Forge's example of project-config.json, and the three that it only lists, with the
     defaults of the question."""
-    keys = re.findall(r'^  "(?:DELIVERY_[A-Z]+|MERGE_MODE|REVIEW_PR_AFTER_OPEN)": ".*",\n', read(forge_file(SOURCE)), re.M)
-    if len(keys) != 4:
-        raise AssertionError(f"Forge's example has {len(keys)} delivery keys, not 4")
+    keys = re.findall(r'^  "(?:DELIVERY_[A-Z]+|MERGE_MODE|REVIEW_PR_AFTER_OPEN|REVIEW_BEFORE_PUSH)": ".*",\n', read(forge_file(SOURCE)), re.M)
+    if len(keys) != 5:
+        raise AssertionError(f"Forge's example has {len(keys)} delivery keys, not 5")
     return "".join(keys) + ('  "ROADMAP_FILE": "",\n  "PUSH_REMOTE": "origin",\n'
                             '  "PUSH_BRANCH_PREFIXES": "spec/ fix/ refactor/ chore/",\n')
 
@@ -113,6 +117,12 @@ FIRST_POINTS_OF_009 = "".join(line for line in block("009-setup.md", "### Sectio
                               if line.startswith(("- the values, ", "- each layer: ")))
 [PRESERVE_OF_009] = [line for line in block("009-setup.md", "### Section by section", "\nS32, up to").splitlines(True)
                      if line.startswith("- **Preserve ALL preset content**")]
+# U3 of plan 017, section 7: an invention, for the plugin form.
+NO_TO_THE_CACHE = (
+    "**The No to the prompt cache** (Question 7): `\"PROMPT_CACHE_1H\": \"off\"`. The key has this one value and is written "
+    "only on No, in a first run too, also when it is only the default taken. With it no run asks again. It is a record and "
+    "switches nothing: Claude Code does not read it. On Yes, and when a cache name was found, leave the key out, not even as "
+    "`\"\"`. Never record a No as `\"promptCacheTtl\": \"5m\"`: that shortens the hour of a subscription.\n\n")
 PIECES = [
     Kept(1, 4,
          Departure("SW1", "for AIDevTeamForge.", "for Soliton."),
@@ -120,7 +130,14 @@ PIECES = [
          Departure("P8", "generated text this file names", "generated text this skill names")),
     New("SW2", "\nSW2, after", text=f"{SKILL_LINE}\n\n", departures=[
         Departure("ST11", "(in it, set `auditGate` to `{}` and remove every command", "(in it, remove every command"),
-        Departure("MT6", "(no `SOLITON_CONTEXT_WINDOW` there: 200k)", "(no key there that begins with `SOLITON_CONTEXT_`: 200k)")]),
+        Departure("MT6", "(no `SOLITON_CONTEXT_WINDOW` there: 200k)", "(no key there that begins with `SOLITON_CONTEXT_`: 200k)"),
+        Departure("U3", "that STEP 3 writes and that is missing;\n",
+                  "that STEP 3 writes and that is missing, but never `promptCacheTtl` or `PROMPT_CACHE_1H`: the next point "
+                  "decides on them;\n"),
+        Departure("U3", "- a question of STEP 2 that no earlier run asked;\n",
+                  "- a question of STEP 2 that no earlier run asked. The one on the prompt cache (Question 7) is asked when "
+                  "its commands find no cache name and `.claude/project-config.json` has no key `PROMPT_CACHE_1H`; otherwise "
+                  "it is answered;\n")]),
     Kept(5, 57, Departure("SW3", "When generating agents, use", "When writing layers, use")),
     Kept(58, 200,
          Departure("ST1", "(scan a few source files):", "(count over all source files):"),
@@ -130,8 +147,7 @@ PIECES = [
          Departure("ST1", "- Either/Result monads (purify-ts, fp-ts, neverthrow)",
                    "- Either/Result monads (purify-ts, fp-ts, neverthrow, or the project's own class)"),
          Departure("ST2", "- `Cargo.toml` → Rust project\n", "- `Cargo.toml` → Rust project\n\n" + checked("ST2"))),
-    Gone(201, 219, "the question on the tiers comes back in SW7 with MT1, for the agents that Soliton has and with the effort; the "
-                   "context window is asked there too"),
+    Gone(201, 214, "the question on the tiers comes back in SW7 with MT1, for the agents that Soliton has and with the effort"),
     New("SW7", "\nSW7, for", departures=[
         Departure("MT1, MT7", WINDOW_OF_009, later("\nMT1, with") + "\n" + later("\nMT7:\n")),
         Departure("MT11", "| architect, security reviewer |", "| architect, security reviewer, API designer |"),
@@ -139,9 +155,20 @@ PIECES = [
                   "| engineer, runtime debugger, performance analyst, design auditor |"),
         Departure("ST3", "| `backend` |\n", "| `backend` |\n| Code with neither user interface nor server: a library, or packages of "
                   "a monorepo for domain, use cases, state, utilities | `core` |\n"),
-        Departure("ST3", " A library, or a core without a backend framework, has no preset: say so here.", "")]),
-    Kept(220, 255,
-         Departure("H1", "by reading code only (current behavior).", "by reading code only."),
+        Departure("ST3", " A library, or a core without a backend framework, has no preset: say so here.", ""),
+        # MT7 stands below, as one of Forge's two questions on the main session.
+        Departure("1.78.0 A1", "\n" + later("\nMT7:\n"), "")]),
+    Kept(215, 215, Departure("U3", "(recorded in `settings.json`, step 3.3):",
+                             "(recorded in `settings.json`, step 3.3; a No to the second in `project-config.json`, step 3.8):")),
+    Gone(216, 216, "the context window is asked in the words of MT7"),
+    New("MT7", text=later("\nMT7:\n"), departures=[
+        Departure("1.78.0 A1", "Then ask, unless `env`", "- Unless `env`")]),
+    Kept(217, 223,
+         Departure("U3", "- \"Keep the main session's prompt cache",
+                   "- Unless `.claude/project-config.json` has the key `PROMPT_CACHE_1H`, an earlier No: \"Keep the main "
+                   "session's prompt cache"),
+         Departure("U3", "do not ask, change nothing.", "do not ask, change nothing, record nothing.")),
+    Kept(224, 257,
          Departure("H1", "Add the chrome-devtools MCP server to `.mcp.json`:", "Step 3.10 (in `write.md`) adds this server to "
                    "`.mcp.json`:"),
          Departure("H1", '  "command": "./scripts/chrome-devtools-mcp.sh",\n  "args": []\n',
@@ -151,13 +178,13 @@ PIECES = [
                    "it would be useless for these projects. When you add it, say: the server finds a Chrome that was started "
                    "with `--remote-debugging-port=9222` and a `--user-data-dir` of its own; another port goes into the "
                    "environment variable `CHROME_DEBUG_PORT`.\n")),
-    Kept(256, 269),
-    Kept(270, 290),
+    Kept(258, 271),
+    Kept(272, 292),
     Cut("Read `${CLAUDE_PLUGIN_ROOT}/skills/setup/write.md` whole now, before you write anything, and on a further run "
         "before you say that there is nothing to offer, and follow it: STEP 3 writes the project's part, STEP 4 the mark of a "
         "finished setup and the summary.\n"),
-    Kept(291, 292, Departure("SW11", "Generate Configuration Files", "Write the Project's Part")),
-    Gone(293, 294, "what is written, and what happens to a file that is there, says S30"),
+    Kept(293, 294, Departure("SW11", "Generate Configuration Files", "Write the Project's Part")),
+    Gone(295, 296, "what is written, and what happens to a file that is there, says S30"),
     New("S30", "\nS30:", departures=[
         Departure("ST4", FIRST_POINTS_OF_009, checked("ST4")),
         # Two corrections of its wording by the review of 013-2.
@@ -167,8 +194,12 @@ PIECES = [
                   "and for one that is there name it;\n- each agent of the project's own named `architect`, "
                   "`performance-analyst`, `api-designer` or `design-auditor`: it keeps its work, and Soliton's agent of that "
                   "name is not written into `CLAUDE.md` (3.1); when `CLAUDE.md` names Soliton's already, say that the tasks "
-                  "go to that one until the user removes the line;\n")]),
-    Kept(295, 334,
+                  "go to that one until the user removes the line;\n"),
+        Departure("U4", "start without a question: [their names].\n",
+                  "start without a question: [their names]; and the answer on the prompt cache, when it was asked: on Yes "
+                  "`\"promptCacheTtl\": \"1h\"` in `.claude/settings.json`, on No, also a No that is only the default taken, "
+                  "`\"PROMPT_CACHE_1H\": \"off\"` in `.claude/project-config.json`.\n")]),
+    Kept(297, 336,
          Departure("SW12", ".claude/templates/CLAUDE.template.md", f"{ROOT}/templates/CLAUDE.project.md"),
          Departure("SW13", "- `{{AGENT_LIST}}` — list of agents generated for this project\n",
                    "- `{{AGENT_LIST}}` — who works on this project's code, one line each: every layer of Question 7 "
@@ -200,36 +231,38 @@ PIECES = [
                    "Wrapper mode: the same prefix"),
          Departure("SW14", "- `{{WRAPPER_MODE_SECTION}}` — for wrapper projects, include the Wrapper Mode section (see "
                            "below). For standalone projects, replace with empty string.\n", "")),
-    Gone(335, 350, "the template has no such placeholders; `_source-repo.md` and the general rules hold the wrapper's rules"),
-    Kept(351, 354,
+    Gone(337, 352, "the template has no such placeholders; `_source-repo.md` and the general rules hold the wrapper's rules"),
+    Kept(353, 356,
          Departure("SW15", "(in `project-config.json` and wherever they are substituted: `CLAUDE.md`, the agents' Project "
                            "Paths)", "(`CLAUDE.md`, the layers' Project Paths)")),
     New("S31", "\nS31, after"),
-    Gone(355, 363, "no baseline: an update of the plugin merges nothing"),
-    Gone(364, 403, "agents become layers; the conditions stand in SW7"),
+    Gone(357, 365, "no baseline: an update of the plugin merges nothing"),
+    Gone(366, 405, "agents become layers; the conditions stand in SW7"),
     New("S32", "\nS32, up to", end="", departures=[Departure("ST6", PRESERVE_OF_009, checked("ST6"))]),
-    Kept(404, 405, Departure("SW17", "never replace template content", "never replace preset content"),
+    Kept(406, 407, Departure("SW17", "never replace template content", "never replace preset content"),
          Departure("ST7", "patterns you discovered during detection", "patterns you discovered and counted during detection"),
          Departure("ST7", "never replace preset content", "never replace preset content but for the two exceptions above")),
     New("S32b", "\nS32, up to", n=2),
-    Gone(406, 416, "models (P14), baselines"),
-    Kept(417, 418),
-    Gone(419, 422, "SW18: the template's path and the merge say S33; no per-edit check is anywhere to be missed"),
+    Gone(408, 418, "models (P14), baselines"),
+    Kept(419, 420),
+    Gone(421, 424, "SW18: the template's path and the merge say S33; no per-edit check is anywhere to be missed"),
     New("S33", "\nS33 and S33b"),
-    Kept(423, 430,
+    Kept(425, 434,
          Departure("SW18", "if the answer is **1M**, add `\"env\": { \"FORGE_CONTEXT_WINDOW\": \"1000000\" }` to "
                            "`settings.json` (merge into an existing `env` object).",
                    "write `\"env\": { \"SOLITON_CONTEXT_WINDOW\": \"400000\" }` for **1M** (Claude Code compacts such a "
                    "session by itself near 400K tokens) and `\"1000000\"` for **1M with `/autocompact 1M`** (merge into an "
                    "existing `env` object)."),
-         Departure("MT8", WINDOW_IN_SETTINGS_OF_009, later("\nMT8:\n").rstrip("\n"))),
+         Departure("MT8", WINDOW_IN_SETTINGS_OF_009, later("\nMT8:\n").rstrip("\n")),
+         Departure("U3", "their calls rarely pause for five minutes.\n",
+                   "their calls rarely pause for five minutes. On **No** write no cache key here; 3.8 records the answer.\n")),
     New("S33b", "\nS33 and S33b", n=2),
-    Gone(431, 432, "the plugin registers its hooks itself"),
-    Kept(433, 477,
+    Gone(435, 436, "the plugin registers its hooks itself"),
+    Kept(437, 481,
          Departure("SW19", ".claude/templates/memory.template.md", f"{ROOT}/templates/MEMORY.project.md"),
          Departure("SW20", ".claude/templates/constitution.template.md", f"{ROOT}/templates/constitution.project.md")),
-    Kept(478, 479),
-    Gone(480, 528, "each key but seven repeated a value for the update that merged baselines"),
+    Kept(482, 483),
+    Gone(484, 533, "each key but seven repeated a value for the update that merged baselines"),
     New("S38", "\nS38:", departures=[
         Departure("MT2", '  "PROJECT_MODE": "existing",\n',
                   '  "PROJECT_MODE": "existing",\n  "MODEL_THINK": "", "MODEL_DO": "", "MODEL_VERIFY": "",\n'
@@ -247,13 +280,14 @@ PIECES = [
                         "code (`_review-pr-config.md`). Placeholders `<N>` and `<KEY>` stay literal: commands replace them at "
                         "run time. The other keys"),
         Departure("H4", '  "JIRA_SITE": ""\n', '  "JIRA_SITE": "",\n  "RELATED_WORKSPACES": ""\n')]),
-    Kept(529, 535),
-    Gone(536, 537, "the same: the keys"),
-    Kept(538, 539),
-    Gone(540, 541, "the same: the keys, and those of H3"),
-    Kept(542, 543),
-    Gone(544, 545, "the same: the values of the keys"),
-    Kept(546, 549,
+    Kept(534, 540),
+    Gone(541, 542, "the same: the keys"),
+    Kept(543, 544),
+    Gone(545, 546, "the same: the keys, and those of H3"),
+    Kept(547, 548),
+    New("U3", text=NO_TO_THE_CACHE, end=""),
+    Gone(549, 550, "the same: the values of the keys"),
+    Kept(551, 554,
          Departure("SW21", 'quality_profile.py" init --integration-ref origin/<DEFAULT_BRANCH>`',
                    f'quality_profile.py" init --integration-ref <ref>{PROFILE}`'),
          Departure("SW21", 'quality_profile.py" validate`', f'quality_profile.py" validate{PROFILE}`'),
@@ -270,12 +304,12 @@ PIECES = [
         Departure("H1", "\"@upstash/context7-mcp@latest\"] }\n  ```\n",
                   "\"@upstash/context7-mcp@latest\"] }\n  ```\n"
                   "  When `AC_VERIFICATION` is `auto` or `browser-only`, also `chrome-devtools`, as it stands in Question 8.\n")]),
-    Kept(550, 551,
+    Kept(555, 556,
          Departure("ST8", "and the greenfield token are intended).\n",
                    "and the greenfield token are intended). Existing project: run the Type Check Command once to its end. When the "
                    "command is wrong or misses a package, correct it and say so in the summary, but ask before you change a line "
                    "that was there before this run; errors in the code go into the summary with their first lines.\n")),
-    Gone(552, 598, "the summary is written anew"),
+    Gone(557, 602, "the summary is written anew"),
     # SW25, a sentence for skills that a version does not have yet, went with `conduct`: every skill that a step names is there.
     New("S4", "\nS4:", end="", departures=[
         Departure("ST10", "adjust if needed, and commit them [", "adjust if needed, and commit them (the audit counts code "
@@ -284,7 +318,8 @@ PIECES = [
                   "4. Run /soliton:constitute to generate your project's constitution (the conductor will not start without it)\n"),
         Departure("H2", '6. Start working: /soliton:specify "your first feature"\n',
                   "6. Start working: Conductor mode: name your first task or ticket in a new session; Manual mode: "
-                  '/soliton:specify "your first feature"\n')]),
+                  '/soliton:specify "your first feature"\n'),
+        Departure("1.77.0 C10", '/soliton:specify "your first feature"', '/soliton:research "your first feature"')]),
 ]
 
 # "What is held back": what brings it -> what the skill then says. Both or neither: whoever ports the target puts the
@@ -321,8 +356,8 @@ NOT_WRITTEN = {
 # The keys that a held-back question brings into 3.8 with it.
 KEYS = {
     "H1": ["AC_VERIFICATION", "AC_VERIFICATION_URL", "AC_VERIFICATION_API_BASE"],
-    "H2": ["DELIVERY_MODE", "DELIVERY_GATES", "MERGE_MODE", "REVIEW_PR_AFTER_OPEN", "ROADMAP_FILE", "PUSH_REMOTE",
-           "PUSH_BRANCH_PREFIXES"],
+    "H2": ["DELIVERY_MODE", "DELIVERY_GATES", "MERGE_MODE", "REVIEW_PR_AFTER_OPEN", "REVIEW_BEFORE_PUSH", "ROADMAP_FILE",
+           "PUSH_REMOTE", "PUSH_BRANCH_PREFIXES"],
     "H3": ["PR_VIEW_COMMAND", "PR_DIFF_COMMAND", "PR_SEARCH_COMMAND", "PR_HEAD_REF", "PR_REMOTE"],
     "H4": ["RELATED_WORKSPACES"],
 }
@@ -488,6 +523,92 @@ class FilesTest(unittest.TestCase):
                  for key in READS_A_KEY.findall(text) if not key.startswith(("CLAUDE_", "SOLITON_"))}
         self.assertEqual(found & {"SOURCE_ROOT", "DOCS_LAYOUT", "PUSH_REMOTE"}, {"SOURCE_ROOT", "DOCS_LAYOUT", "PUSH_REMOTE"})
         self.assertEqual(found - set(WRITTEN) - {key for names in KEYS.values() for key in names}, set(NOT_WRITTEN))
+
+
+class PromptCacheTest(unittest.TestCase):
+    """The question on the prompt cache. The cases of the shell command are those of Forge's
+    test_breakdown_and_conductor_rules.py; the recorded No is U3 of plans/017-forge-1.81.md, section 7."""
+
+    def setUp(self):
+        self.text = whole()
+        self.question = section(self.text, "### Question 7: Layers", "### Question 8:")
+        rows = [row.strip() for row in self.question.split("\n")]
+        [self.environment] = [row for row in rows if row.startswith("env |")]
+        [self.settings] = [row for row in rows if row.startswith("grep -hosE ")]
+
+    def names(self, **env):
+        run = subprocess.run(["bash", "-c", self.environment], env={"PATH": os.environ["PATH"], **env}, capture_output=True,
+                             text=True, check=True)
+        return sorted(run.stdout.split())
+
+    def test_the_command_prints_names_never_values(self):
+        self.assertEqual(self.names(CLAUDE_CODE_USE_BEDROCK="1", ANTHROPIC_API_KEY="sk-secret"),
+                         ["ANTHROPIC_API_KEY", "CLAUDE_CODE_USE_BEDROCK"])
+        self.assertEqual(self.names(CLAUDE_CODE_PROMPT_CACHE_TTL="5m"), ["CLAUDE_CODE_PROMPT_CACHE_TTL"])
+
+    def test_an_empty_or_unrelated_variable_is_no_provider(self):
+        self.assertEqual(self.names(CLAUDE_CODE_USE_VERTEX="", CLAUDE_CODE_USE_POWERSHELL_TOOL="1"), [])
+
+    def test_a_variable_switched_off_is_not_set(self):
+        for off in ("0", "false", "False"):
+            self.assertEqual(self.names(CLAUDE_CODE_USE_BEDROCK=off, ENABLE_PROMPT_CACHING_1H=off), [], off)
+
+    def test_a_value_that_only_ends_like_a_switch_counts(self):
+        for value in ("c2VjcmV0cw==", "abc=0", "key=false"):
+            self.assertEqual(self.names(ANTHROPIC_AUTH_TOKEN=value), ["ANTHROPIC_AUTH_TOKEN"], value)
+
+    def test_the_settings_give_their_key_names_and_the_recorded_no_is_none_of_them(self):
+        with tempfile.TemporaryDirectory() as root:
+            def found(name, text):
+                path = os.path.join(root, name)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write(text)
+                run = subprocess.run(["bash", "-c", self.settings], cwd=os.path.join(root, "project"), capture_output=True,
+                                     text=True, env={"PATH": os.environ["PATH"], "HOME": os.path.join(root, "home")})
+                os.remove(path)
+                return run.stdout.split()
+
+            os.makedirs(os.path.join(root, "project"))
+            self.assertEqual(found("project/.claude/settings.json", '{"promptCacheTtl": "1h"}'), ['"promptCacheTtl"'])
+            self.assertEqual(found("project/.claude/settings.local.json", '{"promptCacheTtl": "5m"}'), ['"promptCacheTtl"'])
+            self.assertEqual(found("home/.claude/settings.json", '{"apiKeyHelper": "secret.sh"}'), ['"apiKeyHelper"'])
+            self.assertEqual(found("project/.claude/project-config.json", '{"PROMPT_CACHE_1H": "off"}'), [])
+
+    def test_a_yes_is_forges_key_alone(self):
+        step = section(self.text, "**Prompt cache** (Question 7): ", "\n")
+        self.assertIn('on **Yes** add the key `"promptCacheTtl": "1h"`', step)
+        self.assertIn("On **No** write no cache key here", step)
+
+    def test_a_no_is_recorded_in_the_projects_config(self):
+        paragraph = section(self.text, "**The No to the prompt cache** (Question 7): ", "\n")
+        self.assertTrue(paragraph.startswith('`"PROMPT_CACHE_1H": "off"`. The key has this one value '))
+        for words in ("only on No", "in a first run too", "also when it is only the default taken", "With it no run asks again",
+                      "leave the key out"):
+            self.assertIn(words, paragraph)
+        example = re.search(r"```json\n(.*?)```", section(self.text, "### 3.8: ", "### 3.9: "), re.S).group(1)
+        self.assertNotIn("PROMPT_CACHE_1H", example)  # the example holds the keys that are always written
+
+    def test_the_recorded_no_ends_the_question_in_every_run(self):
+        self.assertIn("- Unless `.claude/project-config.json` has the key `PROMPT_CACHE_1H`, an earlier No: \"Keep the main "
+                      "session's prompt cache for one hour", self.question)
+        further = section(self.text, "## A Further Run\n", "\n## ")
+        self.assertIn("is asked when its commands find no cache name and `.claude/project-config.json` has no key "
+                      "`PROMPT_CACHE_1H`; otherwise it is answered", further)
+        self.assertIn("never `promptCacheTtl` or `PROMPT_CACHE_1H`", further)
+
+    def test_the_overview_shows_both_answers(self):
+        overview = section(self.text, "### 3.0: Overview", "### 3.1: ")
+        for line in ('`"promptCacheTtl": "1h"` in `.claude/settings.json`',
+                     '`"PROMPT_CACHE_1H": "off"` in `.claude/project-config.json`'):
+            self.assertIn(line, overview)
+
+    def test_the_readme_says_how_to_change_the_answer(self):
+        readme = read(os.path.join(PLUGIN, "README.md"))
+        for line in ('`"promptCacheTtl": "1h"`', '`"PROMPT_CACHE_1H": "off"`', "`.claude/settings.local.json`",
+                     "**To change the answer** from no to yes, take that line out and run setup again",
+                     "From yes to no, take that key out and write the line of the no"):
+            self.assertIn(line, readme)
 
 
 class NameTest(unittest.TestCase):
