@@ -1,10 +1,10 @@
-# Plan 017: from Forge 1.73.1 to 1.81.1
+# Plan 017: from Forge 1.73.1 to 1.81.2
 
-Forge went from 1.73.1 to 1.81.0 while Soliton was built. The maintainer's order of 2026-12-25: plan the port now, first what pays most on the trial's ticket; everything as Forge has it; and, by the two answers of the same day, one target, 1.81.0. Forge's patch 1.81.1 came the same day and took its place (017-6). Written against `main` at `33685e9`. Nothing under `plugin/` changes with this plan, and its rows go to `main`, never into the frozen copy that the trial runs.
+Forge went from 1.73.1 to 1.81.0 while Soliton was built. The maintainer's order of 2026-12-25: plan the port now, first what pays most on the trial's ticket; everything as Forge has it; and, by the two answers of the same day, one target, 1.81.0. Forge's patch 1.81.1 came the same day and took its place (017-6), and so did 1.81.2 after the plan was done (017-7). Written against `main` at `33685e9`. Nothing under `plugin/` changes with this plan, and its rows go to `main`, never into the frozen copy that the trial runs.
 
 **The rules are those of plan 003, section 5, P1 to P15**, and are not repeated. The ids of earlier departures keep their meaning. **F** is Forge, **S** is Soliton, "entry" is a point of Forge's changelog, written as release and id: `1.79.0 C4` is the fourth point under "Changed".
 
-**In scope**: every change of 1.74.0 to 1.81.1. **Not in scope**: the comparison run on the trial's ticket, which the coordinator does after the port.
+**In scope**: every change of 1.74.0 to 1.81.2. **Not in scope**: the comparison run on the trial's ticket, which the coordinator does after the port.
 
 ## 1. Goal
 
@@ -12,9 +12,11 @@ The main conversation of a project billed by use keeps its context cached for an
 
 ## 2. Source
 
-F at tag `v1.81.1` (commit `951762a374071bf640a0adabc7f7438d5367458c`), as `reference/forge-1.81.1/` from row 017-6 on. `git diff v1.81.0..v1.81.1` changes 10 files (+74, −19), all of them among the 103 below; section 5 has its points.
+F at tag `v1.81.2` (commit `6718c210479510f0d82f530ddda850852b63db67`), as `reference/forge-1.81.2/` from row 017-7 on. `git diff v1.81.1..v1.81.2` changes 14 files (+120, −28), all of them among the 103 below; section 5 has its points.
 
-**Before it**: F at tag `v1.81.0` (commit `1905e02429ab099f97d82784d6b5701fc1bd0fec`), as `reference/forge-1.81.0/` from row 017-1 until 017-6. The numbers in the rest of this section are of that version. The plan was written from the branch's last commit, `2079b88`; the tag came the same day, and `git diff 2079b88 v1.81.0` is empty. `git diff v1.73.1..v1.81.0` changes 103 files (+4,973, −1,155): 84 of them by 1.80.0, 19 more by 1.81.0. Section 5 has all of them.
+**Before it**: F at tag `v1.81.1` (commit `951762a374071bf640a0adabc7f7438d5367458c`), as `reference/forge-1.81.1/` from row 017-6 until 017-7. `git diff v1.81.0..v1.81.1` changes 10 files (+74, −19), all of them among the 103 below; section 5 has its points.
+
+**At first**: F at tag `v1.81.0` (commit `1905e02429ab099f97d82784d6b5701fc1bd0fec`), as `reference/forge-1.81.0/` from row 017-1 until 017-6. The numbers in the rest of this section are of that version. The plan was written from the branch's last commit, `2079b88`; the tag came the same day, and `git diff 2079b88 v1.81.0` is empty. `git diff v1.73.1..v1.81.0` changes 103 files (+4,973, −1,155): 84 of them by 1.80.0, 19 more by 1.81.0. Section 5 has all of them.
 
 **A dry port** (every port test of S run in a throwaway copy with that commit under it, nothing committed) gave the size:
 
@@ -33,8 +35,10 @@ F at tag `v1.81.1` (commit `951762a374071bf640a0adabc7f7438d5367458c`), as `refe
 | 017-4 | From the tasks to the pull request: building, one fix run per round, second review and verify, serious defects, the review before the push, `PR_APPROVAL` | behaviour | 017-3, 017-6 | claude-opus-5-6 / high | merged |
 | 017-5 | Documents: shared libraries, earlier documents, runs through files | behaviour | 017-4 | claude-opus-5-6 / high | merged |
 | 017-6 | Forge 1.81.1: its snapshot in the place of 1.81.0, `code-state.py` and its test (section 5) | mechanical | 017-1 | claude-opus-5-6 / medium | merged |
+| 017-7 | Forge 1.81.2: its snapshot in the place of 1.81.1, its seven fixes in the texts and in `wip-commits.py`, with their tests (section 5) | behaviour | 017-5 | claude-opus-5-6 / high | ready |
 
 - **One after another.** The mechanical row 017-1 comes first, and all others need it. 017-6 is `ready` since Forge's tag v1.81.1 is out (2026-12-25; the maintainer: "Take the snapshot from it") and may run beside a behaviour row. The cache and the approval rounds come first; the trial can have the cache before any row, by one line in its `.claude/settings.json`.
+- **017-7 is a further row after the plan was done**, by the maintainer's word of 2026-12-25 on 1.81.2: "Use it in both runs and do not change the version after the start". Both runs are those of the comparison on the trial's ticket, Forge's and Soliton's; they start after it.
 - **017-4 is the largest row and is not cut**: `implement`, `fix`, `review`, `verify`, `finalize` and `conduct` hand each other the same findings, ids and answers, and half of them on 1.81.1 would contradict the other half.
 - **017-1 is mechanical** although scripts gain options and answers: no text of S calls the new ones until 017-3, and F's tests, ported with them, pin what else changes.
 - **Version**: no row raises it. An update reaches a project only when the maintainer does, and that is after 017-5 (section 4).
@@ -48,6 +52,7 @@ Each also writes its tests, `plugin/README.md` for what the user sees, `CHANGELO
 |---|---|
 | 017-1 | `reference/forge-1.81.0/`, `reference/forge-1.81.0.sha256`, `reference/README.md`; `scripts/dev/check.sh`; `tests/port_rules.py` and the tests that read F's files or hold the size limit; `CLAUDE.md` ("Layout"), `docs/BRIEF.md` (decision 6). `plugin/scripts/`: `spec_lint.py`, `comment_lint.py`, `project-docs.py`, `pr-tree.py`, `wip-commits.py`, `check-task-evidence.py`, `spec-cost.py`, `audit-gate.py`, new `check-breakdown.py`, `code-state.py`. `plugin/hooks/`: `nested-wait-guard.py`, `conductor-start.py` |
 | 017-6 | `reference/forge-1.81.1/` and `reference/forge-1.81.1.sha256` in the place of those of 1.81.0, `reference/README.md`; `scripts/dev/check.sh`; `tests/port_rules.py`, `test_forge_versions.py`, `test_code_state.py`; `README.md`, `CLAUDE.md` ("Layout"), `docs/BRIEF.md` (decision 6); this plan. `plugin/scripts/code-state.py` |
+| 017-7 | `reference/forge-1.81.2/` and `reference/forge-1.81.2.sha256` in the place of those of 1.81.1, `reference/README.md`; `scripts/dev/check.sh`; `tests/port_rules.py`, `test_forge_versions.py`, `test_wip_commits.py`; `README.md`, `CLAUDE.md` ("Layout"), `docs/BRIEF.md` (section 1, decision 6), `plans/README.md`; this plan. `lib/`: `_code-review`, `_fix-change`, `_fix-findings`, `_recovery`, `_serious-defect`; `skills/conduct/SKILL.md`; `plugin/scripts/wip-commits.py` |
 | 017-2 | `skills/setup/SKILL.md`, `write.md`; `lib/_session-rules.md`, `_session-flow.md`; `templates/constitution.project.md`; `agents/security-reviewer.md` |
 | 017-3 | skills `research`, `specify`, `plan`, `breakdown`, `report-bug`, `constitute`, `audit` (its report part); `lib/`: `_approval`, `_independent-gate`, `_intent-check`, `_specify-checks`, `_plan-checks`, `_plan-templates`, `_writing`, `_test-rules`, `_autonomous-mode`, `storage-rules`; `spec-gate.md`, `plan-gate.md`, `breakdown-gate.md` |
 | 017-4 | skills `implement`, `fix`, `review`, `verify`, `finalize`, `conduct`, `review-pr`; `lib/`: `_implement-pipeline`, `_multi-task-continuation`, `_recovery`, `_fix-change`, `_source-repo`, `_review-after-pr`, `_review-pr-config`, `_project-docs`, and new `_code-review`, `_fix-docs`, `_fix-findings`, `_review-report`, `_second-pass`, `_serious-defect`, `_verify-issues`; `task-review.md`, `test-lens.md`; `agents/`: `engineer`, `code-reviewer`, `qa-engineer`, `ac-verifier`; `quality_profile.py` |
@@ -61,7 +66,7 @@ Each also writes its tests, `plugin/README.md` for what the user sees, `CHANGELO
 - **From 017-1 until 017-5 is merged `main` holds two versions of F side by side.** Each file is whole on one of them, but a skill can read a step file or a script of the other. So the plugin's version stays, and no feature is run from `main` in that time but the cells of section 8.
 - **Each cell uses only skills that its row or an earlier one has moved.**
 
-## 5. Every change of 1.74.0 to 1.81.1
+## 5. Every change of 1.74.0 to 1.81.2
 
 "none" means: S has no counterpart. The version line that ends each release is left out.
 
@@ -169,6 +174,13 @@ Each also writes its tests, `plugin/README.md` for what the user sees, `CHANGELO
 | F2 | `verify` always re-runs the four structural commands, and their result counts | 017-4 |
 | F3 | a second `review` of unchanged code runs the structural and comment scripts | 017-4 |
 | F4 | a second `verify` runs the command of a criterion again | 017-4 |
+| **1.81.2** F1 | a crashed run on a report named without ids can be resumed | 017-7 |
+| F2 | a single bug file from an answer does not ask for that answer again | 017-7 |
+| F3 | a recorded answer to a serious defect carries the finding's id | 017-7 |
+| F4 | the report of a run over several findings, and its `accepted.md`, count as the run's | 017-7 |
+| F5 | a run whose fixes were all taken back has a message for its records | 017-7 |
+| F6 | the batch gate's review of its repairs writes nothing into `wip.md` | 017-7 |
+| F7 | the task review's prompt names "item 10's record" only when there is one | 017-7 |
 
 ### In the diff and not in the changelog
 
@@ -211,21 +223,39 @@ F's developer looked at both on 2026-12-25: the second was a leftover, the first
 
 `_second-pass.md`, "Review", 1, "With `same`, no agent is launched for new findings", stays as F has it: it is the same rule for the agents of phases 2 to 4. For all this `code-state.py` is ported; it answers `full` when in doubt.
 
+### The seven points of 1.81.2
+
+They were found while 017-4 was ported, and F's developer took them into F the same day. S has them as F's text, with no departure of its own. What the final text says beyond the changelog's sentence:
+
+| Point | Where, and what it says |
+|---|---|
+| F1 | `_fix-findings`, "Resuming", and `_recovery`, "Autonomous mode": the marker is the run's when its `Report:` is the report of the input. The run's ids are then the marker's; an id that is still on the **Fix now** line and not in the marker stays `not started` |
+| F2 | `_fix-change`, "Direct change", now holds the rule "the user's answer is the approved After", and `_fix-findings` and `_serious-defect` refer to it. With an open reading that no recorded answer settles, a runner with a single bug file changes nothing and returns `ask <bug file>: …`; without one it confirms the gate itself and records that in the report |
+| F3 | `conduct`, "Runner Outcomes": `Record first (…): <id>: <question> — <answer>` |
+| F4 | `wip-commits.py`, `check`: only the file that the marker's `Report:` names under `specs/<dir>/`, and the `reviews/accepted.md` beside it; no other file of the folder. Four new tests: one for these two files, three for what stays foreign |
+| F5 | `_fix-findings`, "Commit and Records": `docs([area]): records of <n> findings of <…>`; no commit when nothing changed. The script did so already; two new tests hold it |
+| F6 | `_code-review`, "Critical" and "Still open": without a marker the line `Re-review pending` is neither written nor taken out, and no `wip.md` is made for it. When the re-review in the batch gate still blocks, step 4 of the gate applies |
+| F7 | `_code-review`, "The Review": the sentence is "Report only; edit no file." and gets its half on the record only with `<RECORD>` yes |
+
+**Known in F and left, so in S too**: when the user had changed `review.md` before a run that crashed, a rollback can give back the run's edit of that file together with the user's.
+
+The rest of the patch is F's changelog, version and checksum files, its test of the texts, `test_fewer_repeats.py`, and two passages of its user documentation, `other-commands.md`, which stand in S's README in its own words.
+
 ### The 103 files
 
 | Files of F | Row |
 |---|---|
-| `spec_lint.py`, `comment_lint.py`, `project-docs.py`, `pr-tree.py`, `wip-commits.py`, `check-task-evidence.py`, `spec-cost.py`, `audit-gate.py`, `check-breakdown.py`, `code-state.py`, `nested-wait-guard.py`, `conductor-start.py`; `test_spec_lint.py`, `test_comment_lint.py`, `test_project_docs.py`, `test_pr_tree.py`, `test_wip_commits.py`, `test_check_task_evidence.py`, `test_spec_cost.py`, `test_check_breakdown.py`, `test_code_state.py`, `test_nested_wait_guard.py`, `test_push_guard.py` | 017-1; `code-state.py` and `test_code_state.py` again in 017-6 |
+| `spec_lint.py`, `comment_lint.py`, `project-docs.py`, `pr-tree.py`, `wip-commits.py`, `check-task-evidence.py`, `spec-cost.py`, `audit-gate.py`, `check-breakdown.py`, `code-state.py`, `nested-wait-guard.py`, `conductor-start.py`; `test_spec_lint.py`, `test_comment_lint.py`, `test_project_docs.py`, `test_pr_tree.py`, `test_wip_commits.py`, `test_check_task_evidence.py`, `test_spec_cost.py`, `test_check_breakdown.py`, `test_code_state.py`, `test_nested_wait_guard.py`, `test_push_guard.py` | 017-1; `code-state.py` and `test_code_state.py` again in 017-6, `wip-commits.py` and `test_wip_commits.py` in 017-7 |
 | `setup-wizard.md`, `CLAUDE.template.md`, `constitution.template.md`, `security-reviewer.template.md` | 017-2 |
 | `research.md`, `specify.md`, `plan.md`, `breakdown.md`, `report-bug.md`, `constitute.md`, `audit.md`, `_approval.md`, `_independent-gate.md`, `_intent-check.md`, `_specify-checks.md`, `_plan-checks.md`, `_plan-templates.md`, `_writing.md`, `_test-rules.md`, `_autonomous-mode.md`, `storage-rules.md`, `spec-gate.md`, `plan-gate.md`, `breakdown-gate.md` | 017-3 |
-| `implement.md`, `fix.md`, `review.md`, `verify.md`, `finalize.md`, `conduct.md`, `review-pr.md`, `_implement-pipeline.md`, `_multi-task-continuation.md`, `_recovery.md`, `_fix-change.md`, `_source-repo.md`, `_review-after-pr.md`, `_review-pr-config.md`, `_project-docs.md`, `_code-review.md`, `_fix-docs.md`, `_fix-findings.md`, `_review-report.md`, `_second-pass.md`, `_serious-defect.md`, `_verify-issues.md`, `task-review.md`, `test-lens.md`, `backend-engineer.template.md`, `frontend-engineer.template.md`, `mobile-engineer.template.md`, `code-reviewer.template.md`, `qa-engineer.template.md`, `ac-verifier.template.md`, `quality_profile.py` | 017-4 |
+| `implement.md`, `fix.md`, `review.md`, `verify.md`, `finalize.md`, `conduct.md`, `review-pr.md`, `_implement-pipeline.md`, `_multi-task-continuation.md`, `_recovery.md`, `_fix-change.md`, `_source-repo.md`, `_review-after-pr.md`, `_review-pr-config.md`, `_project-docs.md`, `_code-review.md`, `_fix-docs.md`, `_fix-findings.md`, `_review-report.md`, `_second-pass.md`, `_serious-defect.md`, `_verify-issues.md`, `task-review.md`, `test-lens.md`, `backend-engineer.template.md`, `frontend-engineer.template.md`, `mobile-engineer.template.md`, `code-reviewer.template.md`, `qa-engineer.template.md`, `ac-verifier.template.md`, `quality_profile.py` | 017-4; `conduct.md`, `_code-review.md`, `_fix-change.md`, `_fix-findings.md`, `_recovery.md`, `_serious-defect.md` again in 017-7 |
 | `onboard.md`, `refresh-docs.md`, `_docs-run.md`, `tech-writer.template.md` | 017-5 |
 | `README.md`, `CHANGELOG.md`, `docs/`: `agents.md`, `autonomous-mode.md`, `feature-flow-build-to-finish.md`, `feature-flow-spec-to-tasks.md`, `machine-checks.md`, `other-commands.md`, `setup-and-configuration.md` | not ported: S has its own README and changelog, and each row brings them up to date for what it changes |
 | `template-checksums`, `template-manifest.json`, `template-version`, `test_install_update.sh`, `install-update-files.md` | none: the installer and `update.sh`. The plugin's own update takes their place (section 6). The one sentence on use, 1.74.0 F3, is in 017-4 |
 | `DEVELOPMENT-STATUS.md` | none: F's own notes |
 | the six files of `tests/templates/` | above |
 
-**How this was checked.** The diff but the unported tests was read against the changelog, and what the changelog lacks is in the second table. A script took the 101 entry ids from the changelog and the 103 names from `git diff --name-only` and found each in these tables; 017-6 did it again with 1.81.1: 105 ids, the same 103 names. From 017-1 on a test does it for the files (section 7).
+**How this was checked.** The diff but the unported tests was read against the changelog, and what the changelog lacks is in the second table. A script took the 101 entry ids from the changelog and the 103 names from `git diff --name-only` and found each in these tables; 017-6 did it again with 1.81.1: 105 ids, the same 103 names; 017-7 with 1.81.2: 112 ids, the same 103 names. From 017-1 on a test does it for the files (section 7).
 
 ## 6. A project that is already set up
 
@@ -249,9 +279,9 @@ Each row's changelog entry says in one sentence what a project that is set up ha
 
 ## 7. The reference, the tests and the departures
 
-**`reference/forge-1.81.1/` as a whole, beside 1.73.1**, by the maintainer's answer, given for 1.81.0: 182 files, 3.5 MB; git stores what did not change once; the checksum step of `check.sh` takes about 0.02 s more. 1.73.1 stays as the control of the measurements.
+**`reference/forge-1.81.2/` as a whole, beside 1.73.1**, by the maintainer's answer, given for 1.81.0: 182 files, 3.5 MB; git stores what did not change once; the checksum step of `check.sh` takes about 0.02 s more. 1.73.1 stays as the control of the measurements.
 
-**`tests/port_rules.py`** (017-1): `check` and `check_parts` read 1.81.0, from 017-6 on 1.81.1. A list names each file whose text is still that of 1.73.1, with its row; a row removes its lines, and 017-5 leaves the list empty and takes it out. About 20 test files also read F's files directly, three of them with the folder's name written out; they get the same choice. A new test goes over every file that differs between the two snapshots: it is checked, or stands in the list, or in a second one as "no counterpart" with the reason.
+**`tests/port_rules.py`** (017-1): `check` and `check_parts` read 1.81.0, from 017-6 on 1.81.1, from 017-7 on 1.81.2. A list names each file whose text is still that of 1.73.1, with its row; a row removes its lines, and 017-5 leaves the list empty and takes it out. About 20 test files also read F's files directly, three of them with the folder's name written out; they get the same choice. A new test goes over every file that differs between the two snapshots: it is checked, or stands in the list, or in a second one as "no counterpart" with the reason.
 
 **Departures that no longer fit, in 16 files and in setup.** Unless said here, a departure keeps its meaning and gets its new neighbour text or count.
 
@@ -282,7 +312,7 @@ A test in 017-1 looks for the last kind in every ported text: an agent of the pl
 | U2 | `_docs-run.md`, `refresh-docs` | the path of the step file in a shell command, in quotes (P5); the writer's model is read from the plugin's agent, not from `.claude/agents/` |
 | U3 | setup, "A Further Run" | **an invention, for the plugin form**: the question on the cache is asked in a further run when no cache name is found, because no `update.sh` note tells the user. **A No is recorded**, in a first run too, and also when it is only the default taken: `"PROMPT_CACHE_1H": "off"` in `.claude/project-config.json`, where setup keeps such answers (`REVIEW_PR_AFTER_OPEN`). With this key no run asks. See below |
 | U4 | setup, 3.0, the overview | the key, or the recorded No, among what will be written, as S shows every value first |
-| U5 | `_second-pass`, `verify`, `code-state.py` | no departure any more: 1.81.1 is the source and has the rule, as section 5 describes its four points |
+| U5 | `_second-pass`, `verify`, `code-state.py` | no departure any more: the source has the rule since 1.81.1, as section 5 describes the four points of that patch |
 | U6 | `check-breakdown.py`, its test | BG-06 looks for a task's agent as `_agent-assignment.md` says (AA5, AA8, AA9): the plugin's agents by their prefix, with the project's layer file when a layer is named, and the project's own in `.claude/agents/`. The four agents that a project has only when `CLAUDE.md` names them are looked up there; without such a list the line is `cannot tell`. A missing layer is a `FAIL` too: `soliton:engineer` without one in a project that has some, `soliton:qa-engineer` without `testing` when it is there. F knows only the last: it fails such a task, and where the folder is missing it leaves BG-06 to the reviewer each time. The index and the task file must also name the same layer, which F's reading drops with the brackets. The line of `breakdown-gate.md` on what the script has checked says so: "the agent and its layer" for F's "the agent's file" |
 | U7 | `_review-after-pr` | F looks into the temporary tree whether its commands there already know a local range. In S they come from the plugin, so this condition falls; AP1's test for `.claude/soliton/` stays. The names of the session and the search for its process follow P4 |
 | U8 | `research`, Phase 1 step 10 | F has the skill run step 0.4 of `specify` from that skill's file. Read by its path, the text holds the plugin's folder as `${CLAUDE_PLUGIN_ROOT}`, which no shell knows (P5): `audit-gate.py` is not found, python ends with 2, and step 0.4 notes a 2 and goes on, so a closed gate would stop only `specify`, after the search is paid for. The step gives the script's path itself, as `review-pr` does when it reads the file of `review`. No other text of 017-3 has a script of the plugin run from another skill's file. **017-5 found one more place**, "Continuing a Run" in `_docs-run.md`: an unfinished run goes on with the command that began it, also when the user typed the other one. Here the whole skill is needed, not one path, so the step names the Skill tool, which fills the folder in, and says that the question is not asked a second time by the skill it loads |
@@ -300,6 +330,8 @@ A test in 017-1 looks for the last kind in every ported text: an agent of the pl
 
 **The recorded No (U3)**. The file is the project's: no update of the plugin touches it, and it is committed, so the whole team sees the No as it sees the Yes in `.claude/settings.json`. The Yes stays F's key alone; `PROMPT_CACHE_1H` is written only on No, and a further run does not offer it as missing. It is a record and switches nothing: Claude Code does not read it, and a cache setting beside it holds. The No is not written as `"promptCacheTtl": "5m"`, which would shorten the cache of a subscription from its hour to five minutes. **To change the answer later**: take the line out and run `/soliton:setup` again, which asks anew, or write `"promptCacheTtl": "1h"` into `.claude/settings.json`; from Yes to No, take that key out and write the line of the No, or let the next run ask and record it. One person who wants something else than the team sets the cache in `.claude/settings.local.json`, the file for one person. `plugin/README.md` says this, and lists the key among those of `project-config.json`. In 3.8 the key stands in a paragraph of its own below the example, like the optional delivery keys, never in the example: that one holds the keys which are always written, and a test compares it. The key's reader is setup's own "A Further Run". `tests/test_port_setup.py` holds the fixed texts: the key and its one value, "only on No", "in a first run too", "also when it is only the default taken", and the condition in "A Further Run". Section 8 shows the further runs; a first run and a No by default are held by the texts only.
 
+**In 017-7** no departure is new and none goes: those of the six files fit the new text as they stand (P4, FC1, FC3, L3, L5, P9 and the others). F's new cases in `test_fewer_repeats.py` are held by the comparison of the texts.
+
 **A limit to watch**: with the new rules the two parts of the general rules come to about 9,450 and 9,420 of the 9,500 characters that a hook may give. The next general rule needs a new split.
 
 **In 017-5, earlier departures at new places**:
@@ -314,6 +346,7 @@ A test in 017-1 looks for the last kind in every ported text: an agent of the pl
 | Row | Run | Passes when | Forecast |
 |---|---|---|---|
 | 017-1, 017-6 | none: tests | `check.sh` is green | $0 |
+| 017-7 | none: tests. A behaviour row without a paid run, by the maintainer's word: the whole run on the trial's ticket comes right after it, with this version | `check.sh` is green | $0 |
 | 017-2 | three further runs of `/soliton:setup`, one after another in one project set up without the key, with no cache name in the environment or the user's own settings (else F does not ask): (1) the answer to the cache question is No; (2) nothing changed since; (3) the recorded line taken out by hand, the answer is Yes | (1) it asks, shows the recorded No and writes it, and no `promptCacheTtl`. (2) It does not ask about the cache and does not offer the key. (3) It asks again, shows the key and writes `"promptCacheTtl": "1h"`. In each no line changes that was not shown. Which default it recommends is proven by F's tests of the shell command | $1.2 to 2.5 |
 | 017-3 | (a) `/soliton:specify "<request>"` on Haiku, once without a report, once with a finished one of the same request; the second ends at its first question | without: it stops, prints the research command, writes nothing. With: it finds the report and goes on | under $0.30 |
 | 017-3 | (b) an approval from a prepared state: a spec already asked about once, one change asked for by the user, one addition by a gate fix | the second round holds only what is new; the addition is named, not lost; `.asked.md` is the version last asked about; no approval before the last answer | $1.5 to 3 |
@@ -339,7 +372,7 @@ A test in 017-1 looks for the last kind in every ported text: an agent of the pl
 
 ## 10. For the approval
 
-**Answered on 2026-12-25**: `PR_APPROVAL` and the review before the push come with 1.81.0; only 1.81.0 gets a snapshot, and it is out. Later that day: 1.81.1 is out, the snapshot is taken from it, and its final text is taken whole, also where it goes beyond the four announced points (section 5).
+**Answered on 2026-12-25**: `PR_APPROVAL` and the review before the push come with 1.81.0; only 1.81.0 gets a snapshot, and it is out. Later that day: 1.81.1 is out, the snapshot is taken from it, and its final text is taken whole, also where it goes beyond the four announced points (section 5). After the plan was done: 1.81.2 is the version of both runs on the trial's ticket (017-7).
 
 **Approved with the plan** on 2026-12-25, each by its name:
 
@@ -350,4 +383,4 @@ A test in 017-1 looks for the last kind in every ported text: an agent of the pl
 
 ## 11. Status
 
-`done`, 2026-12-25: all six rows are merged (`docs/measurements/017-forge-1.81.md`); the comparison on the trial's ticket follows. Approved 2026-12-25 by the maintainer: one whole run on the trial's ticket at the end instead of a comparison for each row, and a No to the cache question is recorded. Forge 1.81.1 was not out when 017-1 was done; it came the same day, and 017-6 makes it the source before 017-4 starts (section 5). A first version for 1.80.0, with parts left open for 1.81.0, had two rounds of independent review on that day. This one had three: six must-fix points, then one, then none. After them U5 and U3 were changed by the answer of F's developer, passed on by the maintainer; a review of these places found no must-fix.
+`done`, 2026-12-25: the six rows 017-1 to 017-6 are merged (`docs/measurements/017-forge-1.81.md`). **017-7 was added after that**, on the same day, by the maintainer's word, and is `ready`: Forge 1.81.2, with the seven points found while 017-4 was ported. The comparison on the trial's ticket follows it, and the version does not change once it has started. Approved 2026-12-25 by the maintainer: one whole run on the trial's ticket at the end instead of a comparison for each row, and a No to the cache question is recorded. Forge 1.81.1 was not out when 017-1 was done; it came the same day, and 017-6 makes it the source before 017-4 starts (section 5). A first version for 1.80.0, with parts left open for 1.81.0, had two rounds of independent review on that day. This one had three: six must-fix points, then one, then none. After them U5 and U3 were changed by the answer of F's developer, passed on by the maintainer; a review of these places found no must-fix.

@@ -1,4 +1,4 @@
-# 017: from Forge 1.73.1 to 1.81.1, the small runs
+# 017: from Forge 1.73.1 to 1.81.2, the small runs
 
 Results of `plans/017-forge-1.81.md`, section 8. **No comparison with Forge**, by the plan: the text is Forge's, and its effect is compared once, on the trial's ticket after the port. These runs show that the changed thing works in the plugin form. LOGS is the folder of the kept runs.
 
@@ -179,3 +179,14 @@ In LOGS, without e-mail addresses and account ids: `017-4-scripts.tar.gz` (the k
 ## Logs
 
 In LOGS, without e-mail addresses and account ids: `017-5-scripts.tar.gz` (the kit with its `README.md` and the commands), `017-5-R-1.tar.gz`, `017-5-R-2.tar.gz`. The review of the texts ran as a subagent of the worker and is not in the cost.
+
+# 017-7: Forge 1.81.2
+
+**No paid run**, by the maintainer's word and the plan, section 8: the whole run on the trial's ticket comes right after this row, with this version. The five step files, `conduct` and `wip-commits.py` are Forge's text and code after the rules of the port, compared byte for byte; Forge's six new tests of the script are ported and pass. On the script of 1.81.1 the one for the report and its `accepted.md` fails, the others pass.
+
+One of the seven points was seen here before: in B-fix-1 of 017-4 the code reviewer was told of an "item 10" that its prompt did not have.
+
+## Not shown
+
+- All seven points in a session: a crashed run on a report without ids, resumed; a single bug file from an answer, attended and as a runner; `Record first` with an id; a run whose fixes were all taken back; the batch gate's review of its repairs; the task review's prompt with and without the record.
+- Known in Forge and left there: when the user had changed `review.md` before a run that crashed, a rollback can give back the run's edit of that file together with the user's.
