@@ -14,7 +14,7 @@ may differ, and `check` holds the port to that, byte for byte.
             check(".claude/commands/frg/implement.md", "skills/implement/SKILL.md", IMPLEMENT)
 
 - The first path is relative to the Forge snapshot, the second to `plugin/` (a ported test: `../tests/<file>`). The
-  snapshot is that of 1.81.0, or of 1.73.1 for a file in `STILL_BEFORE`: a test that reads a file of Forge itself asks
+  snapshot is that of 1.81.1, or of 1.73.1 for a file in `STILL_BEFORE`: a test that reads a file of Forge itself asks
   `forge_file` for its path.
 - The path of the ported file decides its form. In `skills/<name>/SKILL.md` and `agents/<name>.md` the plugin's folder
   is `${CLAUDE_PLUGIN_ROOT}`, in every other file `<PLUGIN>`. A skill gets the frontmatter of P3 when Forge's command
@@ -39,7 +39,7 @@ import re
 from typing import NamedTuple
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FORGE = os.path.join(REPO, "reference", "forge-1.81.0")
+FORGE = os.path.join(REPO, "reference", "forge-1.81.1")
 # The version that plan 017 leaves, and the control of the measurements.
 FORGE_BEFORE = os.path.join(REPO, "reference", "forge-1.73.1")
 PLUGIN = os.path.join(REPO, "plugin")
@@ -72,8 +72,8 @@ NOT_PORTED = {}
 # P11: the targets that the plan in work brings itself -> the item. 003-7 emptied it.
 THIS_PLAN = {}
 
-# Plan 017: Forge's files whose text in the plugin is still that of 1.73.1, and those new in 1.81.0 that the plugin does
-# not have yet -> the row that brings them to 1.81.0. A row removes its lines; 017-5 empties the list and takes it out.
+# Plan 017: Forge's files whose text in the plugin is still that of 1.73.1, and those new in 1.81.1 that the plugin does
+# not have yet -> the row that brings them to 1.81.1. A row removes its lines; 017-5 empties the list and takes it out.
 STILL_BEFORE = {
     **dict.fromkeys((
         ".claude/commands/frg/setup-wizard.md",
