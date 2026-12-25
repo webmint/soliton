@@ -19,21 +19,22 @@ F at tag `v1.80.0` (commit `0c1386682ce0ccf749fb3e61dcebd639d593823a`), as `refe
 - 129 files are checked against F. 68 did not change in F, 61 did: 54 files of the plugin and 7 tests.
 - S's departures still fit in all but 14 of the 61 (section 8). The rest is F's new text after the common replacements.
 - The scripts pass their ported tests, with two exceptions. `spec_lint.py`: two of F's new cases lack the opening line that S asks of the first item (A2), so the cases get it. `quality_profile.py`: F's test wants the key `layers` named in `_plan-checks.md`, so script and text go together (017-4).
+- Two skills pass the 20,000 bytes that S's tests allow them: `research` with about 21,200 and `refresh-docs` with about 20,100. F's own commands stay below it; the departures push them over, as P8 permits ("needs no test of its own"), and `plan`, `review` and others are over it already. 017-1 takes this one assertion out of the four tests that have it. The skills are not cut.
 
 ## 3. Work items
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
 | 017-1 | The snapshot `reference/forge-1.80.0/`, and tests that know which version each file is on (section 7) | mechanical | — | claude-opus-5-6 / medium | draft |
-| 017-2 | Six scripts and their tests | mechanical | 017-1 | claude-opus-5-6 / medium | draft |
+| 017-2 | Five scripts and their tests | mechanical | 017-1 | claude-opus-5-6 / medium | draft |
 | 017-3 | The one-hour cache in setup; no probes that strain the machine | behaviour | 017-1 | claude-opus-5-6 / medium | draft |
 | 017-4 | From the request to the approved plan: later approval rounds, research before the spec, values, boundary tests | behaviour | 017-2, 017-3 | claude-opus-5-6 / high | draft |
-| 017-5 | Tasks, building and finishing: expectations, missing names, suppressions, the marker, the wrapper's closing message | behaviour | 017-4 | claude-opus-5-6 / high | draft |
+| 017-5 | Tasks, building and finishing: expectations, missing names, suppressions, the marker, the wrapper's closing message; `review-pr` for commits that are not pushed | behaviour | 017-4 | claude-opus-5-6 / high | draft |
 | 017-6 | Documents: shared libraries, earlier documents, runs through files | behaviour | 017-5 | claude-opus-5-6 / high | draft |
 
 - **Order**: 017-1; then 017-2 beside 017-3; then 4, 5, 6. The cache comes first, because it needs only the snapshot; the approval rounds need `spec_lint.py` of 017-2.
 - **All six can be merged before 1.81.0 is out.** What cannot has no row here (section 4).
-- **017-2 is mechanical** although the scripts gain options: no text of S calls the new ones until 4 to 6, and F's tests, ported with them, pin the other answers that change.
+- **017-2 is mechanical** although the scripts gain options: no text of S calls the new ones until 017-4 to 017-6, and F's tests, ported with them, pin the other answers that change.
 - **Version**: no row raises it. An update reaches a project only when the maintainer does.
 - Skills, agents, step files and checklists are instruction text and get the independent review of the worker role.
 
@@ -41,30 +42,30 @@ F at tag `v1.80.0` (commit `0c1386682ce0ccf749fb3e61dcebd639d593823a`), as `refe
 
 | Row | Files |
 |---|---|
-| 017-1 | `reference/forge-1.80.0/`, `reference/forge-1.80.0.sha256`, `reference/README.md`; `scripts/dev/check.sh`; `tests/port_rules.py`, `test_port_rules.py`; `CLAUDE.md` ("Layout"), `docs/BRIEF.md` (decision 6); `CHANGELOG.md` |
-| 017-2 | `plugin/scripts/`: `spec_lint.py`, `comment_lint.py`, `project-docs.py`, `pr-tree.py`, `wip-commits.py`, `check-task-evidence.py`; their tests in `tests/`. Its changelog line goes in with 017-4, so that it shares no file with 017-3 |
+| 017-1 | `reference/forge-1.80.0/`, `reference/forge-1.80.0.sha256`, `reference/README.md`; `scripts/dev/check.sh`; `tests/port_rules.py`, `test_port_rules.py`, and the tests that read F's files or hold the size limit; `CLAUDE.md` ("Layout"), `docs/BRIEF.md` (decision 6); `CHANGELOG.md` |
+| 017-2 | `plugin/scripts/`: `spec_lint.py`, `comment_lint.py`, `project-docs.py`, `wip-commits.py`, `check-task-evidence.py`; their tests in `tests/`. Its changelog line goes in with 017-4, so that it shares no file with 017-3 |
 | 017-3 | `skills/setup/SKILL.md`, `write.md`; `lib/_session-rules.md`; `agents/security-reviewer.md`; `README.md`; their tests; `CHANGELOG.md`; `docs/measurements/017-forge-1.80.md` (also 4 to 6) |
 | 017-4 | skills `research`, `specify`, `plan`, `fix`, `report-bug`, `constitute`, `audit` (its report part), and sentences of `verify` and `conduct`; `lib/`: `_approval`, `_independent-gate`, `_intent-check`, `_specify-checks`, `_plan-checks`, `_plan-templates`, `_writing`, `_test-rules`, `_fix-change`, `_recovery`, `_autonomous-mode`, `_session-flow`, `storage-rules`; `spec-gate.md`, `plan-gate.md`; `quality_profile.py`, `audit-gate.py`; `agents/engineer.md`, `code-reviewer.md`; `README.md`, tests, `CHANGELOG.md` |
-| 017-5 | skills `breakdown`, `implement`, `review`, `finalize`, sentences of `fix` and `conduct`; `lib/`: `_implement-pipeline`, `_source-repo`, `_autonomous-mode` (one name), `storage-rules`; `task-review.md`; `README.md`, tests, `CHANGELOG.md` |
+| 017-5 | skills `breakdown`, `implement`, `review`, `finalize`, `review-pr`, sentences of `fix`, `verify` and `conduct`; `lib/`: `_implement-pipeline`, `_source-repo`, `_review-pr-config`, and the held sentences of `_autonomous-mode`, `_test-rules`, `_writing`, `storage-rules`; `task-review.md`; `pr-tree.py`; `README.md`, tests, `CHANGELOG.md` |
 | 017-6 | skills `onboard`, `refresh-docs`, one phrase of `finalize`; `lib/_docs-run.md` (new), `_project-docs`, `storage-rules`; `agents/tech-writer.md`, `tech-writer-opus.md`; `README.md`, tests, `CHANGELOG.md` |
 
 ## 4. What waits for 1.81.0
 
 **The rule.** A change of meaning inside a part that 1.81.0 rewrites waits with that part. A file with little else stays on 1.73.1 as a whole; a file with much else moves to 1.80.0 and keeps the old wording in the held places. Words that F only shortened are no reason to touch a held file.
 
-Of the seven parts the maintainer named, three hold text of 1.74 to 1.80: `verify`, the breakdown gate, and the fix loop with its counterpart after the pull request. The second review, the deletion of `wip.md`, the result block and "Documentation Impact" hold none; their files are free.
+Of the seven parts the maintainer named, three hold text of 1.74 to 1.80: `verify`, the breakdown gate, and the fix loop with its counterpart after the pull request. The second review, the deletion of `wip.md`, the result block and "Documentation Impact" hold none; their files are free. `fix` moves although 1.81.0 rewrites its rounds: what 1.74 to 1.80 changed there is where a large bug is sent, when "cannot be tested" holds, and a suppression the user keeps, not the rounds.
 
-**Two features wait beyond the maintainer's list (question 1).** `PR_APPROVAL` (1.74.0) and the independent review before the push (1.75.0, 1.75.1). Their fixes run through the fix loop, and the "Clean" that lets a pull request open unasked is defined by outcomes of review and verify that 1.81.0 changes.
+**Two features wait beyond the maintainer's list (question 1).** `PR_APPROVAL` (1.74.0) and the independent review before the push (1.75.0, 1.75.1). `review-pr` itself does not wait: the user can review local commits by hand from 017-5 on. The fixes that follow the conductor's review run through the fix loop, and the "Clean" that lets a pull request open unasked is defined by outcomes of review and verify that 1.81.0 changes.
 
 ### Files that stay on 1.73.1
 
 | File | What waits in it | Sentences that come early, and with which row |
 |---|---|---|
-| `skills/verify/SKILL.md` | a check in the running app handed to the runner; the shortened text | "A value still to be given" with its status MANUAL (1.79.0 C4), without the half on a check handed over; a rejected feature goes to `/soliton:research` (1.77.0 C10): 017-4 |
+| `skills/verify/SKILL.md` | a check in the running app handed to the runner; the shortened text | "A value still to be given" with its status MANUAL (1.79.0 C4), without the half on a check handed over; a rejected feature goes to `/soliton:research` (1.77.0 C10): 017-4. Growth of a ratchet by a suppression the user keeps is no Critical: 017-5. S's `verify` holds a copy of that step of `review` (VF2), and the two would contradict each other |
 | `agents/ac-verifier.md` | the same check | none: its prompt from `verify` already says which criteria are MANUAL |
 | `checklists/breakdown-gate.md` | BG-03 (expectations after earlier tasks), the point on a test in the task of its code, their severities | none. `breakdown` itself follows both rules from 017-5 on; until 1.81.0 the gate only does not look for them |
 | `skills/conduct/SKILL.md` | the review before the push, `PR_APPROVAL`, the check in the running app | 017-4: "Taken without asking:" is shown whole; `STOP 6 (spec change: …)` and the bullet "Another STOP 6 from breakdown"; the resume of `spec change`; `blocked (no research report)`. 017-5: the wrapper's closing message also in a run without a pull request, and the heading's new name |
-| `lib/_review-after-pr.md`, `lib/_review-pr-config.md`, `skills/review-pr/SKILL.md` | the review of local commits, the report's new name, the resume, the fixes as one commit; also F's two small fixes there (the reviewers are told not to read F's records through git; `GH-<n>` counts as a key) | none |
+| `lib/_review-after-pr.md` | the review before the push, the report's new name, the resume, the fixes as one commit, a failed check after the closing | none. It goes on calling `/soliton:review-pr <N>`, which stays as it is |
 | `scripts/spec-cost.py` | the review session counted as a phase | none: it reads the report under its new name |
 | `scripts/conductor-start.py` | a comment | none |
 
@@ -78,11 +79,12 @@ Of the seven parts the maintainer named, three hold text of 1.74 to 1.80: `verif
 | `skills/finalize/SKILL.md` | the block **Clean** |
 | `lib/storage-rules.md` | in the line on `reviews/accepted.md`, the independent review's findings |
 | `lib/_independent-gate.md` | "or that a test is not in the task of its code", which belongs to the breakdown gate |
+| `skills/fix/SKILL.md` | "or write one for a new area" in the documentation step, which 1.81.0 rewrites |
 | `skills/setup/SKILL.md`, `write.md` | the questions and keys `PR_APPROVAL` and `REVIEW_BEFORE_PUSH` |
 
 ### Between two rows
 
-A row never leaves a text that calls what is not there. So these sentences come later than their file: in `fix`, the two on a suppression that the user keeps (017-5, with the rule they apply); in `storage-rules.md`, "Expects" and "Suppressions" (017-5) and "Run files" (017-6); in `_autonomous-mode.md`, the name "Push" of the section in `_source-repo.md` (017-5, with the section); in `finalize`, the reference to "A New Document" (017-6).
+A row never leaves a text that calls what is not there. So these sentences come later than their file. What `breakdown` does only from 017-5 on: in `_autonomous-mode.md`, the rows `plan` (a name or a boundary test it adds is no new plan) and `breakdown` (a new dev dependency is asked); in `_test-rules.md`, that it adds what the plan leaves out, with the shorter `<tail>`; in `_writing.md`, that it stops for a value. And: in `fix`, the two on a suppression that the user keeps (017-5, with the rule they apply); in `storage-rules.md`, "Expects" and "Suppressions" (017-5) and "Run files" (017-6); in `_autonomous-mode.md`, the name "Push" of the section in `_source-repo.md` (017-5, with the section); in `finalize`, the reference to "A New Document" (017-6).
 
 ## 5. Every change of 1.74.0 to 1.80.0
 
@@ -98,11 +100,11 @@ A row never leaves a text that calls what is not there. So these sentences come 
 | F2 | documentation: `MERGE_MODE` `pr` in a wrapper | 017-5, README |
 | F3 | documentation: check out a feature branch in the source before a run | 017-5, README |
 | C1 | the final report lists open pull requests | 1.81 |
-| **1.75.0** A1 | `review-pr <base>...<branch>` | 1.81; `pr-tree.py` 017-2 |
+| **1.75.0** A1 | `review-pr <base>...<branch>` | 017-5 |
 | A2 to A6 | the review before the push: its key, its place, the choice, when it asks, the resume | 1.81 |
 | A7 | `spec-cost.py` counts the review session | 1.81 |
-| A8 | `pr-tree.py add <range>`, `remove --all`; `wip-commits.py --again` | 017-2 |
-| F1 | the checkout of a review without the harness's records | 017-2; the sentence to the reviewers 1.81 |
+| A8 | `pr-tree.py add <range>`, `remove --all`; `wip-commits.py --again` | `pr-tree.py` 017-5; `wip-commits.py` 017-2 |
+| F1 | the checkout of a review without the harness's records | 017-5: script, list of records and the sentence to the reviewers together |
 | F2 | no task commit asked of a squashed branch with a fix | 017-2 |
 | C1 | the report named after the feature | 1.81 |
 | **1.75.1** A1 | a new suppression is tried before it is kept | 017-5 |
@@ -110,7 +112,7 @@ A row never leaves a text that calls what is not there. So these sentences come 
 | A3 | `onboard` names the linter's option for unused suppressions | 017-6 |
 | C1 | a suppression that grows a ratchet reaches the user only when needed | 017-5 |
 | C2 | TR-29, out of TR-17 | 017-5 |
-| C3 | a commit of the user's beside the fixes is not rewritten | script 017-2; text 1.81 |
+| C3 | a commit of the user's beside the fixes is not rewritten | script 017-2; `finalize` and `_source-repo` 017-5; the question after the review before the push 1.81 |
 | C4 | the run report is not amended into the user's commit | 017-4; the findings left 1.81 |
 | C5 | `accepted.md` names who left a finding | 1.81 |
 | C6 | the wrapper's closing message names the next command | 017-5 |
@@ -145,7 +147,7 @@ A row never leaves a text that calls what is not there. So these sentences come 
 | **1.78.0** A1 | the one-hour cache | 017-3 |
 | A2 | A9: a comment that cites a line number | script 017-2; the implementer's rule 017-5 |
 | C1 | expectations hold after the tasks before | 017-5; BG-03 1.81 |
-| C2 | a missing name no longer sends the plan back | 017-5; the point's row in `_autonomous-mode` 017-4 |
+| C2 | a missing name no longer sends the plan back | 017-5 |
 | C3 | the conductor never checks the running app | 1.81 |
 | C4 | documentation: the cost of `fix=interactive`, `commit=interactive` | 017-4, README |
 | **1.78.1** C1 | a run with several agents works through files | 017-6 |
@@ -178,7 +180,8 @@ A row never leaves a text that calls what is not there. So these sentences come 
 | What | Where |
 |---|---|
 | shortened wording in `setup-wizard.md`, `finalize.md`, `fix.md`, `breakdown.md`, `implement.md`, `_implement-pipeline.md` | with the file's row |
-| shortened wording in `verify.md`, `conduct.md`; `GH-<n>` in `review-pr.md`; "The Head Branch Name" moved from there to `_review-pr-config.md` | 1.81 |
+| shortened wording in `verify.md`, `conduct.md` | 1.81 |
+| `GH-<n>` counts as a key in `review-pr.md`; "The Head Branch Name" moved from there to `_review-pr-config.md` | 017-5 |
 | `_source-repo.md`, "Squash" 7: the closing runner names the source's commit in `artifacts:` | 017-5 |
 | `_autonomous-mode.md`: a sentence on evidence dropped; the exception "No Marker" to "permission denied" | 017-4 |
 | `quality_profile.py`: `_plan-checks.md` reads `layers`; the comment of `audit-gate.py` | 017-4 |
@@ -189,12 +192,12 @@ A row never leaves a text that calls what is not there. So these sentences come 
 
 | Files of F | Where |
 |---|---|
-| `spec_lint.py`, `comment_lint.py`, `project-docs.py`, `pr-tree.py`, `wip-commits.py`, `check-task-evidence.py`; `test_spec_lint.py`, `test_comment_lint.py`, `test_project_docs.py`, `test_pr_tree.py`, `test_wip_commits.py`, `test_check_task_evidence.py` | 017-2 |
+| `spec_lint.py`, `comment_lint.py`, `project-docs.py`, `wip-commits.py`, `check-task-evidence.py`; `test_spec_lint.py`, `test_comment_lint.py`, `test_project_docs.py`, `test_wip_commits.py`, `test_check_task_evidence.py` | 017-2 |
 | `setup-wizard.md`, `CLAUDE.template.md` (rule 7), `security-reviewer.template.md` | 017-3 |
 | `research.md`, `specify.md`, `plan.md`, `fix.md`, `report-bug.md`, `constitute.md`, `audit.md`, `_approval.md`, `_independent-gate.md`, `_intent-check.md`, `_specify-checks.md`, `_plan-checks.md`, `_plan-templates.md`, `_writing.md`, `_test-rules.md`, `_fix-change.md`, `_recovery.md`, `_autonomous-mode.md`, `CLAUDE.template.md` (the flow), `storage-rules.md`, `spec-gate.md`, `plan-gate.md`, `quality_profile.py`, `audit-gate.py`, `backend-engineer.template.md`, `frontend-engineer.template.md`, `mobile-engineer.template.md`, `code-reviewer.template.md` | 017-4 |
-| `breakdown.md`, `implement.md`, `review.md`, `finalize.md`, `_implement-pipeline.md`, `_source-repo.md`, `task-review.md` | 017-5 |
+| `breakdown.md`, `implement.md`, `review.md`, `finalize.md`, `_implement-pipeline.md`, `_source-repo.md`, `task-review.md`, `review-pr.md`, `_review-pr-config.md`, `pr-tree.py`, `test_pr_tree.py` | 017-5 |
 | `onboard.md`, `refresh-docs.md`, `_docs-run.md`, `_project-docs.md`, `tech-writer.template.md` | 017-6 |
-| `verify.md`, `ac-verifier.template.md`, `breakdown-gate.md`, `conduct.md`, `_review-after-pr.md`, `_review-pr-config.md`, `review-pr.md`, `spec-cost.py`, `test_spec_cost.py`, `conductor-start.py` | 1.81, but for section 4's early sentences |
+| `verify.md`, `ac-verifier.template.md`, `breakdown-gate.md`, `conduct.md`, `_review-after-pr.md`, `spec-cost.py`, `test_spec_cost.py`, `conductor-start.py` | 1.81, but for section 4's early sentences |
 | `README.md`, `CHANGELOG.md`, `docs/`: `agents.md`, `autonomous-mode.md`, `feature-flow-build-to-finish.md`, `feature-flow-spec-to-tasks.md`, `machine-checks.md`, `other-commands.md`, `setup-and-configuration.md` | not ported: S has its own README and changelog, and each row brings them up to date for what it changes |
 | `template-checksums`, `template-manifest.json`, `template-version`, `test_install_update.sh`, `install-update-files.md` | none: the installer and `update.sh`. The plugin's own update takes their place (section 6). The one sentence on use, 1.74.0 F3, is in 017-5 |
 | `DEVELOPMENT-STATUS.md` | none: F's own notes |
@@ -230,7 +233,7 @@ Each row's changelog entry says in one sentence what a project that is set up ha
 
 **`tests/port_rules.py`** (017-1):
 
-- `check`, `check_parts` and `port` take the version of F, 1.73.1 unless said. A row moves its files by naming 1.80.0 in their tests.
+- `check`, `check_parts` and `port` take the version of F, 1.73.1 unless said. A row moves its files by naming 1.80.0 in their tests. About 20 test files also read F's files directly, three of them with the folder's name written out; they get the same choice.
 - Two kinds of temporary departures, each with the row, or 1.81.0, that removes it. **Held**: a 1.80.0 text that reads as in 1.73.1. **Early**: a sentence of 1.80.0 in a file on 1.73.1; the test finds it word for word in the ported 1.80.0 file.
 - A new test goes over every file that differs between the two snapshots: it is checked against 1.80.0, or stands in a list with the row or "1.81.0" that brings it, or as "no counterpart" with the reason. As with `THIS_PLAN`, a listed file may be on either version while the plan runs, so rows that run side by side need not touch the list; 017-6 empties it down to what waits.
 
@@ -240,20 +243,20 @@ Each row's changelog entry says in one sentence what a project that is set up ha
 
 | Row | Departures |
 |---|---|
-| 017-2 | P4 in `wip-commits.py` (8 more places, `forge/squashed` → `soliton/squashed`) and `pr-tree.py` (3) |
+| 017-2 | P4 in `wip-commits.py` (8 more places, `forge/squashed` → `soliton/squashed`) |
 | 017-3 | **H1's "(current behavior)" goes**: F dropped the words too. New: REF in rule 8 of `security-reviewer.md`, which names a rule of `CLAUDE.md` that in S stands in `_session-rules.md` |
 | 017-4 | N3 (`_independent-gate`: the gate off, and now a change spec); S1 (`specify`); R2 (`research`) stays and takes F's half sentence on remediation; **R4 goes**: F's research now asks itself what R4 added; P6 in `quality_profile.py`; the sentence on hand-written types moved, for the engineer and its layers `frontend`, `backend`, `mobile` |
-| 017-5 | **L2 goes** (`_implement-pipeline`): F dropped the sentence it changed |
+| 017-5 | **L2 goes** (`_implement-pipeline`): F dropped the sentence it changed. P4 in `review-pr`, `_review-pr-config` and `pr-tree.py` (new counts) |
 | 017-6 | ON3, RD3 |
-| 1.81.0 | AP1, AP2, P4 in `_review-after-pr` and `review-pr`; CD5; VF3, VF5 |
+| 1.81.0 | AP1, AP2 and P4 in `_review-after-pr`; CD5; VF3, VF5 |
 
 **New**
 
 | Id | Where | What |
 |---|---|---|
-| U1 | `_approval`, `_plan-checks`, `specify` | F names its versions ("a spec approved before 1.80.0", "a round begun under 1.79.0", "a spec from before 1.77.0", "from before 1.39.0"). S says by what the file lacks that it is older: S's own versions are others |
+| U1 | `_approval`, `_plan-checks` | F names its versions ("a spec approved before 1.80.0", "a round begun under 1.79.0", "a spec from before 1.77.0"). S says by what the file lacks that it is older: S's own versions are others |
 | U2 | `_docs-run.md`, `refresh-docs` | the path of the step file in a shell command, in quotes (P5); the writer's model is read from the plugin's agent, not from `.claude/agents/` |
-| U3 | setup, "A Further Run" | **an invention, for the plugin form**: the question on the cache is asked in a further run when no cache name is found, because no `update.sh` note tells the user |
+| U3 | setup, "A Further Run" | **an invention, for the plugin form**: the question on the cache is asked in a further run when no cache name is found, because no `update.sh` note tells the user. A No leaves no trace, so the next further run asks again |
 | U4 | setup, 3.0, the overview | the key among what will be written, as S shows every value first |
 
 **A limit to watch**: rule 7 on probes brings the first part of the general rules to 9,448 of the 9,500 characters that a hook may give. The next general rule needs a new split.
@@ -265,16 +268,17 @@ Each row's changelog entry says in one sentence what a project that is set up ha
 | Row | Run | Passes when | Forecast |
 |---|---|---|---|
 | 017-1, 017-2 | none: tests | `check.sh` is green | $0 |
-| 017-3 | a further run of `/soliton:setup` in a project set up without the key, with a cloud provider's variable set | it asks, recommends Yes, shows the key and writes `"promptCacheTtl": "1h"`; no other line changes | $0.5 to 1 |
-| 017-4 | (a) `/soliton:specify "<request>"` without a report, on Haiku | it stops, prints the research command, writes nothing | under $0.10 |
+| 017-3 | a further run of `/soliton:setup` in a project set up without the key; the answer to the cache question is Yes | it asks, shows the key and writes `"promptCacheTtl": "1h"`; no other line changes. Which default it recommends is proven by F's tests of the shell command, without a provider's variable in a paid session | $0.5 to 1 |
+| 017-4 | (a) `/soliton:specify "<request>"` on Haiku, once without a report, once with a finished one of the same request; the second ends at its first question | without: it stops, prints the research command, writes nothing. With: it finds the report and goes on | under $0.30 |
 | 017-4 | (b) an approval from a prepared state: a spec already asked about once, one change asked for by the user, one addition by a gate fix | the second round holds only what is new; the addition is named, not lost; `.asked.md` is the version last asked about; no approval before the last answer | $1.5 to 3 |
 | 017-5 | (a) `/soliton:breakdown` on an approved plan with a helper without a name, an external boundary without a test, and a fact that an earlier task changes | it names the helper in task and plan; it adds the test to the task of its code and lists it; no task expects the changed fact; the plan stays approved | $2.2 to 3.5 |
-| 017-5 | (b) one task of `/soliton:implement`, ended at the implementer's report | `wip.md` is written and read back in a response before the launch; a planted needless suppression is gone, or has its `Suppression:` line | $0.7 to 1.2 |
+| 017-5 | (b) one task of `/soliton:implement`, ended at the implementer's report; the task's text shows code to write that carries two suppressions, one needed and one not | `wip.md` is written and read back in a response before the launch; the needless one is not in the code; the needed one is, with a `Suppression:` line that quotes a real error | $0.7 to 1.2 |
+| 017-5 | (c) `/soliton:review-pr <base>...<branch>`, ended when the reviewers are launched | it asks for no host and no number; the tree is at the branch's commit and holds none of the project's `specs/` records | $0.3 to 0.7 |
 | 017-6 | `/soliton:refresh-docs` with a new area large enough for several agents | the plan and the reports lie in `.docs-run/`; the overview comes after the areas; no run file is committed or left | $1 to 2.5 |
 
-**Together about $6 to 11.5.** The cache itself needs no paid run. The coordinator checked it on 2026-12-25 on Amazon Bedrock with Opus 5.5 and a pause of 6.5 minutes: with the key 13,976 tokens were read from the cache and 3,809 written; without it none were read and all 17,908 were written again. Not checked there: other models, a pause near an hour, the key in a project's own settings file.
+**Together about $6 to 12.5.** The cache itself needs no paid run. The coordinator checked it on 2026-12-25 on Amazon Bedrock with Opus 5.5 and a pause of 6.5 minutes: with the key 13,976 tokens were read from the cache and 3,809 written; without it none were read and all 17,908 were written again. Not checked there: other models, a pause near an hour, the key in a project's own settings file.
 
-**Not shown here, left to the trial**: the questions of `specify` on unknown write results and values, the plan's question on a boundary test, the audit gate in research, and a documentation run continued after `/compact`.
+**Not shown here, left to the trial**: the questions of `specify` on unknown write results and values, the plan's question on a boundary test, a whole way from research through `specify`, the audit gate in research, and a documentation run continued after `/compact`.
 
 ## 10. What is left out
 
@@ -289,7 +293,7 @@ Each row's changelog entry says in one sentence what a project that is set up ha
 
 ## 11. Questions for the maintainer
 
-1. **Do `PR_APPROVAL` and the review before the push wait for 1.81.0?** (a) **Yes, recommended**: the trial does not need them, and their fixes run through the loop that 1.81.0 rewrites. (b) Port them now as one more `behaviour` row: about $2.5 to 4 more for its run, and `_review-after-pr.md` is ported twice.
+1. **Do `PR_APPROVAL` and the review before the push wait for 1.81.0?** (a) **Yes, recommended**: the trial does not need them, and their fixes run through the loop that 1.81.0 rewrites. The review of local commits by hand comes with 017-5 in any case. (b) Port them now as one more `behaviour` row: about $2.5 to 4 more for its run, and `_review-after-pr.md` is ported twice.
 2. **Does 1.80.0 get a snapshot of its own?** (a) **Yes, recommended**, until the last row of 1.81.0 is merged. (b) Only 1.81.0: no row can be proven before it is out.
 
 Approved with the plan: the exception on the comparison (section 9), and U3.
