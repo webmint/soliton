@@ -31,7 +31,7 @@ F at tag `v1.81.1` (commit `951762a374071bf640a0adabc7f7438d5367458c`), as `refe
 | 017-2 | The one-hour cache in setup, setup's other questions, the general rules | behaviour | 017-1 | claude-opus-5-6 / medium | merged |
 | 017-3 | From the request to the tasks: later approval rounds, research before the spec, values, boundary tests, the breakdown and its script | behaviour | 017-2 | claude-opus-5-6 / high | merged |
 | 017-4 | From the tasks to the pull request: building, one fix run per round, second review and verify, serious defects, the review before the push, `PR_APPROVAL` | behaviour | 017-3, 017-6 | claude-opus-5-6 / high | merged |
-| 017-5 | Documents: shared libraries, earlier documents, runs through files | behaviour | 017-4 | claude-opus-5-6 / high | ready |
+| 017-5 | Documents: shared libraries, earlier documents, runs through files | behaviour | 017-4 | claude-opus-5-6 / high | merged |
 | 017-6 | Forge 1.81.1: its snapshot in the place of 1.81.0, `code-state.py` and its test (section 5) | mechanical | 017-1 | claude-opus-5-6 / medium | merged |
 
 - **One after another.** The mechanical row 017-1 comes first, and all others need it. 017-6 is `ready` since Forge's tag v1.81.1 is out (2026-12-25; the maintainer: "Take the snapshot from it") and may run beside a behaviour row. The cache and the approval rounds come first; the trial can have the cache before any row, by one line in its `.claude/settings.json`.
@@ -350,4 +350,4 @@ A test in 017-1 looks for the last kind in every ported text: an agent of the pl
 
 ## 11. Status
 
-`approved`, 2026-12-25, by the maintainer: one whole run on the trial's ticket at the end instead of a comparison for each row, and a No to the cache question is recorded. Forge 1.81.1 was not out when 017-1 was done; it came the same day, and 017-6 makes it the source before 017-4 starts (section 5). A first version for 1.80.0, with parts left open for 1.81.0, had two rounds of independent review on that day. This one had three: six must-fix points, then one, then none. After them U5 and U3 were changed by the answer of F's developer, passed on by the maintainer; a review of these places found no must-fix.
+`done`, 2026-12-25: all six rows are merged (`docs/measurements/017-forge-1.81.md`); the comparison on the trial's ticket follows. Approved 2026-12-25 by the maintainer: one whole run on the trial's ticket at the end instead of a comparison for each row, and a No to the cache question is recorded. Forge 1.81.1 was not out when 017-1 was done; it came the same day, and 017-6 makes it the source before 017-4 starts (section 5). A first version for 1.80.0, with parts left open for 1.81.0, had two rounds of independent review on that day. This one had three: six must-fix points, then one, then none. After them U5 and U3 were changed by the answer of F's developer, passed on by the maintainer; a review of these places found no must-fix.
