@@ -1,0 +1,386 @@
+# Machine checks: hooks and scripts
+
+Most of Forge is written instructions: command files tell Claude what to do, and agents follow checklists. This page covers the other part, the code. Hooks and scripts run the same way every time, whatever the model remembers or forgets, so Forge uses them where an instruction alone proved unreliable: a review that was skipped, a citation that did not exist, a copied block that looked clean in its own diff.
+
+There are two kinds:
+
+- **Hooks** run automatically. Claude Code calls them before or after a tool call, and some of them can refuse the call outright.
+- **Scripts** in `scripts/forge/` run only when a command step says to run them. A script prints a result and exits with a code (0 clean, 1 findings, 2 usage or setup error). The script blocks nothing by itself: the command step says what an exit code means, for example "a `GREW` line is Critical" or "stop finalize".
+
+Every script is Python 3.9+ using only the standard library (`gate.sh` is bash). None of them needs network access, except where a project-configured command needs it (for example the `gh issue list` call of the audit gate).
+
+## Summary
+
+| Mechanism | What it enforces | When it runs | On failure |
+|---|---|---|---|
+| `context-guard.py` | The main session does not overflow its context | After every tool call | Tells Claude to wind down, then to stop |
+| `task-review-guard.py` | A task is reviewed before its "complete" commit | Before every Bash call | Refuses the commit |
+| `push-guard.py` | Agents push only feature branches; no merges, force pushes or settings changes | Before every Bash call, autonomous mode only | Refuses the command |
+| `conductor-start.py` | In an autonomous project, the main session acts as the conductor when you ask for work | At session start, autonomous mode only | Adds a note to the session; never blocks |
+| `nested-wait-guard.py` (the hand-back guard) | A runner starts its agents in the foreground and does not hand back while its work still runs | Before an agent launch or a hand-back inside a subagent, autonomous mode only | Refuses the call |
+| `gate.sh` | Keeps check output out of Claude's context; limits parallel heavy builds | Wraps every type check, lint, build and test run | Passes the command's exit code through |
+| `code-state.py` | A second review or verify looks only at what changed since the report | `/frg:review`, `/frg:verify` | In any doubt the second pass is a full one |
+| `check-breakdown.py` | The mechanical part of a breakdown: criteria, dependencies, waves, agents, index | `/frg:breakdown`, before its gate | A `FAIL` must be fixed; "cannot tell" goes to the reviewer |
+| `quality_profile.py` | The project binding file is valid | `/frg:setup-wizard`, `/frg:constitute`, `/frg:onboard`; prints search scopes for many commands | Lists problems |
+| `spec_lint.py` | Spec structure, spec hash, plan labels, reuse wording, reader's version | `/frg:specify`, spec-gate, `/frg:plan`, plan-gate, breakdown-gate, approvals | Blocking findings must be fixed |
+| `spec_paths.py` | Gives the spec-gate reviewer the files the spec cites | Spec-gate, before the reviewer | Informational |
+| `verify_citations.py` | Every reviewer finding quotes real code | Spec-gate, after each review round | Finding goes back to the reviewer, then "unverified" |
+| `audit-gate.py` | No new feature spec while an audit is due or its blocking findings are open | `/frg:research` and `/frg:specify` start; `/frg:audit` triage | User decides; autonomous mode stops |
+| `audit-register.py` | Audit findings are kept once across audits and developers; only new code can block, old code is counted as debt | `/frg:audit` (broad mode) | Information: closed findings drop out; severity never changes |
+| `ratchet.py` | Counted problems (duplication, suppressions) never grow; copies are decided | `/frg:review`, `/frg:verify`, `/frg:finalize`, `/frg:audit`, `/frg:plan`, task review, implementers | A `GREW` line or an undecided copy is Critical |
+| `count-tools.py` | Helper counters for ratchets | Inside ratchet commands | n/a |
+| `hub-files.py` | Files every feature edits get a decision | `/frg:plan`, `/frg:review`, `/frg:verify` | Undecided hub edit is a Warning |
+| `check-canonical-sources.py` | Registry rows point at real code; no bypass of a single definition | `/frg:plan`, plan-gate, approvals, task checks, `/frg:review`; lookups everywhere | Problems or matches listed |
+| `new-exports.py` | Lists new exported symbols for an independent reuse search | Task review (`/frg:implement`, `/frg:fix`), `/frg:review` | Informational (the reviewer judges) |
+| `comment_lint.py` | Comments carry no ids, dates, history or essays | Task review (`/frg:implement`, `/frg:fix`), `/frg:review`, `/frg:verify`, `/frg:review-pr` (with `--head`: the PR's commit, not the working tree) | A `C` line is Critical |
+| `comment-claims.py` | Comments that a later task may have made false get re-read | `/frg:review`, `/frg:review-pr` (`/frg:verify` re-reads the findings) | Informational (a reviewer judges) |
+| `project-docs.py` | Documents under `docs/` share one structure and name real files and symbols; finds the document that covers a file, and stale ones; says where a new one goes | `/frg:onboard`, `/frg:refresh-docs`, `/frg:finalize`, the tech-writer; lookups in `/frg:research`, `/frg:specify`, `/frg:plan`, `/frg:breakdown`, `/frg:fix` | Goes back to the tech-writer once, then reported |
+| `pr-tree.py` | A pull request or a local branch is read in a temporary checkout that carries the local harness | `/frg:review-pr` | On an error the review reads files with `git show` and says so; a local range stops |
+| `check-enforcement-map.py` | Every constitution rule names a real enforcement mechanism | `/frg:constitute`, `/frg:audit` | Problems become audit findings |
+| `check-decision-records.py` | Decision log stays frozen; per-unit decision files are well-formed | `/frg:finalize`; lookup in autonomous mode | Stops finalize |
+| `task-review.py` | Records that the reviewer saw the task's final code | `/frg:implement` review step; the guard hook | Guard refuses the commit |
+| `wip-commits.py` | A rollback undoes only its own run; a squash takes only the feature's commits; an interrupted squash is finished | Crash recovery, `/frg:finalize`, `/frg:fix` | Changes nothing and says what differs |
+| `check-task-evidence.py` | Every task marked Complete has notes, a review record and a commit | `/frg:finalize` | Stops finalize |
+| `nested-pending.py`, `wave-preflight.py` | A worktree is clean before the next autonomous runner starts | `/frg:conduct` pre-wave check | Conductor waits or resumes the runner |
+| `spec-cost.py` + `model-prices.json` | Token cost and wall time of a spec | `/frg:conduct` after a merge; by hand | n/a |
+| `chrome-devtools-mcp.sh` | Finds a Chrome debugging port for the browser MCP server | When Claude Code starts the MCP server | Prints how to start Chrome |
+
+## Hooks
+
+### How hooks get into a project
+
+Forge's own hooks live in `.claude/hooks/forge/`, and `.claude/hooks/forge/settings-hooks.json` lists which events they attach to. `/frg:setup-wizard` copies those entries into the project's `.claude/settings.json` when it generates it. On every update, `update.sh` replaces exactly the Forge hook entries (the ones whose command points into `.claude/hooks/forge/`) and leaves your own hooks alone. It also warns when your `settings.json` runs a local copy of a hook that Forge now ships itself.
+
+The `.claude/hooks/forge/` directory belongs to Forge and is overwritten on update, so never put project hooks there.
+
+Every Forge hook is written to fail open: if the hook itself crashes, or cannot read its input, the tool call goes ahead. The hooks stop mistakes and instruction-following slips, not a hostile agent.
+
+Source: `.claude/hooks/forge/settings-hooks.json`, `.claude/commands/frg/setup-wizard.md` (step 3.3), `update.sh`
+
+### No check after a single edit
+
+Forge runs no type check per edit. `/frg:implement` and `/frg:fix` run the type check, the lint and the affected tests through `gate.sh` once the agent has finished, and that result decides whether the change passes. If `update.sh` reports an `IDLE HOOK`, it found a background `PostToolUse` hook that runs a check after every edit; Claude Code shows its plain output to nobody and puts no time limit on it, so it only uses the processor. Remove that entry from `.claude/settings.json`.
+
+Source: `.claude/templates/settings.template.json`, `update.sh`
+
+### Context guard
+
+After every tool call, the context guard reads the session transcript, finds the latest main-session reply and adds up its token usage to estimate how full the context is. Subagent turns are ignored.
+
+- At 75 % of the context window it adds a "wind down" note: finish the current task or command, start nothing new.
+- At 85 % it adds a "stop" note: finish only the current atomic step, leave the tree consistent (a WIP commit or checkpoint), update `.claude/session-state.md`, then stop and tell the user to run `/compact` or `/clear`.
+
+`/frg:implement` reacts to these notes in its continuation step: on wind-down it runs the batch gate over the finished tasks and pauses with a compaction prompt; on stop it skips the batch gate and records it as pending. Subagents never get these notes: the size would be the main session's, and Claude Code compacts a subagent by itself.
+
+The default window is 200,000 tokens. If the measured context is already larger, the guard assumes a 1M window. `/frg:setup-wizard` asks which window your session uses and, for 1M, sets `FORGE_CONTEXT_WINDOW` in `settings.json`. Without that setting, every guard message also says the 200k window was assumed.
+
+| Variable | Effect |
+|---|---|
+| `FORGE_CONTEXT_WINDOW` | Context window in tokens (default 200000) |
+| `FORGE_CONTEXT_WARN`, `FORGE_CONTEXT_STOP` | Absolute token thresholds that replace the 75 % / 85 % shares |
+
+`python3 .claude/hooks/forge/context-guard.py --report` prints the context size of the current session (from a terminal: of the project's newest session).
+
+Source: `.claude/hooks/forge/context-guard.py`, `.claude/commands/_multi-task-continuation.md`
+
+### Task review guard
+
+`/frg:implement` commits each finished task as `[WIP] Task <N>: <title> — complete`. Before any Bash command that looks like that commit, this hook runs `task-review.py check` (see "Review records and evidence" below). If the code reviewer's last record does not cover the code being committed, because there is no review, the last verdict was BLOCK, or the code changed after the review, the commit is refused with one line explaining why.
+
+It looks for `.claude/wip.md` in the repository of the command's working directory, then in the project directory; when neither has one, it refuses the commit, since the review cannot be checked. It refuses the commit when the review cannot be checked (an unreadable `wip.md` or project config) and says why. It allows the commit only when `scripts/forge/task-review.py` is missing or `git` cannot run. `FORGE_REVIEW_GUARD=0` (the only value it reads; it is on otherwise) in Claude Code's environment (settings `env`, or the shell that starts Claude Code) turns it off; the variable as a prefix of the git command does not. Commits in your own terminal are never checked. It is active in interactive and autonomous mode alike.
+
+Source: `.claude/hooks/forge/task-review-guard.py`
+
+### Conductor start note (autonomous mode)
+
+A `SessionStart` hook. When `.claude/project-config.json` sets `DELIVERY_MODE` to `autonomous`, it adds a short note to every new, resumed, cleared or compacted main session: a request for work (a ticket key, an issue link, a described task) runs `/frg:conduct` with the user's words; typed commands and questions run as usual; a session whose own instructions give it another role keeps that role. Subagents never get the note. It prints nothing when the mode is anything else or the config is missing or broken, and it never blocks a session. `FORGE_CONDUCTOR=0` turns it off for one session (the review session the conductor starts after a pull request opens uses this).
+
+Source: `.claude/hooks/forge/conductor-start.py`; details in [autonomous mode](autonomous-mode.md)
+
+### Push guard (autonomous mode)
+
+In autonomous delivery an agent pushes its own branch and opens a pull request; everything after that is the user's job. The push guard refuses shell commands (the `Bash` and `Monitor` tools) that would go further. It is active only when `.claude/project-config.json` has `DELIVERY_MODE` set to `autonomous`, or when `FORGE_PUSH_GUARD=1`; `FORGE_PUSH_GUARD=0` forces it off.
+
+| Rule | Refused |
+|---|---|
+| Push destination (G1) | A push to any remote other than `PUSH_REMOTE`, without an explicit branch, to the default branch, or to a branch whose name does not start with one of `PUSH_BRANCH_PREFIXES` (a space-separated string, or a JSON list of strings; a blank or malformed value means the default `spec/ fix/ refactor/ chore/`) |
+| Force push (G2) | `--force`, `--force-with-lease`, `+branch` and similar |
+| Tags and bulk pushes (G3) | `--tags`, `--all`, `--mirror`, tag destinations, `gh release` writes |
+| Branch deletion (G4) | Deleting or pruning remote branches, `gh pr close --delete-branch`, `gh repo sync` |
+| Repository writes via gh (G5) | `gh pr merge`, approving a pull request, non-GET `gh api` calls, creating or editing repositories, creating gists, secrets, variables, workflow runs and re-runs, label writes |
+| Credentials (G6) | Reading tokens, `gh auth login/logout/token`, SSH and deploy key changes |
+| Git configuration (G7) | Config keys that re-route pushes, credentials or hooks; `git remote add/set-url/rename` |
+| The client's repository (G8) | In a wrapper project, any push and `gh pr create` from inside the source repository. `"SOURCE_REPO_PUSH": "allow"` in `.claude/project-config.json` lifts this one rule |
+
+The hook parses the shell text properly: it follows `bash -c`, `eval`, heredocs, command substitution, `xargs`, `env`, `sudo` and similar wrappers before applying the rules. A command it cannot parse that mentions git or gh with a guarded verb is refused. Scripts and interpreters (`python -c`) are out of its reach and covered by the written rule only. A refusal names the rule and suggests what to do instead, usually "report the pull request as ready for the user to merge".
+
+Source: `.claude/hooks/forge/push-guard.py`; details in [autonomous mode](autonomous-mode.md)
+
+### Hand-back guard (autonomous mode)
+
+The hook `nested-wait-guard.py` is the hand-back guard. A runner subagent ends its run with the `SubagentHandback` tool. The hook refuses two things. An agent that a subagent launches with `run_in_background`: in the foreground its report comes back as the tool result, and several launches in one message still run in parallel. And a hand-back while an agent or a background shell the runner launched has not finished, found by replaying the runner's own transcript: Claude Code stops a background shell at the hand-back, so its result would be lost. An agent whose own transcript shows that it has ended counts as finished even when no notification of it arrived.
+
+The hand-back is allowed anyway when it is a real stop (the result block says `status: blocked`, names a STOP number under `blockers:` and lists every pending id under `nested:`), after two refused attempts with no news of that work in between (after a refusal Claude Code asks for the report only a few times and then ends the runner without one), or when the transcript cannot be read (fail open; a line goes to `<git common dir>/forge/nested-wait-guard.log`). It is active under the same condition as the push guard, with its own switch `FORGE_NESTED_WAIT_GUARD=1|0`. What the conductor does about a refusal is in [autonomous mode](autonomous-mode.md#one-writer-per-tree-the-safety-checks).
+
+Source: `.claude/hooks/forge/nested-wait-guard.py`; details in [autonomous mode](autonomous-mode.md)
+
+## The check runner: gate.sh
+
+`scripts/forge/gate.sh <name> [-C <dir>] -- <command>` runs a check (type check, lint, build, tests) with its full output written to a log file, and prints only a short result: `<name>=<exit code> (waited Ns, ran Ns) (log: <path>)`, then up to 3 summary lines on success or the first 20 error lines on failure. It exits with the command's own exit code. Claude reads the log further only with a targeted search. The point is context: a full test run's output would otherwise fill the session.
+
+`/frg:implement`, `/frg:fix`, `/frg:verify`, `/frg:review` and `/frg:conduct` run their checks through it, and the generated `CLAUDE.md` makes it a project rule. `-C <dir>` runs the command in a directory relative to the project root, which is how a wrapper project runs checks in its source repository.
+
+Builds and test runs (recognised by a pattern such as `build`, `test`, `pytest`, `cargo test`, `docker build`) count as heavy. A heavy command first takes one of a few machine-wide slots shared by every session and worktree of the repository, and runs at lower CPU priority. This keeps several parallel sessions from building at once and freezing the machine. Slots of dead processes are reclaimed. Each run appends a timing line to `gate-timing.tsv` in the log directory.
+
+| Variable | Effect |
+|---|---|
+| `FORGE_LOG_DIR` | Log directory (default `<project>/.claude/.gate-logs`) |
+| `FORGE_HEAVY_SLOTS` | Number of heavy slots (default 2) |
+| `FORGE_GATE_SLOT_DIR` | Share slots through another directory, e.g. across several clones |
+| `FORGE_GATE_HEAVY` (0 or 1), `FORGE_GATE_HEAVY_RE` | Override the heavy classification or its pattern |
+| `FORGE_GATE_MAX_WAIT` | Seconds to wait for a slot before running anyway (default 1800) |
+| `FORGE_GATE_QOS` | macOS priority class: `utility` (default), `background` or `none`; elsewhere `nice -n 10` |
+
+Source: `scripts/forge/gate.sh`
+
+## The project binding: quality_profile.py
+
+The code-quality scripts below are generic. Everything project-specific they need (search scopes, glob patterns, thresholds, the integration branch, where the registry table lives) comes from one file, `.claude/quality-profile.json`. Two rules make the scripts safe to ship before a project has filled that file in:
+
+- A key whose value is empty (`[]`, `{}` or `""`) is **unset**. The script prints one line saying so and exits 0, and the command does that step by hand (the "manual form").
+- A missing binding file counts as every key unset. Each script prints `no .claude/quality-profile.json; run python3 scripts/forge/quality_profile.py init` and exits 0. Only an existing but invalid file is an error.
+
+`quality_profile.py` itself has four verbs. `init` writes a skeleton with every key empty; `/frg:setup-wizard` runs it with `--integration-ref origin/<default branch>`, which also sets the integration ref (and, in a wrapper project, `sourceIntegrationRef` from the default branch the source repository's `origin` names; it says so when there is none to read) and turns the audit gate on (an audit after every 3 merged feature specs). `validate` checks types and paths, and reports a misspelled Forge key, so a typo cannot silently switch a mechanism off; any other key it does not know is the project's own and is only named; `/frg:setup-wizard`, `/frg:constitute` and `/frg:onboard` run it after filling keys. `scopes` prints the search scopes (`searchScopes` minus `generatedDirs`), which `/frg:specify`, `/frg:plan`, `/frg:research`, `/frg:implement`, `/frg:fix`, `/frg:review`, `/frg:verify`, `/frg:audit` and `/frg:decompose` use to bound their searches. `consumers` checks that every key is actually read by some Forge file (a maintenance check).
+
+In wrapper mode, scripts that inspect product code run git in the source repository (`SOURCE_ROOT`), and product paths read by those scripts (`newExports.patterns`, `hubFiles.paths`, ratchet redefinitions) are relative to the source root. `searchScopes` and `generatedDirs` are workspace-relative, though source-root forms and `*` wildcards are accepted. Revisions default to `sourceIntegrationRef`, else `integrationRef`. Scripts about specs, audits and tasks stay in the wrapper. Which key does what, and who fills it, is covered in [setup and configuration](setup-and-configuration.md).
+
+Source: `scripts/forge/quality_profile.py`
+
+## Checks of specs, plans and tasks
+
+### spec_lint.py
+
+One script with six verbs, each used at a different point of the feature flow ([spec to tasks](feature-flow-spec-to-tasks.md)).
+
+**`lint`** checks the structure of `spec.md`. Blocking findings: acceptance criteria ids that are duplicated, have gaps, or are written in a loose form (B1); a reference to an AC the spec does not define (B2); a `§` reference to a section that does not exist (B3); a code block that is never closed (B4); and, in the newer spec format, a label id that is not in Forge's label set (B5, for example an invented `KD-2`). Advisory findings: the same noun with two different numbers (A1), vague non-functional words such as "fast" or "scalable" with no number or standard (A2), badly formed `file:line` citations (A3), and unknown ids in other tables or text (A4). It writes `gates/spec-lint.txt`. The spec-gate runs it before the reviewer and after every fix round; blocking findings are fixed and recorded, advisory ones go to the user at the HARD GATE.
+
+**`hash`** computes a fingerprint of the spec (leaving out the status and approval header lines). The spec-gate records it after each review round (`--record`, which also saves a copy of the spec as reviewed), notes fixes made after that round (`--unreviewed`), and at the HARD GATE checks whether the spec changed since it was last reviewed (`--check`). `/frg:plan` checks it too, and the plan reuses earlier user answers only while the hash is the same. This is how the user learns that a spec was edited after its review.
+
+**`scope`** prints the size signals of a new-format spec (too many acceptance criteria for a feature spec, too many affected-area rows for a structural one). `/frg:specify` runs it once the criteria are written and applies the feature-size rules.
+
+**`labels`** runs the label checks on `plan.md`. `/frg:plan` runs it at the end and fixes the blocking findings.
+
+**`reuse`** lists the Reuse Map decisions of `plan.md` and the Reuse lines of the task files that are worded as a copy ("following the pattern of X", "like X", "same shape as"). Each one is `undecided`, `stated` (the entry itself gives a copy count or "not a copy") or `decided` (a row in the plan's "Copies and Hubs" table settles it). The plan-gate and the breakdown-gate (with `--tasks-only`) count the copies behind every undecided or stated entry. Exit 1 when anything is undecided.
+
+**`reader`** checks the plain-language version of a spec or plan that the user approves from, and its list of approval items: no codes without words around them, no `file:line` references, every AC and decision mentioned, each item well formed (2 to 4 options with the recommended one first; none recommended for a value only the user knows), and at least two statements for the user to confirm (not with `--later-round`, for a round after the first, where the file holds at least one item or exactly `No items.`). The approval step runs it until it exits 0.
+
+Source: `scripts/forge/spec_lint.py`; `.claude/commands/_independent-gate.md` ("Spec-gate checks"), `_approval.md`, `_plan-checks.md`, `frg/specify.md`, `frg/plan.md`
+
+### spec_paths.py and verify_citations.py
+
+These two make the spec-gate reviewer check the spec against real code, and make the reviewer's findings checkable.
+
+Before the reviewer starts, `spec_paths.py` collects every repository path the spec (and the `/frg:specify` run report) names, resolves each one, and writes `gates/reviewer-inputs.txt`: the files to verify, paths that were cited but not found, the author's lines about validation and normalisation, and a fixed security focus. The reviewer reads it first.
+
+`verify_citations.py spec` checks every `path:line` citation in the spec: the file exists, the lines are in range, and a quoted citation really appears there. Its failures go to the reviewer as candidate findings; they do not block by themselves.
+
+After every review round, `verify_citations.py report` checks the reviewer's report. Each finding must carry at least one quoted citation (`path:N` plus the verbatim code), and the quote must be found in those lines. Findings tagged as security-floor may only be recorded, deferred or rejected with a disposition that itself quotes the cited code. Failing findings go back once to the reviewer with "correct citations only"; one that still fails is marked unverified and is not acted on, except that an unverified Critical stays open and goes to the user. Because a fix round moves spec lines, a citation of the spec that no longer matches is also checked against the saved reviewed copies.
+
+`spec_refs.py` is the shared library behind both (citation syntax, path resolution, quote matching); it is not run directly.
+
+Source: `scripts/forge/spec_paths.py`, `scripts/forge/verify_citations.py`, `scripts/forge/spec_refs.py`; `.claude/commands/_independent-gate.md`
+
+### audit-gate.py
+
+The audit gate stops new feature work from piling up on top of unaddressed structural problems. Its state is computed from git history each time, never stored. When it blocks, why, and what the user may do are in [other commands](other-commands.md#the-audit-gate); the keys are in [setup and configuration](setup-and-configuration.md#6-the-quality-profile).
+
+| Verb | What it does | Exit |
+|------|--------------|------|
+| `status` | Prints the state. | 0 whatever it is |
+| `start-line` | Run by `/frg:research` before its search and by `/frg:specify` before a new spec. Prints the header line the spec records. `--remediation` names the blocking issues (or themes) a remediation spec fixes. | 0 when open or advisory; 1 with the reasons when blocked |
+| `check-pr --base <ref>` | For CI: fails a change that adds a spec while the gate is blocked, unless the spec carries a remediation line or started legally. No Forge command runs it; wiring it into CI is up to the project. | 0 or 1 |
+| `triage-check` | Validates the triage table of an audit report after the issues are filed. | 0 or 1 with one line per problem |
+
+With `auditGate.mode` set to `advisory`, `start-line` prints the header line and exits 0 with the reasons on stderr, and `check-pr` passes and names them. The default is `blocking`. An unset `auditGate` prints one line saying so and exits 0; a binding without the key is an error (exit 2). When the issue tracker cannot be reached, the open-issues part is reported as unknown and does not block.
+
+Source: `scripts/forge/audit-gate.py`; `.claude/commands/frg/specify.md` (step 0.4), `.claude/commands/frg/audit.md`
+
+### audit-register.py
+
+Keeps `audits/register/` for `/frg:audit`: what the audit found, kept across audits and developers. The rules (new code against old-code debt, the limits, the 30-day retention, the union merge) are in [other commands](other-commands.md#report-themes-and-learning).
+
+| Verb | What it does |
+|------|--------------|
+| `rules` | Lists the rule ids a finding may carry. |
+| `add` | Registers the audit's findings in rank order; a known one gets another "seen" line. |
+| `check` | Marks each open finding seen or closed by whether its quoted line is still in the file. |
+| `accept`, `close` | Record a decision by hand. |
+| `compact` | Drops what closed or cleared more than 30 days ago. |
+| `list` | Prints the open findings, the accepted count and the ten files with the most debt. |
+
+Source: `scripts/forge/audit-register.py`, `.claude/commands/frg/audit.md` (Phase 1 step 6, 4.4)
+
+## Code quality checks
+
+### ratchet.py and count-tools.py
+
+A ratchet is a problem the code base cannot fix all at once, turned into a number that may only go down. Each ratchet in the binding has a name and a shell command that prints one integer (for example the duplicated-line count of a clone detector such as jscpd, or the number of lint suppressions), and its baseline is committed in the baseline file (`{"baselines": {"<name>": <count>}}`, written by `update`).
+
+- `check` compares every count with its baseline and prints `ok`, `LOWER` or `GREW`. `/frg:review`'s structural check and `/frg:verify` run it through `gate.sh`; a `GREW` line is Critical (the spec added duplication or a suppression), unless you decided to keep what grew it.
+- `update` lowers baselines (it never raises one; raising a baseline is an edit of the file by hand, for growth you decided to keep; `/frg:finalize` makes it, and `/frg:fix` for its own fix). `/frg:finalize` runs `check` and then `update` for every `LOWER`, and commits the baseline file.
+- `rebase` is for wrapper projects, whose baselines live in the wrapper while other people merge into the source repository. It takes the current counts as the baselines, also higher ones, and records the source commit. It refuses when the source tree has changes or commits of its own, so a feature's growth never becomes the baseline. The conductor runs it before a plan.
+- `report` produces the measurements table of an audit, with the previous audit's numbers and the trend. `/frg:audit` uses it in its structural lens.
+- `copies` is the copy trigger: for given files, it lists every block of logic that already has two or more copies (from the clone ratchet's group listing). `/frg:plan` runs it on the files the plan touches; the plan-gate and breakdown-gate run it on blocks a decision says to repeat; implementer agents run it before copying a neighbour's pattern; `/frg:fix` runs it so a fix reaches every copy; the task review and `/frg:review` run it on the lines the change added. A listed group the plan did not decide (a shared definition, "not a copy" with a reason the code bears out, or the user's answer) is Critical.
+
+**A new suppression is tried before it is defended.** A comment or annotation that switches a check off (`eslint-disable`, `@ts-ignore`, `# noqa`, `# type: ignore`, `//nolint`, `@SuppressWarnings`) often switches off nothing: it was copied from a neighbour, or the rule is off already. The implementing agent takes out each one it added, runs the check on that file and puts back only what the check asks for, with the check's error line as proof (`Suppression: <file:line> — without it: <error>`, kept in the task's notes). The code review asks for that line (TR-30). You are asked only when a needed one grows a ratchet; your answer lets `/frg:finalize` raise the baseline (`/frg:fix` does it itself). Without a command for the check nothing can be proven, so none is added. A trial that is cut off in the middle hides nothing: a needed suppression that is missing makes the lint fail.
+
+Many linters report unused suppressions themselves: ESLint `--report-unused-disable-directives` (in the flat configuration `linterOptions.reportUnusedDisableDirectives`, a warning by default), mypy `warn_unused_ignores`, Ruff rule `RUF100`, Pylint `useless-suppression` (off by default), golangci-lint `nolintlint` with `allow-unused: false`. TypeScript reports an unused `@ts-expect-error`, never an unused `@ts-ignore`. `/frg:onboard` suggests the option; you switch it on.
+
+When `ratchets` is unset, which is the state after setup, every mode says so and exits 0, and the copy checks fall back to a text search. Ratchets are filled in by hand when the project adopts a clone detector.
+
+`count-tools.py` is the toolbox for writing ratchet commands: it reads a number or sums from a JSON report, counts regex matches in tracked and new files, and turns a jscpd report into duplicated-line counts, renamed-clone counts, similar-function pairs and copy groups. It can leave out clones that are really redefinitions of the same object, such as a database migration that replaces an earlier one.
+
+Source: `scripts/forge/ratchet.py`, `scripts/forge/count-tools.py`
+
+### git_read.py
+
+`git_read.py` is the shared library every script here reads git through; it is not run directly. It overrides the developer's own git settings (diff prefixes, external diff tools, signatures), reads files in any encoding and names with any characters, and raises an error when git fails, so a check never passes because it read nothing.
+
+Source: `scripts/forge/git_read.py`
+
+### hub-files.py
+
+A hub is a file that most feature changes have to edit: a route list, a composition root, a navigation table. Each feature makes the hub grow by hand. The script reads the last N feature commits on the integration branch and lists files that at least a threshold of them edited (`list`), or tells whether given files are hubs or would become one (`check`). `/frg:plan` runs it on the files the plan touches and decides each hub edit (add a registration seam, or record a reason). `/frg:review`'s structural check runs it on the spec's diff: a hub edit the plan did not decide is a Warning.
+
+Source: `scripts/forge/hub-files.py`
+
+### check-canonical-sources.py
+
+The canonical sources registry is a table in a project document listing each concept that must have exactly one definition (a derived figure, a business rule, a shared helper, a closed set and so on) and where that definition lives. The script has several modes:
+
+- **No flag**: checks the registry itself. Every cited path must exist and every named symbol must occur in its file, so a rename or move breaks the check. A task that changes the registry document runs it with its lint step.
+- **`--concepts`, `--rows <regex>`**: lookups. Implementers and reviewers read the registry by concept instead of loading the whole document; `/frg:research`, `/frg:fix`, `/frg:implement` and `/frg:review` pass these commands to agents.
+- **`--forbidden [--base <rev>]`**: searches the code for each row's forbidden form (a regex describing what a bypass looks like). With a base, matches are tagged `added` (this change wrote it) or `kept`. In a wrapper project the nested source repository is searched too, and the base is a revision of it. `/frg:review` passes the result to its reuse check; the plan-gate uses it for registry rows the plan adds.
+- **`--plan <plan.md>`**: flags Reuse Map rows whose search found a registered definition that the decision ignores or turns down, and "Copies and Hubs" rows that keep two or more copies without a seam. The plan-gate checks these rows, and the approval step turns each into a question for the user.
+
+Source: `scripts/forge/check-canonical-sources.py`
+
+### new-exports.py
+
+Lists every exported symbol a change adds, using per-language patterns from the binding. It judges nothing. Its purpose is to make the reviewer do its own reuse search instead of trusting the implementer's notes: the task reviewer (`/frg:implement`, and `/frg:fix` for its own review) and `/frg:review` get the list and search for an existing equivalent of each new export themselves. A semantic duplicate is Critical. A name that another file already declared and still declares is listed with that file, as a likely copy; one that three or more files declare counts as a convention and is not. When the patterns are unset, the reviewer lists new exports from the diff by hand.
+
+Source: `scripts/forge/new-exports.py`
+
+### comment_lint.py
+
+Checks only the comment blocks a change adds or touches. Blocking findings (`C` lines): an id in a comment (AC, spec, task, decision or ticket numbers), a `§` or a reference into a Forge document section, a date next to a word like "verified" or "as of", a branch name, a new doc comment longer than 6 lines, a type annotation inside a TypeScript doc comment, and text about future work ("in a later task"). Advisory findings (`A` lines) include long comments that must state a contract, files that are more than about a third comments, history words such as "previously", and a line number of code (`foo.ts:120`, "lines 10-20"), which the next edit of that code makes false; whoever repairs such a comment names the symbol instead and clears every line number in it. Lines of more than 1,000 characters are not searched for one. An `A` line never stops a run and never waits for you: the reviewer reports it as a suggestion at most. In wrapper mode it also checks added lines of product Markdown files for spec ids.
+
+The code reviewer agent gets its output during the task review (checklist item TR-27), and `/frg:review` runs it over the whole spec (and `/frg:verify` again after the fixes). Each `C` line is Critical unless the reviewer marks it a false positive with a reason, which is recorded in the task's Completion Notes. `stats` prints comment measurements of a change.
+
+Source: `scripts/forge/comment_lint.py`, `.claude/checklists/task-review.md`
+
+### comment-claims.py
+
+A comment that names other code ("called by X", "mirrors the rule in Y") is true when written and becomes false when a later task of the same spec changes X or Y; the per-task reviewer only saw its own task. This script lists, in the files the change touched, every comment, SQL `COMMENT ON` text and Markdown paragraph that names a definition the change created or altered in another file. `/frg:review` gives the list to an agent that reads each block against the final code; `/frg:review-pr` does the same against the pull request head, and a false sentence there is a Warning. It exits 0 whatever it lists, and 2 on a usage or git error.
+
+Source: `scripts/forge/comment-claims.py`
+
+### project-docs.py
+
+Works on `docs/overview.md`, `docs/architecture.md`, the files of `docs/features/`, `docs/api/` and `docs/guides/`, and anywhere else under `docs/` on a file that has the header or mirrors a source directory or file: its path does (`docs/packages/core/auth.md` for `packages/core/src/auth/`), and most of the source files its text names lie there. So your page on how to deploy is not taken for the document of `src/deployment/`, nor one on `infra/` or `scripts/` beside `src/`. Anything else under `docs/` is yours: it is never checked, and only named. Its verbs:
+
+- **`index [--for <paths>]`**: one line per document with what it covers, its sources and entry points, and `stale` when a source changed since. With paths, only the documents that cover them, and `no document:` for a path none covers. Commands use it to pick the documents to open. Nothing is stored: the index is read from the headers each time, so it cannot fall behind them.
+- **`check [<documents>]`**: missing or misplaced sections and header fields; paths, line numbers, symbols and links that do not exist; a document called "(planned)" that exists; then the stale documents with the source files that changed. Stale documents and documents in free form are information and do not fail the check.
+- **`place <source paths>`**: where a new document for the area with these sources goes. `src/billing/` gives `docs/billing.md`; folders of a technical layer such as `services/` or `components/` are skipped, so `src/components/cart/` gives `docs/features/cart.md`; a shared folder is an area of its own (`src/shared/`: `docs/features/shared.md`, `libs/common/`: `docs/libs/common.md`); a file in such a folder of a module belongs to the module (`src/billing/services/invoice.ts`: `docs/billing.md`). In a Java, Kotlin, Scala or Groovy tree `src/main/java/com/acme/billing/` gives `docs/billing.md`. Paths that lie in several places give their common folder and `<area>.md`, for the writer to name. A document the area already has is printed below (`exists:`), and so is one of yours at that place (`the project's own:`); the new one then goes to `docs/features/`.
+- **`removed`**: the documents deleted from `docs/` within the last year, each with the command that prints its text. `/frg:onboard`, and `/frg:refresh-docs` for an area that gets a new document, give them to the agent of the area they describe; in `/frg:finalize` and `/frg:fix` the tech-writer runs it itself when it creates a document.
+- **`places`**: where each kind of document goes, with `DOCS_LAYOUT` applied.
+- **`stamp <documents>`**: writes the `Checked` line, only into a document under `docs/` without problems. A link to a document that is not written yet is printed and does not stop it, because documents written together link to each other; `check` counts it as a problem. The line holds a hash of the sources' content rather than a commit, because the commit a document is written on is gone after the feature is squashed.
+
+It checks that a named thing exists, not that the sentence about it is true.
+
+Source: `scripts/forge/project-docs.py`, `.claude/commands/_project-docs.md`
+
+### pr-tree.py
+
+`add <N>` checks the fetched head of a pull request out into the system's temporary directory and prints where. `add '<base>...<branch>'` does the same for local commits, without a fetch, and also prints both commits. `remove <dir>` takes the checkout away with its git metadata, and refuses any directory that `add` did not make for this project; `remove --all` takes every one it made for this project. It is a detached worktree, so your own working tree, index and branches are not touched.
+
+- **Outside the project, always.** Claude Code follows every `CLAUDE.md` it finds on the way to a file below its own directory. Inside the project, a pull request's `CLAUDE.md` would instruct its own reviewers.
+- **The local harness wins** in a standalone project: `constitution.md`, `scripts/forge/` and the working parts of `.claude/` are yours, and so is every `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `.mcp.json` and `.claude/` in any folder; the pull request's versions are removed from the checkout and reviewed from the diff. Forge's records (the `.md` files under `specs/`, `bugs/`, `research/`, `audits/` and `decompositions/`, and `.txt` under `specs/`) are removed too, so no reviewer finds the author's spec there. In a wrapper project the source stays as the author has it, with your harness beside it.
+- **An unknown author's files do nothing**: no git hook runs, no LFS file is downloaded, and a symbolic link becomes a plain file.
+
+An interrupted `add` removes what it made. A checkout that a stopped review left behind is removed by the next one after a day. Your other worktrees are never touched.
+
+Source: `scripts/forge/pr-tree.py`
+
+### check-enforcement-map.py
+
+The enforcement map is a table that, for every rule of the constitution, names what enforces it: a lint rule, a test file, a checklist item or harness rule, a ratchet, or `review-only`. The script confirms every rule has a row and that every named mechanism exists (the lint rule id is in the lint configuration and not switched off, the test file exists, the checklist is on, and so on). `/frg:constitute` runs it after filling the binding; `/frg:audit` runs it and treats each problem as a structural finding, and proposes a machine check for a `review-only` rule that was violated in two audits in a row.
+
+Source: `scripts/forge/check-enforcement-map.py`
+
+### check-decision-records.py
+
+For projects that keep a decision log, this keeps parallel branches from colliding on one shared file. The old log is frozen at a date; new decisions go into one fragment file per unit of work (a spec, a fix, a chore). The check fails when a branch adds a row dated after the freeze to the old log, when a fragment's name does not match the configured pattern, or when a fragment's table is malformed. A fragments directory that does not exist counts as empty (a clone has no empty directories), and a line names it, so a mistyped path shows. `/frg:finalize` runs it when `decisionRecords` is set and stops on problems. In autonomous mode, `--list --grep <regex>` looks up earlier decisions.
+
+Source: `scripts/forge/check-decision-records.py`
+
+## Review records and evidence
+
+These two scripts, plus the task review guard hook above, make "the reviewer approved this task" a checkable fact instead of a claim.
+
+**`task-review.py`** writes and checks `specs/<feature>/reviews/task-<NNN>.md`. At the end of each task review (`/frg:implement` Phase 3.3) the code reviewer runs `record --verdict APPROVE|WARNINGS|BLOCK`, which appends a block with the verdict, the branch and a hash of the task's changed files compared with the task's rollback commit (specs and `.claude/wip.md` are left out). When a Warning is fixed and confirmed by the type check, lint and tests alone, without a new review, `/frg:implement` runs `repair`, which records the new hash under the same verdict. `check` passes only when the last block's hash equals the current code and its verdict is not BLOCK; this is what the guard hook runs before the "complete" commit.
+
+**`check-task-evidence.py`** runs in `/frg:finalize` when the integration ref is set. For every task that became Complete on this branch, it requires: the task file and the index agree that it is Complete, the Completion Notes section holds real text rather than template placeholders, a review record exists whose last verdict is not BLOCK, and (while the branch is not yet squashed) a commit names the task. A task that was Complete in the feature's squash commit needs none when fixes follow. Any missing piece stops finalize. Older features are never re-checked.
+
+**`wip-commits.py`** is the one place where Forge rewrites history. It reads the crash marker, the task review records and git, looks at both repositories of a wrapper project first, and exits 1 without a change when something is not as expected.
+
+- `check` says whether the interrupted run can be resumed or rolled back: the right branch, the checkpoint in its history, no commits of others since, no uncommitted files that nothing connects with the run (exit 3 when that is all).
+- `claim --user|--run` records your answer about those files. Yours stay uncommitted: no commit of the run takes them, a rollback gives them back, and later tasks and `wave-preflight.py` leave them alone until you commit them.
+- `clean` says whether the client's repository is clean but for such files; `stage` stages everything there except them.
+- `rollback` stashes what is uncommitted, resets to the checkpoint and gives your own edits back. It names the stash and the commit each branch was at. A commit that a tag or another branch also holds is not lost, so it does not stop the rollback.
+- `status --feature specs/<dir>` lists the commits `/frg:finalize` would squash, their base and the state of each repository. After fixes to a feature that was squashed before, they are its squash commit and the fixes; a commit that Forge did not make for the feature stops it, and you say whether it goes into the feature's commit (`--all`) or stays: `--base` or `--source-base` with that commit rewrites nothing up to it and squashes only what is after it.
+- `squash` makes one commit of them. Between its reset and its commit the old head is kept in `refs/forge/squash/<branch>`, so a squash that dies is finished by the next run; that ref is never pushed. `--source-base HEAD` leaves the client's commits as they are.
+
+Source: `scripts/forge/task-review.py`, `scripts/forge/wip-commits.py`, `scripts/forge/check-task-evidence.py`, `.claude/hooks/forge/task-review-guard.py`; see also [build to finish](feature-flow-build-to-finish.md)
+
+## Autonomous-mode helpers
+
+Besides the push guard and the hand-back guard, `/frg:conduct` uses two scripts between phases, before it starts a new writing runner in a worktree:
+
+- **`nested-pending.py <agent-id>`** replays a returned runner's transcript (with the same parser as the hand-back guard) and lists any agent or background shell it launched that has no final completion notification, looking into nested agents up to three levels deep. It prints only ids, kinds and timestamps, never commands or text.
+- **`wave-preflight.py <worktree> <expected-head> --runner <id>`** checks that the tree is clean: no uncommitted or untracked changes, no `.claude/wip.md` crash marker, no merge or rebase in progress, no stale index lock, and HEAD at the commit the previous runner reported. With `--runner` it includes the nested-pending check. In wrapper mode it checks the source repository too. It also warns, without failing, about old `sleep` loops in the worktree.
+
+If either finds a problem, the conductor waits for the straggler, resumes the previous runner, or stops it; it never starts a second writer in the same tree.
+
+Source: `scripts/forge/nested-pending.py`, `scripts/forge/wave-preflight.py`; details in [autonomous mode](autonomous-mode.md)
+
+## Cost and telemetry
+
+**`spec-cost.py`** reads the Claude Code transcripts of the project (main sessions and every subagent) for a time window and reports tokens, dollar cost and wall time per model. It can split the figures by branch (subagent calls are attributed through the `Branch:` field of the conductor's runner prompt) and by phase. With `--all-trees` the independent review's own session counts as phase `review-pr` of the feature it reviewed. `/frg:conduct` runs it after each spec merges, or at the end of the run with `MERGE_MODE` `local` (`--by-phase --all-trees --branch <spec branch> --since <start> --until <end>`) and copies its timing line and total cost into its log; you can run it by hand for any window. The figure is a lower bound: Claude Code's own background calls are not in the transcripts.
+
+**Prices.** Forge ships a price list, `scripts/forge/model-prices.json`: dollars per million tokens for each exact model id, including cache write and read rates, a long-context tier where one exists, and a multiplier for fast mode. It records the date the prices were last checked and the source page. A project's optional `.claude/model-prices.json` adds or overrides prices in the same format. Use it for models called through Amazon Bedrock or another provider: their price depends on your region and contract, so Forge ships none and shows those calls in tokens only. A model without a price is counted in tokens but reported as "cost unknown", never as $0. Update the shipped file when prices change.
+
+Two smaller sources of numbers: `gate.sh` appends one timing line per check to `gate-timing.tsv`, and `context-guard.py --report` prints the current session's context size.
+
+Source: `scripts/forge/spec-cost.py`, `scripts/forge/model-prices.json`
+
+## Browser access: chrome-devtools-mcp.sh
+
+Not a check, but it lives with the scripts. When `/frg:setup-wizard` sets acceptance-criteria verification to automatic or browser-only, it registers this script in `.mcp.json` as the `chrome-devtools` MCP server. When Claude Code starts the server, the script finds a running Chrome's debugging port: first `CHROME_DEBUG_PORT`, then the newest `DevToolsActivePort` file of Chrome, Chromium or a JetBrains IDE (macOS, Linux, WSL), then the conventional port 9222. It then launches `chrome-devtools-mcp` through `npx`. If no port is found, it exits with instructions (set the variable, start Chrome with `--remote-debugging-port=9222`, or start your IDE's JavaScript debugger).
+
+Source: `scripts/chrome-devtools-mcp.sh`, `.claude/commands/frg/setup-wizard.md` (question 9)
+
+## All switches in one place
+
+| Setting | Where | Effect |
+|---|---|---|
+| `DELIVERY_MODE` | `.claude/project-config.json` | `autonomous` turns on the push guard, the hand-back guard and the conductor start note |
+| `PUSH_REMOTE`, `PUSH_BRANCH_PREFIXES`, `DEFAULT_BRANCH`, `SOURCE_REPO_PUSH` | `.claude/project-config.json` | Where the push guard lets agents push |
+| `SOURCE_ROOT` | `.claude/project-config.json` | Wrapper mode: where code-inspecting scripts run git |
+| `FORGE_PUSH_GUARD`, `FORGE_NESTED_WAIT_GUARD` | Environment | `1` forces the guard on, `0` off |
+| `FORGE_REVIEW_GUARD` | Environment | `0` turns off the task review guard (it is on otherwise) |
+| `FORGE_CONDUCTOR` | Environment | `0` turns off the conductor start note for one session; the only switch for it |
+| `FORGE_CONTEXT_WINDOW`, `FORGE_CONTEXT_WARN`, `FORGE_CONTEXT_STOP` | Environment (`env` in `settings.json`) | Context guard thresholds |
+| `FORGE_LOG_DIR`, `FORGE_HEAVY_SLOTS`, `FORGE_GATE_*` | Environment | `gate.sh` logs, slots and priority |
+| `CHROME_DEBUG_PORT` | Environment | Chrome port for the browser MCP server |
+| Every key of `.claude/quality-profile.json` | Binding file | Turns each code-quality script from its manual form into its automatic form |

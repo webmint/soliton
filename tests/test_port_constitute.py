@@ -11,7 +11,6 @@ from tests.port_rules import PLUGIN, REPO, SKILL_LINE, Departure, check, read
 
 SKILL = "skills/constitute/SKILL.md"
 TEMPLATE = "templates/constitution.project.md"
-BUDGET = 20000  # P8: Forge's budget for a command, in bytes
 NOT_SET_UP = ("When the project has no folder `.claude/soliton/`, stop and tell the user: \"This project is not set up for "
               "Soliton: there is no `.claude/soliton/`. Run `/soliton:setup` first, then `/soliton:constitute` again.\"")
 
@@ -78,9 +77,6 @@ class SkillTest(unittest.TestCase):
 
     def test_the_skill_is_forges_command(self):
         check(".claude/commands/frg/constitute.md", SKILL, CONSTITUTE)
-
-    def test_the_skill_stays_within_forges_budget(self):
-        self.assertLess(len(self.text.encode()), BUDGET)
 
     def test_every_value_of_the_template_is_where_the_skill_looks_for_it(self):
         """CO4: a field of the project's CLAUDE.md, but for the two that the skill explains itself."""

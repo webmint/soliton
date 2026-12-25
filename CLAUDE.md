@@ -8,7 +8,8 @@ Soliton is a spec-driven development harness shipped as a Claude Code plugin. Th
 |---|---|
 | `plugin/` | The plugin: `.claude-plugin/plugin.json`, `skills/`, `agents/`, `layers/` (stack layer presets), `lib/` (shared step files read by path), `checklists/`, `templates/` (starting texts for a project's own files), `scripts/`, `hooks/` |
 | `.claude-plugin/marketplace.json` | The marketplace that lists `plugin/` |
-| `reference/forge-1.73.1/` | Read-only snapshot of Forge 1.73.1: source to port from, control for measurements (`reference/README.md`) |
+| `reference/forge-1.81.0/` | Read-only snapshot of Forge 1.81.0: source to port from, from plan 017 on (`reference/README.md`) |
+| `reference/forge-1.73.1/` | Read-only snapshot of Forge 1.73.1: control for measurements, and source of what plan 017 has not moved yet |
 | `plans/` | Numbered plans with work-item tables (`plans/README.md`) |
 | `docs/` | `BRIEF.md`, `orca.md` |
 | `scripts/dev/` | Development checks; `scripts/orca/` the Orca setup hook |
@@ -17,7 +18,7 @@ Soliton is a spec-driven development harness shipped as a Claude Code plugin. Th
 
 ## Rules
 
-- **Checks before every commit**: `bash scripts/dev/check.sh` exits 0 (plugin and marketplace validation, tests, the reference snapshot unchanged).
+- **Checks before every commit**: `bash scripts/dev/check.sh` exits 0 (plugin and marketplace validation, tests, the reference snapshots unchanged).
 - **The reference is read-only.** Never edit, move or reformat anything under `reference/`. Port by copying into `plugin/` and changing the copy.
 - **Changes go through a plan.** A change to plugin text or behaviour is a work item of a numbered plan in `plans/`. The maintainer, or a worker whose item is writing the plan, writes it, and it gets an independent review before the maintainer approves it (`plans/README.md`). Status lines and row states need no work item.
 - **One behaviour change at a time, measured.** A behaviour change is compared with Forge 1.73.1 on the same recorded features before it is accepted. At most one `behaviour` item is in flight; `mechanical` items may run beside it (`plans/README.md`).

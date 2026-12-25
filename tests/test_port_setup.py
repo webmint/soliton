@@ -21,7 +21,7 @@ import os
 import re
 import unittest
 
-from tests.port_rules import FORGE, PLUGIN, REPO, SKILL_LINE, Departure, port, read
+from tests.port_rules import PLUGIN, REPO, SKILL_LINE, Departure, forge_file, port, read
 from tests.test_repo import exists, plugin_files
 
 SOURCE = ".claude/commands/frg/setup-wizard.md"
@@ -89,7 +89,7 @@ def checked(id):
 
 def forges_pr_keys():
     """The keys of a pull request in Forge's example of project-config.json, and PR_REMOTE, which it only lists."""
-    keys = re.findall(r'^  "PR_[A-Z_]+": ".*",\n', read(os.path.join(FORGE, SOURCE)), re.M)
+    keys = re.findall(r'^  "PR_[A-Z_]+": ".*",\n', read(forge_file(SOURCE)), re.M)
     if len(keys) != 4:
         raise AssertionError(f"Forge's example has {len(keys)} keys PR_…, not 4")
     return "".join(keys) + '  "PR_REMOTE": "",\n'
@@ -98,7 +98,7 @@ def forges_pr_keys():
 def forges_delivery_keys():
     """The keys of Question 9: those in Forge's example of project-config.json, and the three that it only lists, with the
     defaults of the question."""
-    keys = re.findall(r'^  "(?:DELIVERY_[A-Z]+|MERGE_MODE|REVIEW_PR_AFTER_OPEN)": ".*",\n', read(os.path.join(FORGE, SOURCE)), re.M)
+    keys = re.findall(r'^  "(?:DELIVERY_[A-Z]+|MERGE_MODE|REVIEW_PR_AFTER_OPEN)": ".*",\n', read(forge_file(SOURCE)), re.M)
     if len(keys) != 4:
         raise AssertionError(f"Forge's example has {len(keys)} delivery keys, not 4")
     return "".join(keys) + ('  "ROADMAP_FILE": "",\n  "PUSH_REMOTE": "origin",\n'
@@ -332,7 +332,7 @@ READS_A_KEY = re.compile(r"(?:\.get\(|text_value\(data, |json\.load\(handle\)\[|
 def forges(piece):
     """A kept piece as it has to stand in the skill."""
     first, last = piece.lines
-    text = "\n".join(read(os.path.join(FORGE, SOURCE)).split("\n")[first - 1:last]) + "\n"
+    text = "\n".join(read(forge_file(SOURCE)).split("\n")[first - 1:last]) + "\n"
     if first == 1:
         return port(text, SKILL, piece.departures)
     head = "---\n"  # a skill without one is taken for a whole command and asked for its title
@@ -356,7 +356,7 @@ class PortTest(unittest.TestCase):
 
     def test_every_line_of_forges_is_kept_or_gone_with_a_reason(self):
         numbers = [n for piece in PIECES if piece.lines for n in range(piece.lines[0], piece.lines[1] + 1)]
-        self.assertEqual(numbers, list(range(1, len(read(os.path.join(FORGE, SOURCE)).splitlines()) + 1)))
+        self.assertEqual(numbers, list(range(1, len(read(forge_file(SOURCE)).splitlines()) + 1)))
         self.assertEqual([piece.lines for piece in PIECES if isinstance(piece, Gone) and not piece.reason], [])
 
     def test_the_skill_is_the_kept_pieces_and_the_plans_texts(self):

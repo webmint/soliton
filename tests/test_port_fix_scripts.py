@@ -6,7 +6,7 @@ Run: python3 -m unittest discover -s tests -t .
 import os
 import unittest
 
-from tests.port_rules import FORGE, PLUGIN, Departure, check, port, read
+from tests.port_rules import PLUGIN, Departure, check, forge_file, port, read
 from tests.test_plugin_form import ProjectCase
 from tests.test_port_scripts import PLACE, script
 
@@ -37,7 +37,7 @@ CITATIONS = "tests/scripts/forge/test_verify_citations.py"
 
 def cut(start, end):
     """The departure that leaves out of `test_spec_refs.py` what Forge's file has from `start` up to `end`."""
-    text = port(read(os.path.join(FORGE, CITATIONS)), "../tests/test_spec_refs.py")
+    text = port(read(forge_file(CITATIONS)), "../tests/test_spec_refs.py")
     return Departure("section 8", text[text.index(start):text.index(end)], "")
 
 

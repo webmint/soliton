@@ -6,7 +6,7 @@ Run: python3 -m unittest discover -s tests -t .
 import os
 import unittest
 
-from tests.port_rules import FORGE, GATE, PLUGIN, Departure, check, port, read
+from tests.port_rules import GATE, PLUGIN, Departure, check, forge_file, port, read
 
 SOURCE = ".claude/templates/agents/backend-engineer.template.md"
 PRESET = "layers/backend.md"
@@ -39,7 +39,7 @@ COVERED = {
 
 def forge(first, last):
     """The lines first to last of Forge's template."""
-    return "".join(read(os.path.join(FORGE, SOURCE)).splitlines(True)[first - 1:last])
+    return "".join(read(forge_file(SOURCE)).splitlines(True)[first - 1:last])
 
 
 def ported(first, last):
@@ -73,7 +73,7 @@ class BackendPresetTest(unittest.TestCase):
         check(SOURCE, PRESET, DEPARTURES)
 
     def test_the_base_covers_every_line_that_is_gone(self):
-        source, base = read(os.path.join(FORGE, SOURCE)), read(os.path.join(PLUGIN, BASE))
+        source, base = read(forge_file(SOURCE)), read(os.path.join(PLUGIN, BASE))
         gone = [line for first, last in GONE for line in forge(first, last).splitlines()]
         self.assertEqual([self.only_line(source, line) for line in COVERED], gone)
         for old, new in COVERED.items():

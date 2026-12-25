@@ -16,6 +16,9 @@ from tests.test_port_scripts import PLACE, RUN, script
 PR_TREE = [
     Departure("P4", "refs/forge/", "refs/soliton/", 2),
     Departure("P4", '"forge-pr-', '"soliton-pr-', 2),
+    Departure("P4", "Forge's own records", "Soliton's own records"),
+    Departure("P4", "that Forge writes about a change", "that Soliton writes about a change"),
+    Departure("P4", "Remove Forge's records", "Remove Soliton's records"),
     # The scripts are not in the project; its layers and its part of the checklists are.
     Departure("section 7", "`constitution.md`, `<PLUGIN>/scripts/`, the parts", "`constitution.md`, the parts"),
     Departure("section 7", '".mcp.json", "scripts/forge")', '".mcp.json")'),
@@ -32,6 +35,8 @@ SPEC_COST = [
     Departure("P4", "Forge never writes this file", "Soliton never writes this file"),
     Departure("P4", "for a Forge\n  command (", "for a Soliton\n  skill ("),
     Departure("P4", "that run a Forge command under", "that run a Soliton skill under"),
+    # The folder of a review session, which `_review-after-pr.md` names.
+    Departure("P4", "forge-review-pr-", "soliton-review-pr-", 2),
     # The first line of a runner's prompt, in the description and in the pattern.
     Departure("P4", "Forge conductor mode, phase runner", "Soliton conductor mode, phase runner", 2),
     Departure("P4", '`conduct.md` → "Reference Prompts"', '`/soliton:conduct` → "Reference Prompts"'),
@@ -81,6 +86,7 @@ TEST_PR_TREE = [
 TEST_SPEC_COST = [
     PLACE[0], RUN, script("spec-cost.py"),
     Departure("P4", "Forge conductor mode", "Soliton conductor mode", 9),
+    Departure("P4", "forge-review-pr-", "soliton-review-pr-", 5),
     Departure("P4", "test_shipped_rates_of_the_models_forge_runs", "test_shipped_rates_of_the_models_soliton_runs"),
     Departure("P14", "# Pinned from the claude-api skill (2026-11-13).", "# Pinned from the price page (2026-12-23)."),
     Departure("P14", '        expected = {\n            "claude-sonnet-5-5"',

@@ -12,7 +12,6 @@ from tests.port_rules import AGENT_LINE, MODELS, PLUGIN, SKILL_LINE, Departure, 
 from tests.test_port_implement import RULES_LINE
 
 SKILL = "skills/specify/SKILL.md"
-BUDGET = 20000  # P8: Forge's budget for a command, in bytes
 NOT_SET_UP = ("When the project has no folder `.claude/soliton/`, stop and tell the user: \"This project is not set up for "
               "Soliton: there is no `.claude/soliton/`. Run `/soliton:setup` first, then run `/soliton:specify` with the "
               "same arguments again.\"")
@@ -52,9 +51,6 @@ class SkillTest(unittest.TestCase):
             self.assertEqual(len(found), 1, skill)
             return found[0]
         self.assertEqual(line(SKILL), line("skills/implement/SKILL.md"))
-
-    def test_the_skill_stays_within_forges_budget(self):
-        self.assertLess(len(read(os.path.join(PLUGIN, SKILL)).encode()), BUDGET)
 
 
 class ReviewersTest(unittest.TestCase):

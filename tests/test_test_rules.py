@@ -5,8 +5,10 @@ Run: python3 -m unittest discover -s tests -t .
 import os
 import unittest
 
+from tests.port_rules import forge_file
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE = os.path.join(REPO, "reference", "forge-1.73.1", ".claude", "commands", "_test-rules.md")
+SOURCE = forge_file(".claude/commands/_test-rules.md")
 PORTED = os.path.join(REPO, "plugin", "lib", "_test-rules.md")
 
 FRONTMATTER = "---\ndisable-model-invocation: true\nuser-invocable: false\n---\n"

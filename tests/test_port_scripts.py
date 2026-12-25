@@ -7,7 +7,7 @@ import os
 import re
 import unittest
 
-from tests.port_rules import FORGE, PLUGIN, Departure, check, port, read
+from tests.port_rules import PLUGIN, Departure, check, forge_file, port, read
 
 QUALITY_PROFILE = [
     Departure("P4", "names it and Forge ignores it", "names it and Soliton ignores it"),
@@ -180,6 +180,13 @@ WIP_COMMITS = [
     Departure("P4", "refs/forge/squash/", "refs/soliton/squash/", 2),
     Departure("P4", "forge rollback ", "soliton rollback ", 2),
     Departure("P6", "(default: the one this script is in)", "(default: the one the command runs in)"),
+    # A squash commit is written down (plan 017, section 7).
+    Departure("P4", "`forge/squashed`", "`soliton/squashed`"),
+    Departure("P4", '"forge", "squashed"', '"soliton", "squashed"'),
+    Departure("P4", "By that Forge knows its own commits", "By that Soliton knows its own commits"),
+    Departure("P4", "that Forge did not make for this feature", "that Soliton did not make for this feature", 3),
+    Departure("P4", "and more that Forge made for it", "and more that Soliton made for it"),
+    Departure("P4", "only what Forge writes itself", "only what Soliton writes itself"),
 ]
 
 # `--help` prints the description.
@@ -444,7 +451,7 @@ TEST_TASK_REVIEW = [
 
 TEST_WIP_COMMITS = [
     PLACE[0], RUN, script("wip-commits.py"),
-    Departure("P4", "refs/forge", "refs/soliton", 8),
+    Departure("P4", "refs/forge", "refs/soliton", 12),
     Departure("P4", "forge rollback ", "soliton rollback "),
 ]
 
@@ -494,7 +501,7 @@ SOURCE_ROOT_WAITS = {}
 
 def without(source, ported, case):
     """The departure that leaves a test method of the Forge file `source` out of the file `ported`."""
-    text = port(read(os.path.join(FORGE, source)), ported)
+    text = port(read(forge_file(source)), ported)
     method = re.search(rf"\n    def {case}\(.*?\n(?=\n+(?:    def |class |if __name__))", text, re.S)
     return Departure("P11", method.group(), "")
 
@@ -554,7 +561,7 @@ class ScriptsTest(unittest.TestCase):
 
     def test_a_script_that_forge_ships_executable_is_executable(self):
         for name in os.listdir(os.path.join(PLUGIN, "scripts")):
-            forge = os.path.join(FORGE, "scripts", "forge", name)
+            forge = forge_file(f"scripts/forge/{name}")
             if os.path.isfile(forge):
                 with self.subTest(name):
                     self.assertEqual(os.access(os.path.join(PLUGIN, "scripts", name), os.X_OK), os.access(forge, os.X_OK))

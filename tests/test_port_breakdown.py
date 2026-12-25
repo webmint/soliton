@@ -11,7 +11,7 @@ import os
 import re
 import unittest
 
-from tests.port_rules import FORGE, GATE, MODELS, PLUGIN, SKILL_LINE, Departure, check, read
+from tests.port_rules import GATE, MODELS, PLUGIN, SKILL_LINE, Departure, check, forge_file, read
 from tests.test_port_implement import RULES_LINE
 from tests.test_port_plan import ARCHITECT, ARCHITECTS_BODY, LENS
 
@@ -126,7 +126,7 @@ class ArchitectTest(unittest.TestCase):
         self.assertNotIn("{{", text)
         for field in ("tools", "effort"):
             line = re.compile(rf"^{field}: .*$", re.M)
-            self.assertEqual(line.findall(text)[0], line.findall(read(os.path.join(FORGE, ARCHITECT)))[0])
+            self.assertEqual(line.findall(text)[0], line.findall(read(forge_file(ARCHITECT)))[0])
 
     def test_its_checks_go_through_the_script(self):
         self.assertIn(GATE, read(os.path.join(PLUGIN, AGENT)))

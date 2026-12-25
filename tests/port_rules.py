@@ -13,7 +13,9 @@ may differ, and `check` holds the port to that, byte for byte.
         def test_the_skill_is_forges_command(self):
             check(".claude/commands/frg/implement.md", "skills/implement/SKILL.md", IMPLEMENT)
 
-- The first path is relative to the Forge snapshot, the second to `plugin/` (a ported test: `../tests/<file>`).
+- The first path is relative to the Forge snapshot, the second to `plugin/` (a ported test: `../tests/<file>`). The
+  snapshot is that of 1.81.0, or of 1.73.1 for a file in `STILL_BEFORE`: a test that reads a file of Forge itself asks
+  `forge_file` for its path.
 - The path of the ported file decides its form. In `skills/<name>/SKILL.md` and `agents/<name>.md` the plugin's folder
   is `${CLAUDE_PLUGIN_ROOT}`, in every other file `<PLUGIN>`. A skill gets the frontmatter of P3 when Forge's command
   has none; every other Markdown file but an agent loses the one it has.
@@ -37,7 +39,9 @@ import re
 from typing import NamedTuple
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FORGE = os.path.join(REPO, "reference", "forge-1.73.1")
+FORGE = os.path.join(REPO, "reference", "forge-1.81.0")
+# The version that plan 017 leaves, and the control of the measurements.
+FORGE_BEFORE = os.path.join(REPO, "reference", "forge-1.73.1")
 PLUGIN = os.path.join(REPO, "plugin")
 
 # P14: tier -> the one id of it that may stand under plugin/. A new version: change it here, run the tests, change every
@@ -68,6 +72,78 @@ NOT_PORTED = {}
 # P11: the targets that the plan in work brings itself -> the item. 003-7 emptied it.
 THIS_PLAN = {}
 
+# Plan 017: Forge's files whose text in the plugin is still that of 1.73.1, and those new in 1.81.0 that the plugin does
+# not have yet -> the row that brings them to 1.81.0. A row removes its lines; 017-5 empties the list and takes it out.
+STILL_BEFORE = {
+    **dict.fromkeys((
+        ".claude/commands/frg/setup-wizard.md",
+        ".claude/templates/CLAUDE.template.md",
+        ".claude/templates/constitution.template.md",
+        ".claude/templates/agents/security-reviewer.template.md",
+    ), "017-2"),
+    **dict.fromkeys((
+        ".claude/commands/frg/research.md",
+        ".claude/commands/frg/specify.md",
+        ".claude/commands/frg/plan.md",
+        ".claude/commands/frg/breakdown.md",
+        ".claude/commands/frg/report-bug.md",
+        ".claude/commands/frg/constitute.md",
+        ".claude/commands/frg/audit.md",
+        ".claude/commands/_approval.md",
+        ".claude/commands/_independent-gate.md",
+        ".claude/commands/_intent-check.md",
+        ".claude/commands/_specify-checks.md",
+        ".claude/commands/_plan-checks.md",
+        ".claude/commands/_plan-templates.md",
+        ".claude/commands/_writing.md",
+        ".claude/commands/_test-rules.md",
+        ".claude/commands/_autonomous-mode.md",
+        ".claude/storage-rules.md",
+        ".claude/checklists/spec-gate.md",
+        ".claude/checklists/plan-gate.md",
+        ".claude/checklists/breakdown-gate.md",
+    ), "017-3"),
+    **dict.fromkeys((
+        ".claude/commands/frg/implement.md",
+        ".claude/commands/frg/fix.md",
+        ".claude/commands/frg/review.md",
+        ".claude/commands/frg/verify.md",
+        ".claude/commands/frg/finalize.md",
+        ".claude/commands/frg/conduct.md",
+        ".claude/commands/frg/review-pr.md",
+        ".claude/commands/_implement-pipeline.md",
+        ".claude/commands/_multi-task-continuation.md",
+        ".claude/commands/_recovery.md",
+        ".claude/commands/_fix-change.md",
+        ".claude/commands/_source-repo.md",
+        ".claude/commands/_review-after-pr.md",
+        ".claude/commands/_review-pr-config.md",
+        ".claude/commands/_project-docs.md",
+        ".claude/commands/_code-review.md",
+        ".claude/commands/_fix-docs.md",
+        ".claude/commands/_fix-findings.md",
+        ".claude/commands/_review-report.md",
+        ".claude/commands/_second-pass.md",
+        ".claude/commands/_serious-defect.md",
+        ".claude/commands/_verify-issues.md",
+        ".claude/checklists/task-review.md",
+        ".claude/checklists/test-lens.md",
+        ".claude/templates/agents/backend-engineer.template.md",
+        ".claude/templates/agents/frontend-engineer.template.md",
+        ".claude/templates/agents/mobile-engineer.template.md",
+        ".claude/templates/agents/code-reviewer.template.md",
+        ".claude/templates/agents/qa-engineer.template.md",
+        ".claude/templates/agents/ac-verifier.template.md",
+        "scripts/forge/quality_profile.py",
+    ), "017-4"),
+    **dict.fromkeys((
+        ".claude/commands/frg/onboard.md",
+        ".claude/commands/frg/refresh-docs.md",
+        ".claude/commands/_docs-run.md",
+        ".claude/templates/agents/tech-writer.template.md",
+    ), "017-5"),
+}
+
 # P2 to P5 in their order. "\0" is the plugin's folder until the form of the file is known.
 _NOT_IN_A_PATH = r"(?<![\w>/$.-])"
 COMMON = [
@@ -96,6 +172,11 @@ class Departure(NamedTuple):
 def read(path):
     with open(path, encoding="utf-8", newline="") as handle:
         return handle.read()
+
+
+def forge_file(source):
+    """The path of the Forge file `source` in the version that its port stands on."""
+    return os.path.join(FORGE_BEFORE if source in STILL_BEFORE else FORGE, source)
 
 
 def port(text, ported, departures=()):
@@ -133,7 +214,7 @@ def check_parts(source, parts):
     Each part is Forge's text from its first line, a heading, to the first line of the next part, so nothing can be left
     out between two of them. The line that says to read the next part is a departure of the part that has it.
     """
-    text = read(os.path.join(FORGE, source))
+    text = read(forge_file(source))
     starts = [0]
     for heading, ported, _departures in parts[1:]:
         found = [match.start() for match in re.finditer(rf"^{re.escape(heading)}$", text, re.M)]

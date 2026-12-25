@@ -8,7 +8,7 @@ import os
 import re
 import unittest
 
-from tests.port_rules import FORGE, GATE, MODELS, PLUGIN, Departure, check, read
+from tests.port_rules import GATE, MODELS, PLUGIN, Departure, check, forge_file, read
 
 PATHS = "The project's source folders are in `CLAUDE.md` → \"Project Structure\", below the Source Root it names."
 TEST_RULES = "8. **Tests**: follow `${CLAUDE_PLUGIN_ROOT}/lib/_test-rules.md`"
@@ -42,7 +42,7 @@ class LastAgentsTest(unittest.TestCase):
     def test_no_placeholder_is_left_and_tools_and_effort_are_forges(self):
         for name in AGENTS:
             text = read(os.path.join(PLUGIN, "agents", f"{name}.md"))
-            template = read(os.path.join(FORGE, ".claude", "templates", "agents", f"{name}.template.md"))
+            template = read(forge_file(f".claude/templates/agents/{name}.template.md"))
             with self.subTest(name):
                 self.assertNotIn("{{", text)
                 for field in ("tools", "effort"):
@@ -51,7 +51,7 @@ class LastAgentsTest(unittest.TestCase):
 
     def test_every_agent_of_forges_has_its_counterpart(self):
         """The six engineers are `engineer` with a layer; every other template is an agent of the same name."""
-        names = {file[:-len(".template.md")] for file in os.listdir(os.path.join(FORGE, ".claude", "templates", "agents"))}
+        names = {file[:-len(".template.md")] for file in os.listdir(forge_file(".claude/templates/agents"))}
         self.assertEqual(len(names), 16)
         for name in names:
             with self.subTest(name):

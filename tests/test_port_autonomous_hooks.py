@@ -9,7 +9,7 @@ import os
 import subprocess
 import unittest
 
-from tests.port_rules import FORGE, PLUGIN, Departure, check, port, read
+from tests.port_rules import PLUGIN, Departure, check, forge_file, port, read
 from tests.test_plugin_form import ProjectCase
 from tests.test_port_scripts import FINDER, PLACE
 
@@ -212,7 +212,7 @@ def hook_test(name):
 
 def cut(source, ported, start, end):
     """The departure that leaves out what the Forge file `source` has from `start` up to `end`."""
-    text = port(read(os.path.join(FORGE, source)), ported)
+    text = port(read(forge_file(source)), ported)
     begin = text.index(start)
     return Departure("section 7", text[begin:text.index(end, begin)], "")
 
@@ -416,7 +416,7 @@ class PluginFormTest(ProjectCase):
                                  for name in ("push-guard", "nested-wait-guard", "conductor-start"))):
             with self.subTest(ported):
                 self.assertEqual(os.access(os.path.join(PLUGIN, ported), os.X_OK),
-                                 os.access(os.path.join(FORGE, source), os.X_OK))
+                                 os.access(forge_file(source), os.X_OK))
 
 
 if __name__ == "__main__":
