@@ -1,6 +1,7 @@
 """The skills review and security and the agent performance-analyst are Forge's, ported by the rules of
 plans/003-first-skills.md, section 5, with the departures of plans/008-review-verify-finalize.md, sections 5 and 7, and the
-clause that plans/012-checks-through-gate.md asks for (GA7), listed here.
+clause that plans/012-checks-through-gate.md asks for (GA7), and the changes of plans/017-forge-1.81.md, section 7 (RV1 is a
+step 6a; P9), listed here.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -35,10 +36,13 @@ REVIEW_DEPARTURES = [
     Departure("P4", "Forge's records are not there", "Soliton's records are not there"),
     Departure("RV1", "and a folder with such a name is the client's code)\n",
               "and a folder with such a name is the client's code)\n"
-              "7. When `.claude/soliton/agents/` holds a layer other than `code-review` and `testing`, it holds these two as "
+              "6a. When `.claude/soliton/agents/` holds a layer other than `code-review` and `testing`, it holds these two as "
               "well; otherwise STOP: \"This project has layers, but none for [the review | the tests | the review and the "
               "tests]: [each missing file with its path, `.claude/soliton/agents/<name>.local.md`] is missing. Add what is "
               "missing, then run `/soliton:review` with the same arguments again.\"\n"),
+    Departure("P9", "(the **qa-engineer** gets Phase 4's input 6", "(the **`soliton:qa-engineer`** gets Phase 4's input 6"),
+    Departure("P9", "(the **code-reviewer** of 4.7, launched for them",
+              f"(the **`soliton:code-reviewer`** of 4.7{layer('code-review')}, launched for them"),
     Departure("RV2", "If `.claude/agents/security-reviewer.md` exists, launch the **security-reviewer** agent",
               "Launch the **`soliton:security-reviewer`** agent"),
     Departure("RV2", "\n\nIf the agent doesn't exist, skip this phase and note in the report: _Skipped — no "
@@ -121,15 +125,15 @@ class SkillsTest(unittest.TestCase):
 
     def test_the_stop_for_a_missing_layer_is_the_one_of_fix(self):
         def stop(skill, name):
-            found = re.findall(r"^\d+\. (When `\.claude/soliton/agents/` holds .*? with the same arguments again\.\")",
+            found = re.findall(r"^\d+a?\. (When `\.claude/soliton/agents/` holds .*? with the same arguments again\.\")",
                                read(os.path.join(PLUGIN, skill)), re.M)
             self.assertEqual(len(found), 1, skill)
             return found[0].replace(f"/soliton:{name}", "/soliton:<name>")
         self.assertEqual(stop(REVIEW, "review"), stop("skills/fix/SKILL.md", "fix"))
 
     def test_every_agent_that_is_launched_is_one_of_the_plugin(self):
-        for skill, agents in ((REVIEW, ["code-reviewer", "code-reviewer", "performance-analyst", "qa-engineer",
-                                        "security-reviewer"]), (SECURITY, ["security-reviewer"])):
+        for skill, agents in ((REVIEW, ["code-reviewer", "code-reviewer", "code-reviewer", "performance-analyst",
+                                        "qa-engineer", "qa-engineer", "security-reviewer"]), (SECURITY, ["security-reviewer"])):
             text = read(os.path.join(PLUGIN, skill))
             self.assertEqual(sorted(re.findall(r"\*\*`soliton:([a-z-]+)`\*\*", text)), agents, skill)
             self.assertEqual(re.findall(r"(?<!soliton:)\b(?:security-reviewer|performance-analyst|qa-engineer|code-reviewer)\b",

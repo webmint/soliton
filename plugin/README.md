@@ -271,26 +271,30 @@ Its closing message names `/soliton:fix`, which repairs the bug from this file, 
 
 ## Fixing a small bug, making a small change
 
-`/soliton:fix` repairs a small bug or makes a small change: at most five files besides tests, and no new module, table, endpoint or dependency. When it is more, the skill says so, recommends `/soliton:specify` and asks whether to go on all the same. It takes
+`/soliton:fix` repairs a small bug or makes a small change: at most five files besides tests, and no new module, table, endpoint or dependency. When it is more, the skill says so, recommends `/soliton:research`, the start of a spec, and asks whether to go on all the same. It takes
 
 - a bug file: `/soliton:fix bugs/003-null-check.md`;
 - a description of a bug, with `--file <path>` when you suspect a file;
 - a small change in words: `/soliton:fix "sort the list by date"`. It asks first when your words can mean two things;
-- an approved change spec of `/soliton:specify`, `/soliton:fix specs/<number>-<name>`.
+- an approved change spec of `/soliton:specify`, `/soliton:fix specs/<number>-<name>`;
+- several findings at once: `/soliton:fix specs/<number>-<name>/review.md` takes those that the review lists under **Fix now**, with ids behind it, such as `REV-1 REV-4`, only those; several bug files work too.
 
-It finds the cause, for a runtime error with `soliton:runtime-debugger`, looks for the same mistake elsewhere, and shows you a diagnosis: the cause, the files, the test, the agent that will do the work. **Nothing changes before you agree.** Then the project's engineer makes the change, `soliton:code-reviewer` reviews it, `soliton:qa-engineer` checks that the test would fail without the fix, and adds one when it finds a gap, and `soliton:tech-writer` looks at the documents. The result is one commit, `fix(…)` or `feat(…)`, and a second small one when there was a bug file, which is then `Fixed`. A lesson for `.claude/memory/MEMORY.md` gets a commit of its own. Nothing is pushed.
+It finds the cause, for a runtime error with `soliton:runtime-debugger`, looks for the same mistake elsewhere, and shows you a diagnosis: the cause, the files, the test, the agent that will do the work. **Nothing changes before you agree.** Then the project's engineer makes the change, `soliton:code-reviewer` reviews it, `soliton:qa-engineer` checks that the test would fail without the fix, and adds one when it finds a gap, and `soliton:tech-writer` looks at the documents, except on the branch of a feature that is not finished yet: there `/soliton:finalize` writes them once, with the fixes in them. The result is one commit, `fix(…)` or `feat(…)`, and a second small one when there was a bug file, which is then `Fixed`. A lesson for `.claude/memory/MEMORY.md` gets a commit of its own. Nothing is pushed.
 
+- **Several findings are one run**: you see all diagnoses in one message and answer once, each fix gets its own agent and its own test, and then the whole change gets one review and one commit. A run takes up to six, the most severe first, and prints the command for the rest. One bad finding does not stop the others; each ends as **fixed**, **not true**, with the code that shows it, **not fixed**, with the reason, or **not started**.
+- **A serious defect that the spec asks for or does not mention** is not closed for that: data lost or doubled, a wrong state shown, a dead end. You are asked once, with what the user would see: fix it now, leave it, named in the pull request, or make it a feature of its own. `/soliton:review` and `/soliton:verify` do the same.
+- **A comment that switches a check off** (a lint rule, a type error) stays only when the check fails without it, and the report shows that error. When a count of such comments may not grow, the agent stops and you decide. The same holds in `/soliton:implement`.
 - **What the project needs** is what `/soliton:implement` needs, in the next section, without the breakdown. In a project with layers there are two of a fixed name, `code-review` and `testing`; when one is missing, the skill stops at the start and says which.
 - **Which engineer** makes the change follows from the files. For the interface that is the layer `frontend`, for the server `backend`, and so on; an agent of the project's own in `.claude/agents/`, such as `backend-engineer`, takes the place of a layer that is missing. A project without any layer, and without an agent of its own for that work, gets the general `soliton:engineer`. A change that is mainly about security goes to `soliton:security-reviewer`, one of the domain model to `soliton:architect`, one that is mainly about performance to `soliton:performance-analyst`, the design of an API to `soliton:api-designer` and one about accessibility or the design system to `soliton:design-auditor`, each of these four when `CLAUDE.md` names it, see "Dividing the plan into tasks". The diagnosis names the agent.
 - **`CLAUDE.md`** needs the sections that setup writes, "Project Overview", with framework and language, and "Project Structure", with the source folders: the debugger and the writer have no layer and read them there.
-- **`docs/`**: the writer updates the document that covers the changed files, when the change made it wrong, and marks it as checked. A repair that only restores what was meant needs no new text. A project without documents needs none; for new behaviour the writer may begin one. It also corrects a doc comment in the source that the change made wrong.
-- **The closing lines** can name `/soliton:review`, `/soliton:verify` and `/soliton:finalize`. Only a change spec needs them. After the repair of a bug that `/soliton:verify` filed they name `/soliton:verify`: run it to check the feature again.
+- **`docs/`**: when the fix documents itself, the writer updates the document that covers the changed files, when the change made it wrong, and marks it as checked. A repair that only restores what was meant needs no new text. A project without documents needs none; for new behaviour the writer may begin one. It also corrects a doc comment in the source that the change made wrong.
+- **The closing lines** can name `/soliton:review`, `/soliton:verify` and `/soliton:finalize`. Only a change spec needs them all. After findings of a `review.md` they name `/soliton:review`, which looks at the fixes, or the command for the findings that were not started. After the repair of a bug that `/soliton:verify` filed they name `/soliton:verify`: run it to check the feature again.
 
-After a crash, run the same command again: it finds what is done and asks how to go on.
+After a crash, run the same command again: it finds what is done and asks how to go on. This rests on `.claude/wip.md`. When Claude Code refuses to write that file, the fix goes on without it and says so: it cannot be resumed then, and its `[WIP]` commits stay as they are, until `/soliton:finalize` on a feature's branch.
 
 ## Building an approved breakdown
 
-`/soliton:implement` builds the tasks of a feature: `/soliton:implement 3` one task, `1-5`, `1,3,5` or `W2` several, `all` every pending one. Each task goes to the agent it names, is checked, is reviewed by `soliton:code-reviewer` and is committed as `[WIP]`; when a check fails, a new agent repairs it; when the review finds something, you are asked first. With several tasks, the build and all tests run at the end of each wave.
+`/soliton:implement` builds the tasks of a feature: `/soliton:implement 3` one task, `1-5`, `1,3,5` or `W2` several, `all` every pending one. Each task goes to the agent it names, is checked, is reviewed by `soliton:code-reviewer` and is committed as `[WIP]`; when a check fails, a new agent repairs it; when the review finds something, you are asked first. A repaired Critical is reviewed once more; copies that all lie in test files are at most a Warning. The agents run only the tests for what they changed. An agent may also stop with a question, for example before it deletes data or takes a second copy: you answer, and it goes on. With several tasks, the build and all tests run at the end of each wave.
 
 The tasks come from `/soliton:breakdown`. The report at the end names `/soliton:review`, `/soliton:verify` and `/soliton:finalize`.
 
@@ -298,7 +302,7 @@ What the project needs: `/soliton:setup` has run, `/soliton:constitute` has fill
 
 **The context window.** For a model with a window of 1M tokens setup writes `"SOLITON_CONTEXT_WARN": "200000"` and `"SOLITON_CONTEXT_STOP": "250000"` into the settings: the plugin then asks for a pause at 200K tokens and for a stop at 250K. That is far below the window on purpose, because every turn reads the whole context again, and a smaller one costs less. Raise both by hand if you want fewer pauses; near 400K Claude Code compacts such a session by itself, unless you set `/autocompact 1M`. Without the two keys the plugin assumes a window of 200,000 tokens and asks at 75 % and 85 % of it, 150K and 170K. A project that was set up earlier for 1M has `SOLITON_CONTEXT_WINDOW` instead, the window that these shares are taken of. It keeps working, and setup leaves it as it is; for the new limits put the two keys in its place.
 
-In the default permission mode Claude Code still asks for each write under `.claude/`; auto mode does not.
+In the default permission mode Claude Code still asks for each write under `.claude/`; auto mode does not. When it refuses to write `.claude/wip.md`, the skill stops before the agent starts, because a task could not be finished without that file: run it in a session that can ask you.
 
 Start the session in the project's folder. The hooks look for the project from the folder the session was started in: from a folder above it, no layer is added and no pause is asked for.
 
@@ -316,9 +320,14 @@ Five agents read the finished code at the same time, each launched afresh:
 
 Meanwhile the skill itself checks for copied code, for counts that must not grow, for files that every feature edits, and for comments that break the comment rules.
 
-**What to do with the findings**: the closing message counts them and names the next step. Repair each Critical, each High of the security review and each false sentence with `/soliton:fix "<finding, file:line>"`. You can then run the review again: it writes the report anew and lists at its end what is gone. Then comes `/soliton:verify`, next section. What you leave open stays in `review.md`, and `/soliton:verify` counts it: a Critical, or a High of the security review, that is still there keeps the feature from being complete. `/soliton:finalize` lists it in its closing message, and takes into the summary the warnings on structure, the follow-ups, the checks that were left out, and from `verification.md` the warnings that stayed open and the criteria to check by hand. What else a reader should know, write into the text of the pull request yourself.
+**What to do with the findings**: each has an id, such as `REV-3`. The report lists under **Fix now** what to repair before you go on: each Critical, each High and Medium of the security review, each false sentence, and each Warning about what the user sees, about data, or about a criterion that no test would fail for. `/soliton:fix specs/<number>-<name>/review.md` repairs them in one run. Then run the review again: **it looks at the fixes only** and at what they touch, keeps the other findings with their ids, and lists at its end what is gone. An earlier finding is confirmed or refuted by an agent, also one that the fix run called not true. It reviews everything again when a fix changed a public contract, stored data or access, when a rebase changed the reviewed code, or when unchanged code is now compared with another base. Then comes `/soliton:verify`, next section.
+
+**A defect in older code**, which the feature neither wrote nor changed, stands under "In older code" with its weight and holds nothing up, unless the feature makes it reachable or worse or relies on that code. The closing message names it.
+
+**What you leave open** stays in `review.md`, and `/soliton:verify` counts it: a Critical, or a High of the security review, that is still there keeps the feature from being complete. `/soliton:finalize` lists it in its closing message, and takes into the summary the warnings on structure, the follow-ups, the checks that were left out, and from `verification.md` the warnings that stayed open and the criteria to check by hand. What else a reader should know, write into the text of the pull request yourself.
 
 - **When a task is not complete**, the skill says so and reviews what is there.
+- **A file that git does not know and that stays there** makes every later review and check a full one. The skill names it: commit it, delete it, or let git ignore it.
 - **Your open files**: the five agents also see open edits in files that git knows, as if they were part of the feature. A new file that was never added is not in their list, although some checks of the skill read it. Set aside first what is not meant to be reviewed, for example with `git stash -u`; the skill itself leaves open files as they are.
 - **Staged changes** go into the commit of the report, and later into the one commit of the feature. Commit or unstage them first.
 - **Commits that you made by hand** on the feature's branch are reviewed like the others.
@@ -334,23 +343,28 @@ Optional, each with what happens without it:
 
 `/soliton:verify` decides whether a feature is complete: `/soliton:verify specs/<number>-<name>`, or without a name on the feature's branch. Run it after `/soliton:review`. It changes no code. It
 
+- runs the type check, the lint, the build and all tests first, while its context is small, each time anew;
 - reads `review.md` and looks at each finding in the code as it is now: what you have repaired is no longer an issue;
 - checks every acceptance criterion with `soliton:ac-verifier`: first by the tests that carry the criterion's number, then in the running application, else by reading the code. What only a person can check is listed for you as MANUAL;
 - has an agent that knows nothing of the spec compare the change with your request, word for word as you wrote it. For each place that the request names and the change left out, it asks you: Include or Exclude. Your answer goes into `history.md`, and you are not asked again;
-- checks that the parts fit together, and runs the type check, the lint, the build and all tests.
+- checks that the parts fit together, and that nothing outside the spec was built.
+
+**A second run is a narrow one**: it checks again what did not pass, the criteria whose code the fixes touched and those that a command proves, and runs all commands. The other rows are carried over and say so. The conditions for a full run are those of the review.
 
 The result is `verification.md` with one of three verdicts:
 
 - **APPROVED**: the spec becomes `Complete`, and `/soliton:finalize` is next. Warnings do not hold a feature back, and neither do the criteria marked MANUAL: check those yourself. The closing message names each.
-- **NEEDS WORK**: something critical is open. The skill lists the issues and offers a bug file in `bugs/` for each. Repair each with `/soliton:fix bugs/<file>`, then run `/soliton:verify` again.
-- **REJECTED**: the spec itself does not fit the request. The feature stays as it is, and the rework starts as a new one with `/soliton:specify`.
+- **NEEDS WORK**: something critical is open. The skill lists the issues and offers a bug file in `bugs/` for each. Repair them in one run, `/soliton:fix bugs/<file> bugs/<file>`, then run `/soliton:verify` again.
+- **REJECTED**: the spec itself does not fit the request. The feature stays as it is, and the rework starts as a new one with `/soliton:research`.
+
+**A check that is left to you** you can hand back: sign in, start the server, or say that the skill should do it, and run it again. A criterion that waits for a value only you know, such as an address or a key, is MANUAL too and names the setting; for the other criteria the application is started with a test value.
 
 It also adds what was learned to `.claude/memory/MEMORY.md`. It commits what it wrote as `[WIP]`; nothing is pushed.
 
 What happens to your own work in the repository:
 
 - **Open edits in the code** are checked as if they were part of the feature, by the tests too. A new file that was never added is not in the list of changed files, although the tests run with it; the report names it. Set aside first what does not belong to it, for example with `git stash -u`.
-- **Open edits in the files that it writes** go into its commit: `spec.md`, the task index and `history.md` of the feature, and `.claude/memory/MEMORY.md`; when an issue gets no bug file, also the task file where it is noted.
+- **Open edits in the files that it writes** go into its commit: `spec.md` and `history.md` of the feature, and `.claude/memory/MEMORY.md`; when an issue gets no bug file, also the task file where it is noted.
 - **Staged changes** go into that commit too, and later into the one commit of the feature. Commit or unstage them first.
 - **Commits that you made by hand** on the feature's branch are checked like the others.
 
@@ -431,7 +445,7 @@ What the project needs: `/soliton:setup` has run and `/soliton:constitute` has f
 
 `/soliton:finalize` ends a feature whose tasks are all built: `/soliton:finalize specs/<number>-<name>`, or without a name on the feature's branch. It
 
-- writes `summary.md`, the text for the pull request: what was built, the decisions, what is still open, which checks did not run;
+- writes `summary.md`, the text for the pull request: what was built, the decisions, what is still open, the values you still have to give, the serious defects you chose to leave, which checks did not run;
 - lists in `escapes.md` every defect that was found during the feature and which check should have found it earlier. For each one that slipped through it adds one general check to the project's part of a checklist, `.claude/soliton/checklists/<gate>.local.md`, or notes at a check that exists that it was needed again;
 - has `soliton:tech-writer` bring `docs/` up to date;
 - makes one commit of all commits of the feature, `feat(…): …`. Nothing is pushed.
@@ -447,13 +461,15 @@ What happens to your own work in the repository:
 - **Staged changes**: the skill stops at the start and changes nothing. Commit or unstage them first.
 - **Commits that are already on a remote** are left as they are: the summary and the documents are written, no squash is made, and the skill says so.
 
-In a wrapper workspace the same holds in the inner repository. There the skill proposes the message of the one commit and waits for your yes.
+In a wrapper workspace the same holds in the inner repository. There the skill proposes the message of the one commit and waits for your yes. When `docs/` changed, merge the outer repository's pull request after the inner branch is merged: until then the documents describe code that is not in the main branch.
 
 When a run was interrupted, run the skill again. Before the one commit was made it writes the summary and the documents anew; after that it does only what is missing.
 
 ## Reviewing a pull request
 
 `/soliton:review-pr` reviews a pull request from the outside, strictly, also one that was never built with Soliton and has no spec: `/soliton:review-pr 42`, the address of the pull request, or the key of an issue. It reads what the project's own commands show, judges the change by the issue or, without one, by the description of the pull request, and by `constitution.md` and the checklists. It changes, commits, pushes and comments nothing: the report stands in the answer, and is saved only when you ask for it.
+
+**Commits that are not pushed yet** it reviews too: `/soliton:review-pr main...my-branch`, and behind that, if you like, what was asked for in your own words. This needs no host and none of the commands below. In a workspace with an inner repository both sides are branches or commits of the inner one.
 
 Five agents read the change at the same time: `soliton:code-reviewer` for the project's rules and architecture, a second one for comments and documents that the change made untrue (left out when there are none), `soliton:security-reviewer`, `soliton:performance-analyst`, and `soliton:qa-engineer` for the tests. The report names each finding with its place, its weight and a repair, the open questions, what was not reviewed, and a verdict:
 
@@ -497,24 +513,28 @@ What happens without you, and where it stops:
 |---|---|---|
 | research, spec, plan | writes them, settles open points from your documents or takes the recommended option, and records each | **you approve every spec and every plan**, item by item. Also: an audit that is due, before the research; a value that only you know; a costly product decision, sources that contradict each other, a rule of the constitution that would have to change, a request that is really several or only a small change |
 | tasks | approves the breakdown itself after a clean independent review | a serious finding that stays open; a gap in the plan; a value only you know that a task needs; a new package that a test needs |
-| building, review, repairs | commits on the feature's branch; one repair for each serious finding, then a new review, at most three rounds | what is still broken after that; changes of yours in the files it needs |
+| building, review, repairs | commits on the feature's branch; one repair run for all findings of a round, then a review of the repairs, at most three rounds; Warnings get one | what is still broken after that; changes of yours in the files it needs; a serious defect that the spec asks for or does not mention |
 | checking against the request | repairs what fails, at most three rounds | places that your request does not settle; a rejected feature |
 | finishing | the summary, the documents, one commit | files in the tree that nobody committed |
-| pull request | **only after your yes**: pushes the feature's branch and opens the pull request | the yes covers what follows from it: red checks are repaired, and the repaired work replaces the pull request by a new one without a new question |
-| review after it | a second session reviews the pull request | which findings are to be repaired |
+| pull request | **only after your yes**: pushes the feature's branch and opens the pull request. With `"PR_APPROVAL": "auto"` a clean feature's opens without it | the yes covers what follows from it: red checks are repaired, and the repaired work replaces the pull request by a new one without a new question |
+| independent review | a second session, which did not see the work, reviews the pull request; in a workspace with an inner repository, and with `"MERGE_MODE": "local"`, the finished commit before you push or merge it | which findings are to be repaired |
 | merge | brings your local main branch up to date after it | **only you merge** |
 
 - **What it never does**: a force push, a push of the main branch or a tag, a merge into a remote branch, deleting a remote branch, changing settings or secrets, a deployment, an installation on your system. A package that the plan justifies is installed inside the project without a question.
-- **What a push needs**: a remote on GitHub and `gh`, signed in. With `"MERGE_MODE": "local"` nothing is pushed: the feature ends as one commit on its branch, and you merge it. In a wrapper workspace `"MERGE_MODE": "pr"` opens the pull request of the outer repository; the inner one is never pushed, you get its branch and commit and push it yourself.
-- **What it costs**: the agents of all steps, and the review after the pull request, which is a second, paid session of Claude Code, started with `claude -p`. `"REVIEW_PR_AFTER_OPEN": "off"` leaves it out. In a workspace with an inner repository it is not run.
+- **What a push needs**: a remote on GitHub and `gh`, signed in. With `"MERGE_MODE": "local"` nothing is pushed: the feature ends as one commit on its branch, and you merge it. In a wrapper workspace `"MERGE_MODE": "pr"` opens the pull request of the outer repository; the inner one is never pushed: the closing message has its commits and the command that pushes its branch. Check out a branch for the feature in the inner repository before the run, because its work is committed on the branch that is checked out there.
+- **What it costs**: the agents of all steps, and the independent review, which is a second, paid session of Claude Code for each feature, started with `claude -p`. `"REVIEW_PR_AFTER_OPEN": "off"` leaves out the one after a pull request, `"REVIEW_BEFORE_PUSH": "off"` the one before the push or the merge; without a key it is on. It judges by the issue and by your request in your own words, and never gets the feature's spec, plan or reports.
+- **What the independent review leads to**: you choose what is repaired. One run repairs it all; after a pull request a new one replaces it, before the push everything is one commit again. Before the push, what you leave, and what could not be repaired, is noted in `reviews/accepted.md` with the reason.
+- **A check that was left to you**: sign in or start the server and tell the session, and an agent makes the check, also when the feature is finished. What fails is repaired without a question.
 - **Its memory** is `.claude/delivery-status.md`: what is in work, what waits for you, what is done. The file is yours alone, git does not see it. When a session ends or its context is full, a new one goes on from there.
 - **It should be the only one that writes** in this working tree while it runs. Look at files as you like, and make changes of your own in another worktree.
 
-The other keys, all in `.claude/project-config.json`; setup asks for the first three and writes the defaults of the others:
+The other keys, all in `.claude/project-config.json`; setup asks for `DELIVERY_GATES`, `MERGE_MODE`, the independent review and `ROADMAP_FILE`, and writes the defaults of the last two:
 
 | Key | What it says |
 |---|---|
-| `DELIVERY_GATES` | the points that stay yours, for example `"breakdown=interactive fix=interactive"`, or `"all"`. The specs, the plans and the pull request are yours in any case |
+| `DELIVERY_GATES` | the points that stay yours, for example `"breakdown=interactive fix=interactive"`, or `"all"`. The specs and the plans are yours in any case. Each point stops the whole run until you answer: `fix=interactive` for each repair run, `commit=interactive` for the text of each commit message in an inner repository |
+| `PR_APPROVAL` | `ask`, which holds without the key, or `auto`: the pull request of a clean feature opens without your yes, also in a run over a roadmap, which then goes on with the next item. Clean means that nothing is left to repair or to decide, the verdict is APPROVED, and every check that the project has set up ran to its end; otherwise you are asked and told why. In a workspace with an inner repository the findings of the review before the push are then not asked either, unless they block or the review has a gap: they come with the pull request's address. Needs `"MERGE_MODE": "pr"`, and `DELIVERY_GATES` `"all"` wins over it. Setup does not ask for it: write it by hand |
+| `REVIEW_PR_AFTER_OPEN`, `REVIEW_BEFORE_PUSH` | the independent review after a pull request, and before a push or a local merge: `on`, which holds without the key, or `off` |
 | `MERGE_MODE` | `pr`, or `local`, which holds without the key |
 | `ROADMAP_FILE` | a table of features in their order, with the columns `ID`, `Title` and `Depends on`, for `/soliton:conduct` without a request. A feature that waits for you is then put aside, and the next one begins |
 | `PUSH_REMOTE`, `PUSH_BRANCH_PREFIXES` | the only remote, and the beginnings of the only branch names, that may be pushed: `origin` and `spec/ fix/ refactor/ chore/` |

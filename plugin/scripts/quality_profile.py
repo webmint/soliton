@@ -337,7 +337,7 @@ CONSUMERS: dict[str, list[str]] = {
         "scripts/ratchet.py",
         "scripts/count-tools.py",
         "scripts/check-enforcement-map.py",
-        "lib/_implement-pipeline.md",
+        "lib/_code-review.md",
         "skills/audit/SKILL.md",
         "skills/finalize/SKILL.md",
         "skills/fix/SKILL.md",
@@ -352,6 +352,7 @@ CONSUMERS: dict[str, list[str]] = {
     ],
     "catalogTests": [],
     "layers": [
+        "lib/_plan-checks.md",
         "skills/audit/SKILL.md",
         "skills/plan/SKILL.md",
     ],
@@ -369,7 +370,7 @@ CONSUMERS: dict[str, list[str]] = {
     ],
     "newExports": [
         "scripts/new-exports.py",
-        "lib/_implement-pipeline.md",
+        "lib/_code-review.md",
         "skills/review/SKILL.md",
     ],
     "decisionRecords": [

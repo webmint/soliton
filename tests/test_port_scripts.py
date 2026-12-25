@@ -36,7 +36,7 @@ QUALITY_PROFILE = [
     Departure("P6", "os.path.relpath(os.path.dirname(os.path.abspath(__file__)), REPO)",
               "os.path.relpath(project_root.SCRIPTS, HARNESS)"),
     Departure("P6", "the same paths on every project)", "paths in the plugin's folder)"),
-    Departure("P6", '        "<PLUGIN>/', '        "', 76),
+    Departure("P6", '        "<PLUGIN>/', '        "', 77),
     Departure("P6", "def check_consumers(profile: dict, repo: str = REPO,",
               "def check_consumers(profile: dict, repo: str = HARNESS,"),
     Departure("P6", "check_consumers(profile, repo=repo)", "check_consumers(profile)"),

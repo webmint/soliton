@@ -20,8 +20,6 @@ AUTONOMOUS = os.path.join(PLUGIN, "lib", "_autonomous-mode.md")
 
 # `pr` has no step: its behaviour is "Pull Requests" in the same file and the closing prompt.
 NO_STEP = {"pr"}
-# Plan 017, section 4: the point is in the index, its step comes with row 017-4, which takes this away.
-STEP_IN_A_LATER_ROW = {"defect"}
 # Points whose behaviour is not an `**Autonomous mode**` line: `specify` and `plan` are
 # `_approval.md` → "Conductor Mode"; `pr` is "Pull Requests".
 NO_BEHAVIOUR_LINE = {"pr", "specify", "plan"}
@@ -68,17 +66,14 @@ class AutonomousPointsTest(unittest.TestCase):
     def test_every_index_id_is_named_at_a_step(self):
         mentions, to_come = step_mentions(), still_to_come()
         missing = [point for point in index_ids()
-                   if point not in NO_STEP | STEP_IN_A_LATER_ROW and point not in mentions and point not in to_come]
+                   if point not in NO_STEP and point not in mentions and point not in to_come]
         self.assertEqual(missing, [], f"index ids that no step names as point `<id>`: {missing}")
 
     def test_every_index_id_has_its_behaviour_line(self):
         lines, to_come = step_mentions(BEHAVIOUR_LINE), still_to_come(BEHAVIOUR_LINE)
         missing = [point for point in index_ids()
-                   if point not in NO_BEHAVIOUR_LINE | STEP_IN_A_LATER_ROW and point not in lines and point not in to_come]
+                   if point not in NO_BEHAVIOUR_LINE and point not in lines and point not in to_come]
         self.assertEqual(missing, [], f"index ids with no `**Autonomous mode** (…, point `<id>`)` line: {missing}")
-
-    def test_no_point_that_waits_for_a_later_row_has_its_step(self):
-        self.assertEqual(sorted(STEP_IN_A_LATER_ROW & set(step_mentions())), [], "its step is there by now: remove the entry")
 
     def test_every_step_mention_is_in_the_index(self):
         ids = set(index_ids())

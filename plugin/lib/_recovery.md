@@ -1,6 +1,12 @@
 # Recovery: Interrupted Command Session
 
-This file is read by `/soliton:implement` and `/soliton:fix` when `.claude/wip.md` exists at the start of execution. The calling command provides `CALLING_COMMAND` (one of: `implement`, `fix`).
+This file is read by `/soliton:implement` and `/soliton:fix` when `.claude/wip.md` exists at the start of execution. The calling command provides `CALLING_COMMAND` (one of: `implement`, `fix`). "No Marker" is read when that file cannot be written.
+
+## No Marker
+
+Claude Code protects `.claude/`: it asks before a write there, and refuses where it cannot ask. An allow rule does not change that. Write the file no other way.
+- **implement**: stop before the agent is launched: the review record and the task's final commit need the marker, so the task could not be finished. Tell the user: "Claude Code refused to write `.claude/wip.md`. Run `/soliton:implement` again in a session that can ask you, and allow edits in this project's `.claude` folder." Autonomous mode: return `blocked (permission denied: write .claude/wip.md)`.
+- **fix**: in wrapper mode stop, as above, when `python3 "<PLUGIN>/scripts/wip-commits.py" clean` lists a file: without the marker the run would commit it. Otherwise go on, also in autonomous mode. Tell the user at the end of the turn that launches the agent (text before a launch does not reach them), and in the closing report: this run cannot be resumed after a crash, and the checkpoint commit is <hash> (wrapper mode: the source repository's too). Keep in this session what the marker would hold, and skip each step that changes or deletes it. Skip the squash of 8.1 and 8.1.1, whose script reads the marker: the report's **Commit** line names the `[WIP]` commits and the empty `[checkpoint]` commit that stay, and says that nothing squashes them later except `/soliton:finalize` on a feature's branch, and 8.1.5 cites the last one.
 
 ## 0.1: Route by Command Field
 
@@ -9,7 +15,7 @@ Read the `## Command` field from wip.md:
 - If the field is **missing** → assume it belongs to the current command. Continue below.
 - If it names `execute-task` (renamed `implement` in Forge 1.64.0) → treat it as `implement`.
 - If it names `refactor` (removed in Forge 1.62.0) → tell the user `/refactor` was removed and continue below as for `fix`, without the retry option.
-- If it names a **different** command → inform the user: "A previous `/soliton:[command]` session was interrupted (see .claude/wip.md). Clear it first by running `/soliton:[command]` to resume or recover, or delete `.claude/wip.md` manually to discard it." STOP — do not proceed.
+- If it names a **different** command → inform the user: "A previous `/soliton:[command]` session was interrupted (see .claude/wip.md). Clear it first by running `/soliton:[command]` to resume or recover, or delete `.claude/wip.md` by hand to discard it." STOP — do not proceed.
 
 ## 0.2: Assess State
 
@@ -68,9 +74,11 @@ Options:
 
 Wait for user to choose.
 
-**Autonomous mode** (`_autonomous-mode.md`, point `recovery`): "Resume" when the marker names the same command, task and feature as this runner's prompt (`fix`: the same `Bug file:`, `Spec:` or description) and neither 0.2's `files` nor 0.4 stops it; otherwise return `blocked (crash marker: <marker summary>)` without touching it.
+**Autonomous mode** (`_autonomous-mode.md`, point `recovery`): "Resume" when the marker names the same command, task and feature as this runner's prompt (`fix`: the same `Bug file:`, `Spec:` or description, or findings that are all in this runner's list) and neither 0.2's `files` nor 0.4 stops it; otherwise return `blocked (crash marker: <marker summary>)` without touching it.
 
 ## 0.4: Execute Choice
+
+**Delete the marker** means `rm .claude/wip.md`, as `_implement-pipeline.md` → "Crash safety" says.
 
 **If Resume:**
 
@@ -82,11 +90,12 @@ A `Stopped: <reason>` line under `## Started`: the agent waits for an answer. Ta
 
 Then check the Phase field in wip.md to determine where execution was interrupted:
 
-For `fix`, the `## Fix` block is the approved diagnosis (self-confirmed when its Copies line says so; a change: the Gate): use it wherever a later phase names 2.4, and its `Bug file:` in 8.1.5. A marker without those lines (written before Forge 1.71.2) in a new session: show the user what the `[WIP]` commits changed and ask for the root cause and the bug file. When wip.md's `Type` is `change`, read `<PLUGIN>/lib/_fix-change.md` first. A change with a `Spec:` path is never squashed by `/soliton:fix`: in Phase 8 it commits as that file's "Commit and Close" says.
+For `fix`, the `## Fix` block is the approved diagnosis (self-confirmed when its Copies line says so; a change: the Gate): use it wherever a later phase names 2.4, and its `Bug file:` in 8.1.5. A marker without those lines (written before Forge 1.71.2) in a new session: show the user what the `[WIP]` commits changed and ask for the root cause and the bug file. When wip.md's `Type` is `change`, read `<PLUGIN>/lib/_fix-change.md` first; when it is `findings`, `<PLUGIN>/lib/_fix-findings.md`: its "Resuming" says which findings are done, and replaces the phases below up to 5. A change with a `Spec:` path is never squashed by `/soliton:fix`: in Phase 8 it commits as that file's "Commit and Close" says.
 
-- **Phase 4 (Complete)** — for `implement`: verification and review passed; Phase 4 is recorded when it starts, so 4.1 or the 4.2 commit may be missing. Finish 4.1 where the task file lacks it, run 4.2 unless the status lists nothing beyond `## Changed Before the Run` (the commit ran), then delete wip.md and continue to Phase 5 (bookkeeping).
+- **Phase 4 (Complete)** — for `implement`: verification and review passed; Phase 4 is recorded when it starts, so 4.1 or the 4.2 commit may be missing. Finish 4.1 where the task file lacks it, run 4.2 unless the status lists nothing beyond `## Changed Before the Run` (the commit ran), then delete the marker and continue to Phase 5 (bookkeeping).
 - **Phase 8 (squash-related)** — for `fix`: run 8.1 and 8.1.1 from the start: `wip-commits.py squash` finishes a squash that died, drops a checkpoint commit that is left, and does nothing when all is done. Then 8.1.5.
 
+- **A `Re-review pending: since <commit>` line under `## Started`**, whatever the phase: a repair or a late test was not reviewed yet. After the commands below pass, finish what comes before it (`fix`: Phase 7), then run that re-review (`_code-review.md`, "Critical"), over everything changed since the commit, also by hand. It takes the place of a new first review; nothing later runs before it.
 - **All other phases (3, 4, etc.):**
   - Run the Type Check Command from CLAUDE.md, the Lint Command, and the build command (if specified) on all files in `## Files Being Modified`
   - If they pass, resume AT the recorded phase: it is recorded when it starts, so it may not have finished (a `/soliton:fix` stopped in Code Review is reviewed again). For the implementing phase (`implement` 3, `fix` 4), resume at the next phase, whose checks and review read what the agent left
@@ -97,8 +106,8 @@ For `fix`, the `## Fix` block is the approved diagnosis (self-confirmed when its
   - Exit 1: nothing was changed. Show its lines (another branch, commits that are not the run's, a missing checkpoint) with what they say to do, and stop with the marker in place. A `pushed` line alone: ask whether the branch may go back behind its remote; yes: run it again with `--pushed-ok`.
   - Exit 2: git or the marker failed it, perhaps after the first repository was done. Show the message and stop with the marker in place; run again, it goes on where it stopped.
   - Exit 0: tell the user where each branch was, each stash it names, the edits that are only in the stash, and what it left in place; a retry in wrapper mode needs a nested repository deleted first ("Clean Start").
-- **fix**: set wip.md's `Bug file:` back to `Open` when there is one
-- Delete `.claude/wip.md`
+- **fix**: set each `Bug file:` of wip.md back to `Open`
+- Delete the marker
 - Re-run the calling command from PHASE 1:
   - `implement`: re-run the interrupted task, `/soliton:implement [Feature]/[N]` (wip.md's `Feature:` and task number); when the arguments were a batch or named another task, then, once it completes, run `/soliton:implement` with them
   - `fix`: re-run `/soliton:fix [same arguments]`
@@ -106,11 +115,11 @@ For `fix`, the `## Fix` block is the approved diagnosis (self-confirmed when its
 **If Rollback and skip/abandon:**
 - The same rollback as above
 - **implement only**: Update the task file — set status back to `Pending`. Inform user the task is pending.
-- **fix**: set the `Bug file:` of wip.md back to `Open` when there is one. Inform user the state is cleared and they can handle it manually.
-- Delete `.claude/wip.md`
+- **fix**: set each `Bug file:` of wip.md back to `Open`. Inform user the state is cleared and they can handle it manually.
+- Delete the marker
 
 **If Keep changes, mark manual / clear marker:**
-- Delete `.claude/wip.md` only
+- Delete the marker only
 - Do nothing else
 - **implement**: Inform user: "WIP marker cleared. Git state untouched. The task is not marked Complete: update its file and `tasks/README.md` when you are done."
 - **fix**: Inform user: "WIP marker cleared. Git state untouched." With a `Bug file:`, add that the bug still says In Progress.

@@ -32,8 +32,8 @@ Skip when `SOURCE_ROOT` is `.`. Otherwise this is a wrapper project: Phase 1 che
    - **Guard**: If the spec's status is not "Complete", stop: "⛔ Spec is not marked Complete. Run `/soliton:verify` first." Finalize does not verify the code again.
 2. Read the feature's `plan.md` (architecture context for tech-writer)
 3. **What is there to squash**: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wip-commits.py" status --feature specs/<directory>` prints for the workspace, and in wrapper mode for the source, a state, the squash base (`<feature base>`, `<source base>`) and the commits.
-   - Exit 1: show its `problem:` or `busy:` lines and stop: they say what is wrong (staged changes, another branch, a base it cannot determine, commits that belong to other work) and what to do. When they ask for a base, ask the user and run it again with `--base <ref>` or `--source-base <ref>` (`HEAD`: the source is left unsquashed); Phase 3 gets the same option. Autonomous mode: STOP 5 with the line.
-   - The workspace says `squash` or `pushed`: go on. Do not ask about commits that the user made by hand: with `squash` they go into the one commit too (Phase 3). Note the files that are open now, `git status --porcelain --untracked-files=all` (wrapper mode: in the source repository too), for Phase 4. This is also where a run that stopped before its squash starts again: the phases below overwrite what it wrote.
+   - Exit 1: show its `problem:` or `busy:` lines and stop: they say what is wrong (staged changes, another branch, a base it cannot determine, commits that belong to other work) and what to do. When they ask for a base, ask the user and run it again with `--base <ref>` or `--source-base <ref>` (`HEAD`: the source is left unsquashed). When they ask whether commits belong to the feature, the same with the option they name. Phase 3 gets the same options. Autonomous mode: STOP 5 with the line.
+   - The workspace says `squash` or `pushed`: go on. At the feature's first squash, do not ask about commits that the user made by hand: with `squash` they go into the one commit too (Phase 3). On a branch that was squashed before, the script stops at them (exit 1, above): ask what its lines ask, with the choices they name and no other. Note the files that are open now, `git status --porcelain --untracked-files=all` (wrapper mode: in the source repository too), for Phase 4. This is also where a run that stopped before its squash starts again: the phases below overwrite what it wrote.
    - The workspace says `interrupted`, or `none` or `done` while the source has commits to squash: an earlier run stopped inside Phase 3. Go on there; only what is missing is done.
    - The workspace says `done`, the source has nothing to squash: an earlier run stopped after its squash. Go on at Phase 3.5.
    - Nothing anywhere: "Nothing to finalize — no work commits of this feature on this branch." Then stop; this is not an error.
@@ -52,7 +52,7 @@ Writes `specs/[feature]/summary.md`, the PR-ready record of the feature (the aud
    ## Feature Summary: [<KEY|NNN> — feature name]
 
    ### What was built
-   [2-3 sentences from the spec overview and plan summary: what the user gets, not implementation details]
+   [2-3 sentences: what the user gets, not implementation details]
 
    ### Changes
    - Task 1: [title] — [1-line what it did]
@@ -70,6 +70,12 @@ Writes `specs/[feature]/summary.md`, the PR-ready record of the feature (the aud
    ### Acceptance criteria
    - [x] AC-1: [short description]
 
+   ### Values still to be given
+   - [each open question of the spec, or plan row, that is the user's to give: the value, the setting that reads it, what does not work without it]
+
+   ### Known and left
+   - [each serious defect the user left or made its own feature (source `serious defect` in `history.md` or an older spec's Request section); the latter with its `/soliton:research`]
+
    ### Structural follow-ups
    - [from `review.md`: the Warning and follow-up items of "Structural Check" and every item of "Follow-ups", seam first]
 
@@ -77,7 +83,7 @@ Writes `specs/[feature]/summary.md`, the PR-ready record of the feature (the aud
    [Omit the section when every check ran.]
    - [the check, in words]: [why] ("performance: covered by the code reviewer; no performance agent configured")
    ```
-   Describe behaviour and outcomes in user-facing language ("Added email validation to signup", not "Created validateEmail in utils/validation.ts"), group files by area, and state only what the spec, plan, task files and git history say. "Structural follow-ups" is one exception (read from `review.md`); "Checks not run" is the other: one line per review, verification or gate check that did not run or that another agent covered, each check once, in words and without Soliton ids. Its sources:
+   Describe behaviour and outcomes in user-facing language, group files by area, and state only what the spec, plan, task files and git history say. "Structural follow-ups" is one exception (read from `review.md`); "Checks not run" is the other: one line per review, verification or gate check that did not run or that another agent covered, each check once, in words and without Soliton ids. Its sources:
    - `review.md`: its `_Skipped …_` and `_Covered by …_` lines, an older report's included;
    - `verification.md`: the `**Verified by**:` line when it says code reading, AC rows marked MANUAL, the Warnings an APPROVED verdict left open, and the intent check's skip or could-not-run line;
    - `runs/{spec-gate,plan-gate,breakdown,review,verify}.md`, when present: each `**Gate**:` line and `## HARD GATE notes`;
@@ -91,7 +97,7 @@ Records where each defect of this feature came from and which gate should have s
 1. **Collect** every defect found during this feature:
    - gate findings that required a fix (`specs/<KEY|NNN>-*/gates/*.md`, Dispositions `fixed`);
    - code-review Critical findings in the task Completion Notes;
-   - `review.md` findings that required a fix, those under its `## Fixed since an earlier review` too;
+   - `review.md` findings that required a fix, those under its `## Fixed since an earlier review` too (not `no defect`);
    - bug files in `bugs/` whose `**Feature**:` points at this spec (the `/soliton:verify` triage);
    - any defect the user reported in this session.
 2. **Record** each one in `specs/<KEY|NNN>-*/escapes.md`:
@@ -122,31 +128,29 @@ Records where each defect of this feature came from and which gate should have s
 
 Skip when `.claude/quality-profile.json` does not set `ratchets`.
 
-**Baselines** (a catch-up: a structural spec lowers its baselines in its last task; any feature may lower one by accident): when the binding sets `ratchets`, run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ratchet.py" check`; for each ratchet it reports `LOWER`, run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ratchet.py" update <name>`. For each `GREW` that `review.md` lists as kept by the user's answer, write the new count into the baseline file by hand (the script never raises one) and name the answer in the commit message. When any baseline changed, commit the baseline file (the binding's `baselineFile`) by path: `git add [baselineFile] && git commit -m "[WIP] Ratchet baselines: [feature-name]"`.
+**Baselines** (a catch-up: a structural spec lowers its baselines in its last task; any feature may lower one by accident): when the binding sets `ratchets`, run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ratchet.py" check`; for each ratchet it reports `LOWER`, run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ratchet.py" update <name>`. For each `GREW` that `review.md` lists as kept by the user's answer or as repetition in test files, write the new count into the baseline file by hand (the script never raises one) and name the reason in the commit message. When any baseline changed, commit the baseline file (the binding's `baselineFile`) by path: `git add [baselineFile] && git commit -m "[WIP] Ratchet baselines: [feature-name]"`.
 
 ## PHASE 2: Feature Documentation
 
-A change spec skips this phase: `/soliton:fix` documented the change.
-
 Note the files that are open before the writer starts: `git status --porcelain --untracked-files=all` (wrapper mode: in the source repository too).
 
-Launch the **`soliton:tech-writer`** agent to generate or update feature-level documentation in `docs/`.
+Launch the **`soliton:tech-writer`** agent to bring `docs/` in line with the feature.
 
 Provide the agent with:
 1. The feature spec (what was built and why)
-2. The feature's `plan.md` (architecture decisions and data flow)
+2. The feature's `plan.md` (architecture decisions and data flow; a change spec has none)
 3. The changed files (Phase 1 step 4)
 4. The documents that cover them: the output of `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/project-docs.py" index --for <changed files>` (wrapper mode: each path with its `SOURCE_ROOT/` prefix)
-5. Instruction: "Read `${CLAUDE_PLUGIN_ROOT}/lib/_project-docs.md` whole first: it defines the structure of a document and how to finish one. Bring these documents in line with the feature, and create one for an area that has none (`project-docs.py place <its source files>` prints where). Do not add doc comments to source files (correct one only if the feature made it wrong). Use the document-when/skip-when criteria from your workflow. End with the path of every document you wrote or stamped and of every source file you corrected."
+5. Instruction: "Read `${CLAUDE_PLUGIN_ROOT}/lib/_project-docs.md` whole first: it defines the structure of a document and how to finish one. Bring these documents in line with the feature, and create one for an area that has none, as its section 'A New Document' says. Do not add doc comments to source files (correct one only if the feature made it wrong). Use the document-when/skip-when criteria from your workflow. End with the path of every document you wrote or stamped and of every source file you corrected."
 
 Add only facts to the prompt (`_session-rules.md` → "Prompts for Agents").
 
-If the tech-writer determines no feature-level docs are needed (internal refactoring, no public-facing changes), accept the justification; the covering documents it stamped are still committed.
+It may justify that no document is needed; those it stamped are still committed.
 
-If the tech-writer agent fails and a resume (`_session-rules.md` → "Key Rules") fails too, or it hits its context limit:
+If it fails and a resume (`_session-rules.md` → "Key Rules") fails too, or it hits its context limit:
 ```
 ⚠️ Tech-writer failed: [error]. Feature docs may be incomplete.
-Proceeding with squash — you may need to manually write/update docs after PR creation.
+Going on with the squash: check the docs by hand after the PR.
 ```
 
 If documentation was created or updated, a document only stamped included, run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/project-docs.py" check <the changed documents>`; what it prints, except `free form`, goes back to the tech-writer once. Then commit. A source file whose doc comment the agent corrected goes with it: run the Type Check and Lint Commands on it first (a failure: revert that file and say so; one that was open before the writer started is left as it is, not committed and named to the user), then add it by path; wrapper mode: in the source repository, by path too (relative to it): `git -C "$SOURCE_ROOT" add [corrected source files] && git -C "$SOURCE_ROOT" commit -q -m "<the same message>"`; a hook refuses the commit: show what it printed, unstage these files, name them and stop; `--no-verify` only on the user's word.
@@ -160,7 +164,7 @@ When this phase committed anything, take the numbers of "Files changed" in `summ
 
 ## PHASE 2.5: Pre-Scaffolding Notes
 
-Greenfield projects only. Search for the token `<!-- default, update after scaffolding -->` in `CLAUDE.md`, `.claude/project-config.json`, `.claude/agents/*.md` and `.claude/soliton/agents/*.local.md`. If there are no hits, skip this phase.
+Greenfield projects only. Search `CLAUDE.md`, `.claude/project-config.json`, `.claude/agents/*.md` and `.claude/soliton/agents/*.local.md` for the token `<!-- default, update after scaffolding -->`. No hits: skip this phase.
 
 For each hit, check whether this feature created what the text describes (the command now exists, the planned path now exists):
 - **Created**: replace the default text with the real value (the real command from `package.json` or the build file, the real path) and remove the token. Update `project-config.json` with the same value.
@@ -174,15 +178,15 @@ List the remaining hits in the Phase 4 summary under "Pre-scaffolding notes left
 
 ## PHASE 3: Feature Squash
 
-Squash all `[WIP]` and `[checkpoint]` commits from this feature into a single clean commit. Every other commit since the squash base goes into it too: those of `/soliton:fix`, and always those that the user made by hand. Do not ask about them and keep none apart. Only the script rewrites a branch; never do it by hand, before or after the squash (no rebase, cherry-pick, reset, amend or moved ref). Phase 4 tells the user what went in and how to get the old state back.
+Squash all `[WIP]` and `[checkpoint]` commits from this feature into a single clean commit. Every other commit since the squash base goes into it too: those of `/soliton:fix`, and, at the feature's first squash, always those that the user made by hand. Do not ask about them then and keep none apart. At a later squash the user's answer in Phase 1 holds: their commits go in, or they stay and are left alone. Only the script rewrites a branch; never do it by hand, before or after the squash (no rebase, cherry-pick, reset, amend or moved ref; a closing runner folds in its run report as `_autonomous-mode.md` → "Commits" says). Phase 4 tells the user what went in and how to get the old state back.
 
-First run `status` of Phase 1 step 3 once more, with the same `--base` and `--source-base`, if any, and keep, for each repository, the number of commits from its state line and the hash of the first commit listed below the line `base:` (the newest one; never the hash of `base:` itself): the state before the squash. Keep also which of these commits the user made by hand: those in `git log --format='%h %s' <hash of base:>..<that hash>` (source: `git -C "$SOURCE_ROOT"`) that no Soliton skill made. A skill's begin with `[WIP]` or `[checkpoint]`, or revert one. `/soliton:fix` and `/soliton:refresh-docs` also make commits without a mark: `fix(…)`, `feat(…)`, `docs: …`, in the source repository `[TICKET-ID] - …` or a description alone. One of such a form that no bug file and nothing else in the project accounts for is named too, as "yours, or of an earlier fix". When `status` exits 1 or 2 here, do as with the squash below.
+First run `status` of Phase 1 step 3 once more, with the same options, if any, and keep, for each repository, the number of commits from its state line and the hash of the first commit listed below the line `base:` (the newest one; never the hash of `base:` itself): the state before the squash. Keep also which of these commits the user made by hand: those in `git log --format='%h %s' <hash of base:>..<that hash>` (source: `git -C "$SOURCE_ROOT"`) that no Soliton skill made. A skill's begin with `[WIP]` or `[checkpoint]`, or revert one. `/soliton:fix`, `/soliton:refresh-docs` and an earlier squash also leave commits without a mark: `fix(…)`, `feat(…)`, `docs: …`, in the source repository `[TICKET-ID] - …` or a description alone. One of such a form that no bug file and nothing else in the project accounts for is named too, as "yours, or of an earlier fix". When `status` exits 1 or 2 here, do as with the squash below.
 
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wip-commits.py" squash workspace --feature specs/<directory> -m "feat([feature-name]): [spec title — 1-2 sentences from spec overview]"
 ```
-The message follows `_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution". With the `--base` of Phase 1, if any.
-- `pushed`: some of the commits are on a remote, as last fetched; they stay as they are. Warn the user: "WIP commits have already been pushed. Squash skipped to avoid rewriting shared history. Consider an interactive rebase before creating a PR."
+The message follows `_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution". With the options of Phase 1, if any.
+- `pushed`: some of the commits are on a remote, as last fetched; they stay as they are. Warn the user: "WIP commits are pushed already: no squash, to keep shared history. Consider an interactive rebase before the PR."
 - Exit 1: nothing was changed; show its lines (a hook's refusal among them) and stop. Exit 2: git failed; show its message and stop. Run again, `/soliton:finalize` goes on from here.
 
 **Source repo squash** (wrapper mode only): read `${CLAUDE_PLUGIN_ROOT}/lib/_source-repo.md` and run its "Squash" with `--feature specs/<directory>` and the first 1–2 sentences of the spec overview (Phase 1 step 1) as the description.
@@ -222,7 +226,13 @@ Write only facts read in this run (the Phase 3 commit hashes, the follow-ups fro
 
 ## PHASE 4: Present Results
 
-**Open items**: collect them from the `## For the register` sections of `specs/<directory>/runs/*.md`, the tasks' Completion Notes, `review.md`, `verification.md` and, for a runner, its Inputs. Check each against the code and documents as they are now and drop what a later step fixed or made untrue; one line for the same item named twice. Drop nothing else, whatever its severity. A defect in code outside the change ends with its command: `/soliton:report-bug "<what is wrong>" --file <path>`, unless a file in `bugs/` already has it. A runner writes the list into its run report too.
+**Open items**: collect them from the `## For the register` sections of `specs/<directory>/runs/*.md`, the tasks' Completion Notes, `review.md`, `verification.md`, summary.md's "Values still to be given" and, for a runner, its Inputs. Check each against the code and documents as they are now and drop what a later step fixed or made untrue; one line for the same item named twice. Drop nothing else, whatever its severity. A defect in older code ends with its command: `/soliton:report-bug "<what is wrong>" --file <path>`, unless a file in `bugs/` already has it. A runner writes the list into its run report too.
+
+**Clean** (a runner with `MERGE_MODE` `pr`): write `Clean: yes` or `Clean: no: <each reason>` into its report's `## Pull request` section. Clean is all of these; in doubt it is not:
+- `verification.md` says APPROVED, and `review.md` exists and its **Fix now** line is `none` (a report without the line: no Critical, no High security finding, no false sentence), and so is its **Ask** line.
+- This command finished: the work commits of every repository are squashed, the documentation is written or not needed.
+- Every check of `/soliton:review`, `/soliton:verify` and this command that the project has set up ran to its end. An agent that failed, a denied command, tests skipped or criteria only read in code because something was not reachable: not clean. A check the project has not set up, or switched off, is no obstacle.
+- No open item needs the user's decision or a value from the user. The others (Warnings, Info, a check by hand, a defect in older code) are no obstacle.
 
 In words (`_session-rules.md` → "Talking to the User"):
 
@@ -233,14 +243,14 @@ In words (`_session-rules.md` → "Talking to the User"):
 **Your own commits**: [how many of these you made yourself, with their subjects: they are part of the one commit now; or omit the line]
 **The old state**: `git branch before-<KEY|NNN> [old hash]` brings it back, as long as git keeps it
 **Your open edits that went into the commit**: [files, or omit the line]
-**Files**: [N] files changed, [insertions] insertions, [deletions] deletions
+**Files**: [N] changed, [n] insertions, [n] deletions
 **Docs**: [updated / skipped — reason]
 **Summary**: [written by Phase 1.4, included in squash]
 **Quality**: [the `quality:` line from escapes.md]
 **Checklists**: [items added / origins added per checklist, or "no escapes"]
 **Ratchets lowered**: [names, or "none"]
 **Structural follow-ups**: [summary.md's "Structural follow-ups", seam first, or "none"]
-**Open items**: [one line each, defects in existing code first, or "none"]
+**Open items**: [one line each, defects in older code first, security and data before others, or none]
 **Session state**: [closed (no active feature) / skipped (no file) / skipped (autonomous runner)]
 **Pre-scaffolding notes left**: [the hits Phase 2.5 left, or omit the line]
 
@@ -249,4 +259,6 @@ Feature is ready for PR.
 
 The number, the hash and the user's own commits are those kept in Phase 3. An earlier run made the squash (Phase 1 said `done`): "(squashed by an earlier run; the state before is in `git reflog`)" in the brackets, without the next two lines. `pushed`: no brackets and not these two lines either. Wrapper mode: one entry for each repository, each in its own form, "wrapper: …; source: …", as in Phase 3.5; the source's command is `git -C "[Source Root]" branch …`. Open edits that went in: every file of the notes of Phases 1 and 2 that a commit of this run took.
 
-Start no other command; the user decides the next step.
+Wrapper mode, when `docs/` changed, add: "The documents describe the client's code with this feature. Merge the wrapper's pull request after the client has merged the source branch: until then they describe code that the client's default branch does not have."
+
+Start no other command.

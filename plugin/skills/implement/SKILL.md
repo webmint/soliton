@@ -45,7 +45,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/lib/_implement-pipeline.md` now: its "Rules for the 
 
 WIP commits accumulate for `/soliton:finalize`; never run `git reset --soft` during `/soliton:implement`.
 
-Wrapper mode: read `${CLAUDE_PLUGIN_ROOT}/lib/_source-repo.md` now as well; its source `[WIP]` commits are squashed by `/soliton:finalize` too. After a compaction, read `_implement-pipeline.md` again, and in wrapper mode `_source-repo.md`, before the next step.
+Wrapper mode: read `${CLAUDE_PLUGIN_ROOT}/lib/_source-repo.md` now as well; its source `[WIP]` commits are squashed by `/soliton:finalize` too. After a compaction, read again before the next step: `_implement-pipeline.md`, `_code-review.md`, `_source-repo.md` (wrapper mode).
 
 ## PHASE 0: Recovery Check
 
@@ -61,7 +61,7 @@ If it exists, read `${CLAUDE_PLUGIN_ROOT}/lib/_recovery.md` and follow its instr
 
 First, resolve the **active feature** (used by all formats except `feature/task`):
 - A runner: the `Feature:` of its prompt.
-- Otherwise, on a branch `spec/<directory>` (the workspace's current branch, `git branch --show-current`, never `-C "$SOURCE_ROOT"`; `/soliton:specify` names the spec branch after its directory) whose directory exists in `specs/`: that directory; with no `tasks/` in it, STOP: "No tasks yet for `<directory>`: run `/soliton:breakdown` first."
+- Otherwise, on a branch `spec/<directory>` (the workspace's current branch, `git branch --show-current`, never `-C "$SOURCE_ROOT"`; `/soliton:research` names the spec branch after its directory) whose directory exists in `specs/`: that directory; with no `tasks/` in it, STOP: "No tasks yet for `<directory>`: run `/soliton:breakdown` first."
 - Otherwise the one directory in `specs/` with a task not marked Complete. With several, STOP: "Several features have pending tasks: [directories]. Check out (or create: `git checkout -b spec/<directory>`) the feature's `spec/` branch to run a wave or `all`, or name one task (`/soliton:implement <directory>/<task>`)."
 - With none, inform the user there are no pending tasks
 
@@ -254,6 +254,7 @@ Update `.claude/wip.md` — change Phase to `4 (Complete)`.
      **Files changed**: [actual files that changed]
      **Contract**: Expects [X/Y verified] | Produces [X/Y verified]
      **Reuse checks**: [the agent's `Reuse check:` lines, one per new exported symbol, or "none"]
+     **Suppressions**: [the agents' `Suppression:` lines, or "none"]
      **Notes**: [as "Tasks" says]
      ```
 2. Update the task index (`specs/<KEY|NNN>-feature/tasks/README.md`) — mark this task's status as Complete
@@ -262,7 +263,7 @@ Update `.claude/wip.md` — change Phase to `4 (Complete)`.
 
 Commit the task files and the review record, with the run's files still uncommitted: run `_implement-pipeline.md` → "WIP Commit" (`complete`). The task-review guard hook refuses it unless the review record covers this code.
 
-Delete `.claude/wip.md`.
+`rm .claude/wip.md`, as `_implement-pipeline.md` → "Crash safety" says.
 
 ### 4.3: Report
 
@@ -277,7 +278,7 @@ Provide a concise summary to the user:
 
 **Spec criteria addressed**: [each in a few words, its id in brackets], or none (<plan item>)
 
-**Open findings**: [what went to `<OPEN>`, one line each; a defect in code outside the change with `/soliton:report-bug "<what is wrong>" --file <path>`; or "none"]
+**Open findings**: [a value still to be given, with its setting; what went to `<OPEN>`, one line each; a defect in older code with `/soliton:report-bug "<what is wrong>" --file <path>`; or "none"]
 
 **Next task**: [NNN]-[title] (ready / blocked by [NNN])
 ```

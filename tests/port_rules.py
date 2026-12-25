@@ -72,49 +72,12 @@ NOT_PORTED = {}
 # P11: the targets that the plan in work brings itself -> the item. 003-7 emptied it.
 # Plan 017 (section 4): a file moves whole, so its text may name what a later row brings.
 THIS_PLAN = {
-    "lib/_code-review.md": "017-4",
-    "lib/_review-report.md": "017-4",
-    "lib/_serious-defect.md": "017-4",
-    "lib/_verify-issues.md": "017-4",
     "lib/_docs-run.md": "017-5",
 }
 
 # Plan 017: Forge's files whose text in the plugin is still that of 1.73.1, and those new in 1.81.1 that the plugin does
 # not have yet -> the row that brings them to 1.81.1. A row removes its lines; 017-5 empties the list and takes it out.
 STILL_BEFORE = {
-    **dict.fromkeys((
-        ".claude/commands/frg/implement.md",
-        ".claude/commands/frg/fix.md",
-        ".claude/commands/frg/review.md",
-        ".claude/commands/frg/verify.md",
-        ".claude/commands/frg/finalize.md",
-        ".claude/commands/frg/conduct.md",
-        ".claude/commands/frg/review-pr.md",
-        ".claude/commands/_implement-pipeline.md",
-        ".claude/commands/_multi-task-continuation.md",
-        ".claude/commands/_recovery.md",
-        ".claude/commands/_fix-change.md",
-        ".claude/commands/_source-repo.md",
-        ".claude/commands/_review-after-pr.md",
-        ".claude/commands/_review-pr-config.md",
-        ".claude/commands/_project-docs.md",
-        ".claude/commands/_code-review.md",
-        ".claude/commands/_fix-docs.md",
-        ".claude/commands/_fix-findings.md",
-        ".claude/commands/_review-report.md",
-        ".claude/commands/_second-pass.md",
-        ".claude/commands/_serious-defect.md",
-        ".claude/commands/_verify-issues.md",
-        ".claude/checklists/task-review.md",
-        ".claude/checklists/test-lens.md",
-        ".claude/templates/agents/backend-engineer.template.md",
-        ".claude/templates/agents/frontend-engineer.template.md",
-        ".claude/templates/agents/mobile-engineer.template.md",
-        ".claude/templates/agents/code-reviewer.template.md",
-        ".claude/templates/agents/qa-engineer.template.md",
-        ".claude/templates/agents/ac-verifier.template.md",
-        "scripts/forge/quality_profile.py",
-    ), "017-4"),
     **dict.fromkeys((
         ".claude/commands/frg/onboard.md",
         ".claude/commands/frg/refresh-docs.md",

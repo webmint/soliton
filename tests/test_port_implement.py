@@ -2,7 +2,7 @@
 plans/003-first-skills.md, section 5, with the departures of its section 6 (I1 to I6, `code-reviewer`), listed here. In
 place of I2 stands the line on the general rules of plans/004-general-part.md, section 4, and the first point of I4
 stands before it, as in plans/005-fix.md (FX1): without the folder the hook that brings the rules is silent by design.
-IM1 to IM5a are that plan's, section 5; IM6 is plans/007-plan-breakdown.md's: two agents more, and with them the message
+IM1 to IM5 are that plan's, section 5 (IM5a is gone: Forge 1.81.1 names the files itself); IM6 is plans/007-plan-breakdown.md's: two agents more, and with them the message
 is worded so that it holds for Soliton's agents that take no task; IM7 is plans/008-review-verify-finalize.md's, one
 agent more.
 
@@ -22,10 +22,6 @@ RULES_LINE = ("The general rules of Soliton hold for the whole run. A hook puts 
               "session, as \"General rules, part 1\" and \"part 2\". If they are not there, the plugin's hooks did not "
               "run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md` and "
               "`${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` now. If you may not read them, stop.")
-# In `fix` too: "both parts" are the two step files, but the general rules, which stand before it here, have two parts.
-READ_AGAIN = ("After a compaction, read both parts again (`_source-repo.md` in wrapper mode only) before the next step.",
-              "After a compaction, read `_implement-pipeline.md` again, and in wrapper mode `_source-repo.md`, before the "
-              "next step.")
 IMPLEMENT = [
     Departure("I4, I1, general rules", "## Shared Steps\n\n",
               f"## Shared Steps\n\n{NOT_SET_UP}\n\n{SKILL_LINE}\n\n{RULES_LINE}\n\n"),
@@ -66,7 +62,6 @@ IMPLEMENT = [
               "code.\n\nAn Agent field `<agent> (Layer: <name>)`: launch `<agent>`, and make `Layer: <name>` the first "
               "line of the prompt, before the text below. Do the same in every repair of this task. Never write, quote "
               "or sum up the layer yourself: the plugin adds it.\n"),
-    Departure("IM5a", READ_AGAIN[0], READ_AGAIN[1]),
     Departure("I6", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
 ]
 

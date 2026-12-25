@@ -1,6 +1,7 @@
 """The skill finalize is Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the departures of
 plans/008-review-verify-finalize.md, section 5, and those of its question 1 (section 11), listed here. FN14 came
-with 008-5.
+with 008-5. What question 1 says of the user's own commits holds for a feature's first squash (plans/017-forge-1.81.md,
+section 7): at a later one `wip-commits.py` stops at them, and the user is asked.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -98,22 +99,25 @@ FINALIZE = [
     Departure("FN8", "[edited agent files]", "[edited agent and layer files]"),
     Departure("FN9", ", or \"escape analysis skipped — no checklists\"", ""),
 
-    # Question 1, answer (b), and the maintainer's word of 2026-12-23 on the user's own commits.
+    # Question 1, answer (b), and the maintainer's word of 2026-12-23 on the user's own commits, for the first squash.
     Departure("user's commits", "   - The workspace says `squash` or `pushed`: go on.",
-              "   - The workspace says `squash` or `pushed`: go on. Do not ask about commits that the user made by hand: with "
-              "`squash` they go into the one commit too (Phase 3). Note the files that are open now, `git status --porcelain "
+              "   - The workspace says `squash` or `pushed`: go on. At the feature's first squash, do not ask about commits that "
+              "the user made by hand: with `squash` they go into the one commit too (Phase 3). On a branch that was squashed "
+              "before, the script stops at them (exit 1, above): ask what its lines ask, with the choices they name and no "
+              "other. Note the files that are open now, `git status --porcelain "
               "--untracked-files=all` (wrapper mode: in the source repository too), for Phase 4."),
     Departure("user's commits, FN10", "from this feature into a single clean commit.\n",
               "from this feature into a single clean commit. Every other commit since the squash base goes into it too: those "
-              "of `/soliton:fix`, and always those that the user made by hand. Do not ask about them and keep none apart. Only "
-              "the script rewrites a branch; never do it by hand, before or after the squash (no rebase, cherry-pick, reset, "
-              "amend or moved ref). Phase 4 tells the user what went in and how to get the old state back.\n\n"
-              "First run `status` of Phase 1 step 3 once more, with the same `--base` and `--source-base`, if any, and keep, "
+              "of `/soliton:fix`, and, at the feature's first squash, always those that the user made by hand. Do not ask about "
+              "them then and keep none apart. At a later squash the user's answer in Phase 1 holds: their commits go in, or they "
+              "stay and are left alone. Only the script rewrites a branch; never do it by hand, before or after the squash (no rebase, cherry-pick, reset, "
+              "amend or moved ref; a closing runner folds in its run report as `_autonomous-mode.md` → \"Commits\" says). Phase 4 tells the user what went in and how to get the old state back.\n\n"
+              "First run `status` of Phase 1 step 3 once more, with the same options, if any, and keep, "
               "for each repository, the number of commits from its state line and the hash of the first commit listed below the "
               "line `base:` (the newest one; never the hash of `base:` itself): the state before the squash. Keep also which "
               "of these commits the user made by hand: those in `git log --format='%h %s' <hash of base:>..<that hash>` "
               "(source: `git -C \"$SOURCE_ROOT\"`) that no Soliton skill made. A skill's begin with `[WIP]` or `[checkpoint]`, "
-              "or revert one. `/soliton:fix` and `/soliton:refresh-docs` also make commits without a mark: `fix(…)`, `feat(…)`, "
+              "or revert one. `/soliton:fix`, `/soliton:refresh-docs` and an earlier squash also leave commits without a mark: `fix(…)`, `feat(…)`, "
               "`docs: …`, in the source repository `[TICKET-ID] - …` or a description alone. One of such a form that no bug "
               "file and nothing else in the project accounts for is named too, as \"yours, or of an earlier fix\". When "
               "`status` exits 1 or 2 here, do as with the squash below.\n"),

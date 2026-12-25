@@ -1,6 +1,7 @@
 """The skill fix, the agents qa-engineer, tech-writer and runtime-debugger and the preset `testing` are Forge's, ported by
 the rules of plans/003-first-skills.md, section 5, with the departures of plans/005-fix.md, sections 5 and 7, and of
-plans/012-checks-through-gate.md, section 5 (GS3), listed here.
+plans/012-checks-through-gate.md, section 5 (GS3), listed here. FX10 is in test_port_fix_lib.py, with the text it changes;
+FX12 is gone: Forge 1.81.1 names the files itself.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -9,7 +10,7 @@ import re
 import unittest
 
 from tests.port_rules import AGENT_LINE, GATE, MODELS, PLUGIN, SKILL_LINE, Departure, check, forge_file, port, read
-from tests.test_port_implement import READ_AGAIN, RULES_LINE, between
+from tests.test_port_implement import RULES_LINE, between
 
 AGAIN = "then run `/soliton:fix` with the same arguments again."
 FIX = [
@@ -38,16 +39,13 @@ FIX = [
               "A fix agent `<agent> (Layer: <name>)`: launch `<agent>`, and make `Layer: <name>` the first line of the "
               "prompt, before the text below. Do the same in every repair of this fix. Never write, quote or sum up the "
               "layer yourself: the plugin adds it.\n"),
-    Departure("FX9", "Launch the **qa-engineer** agent as",
-              "Launch the **`soliton:qa-engineer`** agent, with `Layer: testing` as the first line of its prompt when the "
+    Departure("FX9", "launch the **qa-engineer** agent as",
+              "launch the **`soliton:qa-engineer`** agent, with `Layer: testing` as the first line of its prompt when the "
               "project has that layer, as"),
-    Departure("FX10", "Launch the **tech-writer** agent (not installed: a `general-purpose` agent) with this prompt:",
-              "Launch the **`soliton:tech-writer`** agent with this prompt:"),
     Departure("FX11", "Follow the **Commit Convention** section in CLAUDE.md (format and attribution rules).",
               'Follow `_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution".'),
     Departure("FX11", "following the **Commit Convention** in CLAUDE.md:",
               'following `_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution":'),
-    Departure("FX12", *READ_AGAIN),
 ]
 
 TEMPLATES = ".claude/templates/agents"
