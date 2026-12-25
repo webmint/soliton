@@ -32,7 +32,7 @@ F at tag `v1.81.1` (commit `951762a374071bf640a0adabc7f7438d5367458c`), as `refe
 | 017-3 | From the request to the tasks: later approval rounds, research before the spec, values, boundary tests, the breakdown and its script | behaviour | 017-2 | claude-opus-5-6 / high | ready |
 | 017-4 | From the tasks to the pull request: building, one fix run per round, second review and verify, serious defects, the review before the push, `PR_APPROVAL` | behaviour | 017-3, 017-6 | claude-opus-5-6 / high | ready |
 | 017-5 | Documents: shared libraries, earlier documents, runs through files | behaviour | 017-4 | claude-opus-5-6 / high | ready |
-| 017-6 | Forge 1.81.1: its snapshot in the place of 1.81.0, `code-state.py` and its test (section 5) | mechanical | 017-1 | claude-opus-5-6 / medium | ready |
+| 017-6 | Forge 1.81.1: its snapshot in the place of 1.81.0, `code-state.py` and its test (section 5) | mechanical | 017-1 | claude-opus-5-6 / medium | merged |
 
 - **One after another.** The mechanical row 017-1 comes first, and all others need it. 017-6 is `ready` since Forge's tag v1.81.1 is out (2026-12-25; the maintainer: "Take the snapshot from it") and may run beside a behaviour row. The cache and the approval rounds come first; the trial can have the cache before any row, by one line in its `.claude/settings.json`.
 - **017-4 is the largest row and is not cut**: `implement`, `fix`, `review`, `verify`, `finalize` and `conduct` hand each other the same findings, ids and answers, and half of them on 1.81.1 would contradict the other half.
