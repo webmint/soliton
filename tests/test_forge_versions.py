@@ -1,5 +1,5 @@
-"""Between Forge 1.73.1 and 1.81.0 nothing gets lost (plans/017-forge-1.81.md, sections 5 and 7): every file of Forge that
-differs between the two snapshots is ported from 1.81.0, waits for its row, or has no counterpart, with the reason.
+"""Between Forge 1.73.1 and 1.81.1 nothing gets lost (plans/017-forge-1.81.md, sections 5 and 7): every file of Forge that
+differs between the two snapshots is ported from 1.81.1, waits for its row, or has no counterpart, with the reason.
 
 Run: python3 -m unittest discover -s tests -t .
 """
