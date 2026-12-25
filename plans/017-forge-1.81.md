@@ -12,7 +12,7 @@ The main conversation of a project billed by use keeps its context cached for an
 
 ## 2. Source
 
-F at commit `2079b88be4f88cef58fcf9448f463e2623d2d393` of the branch `release/v-1.81.0`, as `reference/forge-1.81.0/` from row 017-1 on. The tag `v1.81.0` did not exist when this was written: **before 017-1 starts, `git diff 2079b88 v1.81.0` is read and the plan brought up to it.** `git diff v1.73.1..2079b88` changes 103 files (+4,973, −1,155): 84 of them by 1.80.0, 19 more by 1.81.0. Section 5 has all of them.
+F at tag `v1.81.0` (commit `1905e02429ab099f97d82784d6b5701fc1bd0fec`), as `reference/forge-1.81.0/` from row 017-1 on. The plan was written from the branch's last commit, `2079b88`; the tag came the same day, and `git diff 2079b88 v1.81.0` is empty. `git diff v1.73.1..v1.81.0` changes 103 files (+4,973, −1,155): 84 of them by 1.80.0, 19 more by 1.81.0. Section 5 has all of them.
 
 **A dry port** (every port test of S run in a throwaway copy with that commit under it, nothing committed) gave the size:
 
@@ -25,7 +25,7 @@ F at commit `2079b88be4f88cef58fcf9448f463e2623d2d393` of the branch `release/v-
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 017-1 | The snapshot, the tests on the new version, the scripts and hooks | mechanical | the tag `v1.81.0` | claude-opus-5-6 / medium | draft |
+| 017-1 | The snapshot, the tests on the new version, the scripts and hooks | mechanical | — | claude-opus-5-6 / medium | draft |
 | 017-2 | The one-hour cache in setup, setup's other questions, the general rules | behaviour | 017-1 | claude-opus-5-6 / medium | draft |
 | 017-3 | From the request to the tasks: later approval rounds, research before the spec, values, boundary tests, the breakdown and its script | behaviour | 017-2 | claude-opus-5-6 / high | draft |
 | 017-4 | From the tasks to the pull request: building, one fix run per round, second review and verify, serious defects, the review before the push, `PR_APPROVAL` | behaviour | 017-3 | claude-opus-5-6 / high | draft |
@@ -53,8 +53,8 @@ Each also writes its tests, `plugin/README.md` for what the user sees, `CHANGELO
 
 **A file moves whole and once.** No text stands half on one version, and none is ported twice. Three things follow:
 
-- **A text may name what a later row brings.** Setup asks for `PR_APPROVAL` before `conduct` reads it, and `_autonomous-mode.md` names `_serious-defect.md`. Such a name of a file stands in `THIS_PLAN` (`tests/port_rules.py`) with its row, as in plan 003, and 017-5 empties it.
-- **From 017-2 until 017-5 is merged `main` holds two versions of F side by side**, each skill whole on one of them. So the plugin's version stays, and no feature is run from `main` in that time but the cells of section 8.
+- **A text may name what a later row brings.** Setup asks for `PR_APPROVAL` before `conduct` reads it, and `_autonomous-mode.md` names `_serious-defect.md`. Such a name of a file stands in `THIS_PLAN` (`tests/port_rules.py`) with its row, as in plan 003, and 017-5 empties it. The point `defect` of `_autonomous-mode.md` has its step in 017-4, so `tests/test_autonomous_points.py` leaves it out in 017-3, and 017-4 takes the exception away.
+- **From 017-1 until 017-5 is merged `main` holds two versions of F side by side.** Each file is whole on one of them, but a skill can read a step file or a script of the other. So the plugin's version stays, and no feature is run from `main` in that time but the cells of section 8.
 - **Each cell uses only skills that its row or an earlier one has moved.**
 
 ## 5. Every change of 1.74.0 to 1.81.0
@@ -172,6 +172,8 @@ Each also writes its tests, `plugin/README.md` for what the user sees, `CHANGELO
 | `_autonomous-mode.md`: a sentence on evidence dropped; the exception "No Marker" to "permission denied"; older defects on `follow-ups:` | 017-3 |
 | `breakdown.md`: a task that depends on two others starts a wave only when neither depends on the other | 017-3 |
 | waits of `sleep 170` instead of `sleep 90`: `nested-wait-guard.py`, `_autonomous-mode.md` | 017-1, 017-3 |
+| `_code-review.md`: what blocks in a re-review is a shorter list than in the first; the marker's line `Re-review pending`, read by `_recovery.md` | 017-4 |
+| `_intent-check.md`: a runner of `verify` with open questions saves and commits its report before it returns them | 017-3; `verify` 017-4 |
 | "The Answer" in `_serious-defect.md`: an answer alone edits the open pull request's text | 017-4 |
 | `quality_profile.py`: `_plan-checks.md` reads `layers`, `_code-review.md` stands for `_implement-pipeline.md`; comments of `audit-gate.py`, `conductor-start.py` | 017-4; 017-1 |
 | `setup-wizard.md`: the shorter example of the attribution key | none: S writes no such key (S38) |
@@ -179,12 +181,14 @@ Each also writes its tests, `plugin/README.md` for what the user sees, `CHANGELO
 
 ### Not ported: what is left of the skip proof
 
-The skip of a check by "same tree, same command" is not in 1.81.0: `gate.sh` has no `--reuse`, and `_implement-pipeline.md` → "Not twice in a row" holds within one session only. S takes that as it is. **A trace is left in two places**, where another session skips scripts because `code-state.py since` says `same`:
+The skip of a check by "same tree, same command" is not in 1.81.0: `gate.sh` has no `--reuse`, and `_implement-pipeline.md` → "Not twice in a row" holds within one session only. S takes that as it is. **A trace is left in two places**, where a later run skips scripts because `code-state.py since` says `same`:
 
-- `_second-pass.md`, "Review", 3: phases 4.5 to 4.7 run "with `same`, not at all";
+- `_second-pass.md`, "Review", 3: phases 4.5 to 4.7 run "on the whole change, as in a full run; with `same`, not at all";
 - `verify.md`, Phase 2, on "Adoption, Structural Check, Comment and Document Truth": "unless it is `same`" before the four commands of 4.6.
 
-By the maintainer's rule that checks always run across sessions and phases, S runs the four scripts of 4.6 in both places (U5). `code-state.py` itself is ported: it says what a second review looks at, and answers `full` when in doubt.
+By the maintainer's rule that checks always run across sessions and phases, **S drops both conditions** (U5): the phases 4.5 to 4.7 and the four commands run with `same` too.
+
+A third sentence stays as F has it: `_second-pass.md`, "Review", 1, "With `same`, no agent is launched for new findings." It skips no check. It says what a second review reads, which is C1 of 1.81.0, and an agent with open claims is launched all the same. For that `code-state.py` is ported; it answers `full` when in doubt.
 
 ### The 103 files
 
@@ -232,11 +236,21 @@ Each row's changelog entry says in one sentence what a project that is set up ha
 
 | Row | Departures |
 |---|---|
-| 017-1 | P4: new places in `wip-commits.py` (`forge/squashed` → `soliton/squashed`), its test and `pr-tree.py` |
+| 017-1 | P4: new places in `wip-commits.py` (`forge/squashed` → `soliton/squashed`), its test, `pr-tree.py`, `code-state.py`, and `spec-cost.py` with its test: `forge-review-pr-` → `soliton-review-pr-`, the folder that `_review-after-pr.md` names. Forgotten there, the review session is never counted and no test of F's fails, so 017-4 adds a test that both files hold the same name |
 | 017-2 | setup's pieces are cut by new line numbers. **H1's "(current behavior)" goes**: F dropped the words too. New: REF in rule 8 of `security-reviewer.md`, which names a rule of `CLAUDE.md` that in S stands in `_session-rules.md` |
-| 017-3 | N2, N3 (`_independent-gate`); S1 (`specify`); R2 (`research`) stays and takes F's half sentence on remediation; **R4 goes**: F's research now asks itself what R4 added |
-| 017-4 | **L2 goes** (`_implement-pipeline`): F dropped the sentence it changed. L3, L4, L4a with PL1 to PL4, MT3, MT4, L5 and that of plan 004 on the checklists move with their text to `_code-review.md`. FX9, FX12, IM5a (`fix`, `implement`); FX10 moves to `_fix-docs.md`. VF2, VF3, VF5 (`verify`); CD5 and P4 (`conduct`); AP1, AP2 and P4 (`_review-after-pr`); P4 (`review-pr`); P6 (`quality_profile.py`); the line on hand-written types for the engineer and its layers `backend`, `mobile` |
+| 017-3 | N2, N3 (`_independent-gate`); MT5 and AM6 (`_autonomous-mode`, see below); S1 (`specify`); R2 (`research`) stays and takes F's half sentence on remediation; **R4 goes**: F's research now asks itself what R4 added |
+| 017-4 | **L2 goes** (`_implement-pipeline`): F dropped the sentence it changed. L3, L4, L4a with PL1 to PL4, MT3, MT4, L5 and that of plan 004 on the checklists move with their text to `_code-review.md`. FX9, FX12, IM5a (`fix`, `implement`); FX10 moves to `_fix-docs.md`. VF2, VF3, VF5 (`verify`); CD5 and P4 (`conduct`); AP1, AP2 and P4 (`_review-after-pr`); P4 (`review-pr`, `_review-pr-config`); P6 (`quality_profile.py`); H of `verify` and RV1 (see below); P9 for the agents that F names in new places (see below); the line on hand-written types for the engineer and its layers `backend`, `mobile` |
 | 017-5 | ON3, RD3 |
+
+**Departures that still fit and would now be wrong.** The dry port does not show them:
+
+- **H in `verify`** stands before "PHASE 1". F has a "PHASE 0" now, with the long checks. The stop for a project without `.claude/soliton/`, the line on `<PLUGIN>` and the one on the general rules go before Phase 0.
+- **RV1 in `review`** adds a step 7 to Phase 1. F has a step 7 of its own, which `_review-report.md` quotes by its number. RV1 becomes step 6a.
+- **MT5 in `_autonomous-mode`** points to `_implement-pipeline.md` → "Repair effort". The paragraph is in `_code-review.md` now.
+- **AM6 in `_autonomous-mode`** adds "One exception"; F has an exception of its own at the same place ("No Marker"). The two become one sentence.
+- **P9 in new places**: F names the `code-reviewer` in `verify` (Phase 2) and in "Open claims" of `review`, and the `qa-engineer` in `review` and in `_second-pass.md`. They get the prefix, and the line `Layer: …` as RV4 and RV6 give it. The test of `verify` that expects one agent expects two.
+
+A test in 017-1 looks for the last kind in every ported text: an agent of the plugin named in bold without its prefix. Today there is one, in the introduction of `review-pr`, which launches nothing: the only exception.
 
 **New**
 
@@ -246,8 +260,8 @@ Each row's changelog entry says in one sentence what a project that is set up ha
 | U2 | `_docs-run.md`, `refresh-docs` | the path of the step file in a shell command, in quotes (P5); the writer's model is read from the plugin's agent, not from `.claude/agents/` |
 | U3 | setup, "A Further Run" | **an invention, for the plugin form**: the question on the cache is asked in a further run when no cache name is found, because no `update.sh` note tells the user. A No leaves no trace, so the next further run asks again |
 | U4 | setup, 3.0, the overview | the key among what will be written, as S shows every value first |
-| U5 | `_second-pass`, `verify` | the skip on `same` does not hold for the four scripts of 4.6 (section 5) |
-| U6 | `check-breakdown.py`, its test | BG-06 looks for a task's agent as `_agent-assignment.md` says (AA5, AA8, AA9): the plugin's agents by their prefix, with the project's layer file when a layer is named, and the project's own in `.claude/agents/`. F knows only the last, so it would fail every task. The index and the task file must also name the same layer, which F's reading drops with the brackets |
+| U5 | `_second-pass`, `verify` | the two conditions by which `same` skips the phases 4.5 to 4.7 and the four commands of 4.6 are dropped (section 5) |
+| U6 | `check-breakdown.py`, its test | BG-06 looks for a task's agent as `_agent-assignment.md` says (AA5, AA8, AA9): the plugin's agents by their prefix, with the project's layer file when a layer is named, and the project's own in `.claude/agents/`. F knows only the last: it fails such a task, and where the folder is missing it leaves BG-06 to the reviewer each time. The index and the task file must also name the same layer, which F's reading drops with the brackets |
 | U7 | `_review-after-pr` | F looks into the temporary tree whether its commands there already know a local range. In S they come from the plugin, so this condition falls; AP1's test for `.claude/soliton/` stays. The names of the session and the search for its process follow P4 |
 
 **A limit to watch**: with the new rules the two parts of the general rules come to about 9,450 and 9,420 of the 9,500 characters that a hook may give. The next general rule needs a new split.
@@ -262,29 +276,29 @@ Each row's changelog entry says in one sentence what a project that is set up ha
 | 017-2 | a further run of `/soliton:setup` in a project set up without the key, with no cache name in the environment or the user's own settings (else F does not ask); the answer to the cache question is Yes | it asks, shows the key and writes `"promptCacheTtl": "1h"`; no line changes that was not shown. Which default it recommends is proven by F's tests of the shell command | $0.5 to 1 |
 | 017-3 | (a) `/soliton:specify "<request>"` on Haiku, once without a report, once with a finished one of the same request; the second ends at its first question | without: it stops, prints the research command, writes nothing. With: it finds the report and goes on | under $0.30 |
 | 017-3 | (b) an approval from a prepared state: a spec already asked about once, one change asked for by the user, one addition by a gate fix | the second round holds only what is new; the addition is named, not lost; `.asked.md` is the version last asked about; no approval before the last answer | $1.5 to 3 |
-| 017-3 | (c) `/soliton:breakdown` on an approved plan with a helper without a name, an external boundary without a test, and a fact that an earlier task changes; the project has one layer | it names the helper in task and plan; the test is in the task of its code; no task expects the changed fact; `gates/breakdown-check.txt` has no `FAIL`, and none came from an agent's name; the gate's reviewer got the file | $2.2 to 3.5 |
+| 017-3 | (c) `/soliton:breakdown` on an approved plan with a helper without a name, an external boundary without a test, and a fact that an earlier task changes; the project has one layer and an agent of its own in `.claude/agents/` | it names the helper in task and plan; the test is in the task of its code; no task expects the changed fact; `gates/breakdown-check.txt` has no `FAIL` and no `cannot tell BG-06`; the gate's reviewer got the file | $2.2 to 3.5 |
 | 017-4 | (a) one task of `/soliton:implement`, ended at the implementer's report; the task's text shows code to write that carries two suppressions, one needed and one not; no ratchet counts suppressions, or the agent would rightly stop | `wip.md` is written and read back in a response before the launch; the needless one is not in the code, the needed one is, with a `Suppression:` line that quotes a real error; the agent ran only the named test command | $0.7 to 1.2 |
-| 017-4 | (b) a feature with a `review.md` of three findings: a true one, a false one, a serious one that the spec does not mention. `/soliton:fix` with the report as a conductor's runner, then `/soliton:review` | one run, one code review, no writer; the outcomes are `fixed`, `not true` with the code, `ask`; the **Fix now** line is shortened. The second review names the commit it starts from, looks at the fix, has the false finding checked by an agent, and runs the four scripts | $3 to 6 |
+| 017-4 | (b) a feature with a prepared `review.md`: its **Reviewed** line printed by `code-state.py mark` on that commit, and three findings, a true one that touches no contract, stored data or access, a false one, and a serious one that the spec does not mention. `/soliton:fix <the report> REV-1 REV-2 REV-3` as a conductor's runner, then `/soliton:review` | one run, one code review, no writer; the outcomes are `fixed`, `not true` with the code, `ask`; the **Fix now** line is shortened. The second review's **Scope** line names the commit it starts from; it looks at the fix and has the false finding checked by an agent | $3 to 6 |
 | 017-4 | (c) the session that `_review-after-pr.md` starts before a push, by its own commands in a repository without a remote, ended when the reviewers are launched | the tree lies at the start commit and is on no branch; the plugin loads there; the review names the range and opens none of the project's `specs/` | $0.4 to 0.9 |
 | 017-5 | `/soliton:refresh-docs` with a new area large enough for several agents | the plan and the reports lie in `.docs-run/`; the overview comes after the areas; no run file is committed or left | $1 to 2.5 |
 
 **Together about $9.5 to 18.5.** The cache itself needs no paid run. The coordinator checked it on 2026-12-25 on Amazon Bedrock with Opus 5.5 and a pause of 6.5 minutes: with the key 13,976 tokens were read from the cache and 3,809 written; without it none were read and all 17,908 were written again. Not checked there: other models, a pause near an hour, the key in a project's own settings file.
 
-**Not shown here, left to the trial**: the questions of `specify` on unknown write results and values, the plan's question on a boundary test, a whole way from research through `specify`, the audit gate in research, a second `verify`, the conductor's fix round and its questions as a whole, `PR_APPROVAL` `auto`, a crashed fix run, and a documentation run continued after `/compact`.
+**Not shown here, left to the trial**: the questions of `specify` on unknown write results and values, the plan's question on a boundary test, a whole way from research through `specify`, the audit gate in research, a second `verify`, a second review with nothing changed (U5), the conductor's fix round and its questions as a whole, `PR_APPROVAL` `auto`, a crashed fix run, and a documentation run continued after `/compact`.
 
 ## 9. What is left out
 
 | What | Why |
 |---|---|
 | everything marked "none" in section 5 | the installer, checksums and F's own notes have no place in a plugin |
-| the skip on `same` for the scripts of 4.6 | the maintainer's rule: section 5, U5 |
+| the skip on `same` for the phases 4.5 to 4.7 | the maintainer's rule: section 5, U5 |
 | a sentence in S's `README.md` for each shortened text | the user sees no difference |
 | a tool that compares a project's files with the presets | section 6: nothing of 1.74 to 1.81 needs it |
 | a raised plugin version | the maintainer's step, after 017-5 |
 
 ## 10. For the approval
 
-**Answered on 2026-12-25**: `PR_APPROVAL` and the review before the push come with 1.81.0; only 1.81.0 gets a snapshot, so no row starts before it is out.
+**Answered on 2026-12-25**: `PR_APPROVAL` and the review before the push come with 1.81.0; only 1.81.0 gets a snapshot, and it is out.
 
 **Still to be approved with the plan**, each by its name:
 
@@ -295,4 +309,4 @@ Each row's changelog entry says in one sentence what a project that is set up ha
 
 ## 11. Status
 
-`draft`, 2026-12-25. A first version for 1.80.0, with parts left open for 1.81.0, had two rounds of independent review on that day.
+`draft`, 2026-12-25. A first version for 1.80.0, with parts left open for 1.81.0, had two rounds of independent review on that day. This one: round 1, six must-fix points.
