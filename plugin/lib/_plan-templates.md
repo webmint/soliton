@@ -90,21 +90,11 @@ Read by `/soliton:plan` when it writes one of these documents: "plan.md" in Phas
 
 [Or: "No open theme touches this plan's files."]
 
-## Documentation Impact
-
-| Doc File | Action | What Changes |
-|----------|--------|-------------|
-| [the area's document: `project-docs.py index --for <files>`; none: where `place <files>` puts it] | Update/Create | [what needs documenting] |
-| docs/api/[name].md | Update | [new endpoints or changed contracts] |
-| docs/architecture.md | Update | [if architecture patterns change] |
-
-[If no documentation impact: "No documentation changes expected — internal implementation only."]
-
 ## Build Order
 
 | Step | Change | Files | Produces | Serves | After |
 |------|--------|-------|----------|--------|-------|
-| 1 | [one logical change, verifiable alone; one that deletes stored data says what is lost and which backup is taken first, by whom] | [paths from File Impact] | [every new exported name the step adds: function, type, table, file; or —] | [AC-N (level of its proof), DEC-N, seam, #theme] | [earlier steps, or —] |
+| 1 | [one logical change, verifiable alone; its boundary test, if any: form and dev dependency; one that deletes stored data says what is lost and which backup is taken first, by whom] | [paths from File Impact] | [every new exported name the step adds: function, type, table, file; or —] | [AC-N (level of its proof), DEC-N, seam, #theme] | [earlier steps, or —] |
 
 ## Runtime
 
@@ -118,7 +108,7 @@ Read by `/soliton:plan` when it writes one of these documents: "plan.md" in Phas
 
 ## Dependencies
 
-[Any external dependencies: packages to install, services to configure, environment variables]
+[Any external dependencies: packages to install (each with the manifest that declares it, dev dependencies too), services to configure, environment variables]
 
 ## Supporting Documents
 

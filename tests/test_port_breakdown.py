@@ -92,7 +92,7 @@ def table(name, header):
 def assigned():
     """Every cell of the two tables that names who gets a task."""
     cells = [row[-1] for row in table("lib/_agent-assignment.md", "| Files in... | Agent |")]
-    return cells + [row[1] for row in table(SKILL, "| Mechanical task type | Assign to | Rationale |")]
+    return cells + [row[1] for row in table(SKILL, "| Mechanical task type | Assign to |")]
 
 
 class SkillTest(unittest.TestCase):

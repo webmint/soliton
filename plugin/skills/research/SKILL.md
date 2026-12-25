@@ -4,7 +4,7 @@ description: Find What Exists for a Request
 
 # /soliton:research — Find What Exists for a Request
 
-Pre-step before `/soliton:specify`. It finds all the code a request touches, with each concept's registered definition and its copies, and reports what exists. It decides nothing: `/soliton:specify` decides what must be done, from the request and this report; `/soliton:plan` decides how, including whether copies are extracted or a pattern replaces a plain extension. The report holds no verdict, no recommended approach and no advice (the Size Check's recommended split is about scope, not approach) to reuse, extend, replace or extract (an agreement leaf's Proposed interface excepted). It changes no code; its only writes are the report, its directory, the spec branch and one commit (Phase 5).
+The first step of every spec: `/soliton:specify` starts none without this report. It finds all the code a request touches, with each concept's registered definition and its copies, and reports what exists. It decides nothing: `/soliton:specify` decides what must be done, from the request and this report; `/soliton:plan` decides how, including whether copies are extracted or a pattern replaces a plain extension. The report holds no verdict, no recommended approach and no advice (the Size Check's recommended split is about scope, not approach) to reuse, extend, replace or extract (an agreement leaf's Proposed interface excepted). It changes no code; its only writes are the report, its directory, the spec branch and one commit (Phase 5).
 
 ## Usage
 ```
@@ -24,15 +24,14 @@ The general rules of Soliton hold for the whole run. A hook puts them into your 
 ## Context in the Workflow
 
 ```
-/soliton:research (optional) → /soliton:specify → /soliton:plan → /soliton:breakdown → /soliton:implement → /soliton:review → /soliton:verify → /soliton:finalize
+/soliton:research → /soliton:specify → /soliton:plan → /soliton:breakdown → /soliton:implement → /soliton:review → /soliton:verify → /soliton:finalize
 ```
 
-`/soliton:research` is optional by default: skip it when you already know what you want to build. A project may make it mandatory before every `/soliton:specify` (its `CLAUDE.md` says so); then it runs even for a well-understood request, because its codebase investigation is what finds the code a new spec would otherwise duplicate. Use it when:
-- You have a half-formed idea and want to know what already exists for it
-- You're unsure whether something already exists in the codebase, or how many copies of it there are
-- You want the constitution rules and patterns that apply to it
-
 ## PHASE 1: Load Context
+
+Stop at once, before any search, where no spec can follow:
+- `git rev-parse --verify -q HEAD` fails: "⛔ This directory is not a git repository with a commit. Run `git init` and make an initial commit first."
+- `constitution.md` contains `to populate_`: "⛔ constitution.md has not been populated yet. Run `/soliton:constitute` before using `/soliton:research`."
 
 **Source Root**: If `CLAUDE.md` specifies a Source Root other than `.`, scope all codebase scanning to that path.
 
@@ -40,14 +39,15 @@ The general rules of Soliton hold for the whole run. A hook puts them into your 
 2. Read `.claude/memory/MEMORY.md` for lessons from past work in related areas
 3. Read `CLAUDE.md` for project structure, tech stack, and available patterns
 4. Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/project-docs.py" index`: one line per document of `docs/` with what it covers, its sources and entry points. Read `docs/architecture.md` (`DOCS_LAYOUT` set: where `project-docs.py places` says), if it exists, for the current architecture patterns, and the documents whose line touches the request (their sources are where Phase 2 starts). `stale` means the code changed since: trust the code
-5. **Request**: Parse `$ARGUMENTS` for the research topic. If empty, use AskUserQuestion to ask what the user wants to investigate. Keep `$ARGUMENTS` exactly (or the user's reply when you asked) for the report's `**Request (verbatim)**` block; in autonomous mode, the roadmap row or the description from the conductor's Inputs. Never paraphrase it; a split leaves it whole (the part goes in `**This part**:`).
-6. **Ticket**: the feature's ticket (`${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Feature Directories", The ticket). Several keys in the request: ask which one names the feature. **Autonomous mode** (`_autonomous-mode.md`, point `ticket`): return `blocked (user gate ticket)` with the keys found, before step 7.
-7. **Existing spec**: scan `specs/` directory names. A directory of the feature's ticket that has a `spec.md`, or another directory whose name shows its spec covers this request, is an existing spec: inform the user and ask whether to proceed with research anyway or work with the existing spec. A same-ticket directory with no `spec.md` is not one: Phase 5 "If yes" item 1 reuses it. **Autonomous mode** (`_autonomous-mode.md`, point `existing-spec`): return `blocked (existing spec specs/<KEY|NNN>-*)`; the conductor resumes that spec instead.
-8. **Issue** (when `ISSUE_TRACKER` in `.claude/project-config.json` is `jira` or `github`): when step 6 found the feature's ticket, read that issue and fold its summary and description into the topic; copy its description verbatim into the report's `**Request (verbatim)**` block, under the label line `> Issue <KEY> — <title (summary)>:`, preceded by a lone `>` line: the issue says what is wanted, Phase 2 finds what already exists for it. No key in the topic or the Inputs: proceed without an issue; never search for one. `jira`: use the tool of the `mcp__<JIRA_MCP_SERVER>__` server (a missing key, `""` or `"N/A"` means `atlassian`) that reads one issue by key (on the Atlassian server: `getJiraIssue`). When that tool needs a cloudId, take it from `JIRA_SITE` (missing, `""` or `"N/A"`: from the server's list of accessible sites; one site: use it; several: ask which). **Autonomous mode** (`_autonomous-mode.md`, point `jira-site`), several sites: proceed without the issue; the `**Issue**` line says why. `github`: `gh issue view <number> --json title,body`, in wrapper mode inside the Source Root. The issue cannot be read (tools not available): proceed without it; the report's `**Issue**` line says why.
+5. **Request**: Parse `$ARGUMENTS` for the research topic. If empty, use AskUserQuestion to ask what the user wants to investigate. Keep `$ARGUMENTS` exactly (or the user's reply when you asked) for the report's `**Request (verbatim)**` block; in autonomous mode, the roadmap row or the description from the conductor's Inputs. A file the request names (a bug file, an audit or verification report) is part of it: read what it says about the request. Never paraphrase it; a split leaves it whole (the part goes in `**This part**:`).
+6. **Ticket**: settle the feature's ticket now, before step 7, as `${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Feature Directories", The ticket, says, its question or its autonomous return (point `ticket`) included.
+7. **Existing spec**: scan `specs/` directory names. A directory of the feature's ticket that has a `spec.md`, or another directory whose name shows its spec covers this request, is an existing spec: inform the user and ask whether to proceed with research anyway or work with the existing spec. A same-ticket directory with no `spec.md` is not one: Phase 5 "If yes" item 1 reuses it. Nor is a built feature that the request asks to rework (a rejected `/soliton:verify`). **Autonomous mode** (`_autonomous-mode.md`, point `existing-spec`): return `blocked (existing spec specs/<KEY|NNN>-*)`; the conductor resumes that spec instead.
+8. **Issue** (when `ISSUE_TRACKER` in `.claude/project-config.json` is `jira` or `github`): when step 6 found the feature's ticket, read that issue (a remediation request, `/soliton:specify` 0.4: every issue it names, each under its own label line) and fold its summary and description into the topic; copy its description verbatim into the report's `**Request (verbatim)**` block, under the label line `> Issue <KEY> — <title (summary)>:`, preceded by a lone `>` line: the issue says what is wanted, Phase 2 finds what already exists for it. No key in the topic or the Inputs: proceed without an issue; never search for one. `jira`: use the tool of the `mcp__<JIRA_MCP_SERVER>__` server (a missing key, `""` or `"N/A"` means `atlassian`) that reads one issue by key (on the Atlassian server: `getJiraIssue`). When that tool needs a cloudId, take it from `JIRA_SITE` (missing, `""` or `"N/A"`: from the server's list of accessible sites; one site: use it; several: ask which). **Autonomous mode** (`_autonomous-mode.md`, point `jira-site`), several sites: proceed without the issue; the `**Issue**` line says why. `github`: `gh issue view <number> --json title,body`, in wrapper mode inside the Source Root. The issue cannot be read (tools not available): proceed without it; the report's `**Issue**` line says why.
 9. **Depends on**: after the issue is read, read what it depends on, one hop.
    - **The section**: from the paragraph whose text, markup removed (bold, or Atlassian Document Format strong text), starts with `Depends on:` to the next paragraph whose text, markup removed, opens with another label of `/soliton:decompose`'s leaf template (`Open questions:`), or to the end of the description, its list items included.
    - **The keys**: those in it that match `ISSUE_KEY_PATTERN` (not the names `${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "The ticket" excludes), at most 5, in the order written, read the same way as the issue: summary and description only, not folded into the topic; never the keys inside those issues.
    - **Where they go**: the report's `**Depends on**` field, never the Request block. A key that cannot be read: proceed without it; the field names it, and each key past the fifth, as not read. No such section, or no keys in it: omit the field.
+10. **Audit gate**: run step 0.4 of `${CLAUDE_PLUGIN_ROOT}/skills/specify/SKILL.md` now, its script as `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/audit-gate.py"`, its **Autonomous mode** lines (point `audit-gate`) included, so a closed gate stops new work before the search is paid for. `/soliton:specify` runs it again later: leave the printed `Audit gate: …` line and the HARD GATE notes to it. "Start anyway" goes into the report's `**Audit gate**:` line.
 
 ## PHASE 2: Codebase Investigation
 
@@ -63,14 +63,14 @@ From the request (with the issue folded into it), extract 3-7 search terms to st
 
 ### Step 2: Codebase Search
 
-When `.claude/quality-profile.json` sets `searchScopes`, search only inside them, never the repository root (`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/quality_profile.py" scopes` prints them minus `generatedDirs`).
+When `.claude/quality-profile.json` sets `searchScopes`, search only inside them, never the repository root (`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/quality_profile.py" scopes` prints them minus `generatedDirs`); the last three points of the list below also read outside them.
 
 For each keyword:
 - Use Grep to find occurrences in source files and documentation (`docs/`)
 - Use Glob to find files with related names
 - Read each file only as far as needed to say what it does
 
-**Where the search stops.** It covers the code the request's behaviour lives in and its direct callers and callees (one hop); the code a new piece would sit beside or copy (**Patterns in use**); and, for each concept found (a rule, calculation, check, query or repeated block), its registered definition and every copy of it. It stops when each concept of the request has its definition and copies located, or "none found" with the searches that found nothing. There is no file count limit.
+**Where the search stops.** It covers the code the request's behaviour lives in and its direct callers and callees (one hop); the code a new piece would sit beside or copy (**Patterns in use**); for each concept found (a rule, calculation, check, query or repeated block), its registered definition and every copy of it; and the last three points of the list below. It stops when each concept of the request has its definition and copies located, or "none found" with the searches that found nothing. There is no file count limit.
 
 Map what you find:
 - **Existing infrastructure**: What code already relates to this idea?
@@ -79,6 +79,9 @@ Map what you find:
 - **Related dependencies**: What packages/services are already in use that relate?
 - **Near duplicates**: code that already implements the same rule, calculation, check or query under another name or in another layer. Name each one: a new spec that re-implements it is the defect this phase exists to prevent.
 - **Repeated blocks**: several statements, in the same order and doing the same logic, repeated inside the functions of a file whose functions the new feature's code would sit beside or copy (see **Patterns in use**), with no shared definition of the whole block (a shared helper it calls for one step, such as an error mapper, does not count). Count its copies: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ratchet.py" copies --min-copies 2 --files <that file>`, or a search for the block's most distinctive line when that command lists no group for it or exits with an error (no `groupsCommand` in `ratchets`, no quality profile, or no group for that block). Give the block a "Definitions and Copies" row: its files and the count. A one-line idiom (one guard clause, one log call) and a one-entry registration (a route, a DI binding, an export line) are not blocks.
+- **Package checks**, always, for each package the request touches (the nearest directory with a manifest), by search, without an agent: its test runner, or none; whether a CI job runs its tests (file and command); the lint rules already switched off there (in the lint config, and a count per rule for comments). Manifests, CI files and lint configs do not join the Scoped paths.
+- **Page, session, build**, only what the request concerns: what leaving or reloading the page does to the state it touches; what the end of the session or a sign-out does; which variables it uses are fixed at build time. A topic it does not concern gets one line with the reason.
+- **Facts in the documents**: what a project document says about a touched file goes into the report once the code confirms it. Where they differ, report the code and name the document. The document joins the Scoped paths (not in wrapper mode: they are paths of the Source Root).
 
 ### Step 3: Constitution Check
 
@@ -131,8 +134,9 @@ Read `${CLAUDE_PLUGIN_ROOT}/lib/_writing.md` → "Reports" first. Then generate 
 
 **Date**: [YYYY-MM-DD]
 **Investigated at**: [`git merge-base HEAD <ref>`: the last commit of `<ref>` in the code the search read (wrapper mode: both in the Source Root); `<ref>` = the first that resolves (`git rev-parse --verify -q`): the binding's `integrationRef` (wrapper mode, in the Source Root: its `sourceIntegrationRef` first), `origin/[DEFAULT_BRANCH]`, `[DEFAULT_BRANCH]`; the report is valid only for the code at this commit]
-**Scoped paths**: [the paths Phase 2 searched, so staleness can be checked against them; wrapper mode: relative to the Source Root, where that check runs]
+**Scoped paths**: [the paths Phase 2 searched and the documents whose facts it uses, so staleness can be checked against them; wrapper mode: relative to the Source Root, where that check runs]
 **Issue**: [KEY — summary; `KEY — not read (<reason>)`; omit this line when the topic names no issue]
+**Audit gate**: [only after "start anyway" in Phase 1 step 10: `started while blocked (<the printed reasons>) — <user's reason>`; omit otherwise]
 **This part**: [after a split (Phase 4, Size Check): the part this report covers; omit otherwise]
 **Request (verbatim)**:
 > [the request kept in Phase 1 step 5, word for word; every line prefixed `> `, a blank line as `>`]
@@ -155,7 +159,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/lib/_writing.md` → "Reports" first. Then generate 
 ### Existing Related Code
 | Area | Files | Relevance |
 |------|-------|-----------|
-| [module/area] | [file paths] | [how it relates] |
+| [module/area] | [file paths] | [how it relates; a documented fact with its document] |
 
 ### Patterns Available
 - [Pattern]: [where it is used, file paths]
@@ -166,6 +170,16 @@ Read `${CLAUDE_PLUGIN_ROOT}/lib/_writing.md` → "Reports" first. Then generate 
 | [concept] | [symbol, path; registry row] | [N: paths, or "none"] | [behaviour] |
 
 "None found" is valid only with the searches that found nothing (scopes and terms).
+
+### Package Checks
+| Package | Test runner | CI runs its tests | Lint rules switched off |
+|---------|-------------|-------------------|-------------------------|
+| [path] | [runner, or "none"] | [yes: file and command, or "no"] | [rule: where or count, or "none"] |
+
+### Page, Session, Build
+- Leaving or reloading the page: [what happens today, file paths; or "not concerned: <reason>"]
+- Session and sign-out: [the same]
+- Build-time variables: [the same]
 
 ### Gaps
 - [What infrastructure or patterns are missing]
@@ -210,16 +224,16 @@ The full report was already displayed in Phase 4, with the lines its Size Check 
 
 ### Step 1: Ask to Save
 
-Use `AskUserQuestion` to ask: **"Save this research as feature `specs/<directory>/`?"**, naming the directory it will create. Recommend Yes when an issue was read (an unsaved report's `/soliton:specify` line carries only the request, not the issue text) or after a size answer (an unsaved report records no choice, and `/soliton:specify` asks again).
+Use `AskUserQuestion` to ask: **"Save this research as feature `specs/<directory>/`?"**, naming the directory it will create. Recommend Yes: `/soliton:specify` starts only from a saved report.
 
 **Autonomous mode** (`_autonomous-mode.md`, point `research-save`): save it without asking, as "If yes" below, reusing without asking a same-ticket directory that has no `spec.md` and whose report is tracked and unmodified (`git status --porcelain <report>` prints nothing); when that report is untracked or modified, return `blocked (user gate research-save)` with its path. The result block names the directory.
 
 - **If yes**: the report starts the feature's directory and spec branch.
-  1. **Directory**: name it by `${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Feature Directories", with the ticket chosen in Phase 1 step 6 (not asked again). On `spec/<directory>` whose directory has no `spec.md` (a re-run of a stale report): that directory, and its report is overwritten. When a directory of the same ticket exists and has no `spec.md`, reuse it and overwrite its report (interactive: ask first); one with a `spec.md` is the existing-spec case of Phase 1 step 7.
-  2. **Branch**: on the default branch, `git checkout -b spec/<directory>` (`git checkout spec/<directory>` when that branch exists); already on `spec/<directory>`, stay; on any other branch, ask the user: 1. Switch to [default-branch] (Recommended: the spec starts from the code everyone builds on), 2. Branch off the current branch (the next commands work on the spec branch); both create `spec/<directory>` now (check it out when it exists) (autonomous point `branch`: switch to `DEFAULT_BRANCH` first).
+  1. **Directory**: name it by `${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Feature Directories", with the ticket chosen in Phase 1 step 6 (not asked again). On `spec/<directory>` whose directory has no `spec.md`, and the same request (a re-run of a stale report): that directory, and its report is overwritten. When a directory of the same ticket exists and has no `spec.md`, reuse it and overwrite its report (interactive: ask first); one with a `spec.md` is the existing-spec case of Phase 1 step 7.
+  2. **Branch**: on the default branch, `git checkout -b spec/<directory>` (`git checkout spec/<directory>` when that branch exists); already on `spec/<directory>`, stay; on any other branch, check out `spec/<directory>` when it exists, else ask whether to create it from [default-branch] (Recommended: the spec starts from the code everyone builds on) or from the current branch. **Autonomous mode** (`_autonomous-mode.md`, point `branch`): from `DEFAULT_BRANCH`.
   3. **Write** `specs/<directory>/research-report.md`, then commit it alone (follow `_session-rules.md` → "Commit Convention"): `git add specs/<directory>/research-report.md && git commit -m "[WIP] Research: <directory>"`.
   4. Confirm: `Saved to specs/<directory>/research-report.md on branch <the current branch>`
-- **If no**: Do nothing. The research stays in the console only.
+- **If no**: Do nothing. The research stays in the console only; the proceed line of the next steps becomes "To proceed: ask to save this report".
 
 ### Step 2: Next Steps
 
@@ -232,4 +246,4 @@ Next steps:
 - To shelve: no action needed
 ```
 
-When the report was not saved, the proceed line is `/soliton:specify "[the request, verbatim]"`: the request kept in Phase 1 step 5, unchanged, never a refined description. After a split, the next steps also list each other request of the split: `/soliton:research "<its request from Split>"`.
+After a split, the next steps also list each other request of the split: `/soliton:research "<its request from Split>"`.

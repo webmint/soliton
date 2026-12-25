@@ -4,7 +4,7 @@ description: Report a Bug for Later
 
 # /soliton:report-bug — Report a Bug for Later
 
-Creates a structured bug report file in `bugs/` for tracking and later fixing via `/soliton:fix` or `/soliton:specify`. It records only: no diagnosis, no fix (`/soliton:fix` diagnoses).
+Creates a structured bug report file in `bugs/` for tracking and later fixing via `/soliton:fix` or a spec. It records only: no diagnosis, no fix (`/soliton:fix` diagnoses).
 
 ## Usage
 ```
@@ -90,5 +90,5 @@ Bug reported: bugs/NNN-short-description.md
   File(s): [file path or "not specified"]
 
 Not committed. To fix this bug, run: /soliton:fix bugs/NNN-short-description.md
-To escalate to a full spec: /soliton:specify "[title], as described in bugs/NNN-short-description.md"
+To escalate to a full spec: /soliton:research "[title], as described in bugs/NNN-short-description.md"
 ```

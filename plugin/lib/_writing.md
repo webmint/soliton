@@ -15,7 +15,7 @@ Referenced by the commands that write specs, plans, tasks and reports. Labels an
 
 A spec with the header line `**Format**: 2` holds in each section only what the section names.
 - **1. Summary**: for people, 5–10 plain lines: what is built and why it is needed, what is not built, and what the user decides. No labels, paths or quotes.
-- **2. Current State**: only the facts the criteria and the plan depend on, with `file:line`; for the rest, a link to `research-report.md` when there is one, never a retelling of it. `/soliton:plan` reads this section and Affected Areas instead of `docs/`, so the docs facts it needs are here.
+- **2. Current State**: only the facts the criteria and the plan depend on, with `file:line`; for the rest, a link to `research-report.md`, never a retelling of it. `/soliton:plan` reads this section and Affected Areas instead of `docs/`, so the docs facts it needs are here.
 - **3. Behaviour and Acceptance Criteria**: one `### 3.N <name>` group per behaviour. Each group has at most a few lines of behaviour (who acts, when, on what), then its criteria, numbered across the spec. A rule is stated once, in its criterion; the behaviour lines do not repeat it. When the request names a design, the group names its source and version, and its criteria hold every field, state and user-visible text of the screens.
 - **5. Out of Scope**: one line per entry; one that leaves out something the request describes ends with what allows it in brackets (the request's words, `Q-N`; `DEC-N` only in a spec an autonomous runner wrote).
 - **6. Technical Constraints**: what `constitution.md` and `CLAUDE.md` do not already say (a rule they hold is named, not copied): the external systems the change depends on and the existing features it must not break.
@@ -41,6 +41,12 @@ In a task file (`<PLUGIN>/lib/storage-rules.md` → "Task File Format"):
 - **Change Details**: one change per bullet. The implementer gets the task, its criteria and the decisions it cites, not the plan: Change Details carry every name, signature and value from the plan that the change needs. Decisions are cited by `DEC-N`, not re-argued.
 - **Done When**: the checks that prove the task, in its criteria's own terms (values, names, messages). A check that restates a rule of `constitution.md` or `contracts.md` cites it (file and section) and keeps its whole scope.
 - **Completion Notes**: the template's fields, with what happened. `**Notes**`: deviations from the task or plan, each with one sentence of why, and what a later task must know; a record another step writes there (a `false positive: <reason>`, a reverted Warning, a fixed code-review Critical and what it was, `Batch gate failed`) is one line. No review or gate narration (verdicts, finding counts, test totals).
+
+## A Value Not Given Yet
+
+A value only the user knows that is still open (an Open Question of the spec, a plan row that is the user's to give) is built as a required setting. The plan step, the task and the change say so: the value is unknown (which question), the setting's name, and that a missing or empty setting is an error at start that names it (a Done When proves it). No invented or empty value goes into the product's code, config or examples; an example file names the setting in a comment. Tests and end-to-end runs set a test value of their own.
+
+When the code cannot be written without the value itself, the plan asks for it again, and the breakdown stops until the user gives it or leaves the part out.
 
 ## Reports
 

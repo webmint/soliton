@@ -6,13 +6,13 @@ Referenced by `/soliton:plan` ("The /soliton:research Report" in Phase 0, "Exist
 
 Read in Phase 0, before Step 1.
 
-1. **Which report**: the feature directory's `research-report.md`; otherwise the `research/YYYY-MM-DD-<slug>.md` report the request record names (the source of a `### Request` entry in `history.md`, or an older spec's Request section). None: Phase 0 runs without one.
+1. **Which report**: the feature directory's `research-report.md`; otherwise the `research/YYYY-MM-DD-<slug>.md` report the request record names (the source of a `### Request` entry in `history.md`, or an older spec's Request section). None (a spec that began without a report): Phase 0 runs without one.
 2. **Fresh or stale**: `git fetch origin`, then `git diff --name-only <Investigated at> <ref> -- <Scoped paths>`, `<ref>` being the first that resolves (`git rev-parse --verify -q`): the binding's `integrationRef` (wrapper mode, in the Source Root: its `sourceIntegrationRef` first), `origin/[DEFAULT_BRANCH]`, `[DEFAULT_BRANCH]` (as `/soliton:specify` Phase 1 step 5). A failed fetch is noted in the HARD GATE summary, and the diff runs against the ref as it is. Any output, an error from the diff, or no `**Investigated at**:` line: the report is stale. It is read for leads only; it settles nothing and is not cited.
 3. **A fresh report**:
    - Step 1 starts from its Codebase Findings and Definitions and Copies rows (a report older than Forge 1.56.0: its Reuse or Extend rows, whose advice settles nothing). Where they and the spec's "Prior art" disagree, Prior art wins (1.3 step 0).
    - Each Definitions and Copies row whose concept the plan's code uses, changes or copies gets a Reuse Map row (1.3), and its copies a "Copies and Hubs" row decided by 1.3 step 5: the report lists them and decides nothing.
    - A signal it answers (its External Research) is not researched again: the Key Design Decisions row cites the report and quotes the finding it uses, in a line or two.
-   - A version, API or limit it states is checked again (Context7 first), because the report may predate a release; a difference goes into `research.md`.
+   - A version, API or limit it states is checked again (Context7 first), and so are its Package Checks (a search), because the report may predate a change; a difference goes into `research.md`.
    - `research.md` holds only the signals the report does not answer and those differences. With none, there is no `research.md`, and Supporting Documents lists the report.
 
 ## Open Decisions
@@ -32,14 +32,15 @@ Run in 1.5, after 1.4 and before Phase 2. A design choice that two runs of `/sol
 **Open, asked.** Scan each category. A choice in it that no source settles, with two or more valid options, is asked:
 1. **Placement**: which module or layer holds new behaviour, when two existing ones could.
 2. **Timing**: in the request, after the response, or in a background or scheduled job.
-3. **Failure**: whether a failed attempt is retried, and whether it is given up after a count, a deadline or never; what a crash mid-way, a repeat or a second instance does. The pause between attempts and the count or deadline are values (below), kept within the outside service's stated limits (a rate limit, a charge per call), which the reason names.
+3. **Failure**: whether a failed attempt is retried, and whether it is given up after a count, a deadline or never; what a crash mid-way, a repeat or a second instance does; for a client's write whose result is unknown ("Runtime"), how the state is read again, and what the user sees, when the spec leaves it open (one that only says "error" does). The pause between attempts and the count or deadline are values (below), kept within the outside service's stated limits (a rate limit, a charge per call), which the reason names.
 4. **Sharing**: a shared helper or local code, where the extraction threshold does not decide.
 5. **Data**: the storage model (a field on an existing record, or a new collection or table) and what happens to existing records.
 6. **Contracts**: a choice that changes compatibility or errors: a breaking change or a new version, the error contract of a new endpoint or message. Names and types of fields, and the text a user sees in a new error or notice, follow the existing ones and are not asked; with none to follow, the plan words it and the reader's version shows it.
 7. **Dependencies**: a new library or code of the project's own, where the constitution does not decide.
 8. **Tests**: the seam through which tests replace an outside service, a clock or a store. A `constitution.md` rule on test doubles settles it even when it does not name this dependency, as does an existing test that replaces another outside service, the clock or the same store with one outcome.
+   Also the form of the boundary test (read `_test-rules.md` → "The real boundary" and offer only its forms) and its dev dependency, for behaviour across an external boundary: an existing suite in one of those forms settles it, a rule on test doubles does not.
 
-A value within what the spec allows (a timeout, an interval, the pause between retries, a batch size) is not a choice to ask: the plan picks it, names it (a constant, or a configuration default where the project configures such values) and gives its reason.
+A value within what the spec allows (a timeout, an interval, the pause between retries, a batch size) is not a choice to ask: the plan picks it, names it (a constant, or a configuration default where the project configures such values) and gives its reason. A value only the user knows (`_specify-checks.md` → "Open, asked") is never picked: ask it as that section says; without an answer its row says it is the user's to give, and it becomes an item at the HARD GATE. One that the user left at "Not known yet" in the spec is asked again only when the code cannot be written without it; otherwise it gets no row and no item: plan it as `_writing.md` → "A Value Not Given Yet" says.
 
 **Asking.** `AskUserQuestion`, in rounds of up to 4 questions: the recommended option first, each option with one sentence of what it changes. A question whose options depend on another answer waits for it. There is no cap; the sources are the filter.
 
@@ -49,7 +50,7 @@ A value within what the spec allows (a timeout, an interval, the pause between r
 - One that changes what an acceptance criterion, an Out of Scope line or a spec decision says, or adds what the request did not ask for (a new feature, channel or flow), is not a plan decision. Filling a case the criteria leave open (an error message, the behaviour on an edge case) is. For one that is not a plan decision, say so, list the other answers given so far in the stop message so the user can give them again on the re-run, and stop before Phase 2; `/soliton:plan` runs again after `/soliton:specify` revises the spec; that run rewrites the files this one saved.
 - **They hold.** A plan-gate fix or a HARD GATE change that would overturn one goes back to the user, never into the fix loop.
 
-**Autonomous mode** (`_autonomous-mode.md`, point `clarify`): answer each open choice from the sources of truth (`_autonomous-mode.md` → "Sources of Truth"). When they do not answer it, take the recommended option; its why is `recommended, not settled (autonomous)`. A costly product decision or a needed constitution change is a STOP (1 or 2).
+**Autonomous mode** (`_autonomous-mode.md`, point `clarify`): answer each open choice from the sources of truth (`_autonomous-mode.md` → "Sources of Truth"). When they do not answer it, take the recommended option (never for a value only the user knows); its why is `recommended, not settled (autonomous)`. A costly product decision or a needed constitution change is a STOP (1 or 2).
 
 ## Runtime
 
@@ -57,7 +58,7 @@ Every new plan writes a `## Runtime` section, whatever the spec's format. It app
 
 What the section holds follows what the feature does, not the project type:
 - **Server-side work** (a handler, a job, a queue consumer, background or scheduled work): both tables below, under `### Write paths` and `### Time budget`.
-- **A client feature that calls a write**: one line per write call, with two answers: can the user trigger it twice, and what the user sees when it fails or hangs. No time-budget table: the limit belongs to the server.
+- **A client feature that calls a write**: one line per write call, with three answers: can the user trigger it twice; what the user sees when it fails, or hangs with no time limit; and, when its result is unknown (a network error, or a time limit after the server may have accepted it), what the user sees until the state is read again, which read that is and what starts it. An answer that rolls back or sends the write again before that read is a Warning, unless the spec or the user's answer chose it for this case. No time-budget table: the limit belongs to the server.
 - **A client feature with no writes**: "No runtime paths."
 
 ### Write paths
@@ -87,7 +88,7 @@ One row per entry point the feature adds or changes, reads included:
 
 - A worst case at or above half the limit is a Warning; one over the limit is Critical.
 - A row whose scale is an estimate is a Warning until a figure exists. It is never a stop.
-- A missing table, row or column for a path this section covers is a Warning. The reviewer repeats the "Runs it twice" search; a layer the plan missed is a Warning.
+- A missing table, row, column or answer for a path this section covers is a Warning. The reviewer repeats the "Runs it twice" search; a layer the plan missed is a Warning.
 
 ## What the Gate Also Asks
 
@@ -114,7 +115,7 @@ The QA lens checks the test the plan names as each criterion's proof against the
 Run `python3 "<PLUGIN>/scripts/spec_lint.py" reuse` followed by the feature folder (`specs/` and its name); at the breakdown-gate add `--tasks-only`. Each line it prints is a reuse, extend or new decision worded as a copy. Reuse means calling the named definition; "the pattern of X", "X's shape", "like X" and "following X" mean writing a block of X again.
 
 - For every `undecided` and every `stated` line, find the block the new code would repeat (the logic, not only the declaration around it) and count its copies: `python3 "<PLUGIN>/scripts/ratchet.py" copies --min-copies 2 --files` followed by X's file, or a search for the block's most distinctive line when that command lists no group for it. A `stated` count or `not a copy` reason that the code does not bear out is treated as `undecided`.
-- When the new code would be the second copy or later and no shared definition exists, the line is Critical. The fix is a "Copies and Hubs" row with a seam task ordered before the copying task, a Reuse Map row for the shared definition, and File Impact rows for the copies the seam moves; or the user's answer to its copy item at the HARD GATE (`_approval.md`). When that fix would overturn an answer the user gave on sharing, it goes back to the user ("Open Decisions" → "They hold").
+- When the new code would be the second copy or later and no shared definition exists, the line is Critical (a Warning when all the copies lie in test files). The fix is a "Copies and Hubs" row with a seam task ordered before the copying task, a Reuse Map row for the shared definition, and File Impact rows for the copies the seam moves; or the user's answer to its copy item at the HARD GATE (`_approval.md`). When that fix would overturn an answer the user gave on sharing, it goes back to the user ("Open Decisions" → "They hold").
 - A `not a copy:` reason holds only for a declaration with no logic (a type, a table), unless "Existing types" applies. Blocks of logic that differ only by the kind or type they serve are copies.
 - A line the script got wrong (the copy word is not about the code) is rejected with the reason. A task finding here and under the breakdown-gate copy rule for the same block is reported once.
 - At the plan-gate: run `python3 "<PLUGIN>/scripts/check-canonical-sources.py" --plan` followed by the plan's path. Each line is a Reuse Map row whose search found a registered definition that the decision does not use, that declares a registered concept "not this one", or whose decision names a registered definition only to turn it down. The decision stands only when the plan names a concrete input or case that the registered definition, extended (a new preset, entry or parameter), still could not serve; a case that only its current entries reject does not count, and "another concept" or "it parses typed text" without such a case is Critical. The fix reuses or extends the registered definition, with a Reuse Map row that says how. A line where the decision does use the definition under another name is rejected with the reason. A `copies kept` line is a Copies and Hubs row that keeps 2 or more copies: check its count and the axis-of-change evidence (`_approval.md` → "Copy Items"); it is Critical unless a seam task closes it, and otherwise goes to the user as a copy item.
@@ -123,3 +124,5 @@ Run `python3 "<PLUGIN>/scripts/spec_lint.py" reuse` followed by the feature fold
 ## Existing types
 
 A type written anywhere (a declaration, a field, a parameter, a union, in `data-model.md`, `contracts.md`, the plan, a task or the code) whose shape an existing type already describes (a generated type, a shared one, or one the same plan adds to a generated source: a schema, a migration, a codegen input) is named or derived from it (`Pick`, `Omit`, `Extract`, an indexed access), never spelled again. A literal union of values that a generated enum holds, or will hold once the plan's own schema or migration change lands, is `Extract` of that enum. A field-table row whose shape exists gives the type's name as its Type. The search for an existing type includes the project's generated type files wherever they live: `generatedDirs` in `.claude/quality-profile.json` lists them when set, otherwise the codegen config names them. The plan's own statement of its schema, migration or codegen change is the source of that type, not a copy; only a restatement of it elsewhere (another table, a contract, a task, the code) counts. At the plan-gate and the breakdown-gate a spelled shape that such a type describes is Critical; for types this rule decides the severity, not PG-A08.
+
+No copy: a layer's own type, where the project keeps that layer apart from the one that holds the existing type (`constitution.md`, `docs/architecture.md` or the profile's `layers`) and one place converts between the two types; the plan, the task or the code names that place. An import that the layer rules forbid is never asked for: the finding asks for that place. Within one layer nothing changes, for generated types and literal unions too.
