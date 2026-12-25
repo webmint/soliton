@@ -1,4 +1,4 @@
-# 017: from Forge 1.73.1 to 1.81.0, the small runs
+# 017: from Forge 1.73.1 to 1.81.1, the small runs
 
 Results of `plans/017-forge-1.81.md`, section 8. **No comparison with Forge**, by the plan: the text is Forge's, and its effect is compared once, on the trial's ticket after the port. These runs show that the changed thing works in the plugin form. LOGS is the folder of the kept runs.
 
@@ -134,3 +134,48 @@ In LOGS, without e-mail addresses and account ids: `017-3-scripts.tar.gz` (the k
 ## Logs
 
 In LOGS, without e-mail addresses and account ids: `017-4-scripts.tar.gz` (the kit with its `README.md` and the commands), `017-4-A-1.tar.gz`, `017-4-B-fix-1.tar.gz`, `017-4-B-review-1.tar.gz`, `017-4-C-1.tar.gz`. The reviews of the texts ran as subagents of the worker and are not in the cost.
+
+# 017-5: a documentation run with several agents
+
+**Question.** Does `/soliton:refresh-docs` with a large new area work through files in the plugin form: the plan and the reports in `.docs-run/`, the overview after the areas, and nothing of the run committed or left?
+
+**Answer: yes**, in one session. One session before it is void.
+
+| Run | Start | What happened | Cost | Seconds |
+|---|---|---|---|---|
+| R-1, `/soliton:refresh-docs` | the project below | void: the runner ended itself at the first question; it wanted to copy `specs/`, which this project does not have | $0.51 | 40 |
+| R-2, the same | the same | see below | $2.49 | 229 |
+
+**Together $3.00**, forecast $1 to 2.5; R-2 alone lies within it. R-1 brought no total for the whole session; its cost is that of its one finished turn.
+
+**The start**: the order desk with its 13 documents, the result of D-S-1 of 009. A document on returns was written by hand and deleted again. Then one commit brought the area `server/returns/` (16 files), the library `server/shared/labels/` (7 files), which returns and orders import, and an endpoint of orders. One source file has an open edit of the user's.
+
+**R-2.** The scope named each document with its place, the three new ones among them, 5 agents and their model, before the yes. `.docs-run/` got its `.gitignore`, the baseline with the open file, and the plan with a section for each agent, before the first launch. Each prompt had 644 characters. The text at the launch had a line per document and said that `/compact` is safe. At most three agents worked at once. Every agent left its report with the five sections, 24 lines at most, and returned a few lines. The session checked the documents of the areas; then the fifth agent read the four reports and wrote the architecture and the overview. Until its launch git listed neither as changed. The session opened no report file whole.
+
+**The result**: `docs/server/returns.md`, `docs/api/returns.md` and `docs/server/labels.md` are new, four documents were updated, and `project-docs.py check` prints 16 documents, 0 problems, 0 stale. The library has a document with a row for each export and a link from the architecture. One commit for the documents and one for a memory entry; no run file in either, `.docs-run/` is gone, and the open file is as it was.
+
+**What the deleted document knew**: the two reasons that the code bears out, why the 14 days count from the order and why the share is rounded down, stand under Pitfalls. The false sentence, that a return can be withdrawn until it is settled, is gone, and the session told the user of the conflict. What the code cannot settle stands once, as `Not known: … (earlier document)`.
+
+| | |
+|---|---|
+| Date | 2026-12-25 |
+| Plugin | `f3e5182`, from `git archive`, with `--plugin-dir` |
+| Claude Code | 2.1.356 by its path, auto mode, the lock, the sandbox of 013-2 |
+| Main session | `claude-opus-5-6`, effort `high` |
+| Agents | five `soliton:tech-writer` on `claude-sonnet-5-6` |
+| The user | a table fixed before the first run: yes to the scope, the open file stays as it is. After R-1 it also knew the question "Shall I start …" |
+
+**The checker was corrected once after a result.** It looked for the architecture and the overview in calls of Write and Edit; the last agent wrote them by a command. It now reads what git listed before the last launch, and the last report. The version before is in the archive.
+
+**Seen beside the cell.** The last agent named an imprecise sentence in another agent's document and left it alone, as the rules say. The main session then tried the case against the application and corrected the sentence itself, instead of sending it back.
+
+## Not shown
+
+- `/soliton:onboard` from 50 source files on: the same step file, but its own sections of the run file and its writer on Opus. A guide for a starter folder, and the reason of a pinned package from the git history.
+- A document that goes back to its agent, a report that is missing or refused, `/compact` during the run, and a run continued in a new session, by the other skill too (U8). The shell commands of the step file are held by a test.
+- U9, the value with which a further run of setup offers a missing `REVIEW_BEFORE_PUSH`: no paid run, by the maintainer's word; a test holds the sentence.
+- What the plan leaves to the trial.
+
+## Logs
+
+In LOGS, without e-mail addresses and account ids: `017-5-scripts.tar.gz` (the kit with its `README.md` and the commands), `017-5-R-1.tar.gz`, `017-5-R-2.tar.gz`. The review of the texts ran as a subagent of the worker and is not in the cost.

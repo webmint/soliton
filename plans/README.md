@@ -7,7 +7,7 @@ One file per plan: `NNN-<slug>.md`, numbered in order (`001-spike.md`, `002-…`
 ## A plan holds
 
 1. **Goal**: one paragraph saying what changes for a Soliton user.
-2. **Source**: the Forge 1.73.1 files it ports from (`reference/forge-1.73.1/...`). Write "none" for something new, and name it as an invention.
+2. **Source**: the Forge 1.81.1 files it ports from (`reference/forge-1.81.1/...`). Write "none" for something new, and name it as an invention.
 3. **Work items**: the table below.
 4. **Measurement**: what it is compared against, how, and the pass line. Write "none" with the reason for a change that does not alter behaviour.
 5. **Status**: `draft`, `approved`, `in progress`, `done` or `dropped`, with the date. The maintainer decides it; the coordinator writes it down through a pull request.

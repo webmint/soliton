@@ -19,7 +19,7 @@ Check first, in this order, and STOP at the first that fails. Before that, ask a
 When `.claude/soliton/` exists, setup ran before, was cut off, or the folder was made by hand. What the project has is then the answer to its question: read the values from `CLAUDE.md`, the layers, `.claude/project-config.json` and `.claude/settings.json` (no key there that begins with `SOLITON_CONTEXT_`: 200k), and ask nothing they answer. Go through the steps below and offer only:
 
 - a layer for a kind of code that STEP 1 finds and that has neither a layer nor an agent of the project's own (Question 7);
-- a file, section, field, key or line that STEP 3 writes and that is missing, but never `promptCacheTtl` or `PROMPT_CACHE_1H`: the next point decides on them;
+- a file, section, field, key or line that STEP 3 writes and that is missing, but never `promptCacheTtl` or `PROMPT_CACHE_1H`: the next point decides on them. When `REVIEW_BEFORE_PUSH` is missing and `REVIEW_PR_AFTER_OPEN` is there, offer it with the value of that key, not with `on`: the user has said already whether an independent review of each feature is worth its price;
 - a question of STEP 2 that no earlier run asked. The one on the prompt cache (Question 7) is asked when its commands find no cache name and `.claude/project-config.json` has no key `PROMPT_CACHE_1H`; otherwise it is answered;
 - a value that the code now contradicts (a command that is gone, another framework): show what the file says and what you found. In a layer only name it: the user changes it.
 

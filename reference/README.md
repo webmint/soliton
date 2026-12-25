@@ -6,7 +6,7 @@
 
 Both are read-only.
 
-- 1.81.1 is the source Soliton ports from (`plans/017-forge-1.81.md`). Until that plan is done, some files of the plugin still stand on 1.73.1: `STILL_BEFORE` in `tests/port_rules.py` lists them, each with the row that moves it.
+- 1.81.1 is the source of the plugin: every ported text stands on it (`plans/017-forge-1.81.md`), and `tests/test_forge_versions.py` checks that nothing which changed since 1.73.1 was left out.
 - 1.73.1 is the control in before/after measurements.
 
 `forge-1.73.1.sha256` and `forge-1.81.1.sha256` list every file's checksum; `scripts/dev/check.sh` fails when a file changed, appeared or went missing. A newer Forge goes into a new folder with its own checksum list. An existing snapshot is never edited.
