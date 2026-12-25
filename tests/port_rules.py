@@ -14,7 +14,7 @@ may differ, and `check` holds the port to that, byte for byte.
             check(".claude/commands/frg/implement.md", "skills/implement/SKILL.md", IMPLEMENT)
 
 - The first path is relative to the Forge snapshot, the second to `plugin/` (a ported test: `../tests/<file>`). The
-  snapshot is that of 1.81.1. A test that reads a file of Forge itself asks `forge_file` for its path.
+  snapshot is that of 1.81.2. A test that reads a file of Forge itself asks `forge_file` for its path.
 - The path of the ported file decides its form. In `skills/<name>/SKILL.md` and `agents/<name>.md` the plugin's folder
   is `${CLAUDE_PLUGIN_ROOT}`, in every other file `<PLUGIN>`. A skill gets the frontmatter of P3 when Forge's command
   has none; every other Markdown file but an agent loses the one it has.
@@ -38,7 +38,7 @@ import re
 from typing import NamedTuple
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FORGE = os.path.join(REPO, "reference", "forge-1.81.1")
+FORGE = os.path.join(REPO, "reference", "forge-1.81.2")
 # The version before plan 017, and the control of the measurements.
 FORGE_BEFORE = os.path.join(REPO, "reference", "forge-1.73.1")
 PLUGIN = os.path.join(REPO, "plugin")

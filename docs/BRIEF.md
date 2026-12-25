@@ -4,7 +4,7 @@ Written 2026-12-23 from the maintainer's analysis sessions of 2026-12-22 and 202
 
 ## 1. What Soliton is
 
-Soliton is a new spec-driven development harness for Claude Code, shipped as a **Claude Code plugin**. It is a separate framework with its own name, not a release of AIDevTeamForge ("Forge"). Forge 1.81.1 is its source material and Forge 1.73.1 its measuring baseline (section 2, item 6).
+Soliton is a new spec-driven development harness for Claude Code, shipped as a **Claude Code plugin**. It is a separate framework with its own name, not a release of AIDevTeamForge ("Forge"). Forge 1.81.2 is its source material and Forge 1.73.1 its measuring baseline (section 2, item 6).
 
 The idea behind it: the plugin holds the general rules, and every project holds only what is its own. The plugin's files, skills and agents are immutable and general. A project's agent is **composed** from two parts, at the moment a skill launches it:
 
@@ -20,7 +20,7 @@ At setup, Soliton detects the stack and, for each layer the project needs, eithe
 3. Forge's commands become plugin skills.
 4. No migration of existing Forge installs. Forge projects keep running Forge.
 5. Agents are composed at launch: a plugin hook on the Agent tool mixes the project's local layer into the prompt of the plugin's general agent (mechanism B of `docs/spike/S1.md`; section 5). No agent files are generated. The product uses form **B1**: the plugin approves the launch of its own agents. The maintainer decided this with S1's finding known: in auto mode, the logs show no check of the task at such a launch.
-6. Source, first: Forge **1.73.1** (tag `v1.73.1`, commit `4b0a68ae8da9031fd8ac44493a761941fcd81a4e`, `main` on 2026-12-23), frozen under `reference/forge-1.73.1/` (`reference/README.md`). Since `plans/017-forge-1.81.md`, which moved every ported text: Forge **1.81.1** (tag `v1.81.1`, commit `951762a374071bf640a0adabc7f7438d5367458c`), frozen under `reference/forge-1.81.1/`, the maintainer's decisions of 2026-12-25: first 1.81.0, then its patch in its place. 1.73.1 stays as the control of the measurements.
+6. Source, first: Forge **1.73.1** (tag `v1.73.1`, commit `4b0a68ae8da9031fd8ac44493a761941fcd81a4e`, `main` on 2026-12-23), frozen under `reference/forge-1.73.1/` (`reference/README.md`). Since `plans/017-forge-1.81.md`, which moved every ported text: Forge **1.81.2** (tag `v1.81.2`, commit `6718c210479510f0d82f530ddda850852b63db67`), frozen under `reference/forge-1.81.2/`, the maintainer's decisions of 2026-12-25: first 1.81.0, then each of its two patches in its place. 1.73.1 stays as the control of the measurements.
 7. Development runs in Orca IDE: a coordinator dispatches work items to workers in their own worktrees (`docs/orca.md`).
 8. The plugin's files, skills and agents are immutable and general. What belongs to one project stays in that project.
 9. New development covers only the plugin form and the union (the plugin's general part and the project's own part working as one). Everything else is ported from Forge as it is.
