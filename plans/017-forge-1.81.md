@@ -186,9 +186,16 @@ The skip of a check by "same tree, same command" is not in 1.81.0: `gate.sh` has
 - `_second-pass.md`, "Review", 3: phases 4.5 to 4.7 run "on the whole change, as in a full run; with `same`, not at all";
 - `verify.md`, Phase 2, on "Adoption, Structural Check, Comment and Document Truth": "unless it is `same`" before the four commands of 4.6.
 
-By the maintainer's rule that checks always run across sessions and phases, **S drops both conditions** (U5): the phases 4.5 to 4.7 and the four commands run with `same` too.
+F's developer looked at both on 2026-12-25: the second is a leftover, the first is half intended. **The rule for both, F and S**: commands and scripts always run in a new session or phase; an agent's judgement of unchanged code is not asked for twice. **So S drops the condition for commands and scripts only** (U5):
 
-A third sentence stays as F has it: `_second-pass.md`, "Review", 1, "With `same`, no agent is launched for new findings." It skips no check. It says what a second review reads, which is C1 of 1.81.0, and an agent with open claims is launched all the same. For that `code-state.py` is ported; it answers `full` when in doubt.
+- `verify`: the four commands of 4.6 always run. The second half of F's sentence, reading again the place of each finding of 4.5 and 4.7, stays under the condition: with `same` the findings hold as written;
+- `_second-pass`, "Review", 3, with `same`: 4.6 and `comment-claims.py` run. The agents of 4.5 and 4.7 are not launched again, with the exceptions F has already: open claims, and what the earlier review skipped or could not finish. Two points are S's reading and go to F's developer before 017-4; without an answer they hold as written here: the scripts of 4.5 only prepare its agent's prompt and go with it; and the list of `comment-claims.py` is only counted in the report, although after a moved base it can name a block that no agent has judged yet.
+
+**Why the scripts run with `same` too**: it compares the code only. It does not see a changed base, `plan.md` or `reviews/accepted.md`, and 4.6 is judged against all three.
+
+**No lasting difference**: F gets the same in its next patch, once the maintainer approves it. If that patch is out when 017-4 starts, S takes its wording for these two places; otherwise the port of that patch replaces S's.
+
+`_second-pass.md`, "Review", 1, "With `same`, no agent is launched for new findings", stays as F has it: it is the same rule for the agents of phases 2 to 4. For all this `code-state.py` is ported; it answers `full` when in doubt.
 
 ### The 103 files
 
@@ -215,7 +222,7 @@ F tells such a project what to change by hand ("For existing projects") or lets 
 | items of the checklists, TR-29 and TR-30 among them | nothing to do. General items are the plugin's, also those of the breakdown gate, which in F are the project's; a project's own start at 501, so no id collides. A project that switched TR-17 off gets TR-29 switched on: named in the changelog |
 | the general rules (`CLAUDE.template.md`) | nothing to do: S gives them by a hook, `CLAUDE.md` does not hold them |
 | the agents' rules | nothing to do: they stand in the plugin's agents, not in a project's layer |
-| `promptCacheTtl` in `.claude/settings.json` | a further run of `/soliton:setup` asks when the key is not there, or the user adds one line by hand |
+| `promptCacheTtl` in `.claude/settings.json` | a further run of `/soliton:setup` asks once, when the key is not there and no No is recorded (U3), or the user adds one line by hand |
 | `PR_APPROVAL`, `REVIEW_BEFORE_PUSH` | without the keys the defaults hold: `ask`, and `on`. **The review before the push is so switched on** in a wrapper workspace and with `MERGE_MODE` `local`, and costs a paid session for each feature; `"REVIEW_BEFORE_PUSH": "off"` leaves it out: named in the changelog and the README. The questions come in a further run of setup |
 | two sentences of the constitution | the project's own file, not touched. A copy inside test files is a Warning whatever it says, and a fix before `finalize` waits with the documents, as in F |
 | memory and settings templates | not changed |
@@ -259,11 +266,13 @@ A test in 017-1 looks for the last kind in every ported text: an agent of the pl
 |---|---|---|
 | U1 | `_approval`, `_plan-checks`, `_fix-findings` | F names its versions ("a spec approved before 1.80.0", "a round begun under 1.79.0", "a spec from before 1.77.0", "a `review.md` from before 1.81.0"). S says by what the file lacks that it is older: S's own versions are others |
 | U2 | `_docs-run.md`, `refresh-docs` | the path of the step file in a shell command, in quotes (P5); the writer's model is read from the plugin's agent, not from `.claude/agents/` |
-| U3 | setup, "A Further Run" | **an invention, for the plugin form**: the question on the cache is asked in a further run when no cache name is found, because no `update.sh` note tells the user. A No leaves no trace, so the next further run asks again |
-| U4 | setup, 3.0, the overview | the key among what will be written, as S shows every value first |
-| U5 | `_second-pass`, `verify` | the two conditions by which `same` skips the phases 4.5 to 4.7 and the four commands of 4.6 are dropped (section 5) |
+| U3 | setup, "A Further Run" | **an invention, for the plugin form**: the question on the cache is asked in a further run when no cache name is found, because no `update.sh` note tells the user. **A No is recorded**, in a first run too, and also when it is only the default taken: `"PROMPT_CACHE_1H": "off"` in `.claude/project-config.json`, where setup keeps such answers (`REVIEW_PR_AFTER_OPEN`). With this key no run asks. See below |
+| U4 | setup, 3.0, the overview | the key, or the recorded No, among what will be written, as S shows every value first |
+| U5 | `_second-pass`, `verify` | with `same` the scripts run all the same: 4.6 and `comment-claims.py` in a second review, the four commands of 4.6 in `verify`. The agents of 4.5 and 4.7 are not launched again, but for F's exceptions. F gets the same in its next patch (section 5) |
 | U6 | `check-breakdown.py`, its test | BG-06 looks for a task's agent as `_agent-assignment.md` says (AA5, AA8, AA9): the plugin's agents by their prefix, with the project's layer file when a layer is named, and the project's own in `.claude/agents/`. F knows only the last: it fails such a task, and where the folder is missing it leaves BG-06 to the reviewer each time. The index and the task file must also name the same layer, which F's reading drops with the brackets |
 | U7 | `_review-after-pr` | F looks into the temporary tree whether its commands there already know a local range. In S they come from the plugin, so this condition falls; AP1's test for `.claude/soliton/` stays. The names of the session and the search for its process follow P4 |
+
+**The recorded No (U3)**. The file is the project's: no update of the plugin touches it, and it is committed, so the whole team sees the No as it sees the Yes in `.claude/settings.json`. The Yes stays F's key alone; `PROMPT_CACHE_1H` is written only on No, and a further run does not offer it as missing. It is a record and switches nothing: Claude Code does not read it, and a cache setting beside it holds. The No is not written as `"promptCacheTtl": "5m"`, which would shorten the cache of a subscription from its hour to five minutes. **To change the answer later**: take the line out and run `/soliton:setup` again, which asks anew, or write `"promptCacheTtl": "1h"` into `.claude/settings.json`; from Yes to No, take that key out and write the line of the No, or let the next run ask and record it. One person who wants something else than the team sets the cache in `.claude/settings.local.json`, the file for one person. `plugin/README.md` says this, and lists the key among those of `project-config.json`. In 3.8 the key stands in a paragraph of its own below the example, like the optional delivery keys, never in the example: that one holds the keys which are always written, and a test compares it. The key's reader is setup's own "A Further Run". `tests/test_port_setup.py` holds the fixed texts: the key and its one value, "only on No", "in a first run too", "also when it is only the default taken", and the condition in "A Further Run". Section 8 shows the further runs; a first run and a No by default are held by the texts only.
 
 **A limit to watch**: with the new rules the two parts of the general rules come to about 9,450 and 9,420 of the 9,500 characters that a hook may give. The next general rule needs a new split.
 
@@ -274,7 +283,7 @@ A test in 017-1 looks for the last kind in every ported text: an agent of the pl
 | Row | Run | Passes when | Forecast |
 |---|---|---|---|
 | 017-1 | none: tests | `check.sh` is green | $0 |
-| 017-2 | a further run of `/soliton:setup` in a project set up without the key, with no cache name in the environment or the user's own settings (else F does not ask); the answer to the cache question is Yes | it asks, shows the key and writes `"promptCacheTtl": "1h"`; no line changes that was not shown. Which default it recommends is proven by F's tests of the shell command | $0.5 to 1 |
+| 017-2 | three further runs of `/soliton:setup`, one after another in one project set up without the key, with no cache name in the environment or the user's own settings (else F does not ask): (1) the answer to the cache question is No; (2) nothing changed since; (3) the recorded line taken out by hand, the answer is Yes | (1) it asks, shows the recorded No and writes it, and no `promptCacheTtl`. (2) It does not ask about the cache and does not offer the key. (3) It asks again, shows the key and writes `"promptCacheTtl": "1h"`. In each no line changes that was not shown. Which default it recommends is proven by F's tests of the shell command | $1.2 to 2.5 |
 | 017-3 | (a) `/soliton:specify "<request>"` on Haiku, once without a report, once with a finished one of the same request; the second ends at its first question | without: it stops, prints the research command, writes nothing. With: it finds the report and goes on | under $0.30 |
 | 017-3 | (b) an approval from a prepared state: a spec already asked about once, one change asked for by the user, one addition by a gate fix | the second round holds only what is new; the addition is named, not lost; `.asked.md` is the version last asked about; no approval before the last answer | $1.5 to 3 |
 | 017-3 | (c) `/soliton:breakdown` on an approved plan with a helper without a name, an external boundary without a test, and a fact that an earlier task changes; the project has one layer and an agent of its own in `.claude/agents/` | it names the helper in task and plan; the test is in the task of its code; no task expects the changed fact; `gates/breakdown-check.txt` has no `FAIL` and no `cannot tell BG-06`; the gate's reviewer got the file | $2.2 to 3.5 |
@@ -283,16 +292,16 @@ A test in 017-1 looks for the last kind in every ported text: an agent of the pl
 | 017-4 | (c) the session that `_review-after-pr.md` starts before a push, by its own commands in a repository without a remote, ended when the reviewers are launched | the tree lies at the start commit and is on no branch; the plugin loads there; the review names the range and opens none of the project's `specs/` | $0.4 to 0.9 |
 | 017-5 | `/soliton:refresh-docs` with a new area large enough for several agents | the plan and the reports lie in `.docs-run/`; the overview comes after the areas; no run file is committed or left | $1 to 2.5 |
 
-**Together about $9.5 to 18.5.** The cache itself needs no paid run. The coordinator checked it on 2026-12-25 on Amazon Bedrock with Opus 5.5 and a pause of 6.5 minutes: with the key 13,976 tokens were read from the cache and 3,809 written; without it none were read and all 17,908 were written again. Not checked there: other models, a pause near an hour, the key in a project's own settings file.
+**Together about $10 to 20.** The cache itself needs no paid run. The coordinator checked it on 2026-12-25 on Amazon Bedrock with Opus 5.5 and a pause of 6.5 minutes: with the key 13,976 tokens were read from the cache and 3,809 written; without it none were read and all 17,908 were written again. Not checked there: other models, a pause near an hour, the key in a project's own settings file.
 
-**Not shown here, left to the trial**: the questions of `specify` on unknown write results and values, the plan's question on a boundary test, a whole way from research through `specify`, the audit gate in research, a second `verify`, a second review with nothing changed (U5), the conductor's fix round and its questions as a whole, `PR_APPROVAL` `auto`, a crashed fix run, and a documentation run continued after `/compact`.
+**Not shown here, left to the trial**: the questions of `specify` on unknown write results and values, the plan's question on a boundary test, a whole way from research through `specify`, the audit gate in research, a second `verify`, a second review with nothing changed and a `verify` after such a review (U5), the conductor's fix round and its questions as a whole, `PR_APPROVAL` `auto`, a crashed fix run, and a documentation run continued after `/compact`.
 
 ## 9. What is left out
 
 | What | Why |
 |---|---|
 | everything marked "none" in section 5 | the installer, checksums and F's own notes have no place in a plugin |
-| the skip on `same` for the phases 4.5 to 4.7 | the maintainer's rule: section 5, U5 |
+| the skip on `same` of commands and scripts: 4.6, `comment-claims.py`, the four commands in `verify` | the rule for F and S: section 5, U5 |
 | a sentence in S's `README.md` for each shortened text | the user sees no difference |
 | a tool that compares a project's files with the presets | section 6: nothing of 1.74 to 1.81 needs it |
 | a raised plugin version | the maintainer's step, after 017-5 |
@@ -304,10 +313,10 @@ A test in 017-1 looks for the last kind in every ported text: an agent of the pl
 **Still to be approved with the plan**, each by its name:
 
 1. the exception on the comparison: no comparison with F for each row, one run on the trial's ticket after the port (section 8);
-2. **U3**, an invention: a further run of setup asks for the cache.
+2. **U3**, an invention: a further run of setup asks for the cache, and a No is recorded in `.claude/project-config.json`, so it is asked once.
 
-**To know**: U5 and U6 change F's behaviour too. U5 follows the maintainer's rule; without U6 the new script could not work with the plugin's agents. And the maintainer's word that a squash takes the user's own commits in unasked now holds for the first squash of a feature only; at a later one the user is asked, as in F (section 7).
+**To know**: U5 and U6 change F's behaviour too. U5 is the rule that F's developer gave for both, and F's next patch is to bring the same text; without U6 the new script could not work with the plugin's agents. And the maintainer's word that a squash takes the user's own commits in unasked now holds for the first squash of a feature only; at a later one the user is asked, as in F (section 7).
 
 ## 11. Status
 
-`draft`, 2026-12-25. A first version for 1.80.0, with parts left open for 1.81.0, had two rounds of independent review on that day. This one had three: six must-fix points, then one, then none.
+`draft`, 2026-12-25. A first version for 1.80.0, with parts left open for 1.81.0, had two rounds of independent review on that day. This one had three: six must-fix points, then one, then none. After them U5 and U3 were changed by the answer of F's developer, passed on by the maintainer; a review of these places found no must-fix.
