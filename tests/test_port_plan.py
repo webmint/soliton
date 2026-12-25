@@ -72,6 +72,7 @@ SECURITY_REVIEWER = [
     Departure("GA6", "and what the prompt asks for, not the form above\n",
               "and what the prompt asks for, not the form above. A check you run (type check, lint, tests) goes through "
               f"{GATE}\n"),
+    Departure("REF", '`CLAUDE.md` → "Key Rules"', '`_session-rules.md` → "Key Rules"'),
 ]
 
 

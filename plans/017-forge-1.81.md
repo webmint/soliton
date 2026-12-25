@@ -26,7 +26,7 @@ F at tag `v1.81.0` (commit `1905e02429ab099f97d82784d6b5701fc1bd0fec`), as `refe
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
 | 017-1 | The snapshot, the tests on the new version, the scripts and hooks | mechanical | — | claude-opus-5-6 / medium | merged |
-| 017-2 | The one-hour cache in setup, setup's other questions, the general rules | behaviour | 017-1 | claude-opus-5-6 / medium | ready |
+| 017-2 | The one-hour cache in setup, setup's other questions, the general rules | behaviour | 017-1 | claude-opus-5-6 / medium | merged |
 | 017-3 | From the request to the tasks: later approval rounds, research before the spec, values, boundary tests, the breakdown and its script | behaviour | 017-2 | claude-opus-5-6 / high | ready |
 | 017-4 | From the tasks to the pull request: building, one fix run per round, second review and verify, serious defects, the review before the push, `PR_APPROVAL` | behaviour | 017-3, 017-6 | claude-opus-5-6 / high | ready |
 | 017-5 | Documents: shared libraries, earlier documents, runs through files | behaviour | 017-4 | claude-opus-5-6 / high | ready |
