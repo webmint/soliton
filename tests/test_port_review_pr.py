@@ -25,7 +25,7 @@ def own_part(gate):
 REVIEW_PR = [
     Departure("H", "## Configuration\n", f"{head('review-pr')}## Configuration\n"),
     Departure("REF", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
-    Departure("P4", "refs/forge/", "refs/soliton/", 13),
+    Departure("P4", "refs/forge/", "refs/soliton/", 7),
     Departure("P4", "without Forge's own records", "without Soliton's own records"),
     Departure("P2", "the `scripts/forge` scripts run", "Soliton's scripts run"),
     Departure("RP1", "Run `/soliton:constitute` before using `/soliton:review-pr`.\"\n",

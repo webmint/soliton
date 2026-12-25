@@ -29,7 +29,7 @@ SQUASHED = f"feat({FEATURE}): Cart with a total"
 SOURCE_SQUASHED = "[PROJ-7] - Cart with a total"
 
 REVIEW, VERIFY, FINALIZE, FIX = (f"skills/{name}/SKILL.md" for name in ("review", "verify", "finalize", "fix"))
-PIPELINE, SOURCE_REPO = "lib/_implement-pipeline.md", "lib/_source-repo.md"
+PIPELINE, SOURCE_REPO, VERIFY_ISSUES = "lib/_implement-pipeline.md", "lib/_source-repo.md", "lib/_verify-issues.md"
 
 
 class Line(NamedTuple):
@@ -59,11 +59,11 @@ LINES = {
                            'git commit -m "[WIP] Review report: [feature-name]"',
                    {"specs/[feature]": SPEC, "[feature-name]": FEATURE}),
     "verification": Line(VERIFY, "git add specs/[feature]/verification.md specs/[feature]/spec.md "
-                                 "[specs/[feature]/tasks/README.md] [specs/[feature]/history.md] .claude/memory/MEMORY.md && "
+                                 "[specs/[feature]/history.md] .claude/memory/MEMORY.md && "
                                  'git diff --cached --quiet || git commit -m "[WIP] Verification: [feature-name]"',
-                         {"[specs/[feature]/tasks/README.md]": f"{SPEC}/tasks/README.md", "[specs/[feature]/history.md]": "",
+                         {"[specs/[feature]/history.md]": "",
                           "specs/[feature]": SPEC, "[feature-name]": FEATURE}),
-    "issues": Line(VERIFY, "`[WIP] Verification: [feature-name] — issues`",
+    "issues": Line(VERIFY_ISSUES, "`[WIP] Verification: [feature-name] — issues`",
                    {"<paths>": "bugs/002-empty.md", "[feature-name]": FEATURE},
                    'git add <paths> && git commit -m "[WIP] Verification: [feature-name] — issues"'),
     "summary": Line(FINALIZE, 'git add specs/[feature]/summary.md && git commit -m "[WIP] Feature summary: <KEY|NNN>-feature-name"',
@@ -107,7 +107,7 @@ LINES = {
 END = {
     "review": {f"{SPEC}/review.md": "review\n"},
     "verification": {f"{SPEC}/verification.md": "APPROVED\n", f"{SPEC}/spec.md": "spec\nComplete\n",
-                     f"{SPEC}/tasks/README.md": "tasks\n", MEMORY: "memory\nlearned\n"},
+                     MEMORY: "memory\nlearned\n"},
     "issues": {"bugs/002-empty.md": "Open\n"},
     "summary": {f"{SPEC}/summary.md": "summary\n"},
     "escapes": {f"{SPEC}/escapes.md": "escapes\n", CHECKLIST: "check\n"},

@@ -22,6 +22,16 @@ When the project has no folder `.claude/soliton/`, stop and tell the user: "This
 
 The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a session, as "General rules, part 1" and "part 2". If they are not there, the plugin's hooks did not run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md` and `${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` now. If you may not read them, stop.
 
+## PHASE 0: Long Checks First
+
+These take the longest and need no document, so they run while your context is small. Resolve the feature (Arguments), then, before you read anything else of it:
+
+1. **Guard**: `grep -L "^\*\*Status\*\*: Complete" specs/<directory>/tasks/[0-9]*.md` names a task: stop: "⛔ Task [N] is [status]. Run `/soliton:implement` first."
+2. The commands of CLAUDE.md, one after another in **one** call (in the Source Root, Bash timeout 600000), each as `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" verify-<check> -- <command>`, past build caches (`_implement-pipeline.md` → "Verify", "Build caches"). The full set runs every time, whatever passed before this command:
+   - **type checker**, **linter** and **build** (no Build Command: skip the build);
+   - **tests**: the full suite, as `_multi-task-continuation.md` → "Batch Gate" step 2 finds it: fixes and a rebase came after the last wave's run.
+   A failed check does not stop you: it is an issue (3.4). Known to take longer than 10 minutes: start the call in the background, go on with Phase 1, and read its lines before Phase 4.2; still running then: wait with `sleep 170` (Bash `timeout` 200000), never with short polls.
+
 ## PHASE 1: Load Context
 
 **Source Root**: If `CLAUDE.md` specifies a Source Root other than `.`, run the type check, lint, build and test commands inside that directory.
@@ -29,29 +39,30 @@ The general rules of Soliton hold for the whole run. A hook puts them into your 
 1. Read the spec file of the feature resolved under Arguments
 2. Read the feature's `plan.md`
 3. Read all task files in `specs/<KEY|NNN>-feature/tasks/`
-   - **Guard**: If a task file (excluding README.md) is not `Status: Complete`, stop: "⛔ Task [N] is [status]. Run `/soliton:implement` first."
 4. Read `constitution.md`
    - **Guard**: If `constitution.md` contains `to populate_`, stop: "⛔ constitution.md has not been populated yet. Run `/soliton:constitute` before using `/soliton:verify`."
 5. Read `.claude/memory/MEMORY.md`
 6. The changed files, as `/soliton:review` finds them: `<base>` is `git merge-base HEAD <ref>` (wrapper mode: run in the Source Root, `git -C <Source Root>`, as is the ref check), `<ref>` the first that resolves (`git rev-parse --verify -q`): the binding's `integrationRef` (wrapper mode, in the Source Root: its `sourceIntegrationRef` first), `origin/[DEFAULT_BRANCH]`, `[DEFAULT_BRANCH]` (from `.claude/project-config.json`). Wrapper mode with `sourceIntegrationRef` unset: first `_source-repo.md` → "Base Branch". The changed files: `git diff --name-only <base> -- . ':(exclude)specs' ':(exclude)bugs' ':(exclude)research' ':(exclude)audits' ':(exclude)decompositions' ':(exclude).claude' ':(exclude)CLAUDE.md' ':(exclude)constitution.md'` (wrapper mode: in the Source Root and without the exclusions: Soliton's records are not there, and a folder with such a name is the client's code)
+7. `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/code-state.py" mark --base <base>`: the code this run sees, the report's **Verified** line
 
-**Change spec** (`**Type**: change`, built by `/soliton:fix`): there is no `plan.md` and no `tasks/`. Skip steps 2–3, Phase 4.1 (one change, nothing to cross-check), and every task step below (3.3-fallback's "Identify the task(s)", Phase 6's task README, 9.5's task files: its issues are filed as bugs in Phase 9).
+**A second verify**: when `specs/[feature]/verification.md` exists, read `${CLAUDE_PLUGIN_ROOT}/lib/_second-pass.md` now: it says what is checked again and what is carried over.
+
+**Change spec** (`**Type**: change`, built by `/soliton:fix`): there is no `plan.md` and no `tasks/`. Skip the guard of Phase 0, steps 2–3, Phase 4.1 (one change, nothing to cross-check), and every task step below (3.3-fallback's "Identify the task(s)", Phase 6's task README, Phase 9's task files: its issues are filed as bugs).
 
 ## PHASE 2: Read Review Report
 
 Check if `specs/[feature]/review.md` exists.
 
 - **If found**: read the review report and extract:
-  The report was written before the fixes: read each finding's code as it is now first. Gone: "fixed after review", not an issue. Its `## Fixed since an earlier review` is history.
+  `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/code-state.py" since specs/[feature]/review.md --base <base>`: `same`: its findings hold as written, except as item 4 says. Otherwise read each finding's code as it is now first. Gone: "fixed after review", not an issue. Its `## Fixed since an earlier review` is history. A finding that `reviews/accepted.md` calls not true and that still stands in the report was checked by nobody yet: give it to the **`soliton:code-reviewer`**, with `Layer: code-review` as the first line of its prompt when the project has that layer, as an open claim (`${CLAUDE_PLUGIN_ROOT}/skills/review/SKILL.md` → "Open claims"; `confirmed` stays an issue); never decide it yourself. One `known, left by the user` is no issue, nor is what stands under "In older code".
   1. **Security findings**: Critical or High → a Critical issue in Phase 5's "Issues Found"; Medium → Warning, Info → Info.
   2. **Performance findings**: in the report's "Review Findings". High → a Warning issue.
   3. **Test assessment**: include verdict (ADEQUATE/GAPS FOUND) in the report. Keep each gap's severity (Suggestion as Info; none given: Warning), after reading the test as it is now: a gap that is closed (the criterion has a test that would fail) is fixed after review.
-  4. **Adoption, Structural Check, Comment and Document Truth** (`/soliton:review` 4.5–4.7): re-run steps 1, 2, 3 and 5 of 4.6, which stand below, with the `<base>` of Phase 1 step 6; for each Critical or Warning listed under Adoption Check or Comment and Document Truth, read its file:line. Still there: the same severity under Issues Found (none for what the report lists as accepted or kept by the user's answer); gone: fixed after review. Follow-ups are not issues.
-     - step 1, **Ratchets**: `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" ratchet -- python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ratchet.py" check`. A `GREW` line is **Critical** (the spec added duplication, a suppression or a layer breach), except growth that is only the copies the user keeps (step 2): "kept by the user's answer", for `/soliton:finalize` to raise the baseline. A `LOWER` line is recorded for `/soliton:finalize`'s baseline update.
-     - step 2, **Copies**: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ratchet.py" copies --files <changed files> --min-copies 2 --added-since <base>`. Each listed group is a block of logic with two or more copies to which this spec added or changed lines. It is **Critical** unless the plan's "Copies and Hubs" decided it (`not a copy: <reason>` that the code bears out, or the user's answer) or a task's Completion Notes or `specs/[feature]/reviews/accepted.md` hold the user's answer that keeps it; a seam task that landed leaves no such group. This also covers logic that is not a new export (a copied body inside an existing function).
+  4. **Adoption, Structural Check, Comment and Document Truth** (`/soliton:review` 4.5–4.7): re-run the four commands of 4.6 (steps 1, 2, 3, 5), which stand below, with the `<base>` of Phase 1 step 6, also with `same`: `plan.md` or `accepted.md` may have changed. Their result now counts, not the report's: rate it as 4.6 does. One that says its key is unset or `not checked` decides nothing: the report's findings of that step stand (with `same` as written; otherwise read at file:line, as below). For each Critical or Warning listed under Adoption Check or Comment and Document Truth, unless `same`, read its file:line; gone: fixed after review. The others: the same severity under Issues Found, none for what the report or `accepted.md` now lists as accepted or kept by the user's answer. Follow-ups are not issues.
+     - step 1, **Ratchets**: `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" ratchet -- python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ratchet.py" check`. A `GREW` line is **Critical** (the spec added duplication, a suppression or a layer breach), except growth that is only copies (step 2), only repetition in test files (a Warning, listed by name) or suppressions the user keeps, with the answer where step 2 finds it: "kept by the user's answer", for `/soliton:finalize` to raise the baseline. For other suppressions, name each one the spec added; the fix is `_implement-pipeline.md` → "Implementer Rules" 5. A `LOWER` line is recorded for `/soliton:finalize`'s baseline update.
+     - step 2, **Copies**: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ratchet.py" copies --files <changed files> --min-copies 2 --added-since <base>`. Each listed group is a block of logic with two or more copies to which this spec added or changed lines. It is **Critical** unless the plan's "Copies and Hubs" decided it (`not a copy: <reason>` that the code bears out, or the user's answer) or a task's Completion Notes or `specs/[feature]/reviews/accepted.md` hold the user's answer that keeps it; copies that all lie in test files are a **Warning**; a seam task that landed leaves no such group. This also covers logic that is not a new export (a copied body inside an existing function).
      - step 3, **Hubs**: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/hub-files.py" check --base <base>`. Each `hub` or `new-hub` file the spec edited is checked against the plan's "Copies and Hubs" decision: an edit the plan did not decide is a **Warning** that `/soliton:verify` checks again (not a blocker here); a `new-hub` that no decision covers is a seam-first follow-up.
-     - step 5, **Comments**: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/comment_lint.py" --base <base>`. A `C` line is **Critical** (TR-27 in `${CLAUDE_PLUGIN_ROOT}/checklists/task-review.md`), except a line recorded as `false positive: <reason>` in a task's Completion Notes or in `specs/[feature]/reviews/accepted.md` (written by `/soliton:fix`): list it with that reason. `A` lines are not reported. `not checked`: read the added comments by hand and say so.
-     - When a key is unset, run the step by hand (the clone detector on the changed files, `git log` on the hub candidates).
+     - step 5, **Comments**: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/comment_lint.py" --base <base>`. A `C` line is **Critical** (TR-27 in `${CLAUDE_PLUGIN_ROOT}/checklists/task-review.md`), except a line recorded as `false positive: <reason>` in a task's Completion Notes or in `specs/[feature]/reviews/accepted.md` (written by `/soliton:fix`): list it with that reason. `A` lines are not reported.
 - **If not found**: warn and proceed:
   ```
   ⚠️ No review report found. Run `/soliton:review` first for a complete verdict.
@@ -79,12 +90,12 @@ Read `AC_VERIFICATION` from `.claude/project-config.json`.
 
 **Only for `auto` and `browser-only` modes:**
 
-Attempt to call `mcp__chrome-devtools__list_pages` as a lightweight probe.
+Attempt to call `mcp__chrome-devtools__list_pages`.
 
 - **If succeeds** → `CHROME_MCP_AVAILABLE = true`
-- **If fails** (MCP server not running, connection refused, error):
+- **If fails**:
   - `CHROME_MCP_AVAILABLE = false`
-  - If mode is `"browser-only"`: warn — "Chrome DevTools MCP is not available. AC verification is set to browser-only but no Chrome answers on the debugging port. Falling back to code reading. Start Chrome with `--remote-debugging-port=9222` and a `--user-data-dir` of its own (another port: `CHROME_DEBUG_PORT`, set before Claude Code starts) and re-run `/soliton:verify` for browser-based verification."
+  - If mode is `"browser-only"`: warn — "Chrome DevTools MCP is not available: the criteria are checked by reading the code. Start Chrome with `--remote-debugging-port=9222` and a `--user-data-dir` of its own (another port: `CHROME_DEBUG_PORT`, set before Claude Code starts) and run `/soliton:verify` again for a check in the browser."
   - If mode is `"auto"`: note — "Chrome MCP not available. Frontend AC items will be verified by code reading."
 
 ### 3.2: Launch ac-verifier Agent
@@ -96,10 +107,15 @@ Launch the **`soliton:ac-verifier`** agent with:
 4. `AC_VERIFICATION_API_BASE` from `.claude/project-config.json`
 5. `AC_VERIFICATION` mode (`auto`/`browser-only`/`api-only`)
 6. The changed files (Phase 1 step 6; for code-reading fallback on items that cannot be browser/API verified)
-7. The spec's tag as its test titles carry it (`${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Labels": `[spec-007]`), and the criteria the plan's Serves (a change spec: its test decision) proves by hand: they are MANUAL, whatever a screenshot shows
-8. Instruction: "Verify each AC item. For items you cannot verify via browser/API, fall back to reading the changed files listed below."
+7. The spec's tag as its test titles carry it (`${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Labels": `[spec-007]`), and the criteria the plan's Serves (a change spec: its test decision) proves by hand: they are MANUAL, whatever a screenshot shows, unless the user hands the check to you (item 8). So are those that wait for a value still to be given (below)
+8. What the user made ready or handed over (their message; a runner's Inputs), verbatim: a sign-in, an account, a running server, "you check it"
+9. Instruction: "Verify each AC item. For items you cannot verify via browser/API, fall back to reading the changed files listed below."
 
 Add only facts to the prompt (`_session-rules.md` → "Prompts for Agents").
+
+**A value still to be given** (an open question of the spec, or a plan row, that is the user's to give): a criterion that needs the value itself is MANUAL, its reason the value and its setting. An app that does not start without it is no bug: start it with a test value, for the check only, and check the other criteria so.
+
+**A runner launched for item 8**: resumed, it repeats 3.0–3.4 for those criteria and goes on from Phase 5; fresh, it runs this command from Phase 0. When it is told "after the closing", it runs only 3.0–3.3 for those criteria (fresh: Phase 1 first): it writes no file and no run report, files no bug and commits nothing. It returns each result on `gates:` (`AC-3=PASS`), a failed one also on `blockers:` with what was expected and observed.
 
 ### 3.3: Merge Results
 
@@ -116,55 +132,51 @@ Use the agent's structured report to populate the AC verification checklist:
 ...
 ```
 
-For MANUAL items, append a note explaining why automated verification was not possible.
-
 ### 3.3-fallback: Code-Reading Mode
 
-If AC verification is off, or MCP probe failed in browser-only mode — use the original code-reading approach:
+If AC verification is off, or MCP probe failed in browser-only mode — read the code. A check handed over (3.2 item 8) is still done in the app, with your own tools:
 
 For EACH acceptance criterion (AC-N) in the spec:
 1. **Identify the task(s)** that addressed this criterion
 2. **Read the changed files** and verify the criterion is actually satisfied
-3. **Mark status**: PASS / FAIL / PARTIAL / MANUAL (a check only a person can make)
+3. **Mark status**: PASS / FAIL / PARTIAL / MANUAL (a check only a person can make, or a value still to be given)
 
 Generate the same checklist table (without the Category column), and record why code reading was used in the report's `**Verified by**:` line.
 
 ### 3.4: Handle Failures
 
-A criterion that is FAIL or PARTIAL, and a failed type check, lint, build or test (4.2), is a Critical issue: name what is missing and where; Phase 9 files it for `/soliton:fix`. This command fixes nothing.
+A criterion that is FAIL or PARTIAL, and a failed type check, lint, build or test (4.2), is a Critical issue: name what is missing and where; Phase 9 files it for `/soliton:fix`.
 
 ## PHASE 3.5: Intent Check
 
 The ACs above come from the spec; this phase checks the change against the user's own request, which the spec may have narrowed. Read `${CLAUDE_PLUGIN_ROOT}/lib/_intent-check.md` and follow its "Running the Check" and "Handling the Result". An included DIRECT surface is a Critical issue in "Issues Found" and makes the verdict NEEDS WORK; when covering it needs new behaviour or new ACs, the verdict is REJECTED and the surface goes into the rework's request (Phase 8). A surface the user excludes is closed.
 
-## PHASE 4: Integration Check
+**Older code**: a defect you find yourself is an issue only when it is the feature's (`_review-report.md` → "Whose Code"); any other goes into the report's Info as `in older code`, with its severity, and never changes the verdict.
 
-Individual code quality was reviewed per-task during `/soliton:implement` Phase 3.3. This phase checks what only the epic-level view can see: cross-task integration and overall consistency.
+**Serious defects**: an issue you found, or a finding on the **Ask** line of review.md that has no answer yet, that you would close or leave open because the spec asks for the behaviour or does not mention it: read `${CLAUDE_PLUGIN_ROOT}/lib/_serious-defect.md`; a serious one is asked, in one message with the questions of this phase, and handled like them. "Fix now" makes it a Critical issue.
+
+## PHASE 4: Integration Check
 
 ### 4.1: Cross-Task Consistency
 
 Read the key integration points between components built by different tasks:
-- Shared types/interfaces: are they used consistently across all consumers?
-- Import chains: do the pieces connect correctly?
+- Shared types: do all consumers use them the same way?
+- Imports: do the pieces connect?
 - API contracts: do callers and providers agree on signatures and behavior?
-- State flow: does data move correctly between layers built by different tasks?
+- State: does data move correctly between the layers?
 
 Flag any inconsistencies as Critical issues.
 
 ### 4.2: Automated Checks
 
-Run these on the changed files (Phase 1 step 6). Run each command check through `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" verify-<check> -- <command>` and bypass build caches (see `_implement-pipeline.md` → "Verify", "Build caches"):
-- **Type checker**: Run the Type Check Command from CLAUDE.md and report result
-- **Linter**: Run the Lint Command from CLAUDE.md and report result
-- **Build** (if Build Command is specified in CLAUDE.md): Run the build command and report result. Skip if no Build Command is configured
-- **Tests**: the full test suite, as `_multi-task-continuation.md` → "Batch Gate" step 2 finds it: fixes and a rebase came after the last wave's run
+The results of Phase 0: type checker, linter, build, tests. Then, on the changed files (Phase 1 step 6):
 - **Scope creep**: Compare changed files against the spec's scope boundaries — flag files outside scope. Files changed to cover a surface the user included (an Include answer in the request record, `_intent-check.md` → "The Request Record") are in scope. Behaviour that neither the spec nor an Include answer asked for, even useful, is scope creep too
 - **Leftover artifacts**: Check for debug logs, bare TODOs, commented-out code
 
 ## PHASE 5: Generate Verification Report
 
-**The verdict**:
-- **APPROVED**: every criterion PASS (MANUAL rows listed for the user), no Critical issue, the type check, lint, build and tests pass, and no included intent surface is open. Warnings do not change it: they stay in the report as open items (Phase 8 names them; `/soliton:finalize` lists them).
+**The verdict**, once every question of Phase 3.5 is answered (a runner with open ones: `_intent-check.md` → "Handling the Result", **Autonomous mode**: no verdict, and Phases 6, 8 and 9 do not run):
+- **APPROVED**: every criterion PASS (MANUAL rows listed for the user), no Critical issue, the type check, lint, build and tests pass, and no included intent surface or "fix now" answer is open. Warnings do not change it: they stay in the report as open items (Phase 8 names them; `/soliton:finalize` lists them).
 - **NEEDS WORK**: a Critical issue (a FAIL or PARTIAL criterion and a failed check are Critical: 3.4).
 - **REJECTED**: the spec itself is wrong (the request cannot be met as specified, or meeting it needs another design), or an included intent surface needs new behaviour or new ACs (Phase 3.5); the rework is a new feature (Phase 8).
 
@@ -177,6 +189,8 @@ Read `${CLAUDE_PLUGIN_ROOT}/lib/_writing.md` → "Reports" first, then save the 
 **Spec**: [spec file path]
 **Tasks**: [task directory path]
 **Date**: [date/time]
+**Verified**: [the line of Phase 1 step 7: `commit …, base …, code …`, whole]
+**Scope**: [full | what `_second-pass.md` says]
 
 ### Acceptance Criteria
 [The table of 3.3 (or 3.3-fallback), with its evidence and notes; for a structural spec, one row per AC with its command result: hits or count]
@@ -230,13 +244,10 @@ Phase 7 commits it.
 ## PHASE 6: Update Spec Status
 
 If the verdict is APPROVED (Warnings left open do not hold the spec):
-1. Update the spec file status to "Complete"
-   - In the spec, change `- [ ]` to `- [x]` for every AC that passed verification
-2. Update the task index README.md with a completion summary
+- Set the spec's status to "Complete", and in the spec change `- [ ]` to `- [x]` for every AC that passed.
 
 If the verdict is NEEDS WORK or REJECTED:
-1. Leave the spec's status as it is
-2. Suggest next steps (Phase 8); Phase 9.5 adds the issues it files no bug for to their task files
+- Leave the spec's status as it is, and suggest next steps (Phase 8).
 
 ## PHASE 7: Memory Update
 
@@ -249,109 +260,21 @@ Update `.claude/memory/MEMORY.md` with lessons learned from this feature (always
 
 Follow the **Memory Entry Rules** in `${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` (format with date, search before appending, size budget). Add entries under the matching section in MEMORY.md (Known Pitfalls, What Worked, What Failed, External API Quirks, etc.).
 
-Keep memory entries concise (1-2 lines each). Link to specific files if relevant.
+An entry has 1-2 lines and links to its files if relevant.
 
 **Commit** what this run wrote so far, by path, so the squash of `/soliton:finalize` takes it:
 ```
-git add specs/[feature]/verification.md specs/[feature]/spec.md [specs/[feature]/tasks/README.md] [specs/[feature]/history.md] .claude/memory/MEMORY.md && git diff --cached --quiet || git commit -m "[WIP] Verification: [feature-name]"
+git add specs/[feature]/verification.md specs/[feature]/spec.md [specs/[feature]/history.md] .claude/memory/MEMORY.md && git diff --cached --quiet || git commit -m "[WIP] Verification: [feature-name]"
 ```
 
 ## PHASE 8: Present Results
 
 Show the user the verification report and recommend next action, in words (`_session-rules.md` → "Talking to the User"):
 
-- If APPROVED: "All acceptance criteria are met and integration checks pass. Next: run `/soliton:finalize` to write the feature summary, generate docs and squash." Name each Warning left open and each MANUAL criterion ("check by hand: …"), one line each. Autonomous mode: put each under `## For the register` in the run report, with its severity.
+- If APPROVED: "All acceptance criteria are met and integration checks pass. Next: run `/soliton:finalize` to write the feature summary, generate docs and squash." Name each defect in older code (security and data first), each Warning left open and each MANUAL criterion ("check by hand: …"), one line each. Autonomous mode: put each under `## For the register` in the run report, with its severity.
 - If NEEDS WORK: "Found [N] issues. Details in the verification report above." Then proceed to Phase 9.
-- If REJECTED: "The spec itself needs revisiting: [the fundamental problem, or the included intent surface the spec does not cover]. This feature stays as built and its report says why. Start the rework as a new feature: `/soliton:specify` with a request that names this feature and `specs/<directory>/verification.md`." Its tasks are done, so `/soliton:plan` and `/soliton:breakdown` are not re-run here. Autonomous mode: return `blocked` with `blockers: STOP 6 (verify rejected: <the problem>)`.
+- If REJECTED: "The spec itself needs revisiting: [the fundamental problem, or the included intent surface the spec does not cover]. This feature stays as built and its report says why. Start the rework as a new feature: `/soliton:research` with a request that names this feature and `specs/<directory>/verification.md`." Its tasks are done, so `/soliton:plan` and `/soliton:breakdown` are not re-run here. Autonomous mode: return `blocked` with `blockers: STOP 6 (verify rejected: <the problem>)`.
 
 ## PHASE 9: Issue Report (if NEEDS WORK)
 
-Present the report's Critical and Warning issues to the user with actionable guidance.
-
-### 9.1: Present Issues
-
-List each Critical and Warning issue from the verification report with a sequential number. For each issue, indicate the type and suggested action:
-
-```
-## Issues Found
-
-### Code Issues
-1. [Critical] [file path] — [issue description]
-   → Run `/soliton:fix "[description]"` to address
-2. [Warning] [file path] — [issue description]
-   → Run `/soliton:fix "[description]"` to address
-
-### Info (no action needed)
-- [observation]
-```
-
-### 9.2: Failure-Count Guidance
-
-Based on the number of Critical + Warning issues, add context-aware guidance:
-
-**1-3 issues:**
-```
-[N] issues found. You can run `/soliton:fix` for each in the current session.
-```
-
-**4-6 issues:**
-```
-[N] issues found. Run `/soliton:fix` for each, but consider `/compact` after every 2-3 fixes to manage context.
-```
-
-**7+ issues:**
-```
-[N] issues found. This many failures may mean the spec or the plan was wrong:
-check that before fixing them one by one.
-```
-
-### 9.3: Offer Batch Bug Filing
-
-After presenting issues and guidance, offer to create bug files:
-
-```
-Create bug files for all [N] issues? Each file will contain the AC reference,
-expected/actual behavior, and affected files — enough context for a fresh
-`/soliton:fix` session.
-  1. Yes — create bug files for all issues
-  2. Select — create bug files for specific issues (provide numbers)
-  3. No — I'll handle these manually
-```
-
-Wait for user response.
-
-**Autonomous mode** (`_autonomous-mode.md`, point `bugs`): "Yes" for every Critical issue; this run never fixes product code. Warnings are not filed: they go under `## For the register` in the run report.
-
-### 9.4: Create Bug Files (if requested)
-
-**Determine next bug number**: Scan `bugs/` for existing `.md` files in this tree and in every other worktree (`git worktree list`), find the highest NNN prefix across all of them, and assign numbers sequentially from there. Do this ONCE before creating any files.
-
-For each issue being filed, create a bug file in `bugs/` following the format in `${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md`:
-1. Write `bugs/NNN-short-description.md`
-2. Populate all fields:
-   - **Status**: Open
-   - **Source**: verify
-   - **Severity**: from the verification report
-   - **Feature**: path to the feature's spec.md
-   - **AC**: the acceptance criterion that failed (e.g., AC-2), or N/A
-   - **Expected Behavior**: what the AC says should happen (from the spec); for an intent issue, the request's words the surface rests on
-   - **Actual Behavior**: what verification observed (from the report evidence)
-   - **File(s)**: affected files with area/function references (not line numbers)
-   - **Evidence**: verification method and specific output
-   - **Related Issues**: list of other bug files created in this batch
-
-Present the created files:
-
-```
-Bug files created:
-- bugs/NNN-xxx.md — [short title]
-- bugs/NNN-yyy.md — [short title]
-- bugs/NNN-zzz.md — [short title]
-
-To fix: run `/soliton:fix bugs/NNN-xxx.md` for each issue.
-After fixes, run `/soliton:verify` to confirm.
-```
-
-### 9.5: Task Files
-
-After 9.3's answer (and 9.4 when it ran), add each issue not filed as a bug to the task file whose code it concerns, as a note under its Completion Notes; the task's `Status` stays Complete. Commit the bug files and the notes by path (`[WIP] Verification: [feature-name] — issues`).
+Read `${CLAUDE_PLUGIN_ROOT}/lib/_verify-issues.md` and follow it: it shows the issues and files the bugs.

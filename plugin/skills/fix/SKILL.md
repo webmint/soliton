@@ -11,14 +11,15 @@ Lightweight workflow for diagnosing and fixing small bugs, and for building smal
 /soliton:fix "description of the bug"
 /soliton:fix "description" --file path/to/suspected/file.ts
 /soliton:fix bugs/NNN-short-description.md
+/soliton:fix specs/<KEY|NNN>-*/review.md [REV-1 REV-4]     (several findings; also several bug files)
 /soliton:fix specs/<KEY|NNN>-*          (a change spec)
 /soliton:fix "a small change"
 ```
 
 ## Arguments
-- `$ARGUMENTS` — A path to a bug file in `bugs/` (e.g., `bugs/003-null-check.md`), a change spec directory, or a description of the bug or change with an optional `--file` flag. If empty, ask the user to describe the bug.
+- `$ARGUMENTS` — A path to a bug file in `bugs/` (e.g., `bugs/003-null-check.md`), a change spec directory, a report with the ids of its findings (none: those of its **Fix now** line), several bug files, or a description of the bug or change with an optional `--file` flag. If empty, ask the user to describe the bug.
 
-## When to Use /soliton:fix vs /soliton:specify
+## When to Use /soliton:fix, and When a Spec
 
 Use `/soliton:fix` when:
 - The bug is small and localized (1-5 files affected)
@@ -26,7 +27,7 @@ Use `/soliton:fix` when:
 - No architectural changes are needed
 - Or a small change: different behaviour, at most 5 files and two layers, no new module, table, endpoint or dependency
 
-Use `/soliton:specify` instead when:
+Start a spec with `/soliton:research` when:
 - A change larger than that, or one whose request leaves a product decision open
 - Multiple components need coordinated changes
 - The fix requires architectural decisions or trade-offs
@@ -39,9 +40,9 @@ First of all: when the project has no folder `.claude/soliton/`, STOP: "This pro
 
 The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a session, as "General rules, part 1" and "part 2". If they are not there, the plugin's hooks did not run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md` and `${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` now. If you may not read them, stop.
 
-Read `${CLAUDE_PLUGIN_ROOT}/lib/_implement-pipeline.md` now: its "Rules for the Whole Run" hold from here on, and each phase below names the section it runs. Values for it: `<LABEL>` `Fix: [short description]`; `<GATE>` `fix`; `<CHECKPOINT>` `Pre-fix: [short description]`; `<SCOPE>` the diagnosis's File(s) and the test files of its **Test** line; `<ASKED>` the bug, its root cause, the approved approach and the test decision (2.4), or for a change Phase 6's **Change:** line; `<AGENT>` the agent 2.3 selected, launched as 4.1 says, with its layer line; `<OPEN>` the report's **Open findings** line (8.3), and for a fix that belongs to a spec what its review accepted (comment-lint false positives, copies the user keeps) also in `specs/<dir>/reviews/accepted.md`; `<RERUN>` `/soliton:fix`; `<RECORD>` no. Every agent prompt below carries only facts (`_session-rules.md` → "Prompts for Agents").
+Read `${CLAUDE_PLUGIN_ROOT}/lib/_implement-pipeline.md` now: its "Rules for the Whole Run" hold from here on, and each phase below names the section it runs. Values for it: `<LABEL>` `Fix: [short description]`; `<GATE>` `fix`; `<CHECKPOINT>` `Pre-fix: [short description]`; `<SCOPE>` the diagnosis's File(s) and the test files of its **Test** line; `<ASKED>` the bug, its root cause, the approved approach and the test decision (2.4), or for a change Phase 6's **Change:** line; `<AGENT>` the agent 2.3 selected, launched as 4.1 says, with its layer line; `<OPEN>` the report's **Open findings** line (8.3), and for a fix that belongs to a spec what its review accepted (comment-lint false positives, copies and suppressions the user keeps) also in `specs/<dir>/reviews/accepted.md`; `<RERUN>` `/soliton:fix`; `<RECORD>` no. Every agent prompt below carries only facts (`_session-rules.md` → "Prompts for Agents").
 
-Wrapper mode: read `${CLAUDE_PLUGIN_ROOT}/lib/_source-repo.md` now as well; 8.1.1 squashes the source repository with its "Squash". After a compaction, read `_implement-pipeline.md` again, and in wrapper mode `_source-repo.md`, before the next step.
+Wrapper mode: read `${CLAUDE_PLUGIN_ROOT}/lib/_source-repo.md` now as well; 8.1.1 squashes the source repository with its "Squash". After a compaction, read again before the next step: `_implement-pipeline.md`, `_code-review.md`, `_source-repo.md` (wrapper mode), `_fix-findings.md` (several findings), `_fix-change.md` (a change).
 
 ## PHASE 0: Recovery Check
 
@@ -53,15 +54,16 @@ If it exists, read `${CLAUDE_PLUGIN_ROOT}/lib/_recovery.md` and follow its instr
 
 ### 1.0: Input Detection
 
-**The kind.** A **bug** restores intended behaviour. A **change** asks for different behaviour: a spec directory whose `spec.md` says `**Type**: change`, or a request or bug file asking for it. For a change, read `${CLAUDE_PLUGIN_ROOT}/lib/_fix-change.md` now: its sections replace the steps they name by heading; the **Change:** lines below are the rest. A conductor runner's input is a bug (a file, a finding or a CI failure) or a change spec.
+**Several findings.** The input names a report or more than one finding: read `${CLAUDE_PLUGIN_ROOT}/lib/_fix-findings.md` now. Its sections replace or add to the steps they name by heading; every other step runs once, for the whole run.
+
+**The kind.** A **bug** restores intended behaviour. A **change** asks for different behaviour: a spec directory whose `spec.md` says `**Type**: change`, or a request or bug file asking for it. For a change, read `${CLAUDE_PLUGIN_ROOT}/lib/_fix-change.md` now: its sections replace the steps they name by heading; the **Change:** lines below are the rest. A conductor runner's input is a bug (a finding or a CI failure), several findings, or a change spec.
 
 **Change:** for a change spec, the description is the spec's Summary, 1.2's files are its Affected Areas, and 1.3 counts them.
 
 **If `$ARGUMENTS` matches a path to an existing file in `bugs/`** (e.g., `bugs/003-null-check.md`):
-1. Read the bug file
-2. The bug description is its **Description**, with **Expected Behavior** (what correct means), **Actual Behavior** and **Evidence** when it has them; the files of its **File(s)** table are the `--file` targets (none when "(not specified)")
-3. Status `Fixed`: say so and ask whether the bug came back; go on only on yes (autonomous: change nothing, return `done`)
-4. Its **Status** becomes "In Progress" in Phase 3, not before: a fix stopped at the scope check or the diagnosis leaves it `Open`
+1. The bug description is its **Description**, with **Expected Behavior** (what correct means), **Actual Behavior** and **Evidence** when it has them; the files of its **File(s)** table are the `--file` targets (none when "(not specified)")
+2. Status `Fixed`: ask whether the bug came back; go on only on yes (autonomous: change nothing, return `done`)
+3. Its **Status** becomes "In Progress" in Phase 3, not before
 
 **A `bugs/` path that does not exist**: stop: "Bug file not found: [path]", with the open bugs in `bugs/`. (Autonomous: this stop and the next are `blocked (wrong input: <path>)`.)
 
@@ -95,7 +97,7 @@ This bug appears larger than expected:
 - Estimated files affected: [N]
 - Reason: [why it's complex]
 
-Recommend running `/soliton:specify "[bug description]"` instead for proper planning.
+Recommend a spec instead: `/soliton:research "[bug description]"`, then `/soliton:specify`.
 Proceed with /soliton:fix anyway? (not recommended)
 ```
 
@@ -105,7 +107,7 @@ Test files the fix adds or updates (its **Test** line) do not count toward the 5
 
 **Change:** the prompt also fires when the change adds a module (a new source file), a table, an endpoint or a dependency, or changes more than two layers (database, API, interface, another module). Same prompt, same autonomous point.
 
-**Autonomous mode** (`_autonomous-mode.md`, point `fix-scope`): STOP 1: return `blocked` with the scope estimate and the recommendation to run `/soliton:specify`; never proceed.
+**Autonomous mode** (`_autonomous-mode.md`, point `fix-scope`): STOP 1: return `blocked` with the scope estimate and the recommendation to run `/soliton:research`; never proceed.
 
 ## PHASE 2: Diagnose
 
@@ -139,17 +141,19 @@ Read `${CLAUDE_PLUGIN_ROOT}/lib/_agent-assignment.md` and select the agent based
 ## Diagnosis
 
 **Bug**: [user's description]
-**Root cause**: [what's actually wrong and why]
+**Root cause**: [what is wrong and why]
 **File(s)**: [affected file paths with line numbers]
-**Fix approach**: [what needs to change — 1-3 sentences]
+**Fix approach**: [1-3 sentences]
 **Copies**: [the copies of the faulty logic (4.1 rule 1's command or search) and which of them the fix changes, their files in **File(s)**, or "none"]
 **Class**: [the class; the count of its siblings, the first 10 (file:line) and which of them this fix covers, their files in **File(s)**, or "no siblings"]
-**Test**: [the regression test the fix adds (file; the behaviour it proves; it fails without the fix) and the existing tests whose assertions the fix changes, or "none" with the reason; constitution 3.4 says when a test is required]
+**Test**: [the regression test the fix adds (file; the behaviour it proves; it fails without the fix) and the existing tests whose assertions the fix changes, or "none" with the reason (that it cannot be tested: only as `_test-rules.md` → "Cannot be tested" says); constitution 3.4 says when a test is required]
 **Fix agent**: [selected agent name, with its layer: soliton:engineer (Layer: frontend)]
-**Risk**: [what could go wrong with this fix]
+**Risk**: [what could go wrong]
 ```
 
 When **File(s)** (tests aside) now lists more than 5 files, run 1.3's scope check again first.
+
+A finding you would close because the spec asks for the behaviour or does not mention it: read `${CLAUDE_PLUGIN_ROOT}/lib/_serious-defect.md` first; a serious one is asked.
 
 Present this to the user. **HARD GATE**: apply no fix until the user agrees with the diagnosis.
 
@@ -238,47 +242,21 @@ Run `_implement-pipeline.md` → "Code Review"; input 2 is `<ASKED>`. **Change:*
 
 Update `.claude/wip.md` — change Phase to `7 (Test Assessment)`.
 
-Launch the **`soliton:qa-engineer`** agent, with `Layer: testing` as the first line of its prompt when the project has that layer, as an independent check of the fix's tests, every time: never a self-review.
-
-Provide the agent with: the changed files (the fix's tests among them), the diagnosis with its **Test** line, the existing test files related to the changed code (find them via Grep/Glob), and `${CLAUDE_PLUGIN_ROOT}/lib/_test-rules.md`.
+Every time, launch the **`soliton:qa-engineer`** agent, with `Layer: testing` as the first line of its prompt when the project has that layer, as an independent check, with: the changed files (the fix's tests among them), the diagnosis with its **Test** line, the related test files, `${CLAUDE_PLUGIN_ROOT}/lib/_test-rules.md`, and "Implementer Rules" 8 with its command (it judges by reading and runs only a test it wrote).
 
 The agent checks that the regression test would fail without the fix (read against the root cause), that no existing test still asserts the behaviour the fix changed, and that a "none" decision leaves the root cause guarded. It writes a test only for a gap it names, under `_test-rules.md`, commits nothing and never rewrites the fix's tests; otherwise it reports "no gap" with the reason.
 
-If it added or changed a test: add those files to `<SCOPE>`, run `_implement-pipeline.md` → "WIP Commit" (`tests`) and the "Verify" checks, then "Code Review" with inputs 1, 2, 3 and 5 only (items 6–10 skipped), input 1 being those files: Instruction: "Review only these test files, added by the test assessment after the fix's review."
+If it added or changed a test: write `Re-review pending: since <HEAD>` into the marker unless the line is there, add the files to `<SCOPE>`, run `_implement-pipeline.md` → "WIP Commit" (`tests`) and the "Verify" checks.
+
+With that line there, the one re-review (`_code-review.md`) runs now. Phase 6 repaired no Critical: over these tests alone, inputs 1, 2, 3 and 5; a finding is repaired once and confirmed by the checks. Then take the line out.
 
 **Change:** it also checks that the tests asserting Now were updated and that After's test names the criterion it proves (change spec) or the After behaviour (direct change).
 
-## PHASE 7.5: Documentation Update (MANDATORY)
+## PHASE 7.5: Documentation Update
 
-Update `.claude/wip.md` — change Phase to `7.5 (Documentation)`.
+Skip this phase when a later `/soliton:finalize` of this branch documents the fix: `specs/<directory>/` has no `summary.md`, and the fix is a change spec there, or the current branch, without a `-r<n>` at its end, is `spec/<directory>` or holds the feature's `[WIP]` commits.
 
-### 7.5.1: Launch Tech-Writer
-
-Launch the **`soliton:tech-writer`** agent with this prompt:
-
-```
-A bug fix changed these files. Evaluate whether documentation needs updating.
-
-## Bug Context
-[Bug description and root cause from Phase 2.4]
-
-## Files Changed
-[List of changed files]
-
-## Existing Docs
-[Output of `project-docs.py index --for <changed files>`]
-
-## Instructions
-1. Read each changed file and determine if any public API signatures, documented behavior, or user-facing output changed
-2. If so: fix doc comments it made wrong (add none) and the document, as `${CLAUDE_PLUGIN_ROOT}/lib/_project-docs.md` says (read it first; stamp the document last)
-3. If the fix only restores previously-documented behavior or is purely internal: report "No doc update needed" with justification, and stamp the documents above that still hold
-
-Use the document-when/skip-when criteria from the tech-writer workflow.
-```
-
-### 7.5.2: Commit
-
-If the tech-writer made changes, run `_implement-pipeline.md` → "WIP Commit" (`doc update`). If it changed a source file (a doc comment), run the type check and lint of "Verify" (checks 2 and 3) on it first; a failure goes to its self-repair loop.
+Otherwise (a standalone fix, a fix on another branch, a fix after the closing): change Phase in `.claude/wip.md` to `7.5 (Documentation)`, read `${CLAUDE_PLUGIN_ROOT}/lib/_fix-docs.md` and run it.
 
 ## PHASE 8: Report & Clean Up
 
@@ -286,7 +264,7 @@ Update `.claude/wip.md` — change Phase to `8 (Report & Clean Up)`.
 
 ### 8.1: Final Commit
 
-Commit a changed `reviews/accepted.md` ("WIP Commit", `accepted`), then squash all `[WIP]` and `[checkpoint]` commits of this fix into one:
+A ratchet grew by a copy or suppression the user keeps: write the new count into `baselineFile` by hand. The bug file names a finding `REV-N`: take that id off the **Fix now** line of the feature's `review.md`. Commit these and a changed `reviews/accepted.md` ("WIP Commit", `accepted`), then squash all `[WIP]` and `[checkpoint]` commits of this fix into one:
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wip-commits.py" squash workspace --wip -m "fix([area]): [concise description of what was fixed]"
 ```
@@ -305,13 +283,13 @@ If the input was a bug file (1.0) that is not `Fixed` yet:
 2. Fill in the **Fixed** date with today's date (YYYY-MM-DD)
 3. Fill in the **Fix Notes** section with:
    - The root cause from Phase 2.4
-   - A 1-2 sentence summary of what was changed
+   - What was changed, in 1-2 sentences
    - The commit reference from Phase 8.1 (wrapper mode: the source commit of 8.1.1, or the source HEAD)
 4. Commit it alone, following `_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution": `git add <bug file> && git commit -m "docs: bug — <bug title>"` (the form of the Memory commit, `_implement-pipeline.md` → "Memory")
 
 ### 8.2: Delete WIP Marker
 
-Delete `.claude/wip.md`.
+`rm .claude/wip.md`, as `_implement-pipeline.md` → "Crash safety" says.
 
 ### 8.3: Present Report
 
@@ -320,16 +298,16 @@ Delete `.claude/wip.md`.
 
 **Bug**: [user's description]
 **Root cause**: [what was wrong]
-**Fix**: [what was changed, 1-2 sentences]
+**Fix**: [1-2 sentences]
 **Class**: [class — siblings found n, fixed n; the rest: file:line each, and their bug files when filed]
 
 [`_implement-pipeline.md` → "Report Block": Changes and Verification]
 
-**Open findings**: [Warnings continued or reverted, comment-lint false positives, defects in other code (`/soliton:report-bug "<what is wrong>" --file <path>`), or "none"]
+**Open findings**: [a value still to be given, with its setting; Warnings continued or reverted, comment-lint false positives, defects in other code (`/soliton:report-bug "<what is wrong>" --file <path>`), or "none"]
 
 **Tests**: [the fix's test in [file] / none — [reason]; qa: no gap / added [file]]
 
-**Documentation**: [updated [document] / no doc update needed — justification]
+**Documentation**: [updated [document] / none — justification / at `/soliton:finalize`]
 
 **Commit**: `fix([area]): [description]`
 ```

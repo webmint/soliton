@@ -1,10 +1,11 @@
 """The step files _autonomous-mode, _review-after-pr and _review-pr-config are Forge's, ported by the rules of
 plans/003-first-skills.md, section 5, with the departures of plans/010-review-pr-conduct.md, section 5, and MT5 of
-plans/011-agent-models.md, section 6, listed here.
+plans/011-agent-models.md, section 6, and U7 of plans/017-forge-1.81.md, section 7, listed here.
 
 Run: python3 -m unittest discover -s tests -t .
 """
 import os
+import re
 import unittest
 
 from tests.port_rules import PLUGIN, Departure, check, read
@@ -44,15 +45,17 @@ AUTONOMOUS_MODE = [
 ]
 
 REVIEW_AFTER_PR = [
-    Departure("AP1", "**No Forge on the default branch**: after step 2 the tree lacks "
-                     "`<PLUGIN>/skills/review-pr/SKILL.md` or `.claude/project-config.json`.",
-              "**No Soliton on the default branch**: after step 2 the tree lacks `.claude/soliton/` or "
-              "`.claude/project-config.json`."),
-    Departure("P4", "/forge-review-pr-<repo>-<N>`", "/soliton-review-pr-<repo>-<N>`"),
-    Departure("P4", "/forge/review-pr/<N>.md`", "/soliton/review-pr/<N>.md`"),
+    # U7: the commands of the tree come from the plugin, so none there is too old for a local range.
+    Departure("AP1, U7", "The tree lacks `<PLUGIN>/skills/review-pr/SKILL.md` or `.claude/project-config.json`, or, before the "
+                         "push, its `_review-pr-config.md` has no \"A Local Range\" (`<start>` is older than this Forge "
+                         "version): no review;",
+              "The tree lacks `.claude/soliton/` or `.claude/project-config.json`: no review;"),
+    Departure("P4", "/forge-review-pr-<repo>-<feature>`", "/soliton-review-pr-<repo>-<feature>`"),
+    Departure("P4", "/forge/review-pr/<feature>.md`", "/soliton/review-pr/<feature>.md`"),
+    Departure("P4", "a commit Forge did not make", "a commit Soliton did not make"),
     Departure("P4", "FORGE_CONDUCTOR=0", "SOLITON_CONDUCTOR=0", 2),
-    Departure("AP2", 'claude -p "/soliton:review-pr <N>" --permission-mode auto',
-              'claude -p "/soliton:review-pr <N>" --plugin-dir "<PLUGIN>" --permission-mode auto'),
+    Departure("AP2", 'claude -p "/soliton:review-pr <change>" --permission-mode auto',
+              'claude -p "/soliton:review-pr <change>" --plugin-dir "<PLUGIN>" --permission-mode auto'),
     Departure("AP3", "Bash(python3 <PLUGIN>/scripts/*)", 'Bash(python3 \\"<PLUGIN>/scripts/*)'),
     Departure("AP4", "In an orchestrator's worker session the same steps run inside the worker; the findings question "
                      "reaches the user the way the worker's role file relays any Forge question.",
@@ -64,6 +67,7 @@ REVIEW_PR_CONFIG = [
     Departure("PC1", '`cd .. && python3 "<PLUGIN>/scripts/ratchet.py" check` adds the ratchets)',
               '`cd .. && python3 "$CLAUDE_PLUGIN_ROOT/scripts/ratchet.py" check` adds the ratchets; the variable is set '
               "for this command)"),
+    Departure("P4", "**Forge's records**", "**Soliton's records**"),
 ]
 
 STEP_FILES = {
@@ -80,6 +84,11 @@ class StepFilesTest(unittest.TestCase):
         for name, departures in STEP_FILES.items():
             with self.subTest(name):
                 check(f".claude/commands/{name}", f"lib/{name}", departures)
+
+    def test_the_cost_of_the_review_session_is_looked_for_under_the_name_of_its_folder(self):
+        """Forgotten in one of the two, the session is never counted, and no other test fails."""
+        name = re.search(r'^REVIEW_DIR = "(.+)"$', read(os.path.join(PLUGIN, "scripts", "spec-cost.py")), re.M).group(1)
+        self.assertIn(f"`<dir>` `${{TMPDIR:-/tmp}}/{name}<repo>-<feature>`", read(os.path.join(PLUGIN, "lib", "_review-after-pr.md")))
 
     def test_a_runner_launches_again_only_for_the_words_of_that_refusal(self):
         self.assertIn(CHANGED_NEIGHBOUR, REFUSAL)

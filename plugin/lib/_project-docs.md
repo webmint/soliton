@@ -53,10 +53,10 @@ After these a document may keep sections of its own: the canonical sources regis
 
 **What each kind of document is for**:
 - **overview**: Behaviour is what the product does and for whom, then one line per area with a link to its document, including the small areas that have none; Contracts is the ways in (applications, jobs, commands); Flow is which area depends on which.
-- **architecture**: what holds across areas. Behaviour is the pattern and its layers; Rules is the module boundaries and dependency directions; Contracts is the shared types and the error shape; Flow is one request from end to end; Extend and reuse is the layout of a module and the shared helpers.
-- **features** (the document of an area): one per area of behaviour, not per class and not per task.
+- **architecture**: what holds across areas. Behaviour is the pattern and its layers; Rules is the module boundaries and dependency directions; Contracts is the error shape and the types that cross every area; Flow is one request from end to end; Extend and reuse is the layout of a module, a link to the document of each shared library, and the few helpers that have no public entry.
+- **features** (the document of an area): one per area of behaviour, not per class and not per task. A shared library (a package or folder that other areas import through a public entry: an index, a package export) is an area. Its Contracts has one row per export that others use, with what a caller cannot guess: parameters, defaults, result. Other documents copy no list of signatures: it goes stale.
 - **api**: one per resource. An endpoint's contract is only here; the area's document links to it.
-- **guides**: a procedure people or agents repeat; Flow is its steps.
+- **guides**: a procedure people or agents repeat; Flow is its steps. A starter or template directory has one: how to make a new thing from it, step by step, with every place to change.
 
 ## Where a Document Goes
 
@@ -65,23 +65,37 @@ The documents of areas mirror the source tree, so whoever knows the code knows w
 - **`exists: <document>`** below the place: the area has that one. Update it; write a new one only for a part that a request would name separately.
 - **`the project's own: <document>`** below the place: a document written by hand has the area's place. Read it: when it describes this code, update it, otherwise leave it alone and write yours at the printed place.
 - **An area that has a document keeps it**, wherever it lies: update that one. A document is moved only when the user agreed.
-- **One document per module or area**, not per folder: a part gets its own when a request would name it separately.
-- **Behaviour across modules** is described in the document of the module that starts it; the others link to it.
+- **One document per module or area**, not per folder: a part gets its own when a request would name it separately, and an area of more than about 100 source files is split into such parts.
+- **No document of its own**: a few small helpers with no public entry go to "Extend and reuse" of `docs/architecture.md`; any other area of one or two files without rules of its own gets a line in `docs/overview.md`.
+- **Behaviour across modules** is described in the document of the module that starts it; the others link to it. A rule that cuts across areas (a permission, a role, a feature flag) is described in the document of the area that defines it, with each place that applies it; the others link to it.
 - `docs/overview.md`, `docs/architecture.md`, `docs/api/<resource>.md` and `docs/guides/<topic>.md` have these places in every project, unless `DOCS_LAYOUT` in `.claude/project-config.json` says otherwise (it can fix the place of area documents too): `project-docs.py places` prints where each kind goes, and every command that names one of these paths means that place.
 
 ## Writing
 
 - A claim about code says where to check it: `` `symbol` (`path/to/file`) ``, or `` `path/to/file:12` `` when nothing there has a name; within a section the path is written once per symbol. Paths are relative to the project root (wrapper mode: they start with the Source Root).
 - Write what the code does, read in the code. What you could not establish goes to Not here, never a guess; an abbreviation is spelled out only when the project spells it out.
+- A rule names the symbol that decides it. A default or fallback that each caller applies differently is written per caller, never as the callee's.
+- An earlier text of the area (a document you convert, prior notes) shows where to look, not what is true. Carry over each pitfall, reason and constraint whose code still exists, checked in the code. The reason for something in the code ("pinned, because …") stays while that thing is there. A claim the code refutes is dropped without a mention. One it neither confirms nor refutes, such as what a person or another system does, stands only in Not here, as `Not known: <the claim> (earlier document)`; for a decision, a procedure or a contact in a document you convert, see the last section.
 - A section with nothing to say holds exactly `None found.`
 - One fact per line, a table for a set of like things. A code block holds a signature, a payload or a diagram, never a copied body.
 - A fact is in one document, the others link to it. What `CLAUDE.md` or `constitution.md` says is not repeated.
-- A document stays under about 150 lines: longer means two areas.
+- A document stays under about 150 lines, the Contracts of a shared library not counted: longer means two areas.
 - File names are lowercase kebab-case, by area or topic, never by date or ticket.
+
+## A New Document
+
+For each document you create, and for every one when your prompt says so. An edit of a document that exists needs only that document and the files that changed; a new one needs its whole area, also the files that did not change.
+
+1. Read the area's types, public entries (index files, routes, commands, events), schemas and configuration whole, never `.env`; then the bodies of the functions where a rule, a limit, an error or a side effect is decided: a signature does not show them. Test names state intended behaviour. Skip generated code, styles and assets.
+2. Search the source for the callers of the area's entry points: they show who depends on it and which call to point to.
+3. Then go through the earlier texts of the area: the documents you convert, and the prior notes, each printed by the command on its line. A prompt without a "Prior Notes" section: take the lines about the area from `python3 "<PLUGIN>/scripts/project-docs.py" removed`, which lists the documents deleted from `docs/` within a year. Up to about 400 lines together: whole. More: their headings first (`<command> | grep -n "^#"`), then the sections on pitfalls, rules, limits, decisions and dependencies. "Writing" says what is carried over.
+4. For an exact dependency pin, a rule switched off, a field deliberately left out or a "do not" comment, look for the reason: in the earlier texts, then `git log -S"<the text>" --oneline -- <file>` (wrapper mode: `git -C <Source Root>`) and the message of the commit it names. Write it under Pitfalls.
+5. Write the document at its place ("Where a Document Goes"). Name under "Not here" the files of the area you did not read.
+6. Make it known: a new area gets its line in `docs/overview.md`, a shared library also a link from `docs/architecture.md`, a new API resource its `docs/api/<resource>.md` with a link from the area's document. One of these that another agent writes is left alone: name in your report what belongs in it.
 
 ## Finishing
 
-`python3 "<PLUGIN>/scripts/project-docs.py" stamp <documents>` checks the structure, the paths and the symbols, then writes each `**Checked**` line; until the script has written it, a new document has none. Fix what it prints and run it again. The line says that the document holds for its sources as they are now. So stamp an existing document only when you have compared it with every file that `project-docs.py check <document>` names on its `stale:` line, and a new one when you have read its sources, except the files you list under Not here. Otherwise leave the line as it is: the document stays listed as stale, and `/soliton:refresh-docs` picks it up.
+`python3 "<PLUGIN>/scripts/project-docs.py" stamp <documents>` checks the structure, the paths and the symbols, then writes each `**Checked**` line; until the script has written it, a new document has none. Fix what it prints and run it again; only a link to a document that somebody else is about to write may stay. The line says that the document holds for its sources as they are now. So stamp an existing document only when you have compared it with every file that `project-docs.py check <document>` names on its `stale:` line, and a new one when you have read its sources, except the files you list under Not here. A file that another agent of the run read counts only when its report names it or its directory and says what there concerns other areas or the architecture, and you have compared that with your document. Otherwise leave the line as it is: the document stays listed as stale, and `/soliton:refresh-docs` picks it up.
 
 ## A Document in Free Form
 

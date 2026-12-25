@@ -1,6 +1,7 @@
 """The step files of the skill `fix` are Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the
 departures of plans/005-fix.md, section 6 (FC1 to FC3, AA1 to AA4), of plans/007-plan-breakdown.md, section 5 (AA5 to AA7),
-of plans/008-review-verify-finalize.md, section 5 (AA8), and of plans/013-checked-claims.md, section 4 (AS1), listed here.
+of plans/008-review-verify-finalize.md, section 5 (AA8), of plans/013-checked-claims.md, section 4 (AS1), and of plans/017-forge-1.81.md, section 7 (U1, and FX10, FC1 and FC3 in
+the two new files), listed here.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -87,6 +88,17 @@ STEP_FILES = {
                   "A row that names another agent keeps it, and a row of `CLAUDE.md`'s file-layer table still goes first.\n"),
     ],
     "_project-docs": [],
+    "_fix-docs": [
+        Departure("FX10", "Launch the **tech-writer** agent (not installed: a `general-purpose` agent) with this prompt:",
+                  "Launch the **`soliton:tech-writer`** agent with this prompt:"),
+    ],
+    "_fix-findings": [
+        Departure("FC1", "`fix.md`", "`/soliton:fix`", 4),
+        Departure("U1", "a `review.md` from before 1.81.0", "a `review.md` without a **Fix now** line"),
+        # The section replaces 4.1, where FX8 says it.
+        Departure("FC3", "Launch its agent with the prompt of `/soliton:fix` 4.1, filled",
+                  "Launch its agent with the prompt of `/soliton:fix` 4.1, after the layer line when the agent has one, filled"),
+    ],
 }
 
 

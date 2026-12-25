@@ -1,5 +1,5 @@
 """The step files and the storage rules are Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the
-departures of its section 6 (L1 to L5, L7) and the places of P4, PL2 of plans/007-plan-breakdown.md, PL3 of
+departures of its section 6 (L1, L3 to L5, L7; L2 is gone with the sentence it changed) and the places of P4, PL2 of plans/007-plan-breakdown.md, PL3 of
 plans/008-review-verify-finalize.md, and those of plans/004-general-part.md, sections 4 ("References") and 6 ("Who reads
 the checklists", which replaces L6), and U1 of plans/017-forge-1.81.md, section 7, listed here.
 The checklists: test_checklists.py.
@@ -21,8 +21,11 @@ STEP_FILES = {
     "_implement-pipeline": [
         Departure("L1", "with only facts in its prompt, never",
                   "with only facts in its prompt (for an agent with a layer, the layer line first), never"),
-        Departure("L2", "its fixed text and this block unchanged, the",
-                  "its fixed text and this block unchanged except that `<PLUGIN>` becomes the real path, the"),
+        Departure("L5", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
+        Departure("004, References", "the **Commit Convention** in CLAUDE.md",
+                  '`_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution"'),
+    ],
+    "_code-review": [
         Departure("L3", "Launch the **code-reviewer** agent on all",
                   "Launch the **`soliton:code-reviewer`** agent, with `Layer: code-review` as the first line of its "
                   "prompt when the project has that layer, on all"),
@@ -38,9 +41,8 @@ STEP_FILES = {
         Departure("MT4", "(`medium` → `high` → `xhigh`; never `max`).",
                   "(`low` → `medium` → `high` → `xhigh`; never `max`; for an agent that is at `xhigh` or `max` already, "
                   "pass no `effort`)."),
-        Departure("L5", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"', 2),
-        Departure("004, References", "the **Commit Convention** in CLAUDE.md",
-                  '`_session-rules.md` → "Commit Convention"'),
+        Departure("L5", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
+        Departure("P9", "the code-reviewer once more, over", "the `soliton:code-reviewer` once more, with its layer line, over"),
         Departure("004, checklists",
                   "The checklists `<PLUGIN>/checklists/task-review.md` and `<PLUGIN>/checklists/test-lens.md`, each when "
                   "it exists and its `**Gate**:` line does not say `off`, and, when `test-lens.md` is on, "
@@ -51,6 +53,13 @@ STEP_FILES = {
                   "`**Gate**: off`, leave out both parts of that checklist. When test-lens is on, also "
                   "`<PLUGIN>/lib/_test-rules.md`."),
     ],
+    "_review-report": [
+        # Read by `fix` and `verify` too, which have not loaded the skill `review`.
+        Departure("P2", "(`<base>`: `/soliton:review` PHASE 1;", "(`<base>`: `<PLUGIN>/skills/review/SKILL.md` PHASE 1;"),
+    ],
+    "_second-pass": [Departure("P9", "The **qa-engineer** judges", "The **`soliton:qa-engineer`** judges")],
+    "_serious-defect": [],
+    "_verify-issues": [],
     "_source-repo": [Departure("P4", "Forge ids", "Soliton ids")],
     "_recovery": [
         Departure("P4", "in 1.64.0)", "in Forge 1.64.0)"),
@@ -116,7 +125,7 @@ class PortLibTest(unittest.TestCase):
         check(".claude/storage-rules.md", "lib/storage-rules.md", STORAGE_RULES)
 
     def test_the_repair_effort_starts_from_the_agents_own(self):
-        text = read(os.path.join(PLUGIN, "lib", "_implement-pipeline.md"))
+        text = read(os.path.join(PLUGIN, "lib", "_code-review.md"))
         listed = re.search(r"the one in its file \((.*?)\)", text).group(1)
         said = {agent: effort for names, effort in re.findall(r"((?:`soliton:[a-z-]+`(?:, )?)+): `(\w+)`", listed)
                 for agent in re.findall(r"soliton:([a-z-]+)", names)}
@@ -128,7 +137,7 @@ class PortLibTest(unittest.TestCase):
                 self.assertEqual(own, [effort])
 
     def test_the_repair_effort_names_the_key_that_the_hook_has_for_each_agent(self):
-        text = read(os.path.join(PLUGIN, "lib", "_implement-pipeline.md"))
+        text = read(os.path.join(PLUGIN, "lib", "_code-review.md"))
         said = re.search(r"has for it \(`(\w+)`: the architect, the security reviewer and the API designer; `(\w+)`: "
                          r"the test engineer; `(\w+)`: the others\)", text)
         think, verify, others = said.groups()

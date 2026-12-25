@@ -64,7 +64,8 @@ PLUGIN_PATH = re.compile(r"(?:\$\{CLAUDE_PLUGIN_ROOT\}|\$CLAUDE_PLUGIN_ROOT|<PLU
                          r"(?<![\w./>}-])((?:skills|agents|hooks|layers|lib|checklists|scripts)/[\w/-]+"
                          r"\.(?:md|py|sh|json))\b")
 STEP_FILE = re.compile(r"(?<![\w-])(_[a-z][a-z-]*\.md)")
-CALLED = re.compile(r"(/?)\bsoliton:([a-z][a-z-]*)")
+# Not `review-p[r]`: a pattern that finds a process and not its own search.
+CALLED = re.compile(r"(/?)\bsoliton:([a-z][a-z-]*)(?![a-z\[-])")
 # The general rules are the plugin's, the rest of CLAUDE.md the project's (plans/004-general-part.md, section 4).
 GENERAL_RULES = ("lib/_session-rules.md", "lib/_session-flow.md")
 PROJECTS_CLAUDE_MD = "templates/CLAUDE.project.md"
