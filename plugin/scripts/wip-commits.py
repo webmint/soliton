@@ -26,15 +26,23 @@ Usage:
       checkpoint's base, and the edits the user had before the run come back from the stash. It names the stash and the
       commit each branch was at. Any obstacle stops it;
       `--pushed-ok`, after the user's yes, lets `pushed` pass. A rollback that died can be run again.
-  python3 "<PLUGIN>/scripts/wip-commits.py" status --feature specs/<dir> [--base <ref>] [--source-base <ref>]
+  python3 "<PLUGIN>/scripts/wip-commits.py" status --feature specs/<dir> [--base <ref>] [--source-base <ref>] [--again] [--all]
       The commits `/soliton:finalize` would squash. Per repository a line `<repository>: <state>`, its `base:` and the
       commits. States: `squash`; `interrupted` (an earlier squash died before its commit; `squash` finishes it);
-      `pushed` (some are on a remote: `squash` leaves them); `done` (squashed: the feature's summary is committed and no
-      work commit is left); `none`. Exit 1 with a `problem:` line when the base or the branch is not certain.
+      `pushed` (some are on a remote: `squash` leaves them); `done` (squashed: the feature's summary, in the source
+      repository its squash commit, is there and no work commit is left); `none`. Exit 1 with a `problem:` line when the
+      base or the branch is not certain.
   python3 "<PLUGIN>/scripts/wip-commits.py" squash workspace|source (--feature specs/<dir> | --wip) -m <message>
       Makes one commit of them. `--wip`: the run of `.claude/wip.md` (`/soliton:fix`), from its checkpoint; `--all`, after the
       user's yes, takes commits along that are not the run's. `--base` / `--source-base` as above; `--source-base HEAD`
-      leaves the source repository as it is. Safe to run again.
+      leaves the source repository as it is. Safe to run again. `--feature` with `--again` makes one commit again of a
+      branch that was squashed and then got `/soliton:fix` commits; one commit alone stays as it is. It stops at a commit
+      that Soliton did not make for this feature and names the choices: `--base` / `--source-base` with the newest such
+      commit rewrites nothing up to it and makes one commit of what is after it; `--all`, after the user's yes, takes it along.
+
+A squash writes its commit down in `soliton/squashed` in the git directory: for whom (the feature, or a fix on this workspace
+branch), the author time and the subject, which an amend and a rebase keep. By that Soliton knows its own commits again. A
+feature's squash commit with work or fixes beside it turns `--again` on by itself; without a record the option is needed.
 
 A run's own commits are known by their subject: `[WIP] Task <N>: `, `[WIP] Fix: `, `[checkpoint] Pre-...`, a runner's
 `[WIP] Docs: <feature> ... run report`, and a revert of one. A commit that another branch, a tag or a remote also holds is not
@@ -64,7 +72,7 @@ import os
 import re
 import shlex
 import sys
-from typing import Callable, Dict, Iterator, List, NamedTuple, Optional, Tuple
+from typing import Callable, Dict, Iterator, List, NamedTuple, Optional, Set, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import git_read  # noqa: E402  (sibling module; path set above)
@@ -579,14 +587,96 @@ def staged(repo: Repo, saved: Optional[str]) -> None:
                     "command again."])
 
 
-def feature_start(project: str, repo: Repo, feature: str, tip: str, given: Optional[str]) -> Tuple[str, List[Tuple[str, str]]]:
+def squashed_path(repo: Repo) -> str:
+    return os.path.join(repo.path, repo.text("rev-parse", "--git-common-dir"), "soliton", "squashed")
+
+
+def fixes_of(project: str) -> str:
+    """The owner of the commits that `/soliton:fix` squashes on this workspace branch."""
+    return f"fix on {repositories(project)[0].branch()}"
+
+
+def write_down(repo: Repo, owner: str) -> None:
+    """HEAD is a squash commit made for `owner`. Not written: a later squash asks about the commit."""
+    path = squashed_path(repo)
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "a", encoding="utf-8", errors="surrogateescape") as handle:
+            handle.write(f"{owner}\t{repo.text('log', '-1', '--format=%at%x09%s')}\n")
+    except OSError:
+        pass
+
+
+def written_down(repo: Repo, owners: Set[str], span: str) -> List[Tuple[str, str]]:
+    """The squash commits of these owners in `span`, newest first."""
+    try:
+        with open(squashed_path(repo), encoding="utf-8", errors="surrogateescape") as handle:
+            lines = [line.partition("\t") for line in handle.read().split("\n")]
+    except OSError:
+        return []
+    known = {mark for owner, _, mark in lines if owner in owners}
+    rows = [line.partition("\t") for line in repo.text("log", "--format=%H%x09%at%x09%s", span).splitlines()] if known else []
+    return [(sha, mark.partition("\t")[2]) for sha, _, mark in rows if mark in known]
+
+
+def squashed_before(project: str, repo: Repo, feature: str, base: str, tip: str) -> bool:
+    """Whether the range holds the feature's squash commit and more that Soliton made for it."""
+    span = f"{base}..{tip}"
+    if not written_down(repo, {feature}, span):
+        return False
+    made = {sha for sha, _ in written_down(repo, {feature, fixes_of(project)}, span)}
+    return len(made | {sha for sha, subject in repo.log(span) if WORK.match(subject)}) > 1
+
+
+def not_ours(project: str, repo: Repo, feature: str, base: str, tip: str, option: str) -> None:
+    """Stop at a commit after the base that Soliton did not make for this feature."""
+    commits = repo.log(f"{base}..{tip}")
+    ours = {sha for sha, _ in written_down(repo, {feature, fixes_of(project)}, f"{base}..{tip}")}
+    prefix = git_read.text(project, "rev-parse", "--show-prefix").strip()
+    records = tuple(prefix + name for name in (".claude/memory/MEMORY.md", f"specs/{feature}/", "bugs/"))
+
+    def is_record(sha: str) -> bool:
+        """A commit of the workspace that changes only what Soliton writes itself; a merge or an empty commit is none."""
+        names = git_read.paths(repo.path, "diff-tree", "-r", "--no-commit-id", "--name-only", sha)
+        return bool(names) and all(name.startswith(records) for name in names)
+
+    foreign = [(sha, subject) for sha, subject in commits if sha not in ours and not WORK.match(subject)
+               and (repo.inside or not is_record(sha))]
+    if foreign:
+        theirs = {sha for sha, _ in foreign}
+        keep = next((sha for sha, _ in repo.log("--first-parent", f"{base}..{tip}") if sha in theirs), tip)
+        after = repo.count(f"{keep}..{tip}")
+        work = sum(1 for _, subject in repo.log(f"{base}..{keep}") if WORK.match(subject))
+        rest = {0: "None is after them: nothing is squashed.", 1: "The one after them stays one commit."}.get(
+            after, f"The {after} after them become one commit.")
+        stay = (f"  - They stay, with the ids they have: run again with `{option} {keep[:10]}`. The commits before them stay as they "
+                f"are too, fixes included{f', {work} of them `[WIP]` or `[checkpoint]`' if work else ''}. {rest}")
+        if repo.on_remote(f"{base}..{tip}"):
+            fold = "  - Taking them into the feature's commit is no choice: commits here are on a remote."
+        elif repo.count("--merges", f"{base}..{tip}"):
+            fold = "  - Taking them into the feature's commit is no choice: it would swallow what a merge brought in."
+        else:
+            fold = "  - They go into the feature's one commit and are gone as commits of their own: run again with `--all`."
+        raise Stop([f"problem: {repo.name}: commits after {base[:10]} that Soliton did not make for this feature:", *listed(foreign),
+                    "  Nothing was changed. Ask the user what happens to them:", stay, fold])
+
+
+def feature_start(project: str, repo: Repo, feature: str, tip: str, given: Optional[str], again: bool,
+                  everything: bool) -> Tuple[str, List[Tuple[str, str]]]:
     """(the squash base, the work commits after it) of a feature; no work commit: (the base branch's merge base, [])."""
     option = "--source-base" if repo.name == "source" else "--base"
     if given:
         base = repo.ask("merge-base", tip, given) if repo.commit(given) else None
         if not base:
             raise Stop([f"problem: {repo.name}: {option} {given} is no commit or branch with a common history here."])
-        return base, [entry for entry in repo.log(f"{base}..{tip}") if WORK.match(entry[1])]
+        commits = repo.log(f"{base}..{tip}")
+        again = again or squashed_before(project, repo, feature, base, tip)
+        if (again or everything) and len(commits) > 1:
+            if not everything:
+                not_ours(project, repo, feature, base, tip, option)
+                doubts(repo, records(project), feature, base, tip, option)
+            return base, commits
+        return base, [entry for entry in commits if WORK.match(entry[1])]
     refs = base_branches(project, repo)
     base = repo.ask("merge-base", tip, *refs) if refs else None
     for ref in refs if base else ():
@@ -602,12 +692,23 @@ def feature_start(project: str, repo: Repo, feature: str, tip: str, given: Optio
         first = max(own, key=lambda one: repo.count(f"{one}..{tip}"))
     if not base and not first and own and own[0] and repo.holds(own[0], tip) \
             and not any(WORK.match(subject) for _, subject in repo.log(f"{own[0]}..{tip}")):
-        return own[0], []  # squashed: the later tasks' checkpoints are gone, the first one's is the base
+        base = own[0]  # squashed: the later tasks' checkpoints are gone, the first one's is the base
+        if not (again or everything):
+            return base, []
     if not base and not first:
         raise Stop([f"problem: {repo.name}: no base branch resolves (tried the integration ref, the remote's and the local "
                     f"default branch), so where the feature starts is not known. Ask for the branch it was cut from, or the "
                     f"commit before its first one, and run again with `{option} <that>`."])
     base = base or first
+    if again or everything or squashed_before(project, repo, feature, base, tip):  # from the first commit that is the feature's: its squash, or a work commit
+        commits = repo.log(f"{base}..{tip}")
+        ours = {*written_down(repo, {feature}, f"{base}..{tip}"), *(entry for entry in commits if WORK.match(entry[1]))}
+        oldest = next((sha for sha, subject in reversed(commits) if (sha, subject) in ours), None)
+        if not oldest:
+            return base, []
+        on_its_branch = repo.name == "workspace" and repo.branch() == f"spec/{feature}"
+        start = base if on_its_branch else repo.commit(f"{oldest}^") or base
+        return feature_start(project, repo, feature, tip, start, True, everything)
     work = [entry for entry in repo.log(f"{base}..{tip}") if WORK.match(entry[1])]
     if work and not (repo.name == "workspace" and repo.branch() == f"spec/{feature}"):
         for start in (repo.commit(f"{work[-1][0]}^"), first):
@@ -621,7 +722,8 @@ def feature_start(project: str, repo: Repo, feature: str, tip: str, given: Optio
 
 def doubts(repo: Repo, known: Dict[str, List[Tuple[str, str]]], feature: str, base: str, tip: str, option: str) -> None:
     """Stop when the range holds commits that belong to other work as well."""
-    span, settle = f"{base}..{tip}", f"Ask which commit the feature starts after, and run again with `{option} <that>`."
+    span = f"{base}..{tip}"
+    settle = f"Ask which commit the feature starts after, and run again with `{option} <that>`, or with `--all` when all are its own."
     commits = repo.log(span)
     for branch in (repo.ask("for-each-ref", "--format=%(refname)", "refs/heads") or "").splitlines():
         alone = repo.log(span, "--not", branch)
@@ -637,7 +739,7 @@ def doubts(repo: Repo, known: Dict[str, List[Tuple[str, str]]], feature: str, ba
                         f"would mix both features. {settle} The squash takes every commit after it.{leave}"])
 
 
-def feature_span(project: str, repo: Repo, feature: str, given: Optional[str]) -> Span:
+def feature_span(project: str, repo: Repo, feature: str, given: Optional[str], again: bool, everything: bool) -> Span:
     if busy(repo):
         raise Stop(busy(repo))
     if not repo.branch():
@@ -645,11 +747,17 @@ def feature_span(project: str, repo: Repo, feature: str, given: Optional[str]) -
     saved = saved_head(repo)
     tip = saved or repo.text("rev-parse", "HEAD")
     staged(repo, saved)
-    base, work = feature_start(project, repo, feature, tip, given)
+    if saved and not os.path.exists(os.path.join(project, *MARKER.split("/"))):  # else a fix's squash died
+        base = repo.text("rev-parse", "HEAD")  # the one that squash had, whatever was asked for then
+        return Span("interrupted", base, tip, repo.log(f"{base}..{tip}"))
+    base, work = feature_start(project, repo, feature, tip, given, again, everything)
     if not work:
         summary = git_read.changed_paths(repo.path, base, tip, "--", f":(glob)**/specs/{feature}/summary.md")
         if repo.name == "workspace":
             return Span("done" if summary else "none", base, tip, [])
+        made = written_down(repo, {feature}, f"{base}..{tip}")
+        if made:
+            return Span("done", repo.commit(f"{made[-1][0]}^") or base, tip, made)
         if not given:
             built_here(repo, records(project).get(feature, []))
         return Span("none", base, tip, [])
@@ -706,7 +814,7 @@ def describe(repo: Repo, span: Span) -> List[str]:
     return [f"{repo.name}: {span.state}: {told} on `{repo.branch()}`{empty}", f"  base: {span.base}", *listed(span.commits)]
 
 
-def squash(repo: Repo, span: Span, message: str) -> str:
+def squash(repo: Repo, span: Span, message: str, owner: str) -> str:
     if span.state in ("none", "done"):
         repo.ask("update-ref", "-d", saved_ref(repo))  # left when the commit ended after its script was killed
         return f"{repo.name}: nothing to squash"
@@ -726,6 +834,7 @@ def squash(repo: Repo, span: Span, message: str) -> str:
             repo.text("update-ref", "-d", ref)
             raise Stop([f"problem: {repo.name}: git refused the commit, the branch is as it was:",
                         *(f"  {line}" for line in exc.said or [str(exc)])]) from exc
+        write_down(repo, owner)
     repo.text("update-ref", "-d", ref)
     now = repo.text("log", "-1", "--format=%h %s")
     return f"{repo.name}: {len(span.commits)} commit(s) squashed into {now}" if change else \
@@ -757,6 +866,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         if name in ("status", "squash"):
             verb.add_argument("--base")
             verb.add_argument("--source-base")
+            verb.add_argument("--again", action="store_true")
+            verb.add_argument("--all", action="store_true")
         if name == "status":
             verb.add_argument("--feature", required=True)
         if name == "squash":
@@ -764,7 +875,6 @@ def main(argv: Optional[List[str]] = None) -> int:
             what = verb.add_mutually_exclusive_group(required=True)
             what.add_argument("--feature")
             what.add_argument("--wip", action="store_true")
-            verb.add_argument("--all", action="store_true")
             verb.add_argument("-m", "--message", default="")
     args = parser.parse_args(argv)
     project = os.path.realpath(args.root)
@@ -786,7 +896,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 feature, stopped = feature_name(project, args.feature), False
                 for repo in repos:
                     try:
-                        print("\n".join(describe(repo, feature_span(project, repo, feature, given[repo.name]))))
+                        print("\n".join(describe(repo, feature_span(project, repo, feature, given[repo.name], args.again,
+                                                                  args.all))))
                     except Stop as stop:
                         print("\n".join(stop.lines))
                         stopped = True
@@ -794,9 +905,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             repo = next((one for one in repos if one.name == args.repository), None)
             if repo is None:
                 raise BadInput("no source repository: SOURCE_ROOT is the project itself")
+            owner = fixes_of(project) if args.wip else feature_name(project, args.feature)
             span = run_span(project, repo, path, args.all) if args.wip else \
-                feature_span(project, repo, feature_name(project, args.feature), given[repo.name])
-            print(squash(repo, span, args.message))
+                feature_span(project, repo, owner, given[repo.name], args.again, args.all)
+            print(squash(repo, span, args.message, owner))
         return 0
     except Stop as stop:
         print("\n".join(stop.lines))

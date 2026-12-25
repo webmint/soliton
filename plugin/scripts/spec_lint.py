@@ -15,10 +15,11 @@ Usage:
   python3 "<PLUGIN>/scripts/spec_lint.py" scope <feature-dir> [--root <dir>]
   python3 "<PLUGIN>/scripts/spec_lint.py" hash <feature-dir> [--root <dir>] [--record | --unreviewed "<ids>" | --check]
   python3 "<PLUGIN>/scripts/spec_lint.py" reuse <feature-dir> [--tasks-only] [--root <dir>]
-  python3 "<PLUGIN>/scripts/spec_lint.py" reader <feature-dir> spec|plan [--root <dir>]
+  python3 "<PLUGIN>/scripts/spec_lint.py" reader <feature-dir> spec|plan [--later-round] [--root <dir>]
       --root <dir>   project root; the feature dir (`specs/<KEY|NNN>-name`) or the file is resolved against it, and its
                      `.claude/project-config.json` gives the ticket keys of B5 and A4 (default: the current dir)
   `hash` takes at most one of its three flags; without one it prints `sha256:<hex>` and writes nothing.
+  `reader --later-round`: the items of a round after the first, which need no statement: at least one item, or exactly `No items.`.
 
 Blocking (B) and advisory (A) checks, all on `<feature-dir>/spec.md` (the `## Request (verbatim)` section, fenced code
 blocks and, where noted, code spans and quoted text are skipped; heading lines are checked):
@@ -77,7 +78,7 @@ autonomous self-approval add or edit them). A `**Status**:` line in the body cou
                       `gates/spec.reviewed-<first 12 hex of the hash>.md` (kept once per hash; a damaged one is rewritten), which
                       `verify_citations.py report` checks finding citations of the spec against
   --unreviewed "<ids>"  write or replace `**Unreviewed changes**: <ids>` there
-  --check             compare the spec with the recorded hash; print and write `gates/spec-hash.txt`:
+  --check             compare the spec with the recorded hash; print:
                       `spec unchanged since its last review (sha256:...)` (exit 0: hash matches and no Unreviewed
                       line), `spec unchanged since its last review round; unreviewed changes: <ids>` (hash matches,
                       Unreviewed line present) or
@@ -360,6 +361,12 @@ def _check_ac_ids(lines: List[Line]) -> Tuple[List[Finding], set]:
     if missing:
         found.append(("B1", seen[max(seen)], "AC ids are not contiguous: missing AC-{}".format(", AC-".join(missing))))
     return found, {"AC-{}".format(n) for n in seen}
+
+
+def criteria(text: str) -> Tuple[set, List[Finding]]:
+    """({"AC-1", ...}, the lines that do not define a criterion in the expected form or define one twice)."""
+    found, defined = _check_ac_ids(_scan(text)[0])
+    return defined, [finding for finding in found if "not contiguous" not in finding[2]]
 
 
 def _preceding_word(text: str, pos: int) -> str:
@@ -1078,7 +1085,7 @@ def render_reuse(entries: List[ReuseEntry], copies: List[Tuple[str, str]], tasks
 _CODE_RE = re.compile(r"(?<![\w-])([A-Z]{1,5})-(\d+)[a-z]?(?![\w-])")
 _FILE_LINE_RE = re.compile(r"(?<![\w/])[\w./-]*\w\.[A-Za-z]{1,5}:\d+")
 _DEFINED_RE = re.compile(r"^\|\s*\**((?:DEC|D|RISK)-\d+)\**\s*\||\*\*((?:AC|DEC|D|RISK)-\d+)\*\*", re.MULTILINE)
-_ITEM_KINDS = ("question", "copy", "statement")
+_ITEM_KINDS = ("question", "copy", "value", "statement")
 
 
 def _outside_code(text: str) -> str:
@@ -1116,7 +1123,7 @@ def _opening_problems(block: str, count: int, feature: str, artifact: str) -> Li
     return []
 
 
-def reader_check(root: str, feature: str, artifact: str) -> List[str]:
+def reader_check(root: str, feature: str, artifact: str, later_round: bool = False) -> List[str]:
     """Blocking problems of `gates/<artifact>-reader.md` and `gates/<artifact>-items.md` (empty when both pass)."""
     source = os.path.join(feature, "{}.md".format(artifact))
     reader_path = os.path.join(feature, "gates", "{}-reader.md".format(artifact))
@@ -1178,11 +1185,18 @@ def reader_check(root: str, feature: str, artifact: str) -> List[str]:
         if kind == "statement":
             statements += 1
             continue
+        if kind == "value":  # only the user knows it: a default would be a guess
+            if not 2 <= len(options) <= 4 or any("(Recommended)" in option for option in options):
+                problems.append("R4 items `{}`: a value has two to four options, none marked (Recommended)".format(title))
+            continue
         if not 2 <= len(options) <= 4 or "(Recommended)" not in options[0]:
             problems.append("R4 items `{}`: two to four options, the default first, marked (Recommended)".format(title))
         if kind == "copy" and not fields.get("axis"):
             problems.append("R4 items `{}`: a copy question names its axis of change (Axis:)".format(title))
-    if statements < 2:
+    if later_round:
+        if not blocks and _read_text(items_path).strip() != "No items.":
+            problems.append("R5 items: no item found (`## Item N`); a round with nothing to ask holds exactly `No items.`")
+    elif statements < 2:
         problems.append("R5 items: {} statement(s); at least 2 statements for the user to confirm or correct".format(statements))
     return problems
 
@@ -1211,6 +1225,7 @@ def _parser() -> argparse.ArgumentParser:
     reader_p = sub.add_parser("reader", help="check the reader's version of the spec or the plan and its approval items")
     reader_p.add_argument("feature_dir")
     reader_p.add_argument("artifact", choices=("spec", "plan"))
+    reader_p.add_argument("--later-round", action="store_true", help="items of a round after the first: no statement needed")
     for p in (lint_p, labels_p, scope_p, hash_p, reuse_p, reader_p):
         p.add_argument("--root", default=".", help="project root (default: the current directory)")
     return parser
@@ -1250,7 +1265,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return code
     if args.verb == "reader":
         try:
-            problems = reader_check(root, feature, args.artifact)
+            problems = reader_check(root, feature, args.artifact, args.later_round)
         except (SpecError, OSError) as err:
             sys.stderr.write("spec_lint: {}\n".format(err))
             return 2
@@ -1291,7 +1306,6 @@ def main(argv: Optional[List[str]] = None) -> int:
             code, message = check_hash(spec_path, gate_path)
             if code == 2:
                 raise SpecError(message)
-            _atomic_write(os.path.join(feature, "gates", "spec-hash.txt"), message + "\n")
             print(message)
             return code
         else:

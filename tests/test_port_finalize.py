@@ -8,7 +8,7 @@ import os
 import re
 import unittest
 
-from tests.port_rules import FORGE, PLUGIN, SKILL_LINE, Departure, check, port, read
+from tests.port_rules import PLUGIN, SKILL_LINE, Departure, check, forge_file, port, read
 from tests.test_port_implement import RULES_LINE
 
 SKILL = "skills/finalize/SKILL.md"
@@ -22,7 +22,7 @@ CONVENTION = '`_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "A
 
 def step_6():
     """Phase 1, step 6 of `review`: how the changed files are found, as the skill `review` has it."""
-    text = port(read(os.path.join(FORGE, REVIEW)), "skills/review/SKILL.md",
+    text = port(read(forge_file(REVIEW)), "skills/review/SKILL.md",
                 [Departure("P4", "Forge's records are not there", P4)])
     found = re.findall(r"^6\. (`<base>` is .*)$", text, re.M)
     if len(found) != 1:

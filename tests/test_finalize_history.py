@@ -16,7 +16,7 @@ import unittest
 from typing import Dict, NamedTuple
 
 from tests import test_wip_commits as base
-from tests.port_rules import FORGE, PLUGIN, port, read
+from tests.port_rules import PLUGIN, forge_file, port, read
 
 FEATURE = base.FEATURE
 KEY = re.match(r"\d+|[A-Z]+-\d+", FEATURE).group()
@@ -122,7 +122,7 @@ def text_of(where):
     path = os.path.join(PLUGIN, where)
     if os.path.exists(path):
         return read(path)
-    command = os.path.join(FORGE, ".claude", "commands", "frg", where.split("/")[1] + ".md")
+    command = forge_file(f".claude/commands/frg/{where.split('/')[1]}.md")
     return port(read(command), where)
 
 
@@ -348,7 +348,10 @@ class TheWholeWayInAWrapper(Wrapper):
         self.squash_source()
         status = self.line("status")
         self.assertIn("workspace: done", status)
-        self.assertIn("source: none", status)
+        self.assertIn("source: done", status)
+        for repo in (self.root, self.src):  # where the script writes a squash down (plan 017, P4)
+            self.assertTrue(os.path.isfile(os.path.join(repo, ".git", "soliton", "squashed")))
+            self.assertFalse(os.path.exists(os.path.join(repo, ".git", "forge")))
         self.assertEqual((self.tree(), self.tree(repo=self.src)), trees)
         self.assertEqual(self.subjects(self.root), [SQUASHED, "product", "base"])
         self.assertEqual(self.subjects(self.src, "-2"), [SOURCE_SQUASHED, "release"])

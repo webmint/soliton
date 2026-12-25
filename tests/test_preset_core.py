@@ -7,7 +7,7 @@ import os
 import re
 import unittest
 
-from tests.port_rules import FORGE, PLUGIN, REPO, Departure, check, port, read
+from tests.port_rules import PLUGIN, REPO, Departure, check, forge_file, port, read
 from tests.test_preset_db import the_line
 
 SOURCE = ".claude/templates/agents/architect.template.md"
@@ -42,7 +42,7 @@ ARCHITECTS_OWN = {
 
 def forge(first, last):
     """The lines first to last of Forge's template."""
-    return "".join(read(os.path.join(FORGE, SOURCE)).splitlines(True)[first - 1:last])
+    return "".join(read(forge_file(SOURCE)).splitlines(True)[first - 1:last])
 
 
 def ported(first, last):

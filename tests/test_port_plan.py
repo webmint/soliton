@@ -9,7 +9,7 @@ import os
 import re
 import unittest
 
-from tests.port_rules import AGENT_LINE, FORGE, GATE, MODELS, PLUGIN, SKILL_LINE, Departure, check, read
+from tests.port_rules import AGENT_LINE, GATE, MODELS, PLUGIN, SKILL_LINE, Departure, check, forge_file, read
 from tests.test_port_implement import RULES_LINE
 
 SKILL = "skills/plan/SKILL.md"
@@ -57,7 +57,7 @@ ARCHITECTS_BODY = [
 DESCRIPTION = re.compile(r'^description: ".*"$', re.M)
 ARCHITECT_LENS = [
     Departure("section 6", "name: architect\n", "name: architect-lens\n"),
-    Departure("section 6", DESCRIPTION.search(read(os.path.join(FORGE, ARCHITECT))).group(),
+    Departure("section 6", DESCRIPTION.search(read(forge_file(ARCHITECT))).group(),
               'description: "The architect as a reviewer, on Sonnet: the Architect lens of Soliton\'s plan-gate. The skill '
               '`plan` launches it with a complete prompt of its own. Not for a task of the user\'s or for a design '
               'question."'),
@@ -110,7 +110,7 @@ class AgentsTest(unittest.TestCase):
                 self.assertNotIn("{{", text)
                 for field in ("tools", "effort"):
                     line = re.compile(rf"^{field}: .*$", re.M)
-                    self.assertEqual(line.findall(text)[0], line.findall(read(os.path.join(FORGE, source)))[0])
+                    self.assertEqual(line.findall(text)[0], line.findall(read(forge_file(source)))[0])
 
     def test_the_lens_has_the_engineers_rules_on_reuse_and_comments(self):
         """Forge's tests/templates/test_agent_shared_rules.py: the short rules are the same words in every agent."""

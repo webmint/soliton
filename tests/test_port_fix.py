@@ -8,7 +8,7 @@ import os
 import re
 import unittest
 
-from tests.port_rules import AGENT_LINE, FORGE, GATE, MODELS, PLUGIN, SKILL_LINE, Departure, check, port, read
+from tests.port_rules import AGENT_LINE, GATE, MODELS, PLUGIN, SKILL_LINE, Departure, check, forge_file, port, read
 from tests.test_port_implement import READ_AGAIN, RULES_LINE, between
 
 AGAIN = "then run `/soliton:fix` with the same arguments again."
@@ -110,7 +110,7 @@ class QaEngineerTest(unittest.TestCase):
     maxDiff = None
 
     def setUp(self):
-        self.source = read(os.path.join(FORGE, template(QA)))
+        self.source = read(forge_file(template(QA)))
         self.stack = between(self.source, "## Core Expertise\n", "## What You Are Asked For\n")
 
     def test_the_base_is_forges_without_the_stack(self):
@@ -173,7 +173,7 @@ class AgentsTest(unittest.TestCase):
                 self.assertNotIn("{{", text)
                 for field in ("tools", "effort"):
                     line = re.compile(rf"^{field}: .*$", re.M)
-                    self.assertEqual(line.findall(text)[0], line.findall(read(os.path.join(FORGE, template(agent))))[0])
+                    self.assertEqual(line.findall(text)[0], line.findall(read(forge_file(template(agent))))[0])
 
 
 if __name__ == "__main__":

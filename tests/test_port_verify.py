@@ -8,7 +8,7 @@ import os
 import re
 import unittest
 
-from tests.port_rules import FORGE, GATE, MODELS, PLUGIN, Departure, check, port, read
+from tests.port_rules import GATE, MODELS, PLUGIN, Departure, check, forge_file, port, read
 from tests.test_port_finalize import P4, step_6
 from tests.test_port_implement import RULES_LINE
 from tests.test_port_review import head
@@ -22,7 +22,7 @@ UNSET = "When a key is unset, run the step by hand (the clone detector on the ch
 
 def steps_of_4_6():
     """The steps of `review` 4.6 that `verify` runs again, as the skill `review` has them, and what holds for an unset key."""
-    text = port(read(os.path.join(FORGE, ".claude/commands/frg/review.md")), REVIEW,
+    text = port(read(forge_file(".claude/commands/frg/review.md")), REVIEW,
                 [Departure("P4", "Forge's records are not there", P4)])
     phase = text.split("\n## PHASE 4.6: ", 1)[1].split("\n## ", 1)[0]
     steps = dict(re.findall(r"^(\d)\. (\*\*.*)$", phase, re.M))
@@ -111,7 +111,7 @@ class VerifierTest(unittest.TestCase):
         self.assertNotIn("{{", text)
         for field in ("tools", "effort"):
             line = re.compile(rf"^{field}: .*$", re.M)
-            self.assertEqual(line.findall(text)[0], line.findall(read(os.path.join(FORGE, VERIFIERS_TEMPLATE)))[0])
+            self.assertEqual(line.findall(text)[0], line.findall(read(forge_file(VERIFIERS_TEMPLATE)))[0])
 
 
 if __name__ == "__main__":

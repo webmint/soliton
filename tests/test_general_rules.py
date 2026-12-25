@@ -14,7 +14,7 @@ import sys
 import tempfile
 import unittest
 
-from tests.port_rules import FORGE, PLUGIN, REPO, Departure, port, read
+from tests.port_rules import PLUGIN, REPO, Departure, forge_file, port, read
 from tests.test_mix_layer import snapshot
 
 PARTS = {"1": "_session-rules.md", "2": "_session-flow.md"}
@@ -96,11 +96,11 @@ NO_CLAUDE_MD = ("Explore", "Plan", "soliton:explorer")
 
 
 def forges_lines():
-    return read(os.path.join(FORGE, ".claude", "templates", "CLAUDE.template.md")).split("\n")
+    return read(forge_file(".claude/templates/CLAUDE.template.md")).split("\n")
 
 
 def wrapper_text():
-    wizard = read(os.path.join(FORGE, ".claude", "commands", "frg", "setup-wizard.md")).split("\n")
+    wizard = read(forge_file(".claude/commands/frg/setup-wizard.md")).split("\n")
     return "\n".join(wizard[WRAPPER_TEXT[0] - 1:WRAPPER_TEXT[1]])
 
 

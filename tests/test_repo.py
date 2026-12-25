@@ -69,6 +69,14 @@ CALLED = re.compile(r"(/?)\bsoliton:([a-z][a-z-]*)")
 GENERAL_RULES = ("lib/_session-rules.md", "lib/_session-flow.md")
 PROJECTS_CLAUDE_MD = "templates/CLAUDE.project.md"
 GENERAL_SECTION = re.compile(r'(?<![\w-])(_session-(?:rules|flow)\.md)`? → "([^"]+)"')
+# An agent of the plugin in bold is one that is launched, and a launch needs its prefix (P9; plans/017-forge-1.81.md, section 7).
+BOLD_NAME = re.compile(r"\*\*`?([A-Za-z][a-z]*(?:-[a-z]+)*)`?\*\*")
+# (file, what the line has to hold): places that launch nothing.
+BOLD_NAMES_ALLOWED = [
+    ("skills/review-pr/SKILL.md", "adds a constitution and architecture pass"),  # the introduction
+    ("skills/onboard/SKILL.md", "agents read the code and write; this session plans"),  # the introduction
+    ("lib/_implement-pipeline.md", "the inputs of the **code-reviewer**"),  # "Code Review", from 017-4 on
+]
 CLAUDE_SECTION = re.compile(r"CLAUDE\.md`? → \"([^\"]+)\"|\*\*([^*\n]+)\*\*(?: section)? in `?CLAUDE\.md")
 
 
@@ -173,6 +181,15 @@ def general_sections(_path, text):
             yield match.start(), f"{name} is no section of the project's CLAUDE.md"
 
 
+def agents_without_prefix(path, text):
+    """An agent of the plugin in bold has its prefix, but where nothing is launched."""
+    for match in BOLD_NAME.finditer(text):
+        line = text[text.rfind("\n", 0, match.start()) + 1:].split("\n", 1)[0]
+        if exists(f"agents/{match.group(1).lower()}.md") and not any(path == file and held in line
+                                                                     for file, held in BOLD_NAMES_ALLOWED):
+            yield match.start(), f"{match.group()} without soliton:"
+
+
 def spelled_out(path):
     """`checklists/{a,b}.md` names two files."""
     before, brace, rest = path.partition("{")
@@ -242,6 +259,9 @@ class PluginFilesTest(unittest.TestCase):
     def test_a_section_of_the_general_rules_is_named_with_its_file(self):
         self.assert_kept(general_sections)
 
+    def test_an_agent_in_bold_has_its_prefix(self):
+        self.assert_kept(agents_without_prefix)
+
     def test_no_target_on_the_list_exists(self):
         self.assertEqual([target for target in NOT_PORTED if exists(target)], [], "ported by now: remove the entry")
 
@@ -300,6 +320,15 @@ class RulesTest(unittest.TestCase):
         self.assert_found(plugin_folder, agent, "[checklist id or rule name]", "<PLUGIN>", f"{root}/lib/_project-docs.md")
         self.assert_clean(plugin_folder, agent, f"{root}/lib/_test-rules.md", f"{root}/scripts/project-docs.py",
                           f"{AGENT_LINE}\n[checklist id or rule name]", f"{AGENT_LINE}\n{root}/lib/_project-docs.md")
+
+    def test_agents_without_prefix(self):
+        self.assert_found(agents_without_prefix, "lib/_a.md", "Launch the **code-reviewer** agent", "the **`qa-engineer`** judges",
+                          "**Tech-writer** agents", "the inputs of the **code-reviewer**")
+        self.assert_clean(agents_without_prefix, "lib/_a.md", "the **`soliton:code-reviewer`** agent", "**soliton:engineer**",
+                          "**Which engineer** it is", "the **db-engineer**", "the code-reviewer")
+        for path, held in BOLD_NAMES_ALLOWED:
+            self.assert_clean(agents_without_prefix, path, f"the **code-reviewer** {held}")
+            self.assert_found(agents_without_prefix, path, f"{held}\nLaunch the **code-reviewer** agent")
 
     def test_references(self):
         self.assert_found(references, "lib/_a.md", "/soliton:nothing", "soliton:nothing", "`_nothing.md`",

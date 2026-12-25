@@ -7,7 +7,7 @@ import json
 import os
 import unittest
 
-from tests.port_rules import FORGE, PLUGIN, Departure, check, read
+from tests.port_rules import PLUGIN, Departure, check, forge_file, read
 
 # A file of the project holds no path of the plugin.
 MEMORY = [Departure("ME1", '`<PLUGIN>/lib/storage-rules.md`, "Memory Entry Rules"',
@@ -38,7 +38,7 @@ class SettingsTest(unittest.TestCase):
     maxDiff = None
 
     def setUp(self):
-        self.forge = json.loads(read(os.path.join(FORGE, ".claude", "templates", "settings.template.json")))
+        self.forge = json.loads(read(forge_file(".claude/templates/settings.template.json")))
         self.ours = json.loads(read(os.path.join(PLUGIN, "templates", "settings.project.json")))
 
     def test_the_marketplace_and_the_plugin_are_soliton(self):

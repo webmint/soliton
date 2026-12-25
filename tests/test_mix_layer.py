@@ -14,10 +14,11 @@ import sys
 import tempfile
 import unittest
 
+from tests.port_rules import forge_file
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGIN = os.path.join(REPO, "plugin")
 HOOK = os.path.join(PLUGIN, "hooks", "mix-layer.py")
-FORGES_AGENTS = os.path.join(REPO, "reference", "forge-1.73.1", ".claude", "templates", "agents")
 FORCE = "CLAUDE_CODE_SUBAGENT_MODEL_FORCE"
 
 _spec = importlib.util.spec_from_file_location("mix_layer", HOOK)
@@ -641,7 +642,7 @@ class SettingsTest(unittest.TestCase):
     def test_the_key_of_the_model_is_forges(self):
         same = []
         for agent, (model, _effort) in hook.SETTINGS.items():
-            path = os.path.join(FORGES_AGENTS, f"{agent}.template.md")
+            path = forge_file(f".claude/templates/agents/{agent}.template.md")
             if os.path.isfile(path):
                 with open(path, encoding="utf-8") as handle, self.subTest(agent):
                     said = re.search(r"^model: (?:\{\{(\w+)\}\}|sonnet)$", handle.read(), re.M)

@@ -8,7 +8,7 @@ import os
 import re
 import unittest
 
-from tests.port_rules import FORGE, GATE, MODELS, PLUGIN, SKILL_LINE, Departure, check, read
+from tests.port_rules import GATE, MODELS, PLUGIN, SKILL_LINE, Departure, check, forge_file, read
 from tests.test_port_implement import RULES_LINE
 
 REVIEW, SECURITY = "skills/review/SKILL.md", "skills/security/SKILL.md"
@@ -149,7 +149,7 @@ class AnalystTest(unittest.TestCase):
         self.assertNotIn("{{", text)
         for field in ("tools", "effort"):
             line = re.compile(rf"^{field}: .*$", re.M)
-            self.assertEqual(line.findall(text)[0], line.findall(read(os.path.join(FORGE, ANALYSTS_TEMPLATE)))[0])
+            self.assertEqual(line.findall(text)[0], line.findall(read(forge_file(ANALYSTS_TEMPLATE)))[0])
 
 
 if __name__ == "__main__":

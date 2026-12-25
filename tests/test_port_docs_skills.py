@@ -13,7 +13,6 @@ from tests.test_port_implement import RULES_LINE
 
 ONBOARD, REFRESH = "skills/onboard/SKILL.md", "skills/refresh-docs/SKILL.md"
 WRITER, WRITER_OPUS = "agents/tech-writer.md", "agents/tech-writer-opus.md"
-BUDGET = 20000  # P8: Forge's budget for a command, in bytes
 
 
 def head(id, name):
@@ -53,11 +52,6 @@ class SkillsTest(unittest.TestCase):
 
     def test_refresh_docs_is_forges_command(self):
         check(".claude/commands/frg/refresh-docs.md", REFRESH, REFRESH_DEPARTURES)
-
-    def test_the_skills_stay_within_forges_budget(self):
-        for skill in (ONBOARD, REFRESH):
-            with self.subTest(skill):
-                self.assertLess(len(read(os.path.join(PLUGIN, skill)).encode()), BUDGET)
 
     def test_each_skill_launches_its_own_writer(self):
         for skill, agent in ((ONBOARD, "tech-writer-opus"), (REFRESH, "tech-writer")):

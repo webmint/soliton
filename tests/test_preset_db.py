@@ -7,7 +7,7 @@ import os
 import re
 import unittest
 
-from tests.port_rules import FORGE, PLUGIN, Departure, check, port, read
+from tests.port_rules import PLUGIN, Departure, check, forge_file, port, read
 
 
 def the_line(text, start):
@@ -33,7 +33,7 @@ class Preset:
     maxDiff = None
 
     def setUp(self):
-        self.source = port(read(os.path.join(FORGE, self.SOURCE)), self.PRESET)
+        self.source = port(read(forge_file(self.SOURCE)), self.PRESET)
         self.base = read(os.path.join(PLUGIN, "agents", "engineer.md"))
 
     def test_the_preset_is_forges_template_with_the_named_departures(self):

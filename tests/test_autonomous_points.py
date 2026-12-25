@@ -14,7 +14,7 @@ import os
 import re
 import unittest
 
-from tests.port_rules import FORGE, NOT_PORTED, PLUGIN, read
+from tests.port_rules import NOT_PORTED, PLUGIN, forge_file, read
 
 AUTONOMOUS = os.path.join(PLUGIN, "lib", "_autonomous-mode.md")
 
@@ -54,7 +54,7 @@ def still_to_come(pattern=POINT_MENTION):
     skills = [match.group(1) for match in (re.fullmatch(r"skills/([a-z-]+)/SKILL\.md", target) for target in NOT_PORTED)
               if match]
     return {point for skill in skills
-            for point in pattern.findall(read(os.path.join(FORGE, ".claude", "commands", "frg", f"{skill}.md")))}
+            for point in pattern.findall(read(forge_file(f".claude/commands/frg/{skill}.md")))}
 
 
 class AutonomousPointsTest(unittest.TestCase):

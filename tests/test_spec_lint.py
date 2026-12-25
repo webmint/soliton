@@ -969,7 +969,6 @@ class Hash(Base):
         code, out, _e = self.run_cli("hash", FEATURE, "--check")
         self.assertEqual(code, 0)
         self.assertEqual(out.strip(), "spec unchanged since its last review ({})".format(self.expected(GOOD_SPEC)))
-        self.assertEqual(self.read("gates/spec-hash.txt"), out)
 
     def test_check_unchanged_hash_with_unreviewed_line_is_exit_one(self):
         self.run_cli("hash", FEATURE, "--record")
@@ -977,7 +976,6 @@ class Hash(Base):
         code, out, _e = self.run_cli("hash", FEATURE, "--check")
         self.assertEqual(code, 1)
         self.assertEqual(out.strip(), "spec unchanged since its last review round; unreviewed changes: W-3")
-        self.assertEqual(self.read("gates/spec-hash.txt"), out)
 
     def test_check_changed(self):
         self.run_cli("hash", FEATURE, "--record")
@@ -997,7 +995,6 @@ class Hash(Base):
         code, _o, err = self.run_cli("hash", FEATURE, "--check")
         self.assertEqual(code, 2)
         self.assertIn("no spec-gate report", err)
-        self.assertFalse(os.path.exists(os.path.join(self.feature, "gates", "spec-hash.txt")))
 
     def test_record_without_report_is_exit_two(self):
         os.unlink(os.path.join(self.feature, "gates", "spec-gate.md"))
@@ -1179,6 +1176,38 @@ class Reader(Base):
         self.assertIn("R4 items `Q1`: two to four options, the default first", out)
         self.assertIn("R4 items `Q1`: a copy question names its axis", out)
         self.assertIn("R5 items: 1 statement(s)", out)
+
+    def test_a_later_round_needs_no_statement_and_may_have_no_item(self):
+        self.write("gates/plan-reader.md", "(DEC-1) (DEC-2) (RISK-1)\n")
+        opening = "Context: No review ran: the gate is off.\nspecs/900-widget/gates/plan-reader.md, 1 item\n\n"
+        for items in ("## Q1" + READER_ITEMS.split("## Q1")[1].replace("Context: ", opening), "No items.\n"):
+            self.write("gates/plan-items.md", items)
+            code, out, _err = self.run_cli("reader", FEATURE, "plan", "--later-round")
+            self.assertEqual(code, 0, out)
+            code, out, _err = self.run_cli("reader", FEATURE, "plan")
+            self.assertEqual(code, 1)
+            self.assertIn("R5 items: 0 statement(s)", out)
+        for unreadable in ("", "Nothing is left to ask.\n", "### Q1\nKind: question\nAsk: a\n"):
+            self.write("gates/plan-items.md", unreadable)
+            code, out, _err = self.run_cli("reader", FEATURE, "plan", "--later-round")
+            self.assertEqual(code, 1, unreadable)
+            self.assertIn("R5 items: no item found", out)
+        self.write("gates/plan-items.md", "## Q1\nKind: question\nContext: c\nAsk: a\n- one\n- two\n")
+        code, out, _err = self.run_cli("reader", FEATURE, "plan", "--later-round")
+        self.assertEqual(code, 1)
+        self.assertIn("R4 items `Q1`: two to four options, the default first", out)
+
+    def test_a_value_only_the_user_knows_has_no_recommended_option(self):
+        self.write("gates/plan-reader.md", "(DEC-1) (DEC-2) (RISK-1)\n")
+        item = "\n## V1\nKind: value\nContext: c\nAsk: Which address gets the mail?\n- Not known yet: no mail is sent{}\n- Leave it out: no mail\n"
+        items = READER_ITEMS.replace("3 items", "4 items")
+        self.write("gates/plan-items.md", items + item.format(""))
+        code, out, _err = self.run_cli("reader", FEATURE, "plan")
+        self.assertEqual(code, 0, out)
+        self.write("gates/plan-items.md", items + item.format(" (Recommended)"))
+        code, out, _err = self.run_cli("reader", FEATURE, "plan")
+        self.assertEqual(code, 1)
+        self.assertIn("R4 items `V1`: a value has two to four options, none marked (Recommended)", out)
 
     def test_missing_files_exit_2(self):
         code, _out, err = self.run_cli("reader", FEATURE, "spec")

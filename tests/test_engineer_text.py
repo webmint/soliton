@@ -10,11 +10,10 @@ import os
 import re
 import unittest
 
-from tests.port_rules import GATE, MODELS
+from tests.port_rules import GATE, MODELS, forge_file
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SOURCE = os.path.join(REPO, "reference", "forge-1.73.1", ".claude", "templates", "agents",
-                      "frontend-engineer.template.md")
+SOURCE = forge_file(".claude/templates/agents/frontend-engineer.template.md")
 BASE = os.path.join(REPO, "plugin", "agents", "engineer.md")
 PRESET = os.path.join(REPO, "plugin", "layers", "frontend.md")
 

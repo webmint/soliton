@@ -11,7 +11,7 @@ nothing, so phase runners never see the note.
 
 Activation: the config is a JSON object whose DELIVERY_MODE is the string "autonomous" (any
 case), and the environment does not set SOLITON_CONDUCTOR=0 (a launcher that wants a plain
-session, such as the review session /soliton:conduct starts after it opens a pull request). The
+session, such as the review session /soliton:conduct starts on a finished feature). The
 project is the one that `<PLUGIN>/scripts/project_root.py` finds from $CLAUDE_PROJECT_DIR, or
 when that is unset from the current directory; one without `.claude/soliton/` has no config.
 Anything else, or any error: print nothing. Input that cannot be read counts as the main
