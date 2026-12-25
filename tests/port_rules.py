@@ -14,8 +14,7 @@ may differ, and `check` holds the port to that, byte for byte.
             check(".claude/commands/frg/implement.md", "skills/implement/SKILL.md", IMPLEMENT)
 
 - The first path is relative to the Forge snapshot, the second to `plugin/` (a ported test: `../tests/<file>`). The
-  snapshot is that of 1.81.1, or of 1.73.1 for a file in `STILL_BEFORE`: a test that reads a file of Forge itself asks
-  `forge_file` for its path.
+  snapshot is that of 1.81.1. A test that reads a file of Forge itself asks `forge_file` for its path.
 - The path of the ported file decides its form. In `skills/<name>/SKILL.md` and `agents/<name>.md` the plugin's folder
   is `${CLAUDE_PLUGIN_ROOT}`, in every other file `<PLUGIN>`. A skill gets the frontmatter of P3 when Forge's command
   has none; every other Markdown file but an agent loses the one it has.
@@ -40,7 +39,7 @@ from typing import NamedTuple
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FORGE = os.path.join(REPO, "reference", "forge-1.81.1")
-# The version that plan 017 leaves, and the control of the measurements.
+# The version before plan 017, and the control of the measurements.
 FORGE_BEFORE = os.path.join(REPO, "reference", "forge-1.73.1")
 PLUGIN = os.path.join(REPO, "plugin")
 
@@ -69,22 +68,8 @@ GATE = '`"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" <name> -- <command>`'
 # Sections of the general rules and of the project's CLAUDE.md: `general_sections` in tests/test_repo.py.
 NOT_PORTED = {}
 
-# P11: the targets that the plan in work brings itself -> the item. 003-7 emptied it.
-# Plan 017 (section 4): a file moves whole, so its text may name what a later row brings.
-THIS_PLAN = {
-    "lib/_docs-run.md": "017-5",
-}
-
-# Plan 017: Forge's files whose text in the plugin is still that of 1.73.1, and those new in 1.81.1 that the plugin does
-# not have yet -> the row that brings them to 1.81.1. A row removes its lines; 017-5 empties the list and takes it out.
-STILL_BEFORE = {
-    **dict.fromkeys((
-        ".claude/commands/frg/onboard.md",
-        ".claude/commands/frg/refresh-docs.md",
-        ".claude/commands/_docs-run.md",
-        ".claude/templates/agents/tech-writer.template.md",
-    ), "017-5"),
-}
+# P11: the targets that the plan in work brings itself -> the item. 003-7 and 017-5 emptied it.
+THIS_PLAN = {}
 
 # P2 to P5 in their order. "\0" is the plugin's folder until the form of the file is known.
 _NOT_IN_A_PATH = r"(?<![\w>/$.-])"
@@ -117,8 +102,8 @@ def read(path):
 
 
 def forge_file(source):
-    """The path of the Forge file `source` in the version that its port stands on."""
-    return os.path.join(FORGE_BEFORE if source in STILL_BEFORE else FORGE, source)
+    """The path of the Forge file `source` in the version that the plugin is ported from."""
+    return os.path.join(FORGE, source)
 
 
 def port(text, ported, departures=()):

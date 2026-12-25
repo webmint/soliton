@@ -76,7 +76,7 @@ BOLD_NAME = re.compile(r"\*\*`?([A-Za-z][a-z]*(?:-[a-z]+)*)`?\*\*")
 BOLD_NAMES_ALLOWED = [
     ("skills/review-pr/SKILL.md", "adds a constitution and architecture pass"),  # the introduction
     ("skills/onboard/SKILL.md", "agents read the code and write; this session plans"),  # the introduction
-    ("lib/_implement-pipeline.md", "the inputs of the **code-reviewer**"),  # "Code Review", from 017-4 on
+    ("lib/_implement-pipeline.md", "the inputs of the **code-reviewer**"),  # "Code Review"
 ]
 CLAUDE_SECTION = re.compile(r"CLAUDE\.md`? → \"([^\"]+)\"|\*\*([^*\n]+)\*\*(?: section)? in `?CLAUDE\.md")
 

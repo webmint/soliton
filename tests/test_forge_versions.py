@@ -1,5 +1,5 @@
-"""Between Forge 1.73.1 and 1.81.1 nothing gets lost (plans/017-forge-1.81.md, sections 5 and 7): every file of Forge that
-differs between the two snapshots is ported from 1.81.1, waits for its row, or has no counterpart, with the reason.
+"""Between Forge 1.73.1 and 1.81.1 nothing got lost (plans/017-forge-1.81.md, sections 5 and 7): every file of Forge that
+differs between the two snapshots is ported from 1.81.1 or has no counterpart, with the reason.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -12,7 +12,7 @@ import unittest
 from unittest import mock
 
 from tests import port_rules
-from tests.port_rules import FORGE, FORGE_BEFORE, REPO, STILL_BEFORE, forge_file
+from tests.port_rules import FORGE, FORGE_BEFORE, REPO
 
 # Files that no `check` compares as a whole: a test of their own cuts them in pieces, and that test takes them in.
 IN_PIECES = {
@@ -22,9 +22,9 @@ IN_PIECES = {
     ".claude/commands/_test-rules.md": "test_test_rules.py",
 }
 
-OWN_DOCS = "Soliton has its own README and changelog; each row brings them up to date for what it changes"
+OWN_DOCS = "Soliton has its own README and changelog; each row brought them up to date for what it changed"
 INSTALLER = "the installer and `update.sh`: the plugin's own update takes their place"
-BY_THE_TEXTS = "the comparison of the texts proves it; the cases it cannot prove are ported with their row"
+BY_THE_TEXTS = "the comparison of the texts proves it; the cases it cannot prove are ported"
 NO_COUNTERPART = {
     **dict.fromkeys(("README.md", "CHANGELOG.md", "docs/agents.md", "docs/autonomous-mode.md", "docs/feature-flow-build-to-finish.md",
                      "docs/feature-flow-spec-to-tasks.md", "docs/machine-checks.md", "docs/other-commands.md",
@@ -78,31 +78,21 @@ def compared():
 class VersionsTest(unittest.TestCase):
     maxDiff = None
 
-    def test_every_changed_file_is_ported_or_waits_or_has_no_counterpart(self):
-        ported = {name for name in compared() | set(IN_PIECES) if name not in STILL_BEFORE}
-        self.assertEqual(sorted(changed() - ported - set(STILL_BEFORE) - set(NO_COUNTERPART)), [])
-        self.assertEqual(sorted(set(NO_COUNTERPART) & (ported | set(STILL_BEFORE))), [])
+    def test_every_changed_file_is_ported_or_has_no_counterpart(self):
+        ported = compared() | set(IN_PIECES)
+        self.assertEqual(sorted(changed() - ported - set(NO_COUNTERPART)), [])
+        self.assertEqual(sorted(set(NO_COUNTERPART) & ported), [])
 
     def test_a_file_cut_in_parts_counts_as_compared(self):
         self.assertIn(".claude/commands/frg/audit.md", compared())
 
-    def test_the_lists_name_only_changed_files(self):
-        self.assertEqual(sorted({*STILL_BEFORE, *NO_COUNTERPART} - changed()), [])
+    def test_the_list_names_only_changed_files(self):
+        self.assertEqual(sorted(set(NO_COUNTERPART) - changed()), [])
 
     def test_a_file_cut_in_pieces_is_read_by_its_test(self):
         for source, test in IN_PIECES.items():
             with self.subTest(source):
                 self.assertIn(source, port_rules.read(os.path.join(REPO, "tests", test)))
-
-    def test_every_row_is_one_of_the_plan(self):
-        plan = port_rules.read(os.path.join(REPO, "plans", "017-forge-1.81.md"))
-        for row in set(STILL_BEFORE.values()):
-            self.assertIn(f"\n| {row} |", plan)
-
-    def test_which_snapshot_a_file_is_read_from(self):
-        self.assertEqual(forge_file("scripts/forge/spec_lint.py"), os.path.join(FORGE, "scripts/forge/spec_lint.py"))
-        for source in STILL_BEFORE:
-            self.assertEqual(forge_file(source), os.path.join(FORGE_BEFORE, source))
 
 
 if __name__ == "__main__":

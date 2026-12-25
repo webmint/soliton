@@ -12,7 +12,7 @@ Question 10 says of the skill decompose (H4) came with that skill (015-1), with 
 (the API designer and the design auditor) and H10 (an agent of the project's own goes before Soliton's of the same name, in the
 list for all four) are plans/016-last-agents.md's. ST1 to ST8 are
 plans/013-checked-claims.md's, section 4: the skill counts before it claims, and the type check reaches every package.
-Forge's file is that of 1.81.0 since 017-2; what came with it are the question on the prompt cache, with U3 and U4 of
+What came with Forge 1.81 are the question on the prompt cache, with U3 and U4 of
 plans/017-forge-1.81.md, section 7 (a further run asks it too, and a No is recorded), and the key REVIEW_BEFORE_PUSH.
 
 Run: python3 -m unittest discover -s tests -t .
