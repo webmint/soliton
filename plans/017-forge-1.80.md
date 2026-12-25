@@ -19,7 +19,7 @@ F at tag `v1.80.0` (commit `0c1386682ce0ccf749fb3e61dcebd639d593823a`), as `refe
 - 129 files are checked against F. 68 did not change in F, 61 did: 54 files of the plugin and 7 tests.
 - S's departures still fit in all but 14 of the 61 (section 8). The rest is F's new text after the common replacements.
 - The scripts pass their ported tests, with two exceptions. `spec_lint.py`: two of F's new cases lack the opening line that S asks of the first item (A2), so the cases get it. `quality_profile.py`: F's test wants the key `layers` named in `_plan-checks.md`, so script and text go together (017-4).
-- Two skills pass the 20,000 bytes that S's tests allow them: `research` with about 21,200 and `refresh-docs` with about 20,100. F's own commands stay below it; the departures push them over, as P8 permits ("needs no test of its own"), and `plan`, `review` and others are over it already. 017-1 takes this one assertion out of the four tests that have it. The skills are not cut.
+- Two skills pass the 20,000 bytes that S's tests allow them: `research` with about 21,200 and `refresh-docs` with about 20,100. In F the two stay below it; the departures push them over, as P8 permits ("needs no test of its own"), and `plan`, `review` and others are over it already. 017-1 takes this one assertion out of the four tests that have it. The skills are not cut.
 
 ## 3. Work items
 
@@ -61,12 +61,12 @@ Of the seven parts the maintainer named, three hold text of 1.74 to 1.80: `verif
 
 | File | What waits in it | Sentences that come early, and with which row |
 |---|---|---|
-| `skills/verify/SKILL.md` | a check in the running app handed to the runner; the shortened text | "A value still to be given" with its status MANUAL (1.79.0 C4), without the half on a check handed over; a rejected feature goes to `/soliton:research` (1.77.0 C10): 017-4. Growth of a ratchet by a suppression the user keeps is no Critical: 017-5. S's `verify` holds a copy of that step of `review` (VF2), and the two would contradict each other |
+| `skills/verify/SKILL.md` | a check in the running app handed to the runner; the shortened text | "A value still to be given" with its status MANUAL (1.79.0 C4), without the half on a check handed over; a rejected feature goes to `/soliton:research` (1.77.0 C10): 017-4. 017-5: the ratchet step, whole. It is no sentence of F's `verify`: S's holds a copy of that step of `review` (VF2), so it follows `review` to 1.80.0, and a suppression the user keeps is a Critical in neither |
 | `agents/ac-verifier.md` | the same check | none: its prompt from `verify` already says which criteria are MANUAL |
 | `checklists/breakdown-gate.md` | BG-03 (expectations after earlier tasks), the point on a test in the task of its code, their severities | none. `breakdown` itself follows both rules from 017-5 on; until 1.81.0 the gate only does not look for them |
 | `skills/conduct/SKILL.md` | the review before the push, `PR_APPROVAL`, the check in the running app | 017-4: "Taken without asking:" is shown whole; `STOP 6 (spec change: …)` and the bullet "Another STOP 6 from breakdown"; the resume of `spec change`; `blocked (no research report)`. 017-5: the wrapper's closing message also in a run without a pull request, and the heading's new name |
 | `lib/_review-after-pr.md` | the review before the push, the report's new name, the resume, the fixes as one commit, a failed check after the closing | none. It goes on calling `/soliton:review-pr <N>`, which stays as it is |
-| `scripts/spec-cost.py` | the review session counted as a phase | none: it reads the report under its new name |
+| `scripts/spec-cost.py` | the review session counted as a phase | none: it finds the session by the new name of its temporary folder |
 | `scripts/conductor-start.py` | a comment | none |
 
 ### Files that move to 1.80.0 and keep a held place
@@ -137,7 +137,7 @@ A row never leaves a text that calls what is not there. So these sentences come 
 | C10 | other commands name research | 017-4; setup's next step 017-3 |
 | C11 | after No the report can still be saved | 017-4 |
 | C12 | a small fix needs no research | 017-4 |
-| **1.77.1** C1 | "A New Document" in one place | 017-6 |
+| **1.77.1** C1 | "A New Document" in one place | 017-6; the words in `fix` 1.81 |
 | C2 | `refresh-docs` plans new documents before the yes | 017-6 |
 | C3 | all files of a new area count | 017-6 |
 | C4 | deleted documents go to the writer | 017-6 |
@@ -234,7 +234,7 @@ Each row's changelog entry says in one sentence what a project that is set up ha
 **`tests/port_rules.py`** (017-1):
 
 - `check`, `check_parts` and `port` take the version of F, 1.73.1 unless said. A row moves its files by naming 1.80.0 in their tests. About 20 test files also read F's files directly, three of them with the folder's name written out; they get the same choice.
-- Two kinds of temporary departures, each with the row, or 1.81.0, that removes it. **Held**: a 1.80.0 text that reads as in 1.73.1. **Early**: a sentence of 1.80.0 in a file on 1.73.1; the test finds it word for word in the ported 1.80.0 file.
+- Two kinds of temporary departures, each with the row, or 1.81.0, that removes it. **Held**: a 1.80.0 text that reads as in 1.73.1. **Early**: a sentence of 1.80.0 in a file on 1.73.1; the test finds it word for word in the ported 1.80.0 file. The steps that `verify` copies from `review` (VF2) are neither: the test takes them from the version `review` is on.
 - A new test goes over every file that differs between the two snapshots: it is checked against 1.80.0, or stands in a list with the row or "1.81.0" that brings it, or as "no counterpart" with the reason. As with `THIS_PLAN`, a listed file may be on either version while the plan runs, so rows that run side by side need not touch the list; 017-6 empties it down to what waits.
 
 ## 8. Departures
@@ -268,11 +268,11 @@ Each row's changelog entry says in one sentence what a project that is set up ha
 | Row | Run | Passes when | Forecast |
 |---|---|---|---|
 | 017-1, 017-2 | none: tests | `check.sh` is green | $0 |
-| 017-3 | a further run of `/soliton:setup` in a project set up without the key; the answer to the cache question is Yes | it asks, shows the key and writes `"promptCacheTtl": "1h"`; no other line changes. Which default it recommends is proven by F's tests of the shell command, without a provider's variable in a paid session | $0.5 to 1 |
+| 017-3 | a further run of `/soliton:setup` in a project set up without the key, with no cache name in the environment or the user's own settings (else F does not ask); the answer to the cache question is Yes | it asks, shows the key and writes `"promptCacheTtl": "1h"`; no other line changes. Which default it recommends is proven by F's tests of the shell command, without a provider's variable in a paid session | $0.5 to 1 |
 | 017-4 | (a) `/soliton:specify "<request>"` on Haiku, once without a report, once with a finished one of the same request; the second ends at its first question | without: it stops, prints the research command, writes nothing. With: it finds the report and goes on | under $0.30 |
 | 017-4 | (b) an approval from a prepared state: a spec already asked about once, one change asked for by the user, one addition by a gate fix | the second round holds only what is new; the addition is named, not lost; `.asked.md` is the version last asked about; no approval before the last answer | $1.5 to 3 |
 | 017-5 | (a) `/soliton:breakdown` on an approved plan with a helper without a name, an external boundary without a test, and a fact that an earlier task changes | it names the helper in task and plan; it adds the test to the task of its code and lists it; no task expects the changed fact; the plan stays approved | $2.2 to 3.5 |
-| 017-5 | (b) one task of `/soliton:implement`, ended at the implementer's report; the task's text shows code to write that carries two suppressions, one needed and one not | `wip.md` is written and read back in a response before the launch; the needless one is not in the code; the needed one is, with a `Suppression:` line that quotes a real error | $0.7 to 1.2 |
+| 017-5 | (b) one task of `/soliton:implement`, ended at the implementer's report; the task's text shows code to write that carries two suppressions, one needed and one not; the project has no ratchet that counts suppressions, or the agent would rightly stop at the needed one | `wip.md` is written and read back in a response before the launch; the needless one is not in the code; the needed one is, with a `Suppression:` line that quotes a real error | $0.7 to 1.2 |
 | 017-5 | (c) `/soliton:review-pr <base>...<branch>`, ended when the reviewers are launched | it asks for no host and no number; the tree is at the branch's commit and holds none of the project's `specs/` records | $0.3 to 0.7 |
 | 017-6 | `/soliton:refresh-docs` with a new area large enough for several agents | the plan and the reports lie in `.docs-run/`; the overview comes after the areas; no run file is committed or left | $1 to 2.5 |
 
@@ -300,7 +300,7 @@ Approved with the plan: the exception on the comparison (section 9), and U3.
 
 ## 12. Status
 
-`draft`, 2026-12-25.
+`draft`, 2026-12-25. Independent review, two rounds: four must-fix points, then none.
 
 ## 13. Open: Forge 1.81.0
 
