@@ -99,6 +99,7 @@
   - Documents deleted within a year are read for each area: a pitfall or a reason that the code still bears out is carried over. The reason for an exact version of a package or a rule switched off is looked up in the git history too.
   - `/soliton:refresh-docs` names every new document with its place before it asks you, writes it from the whole area as `/soliton:onboard` does, and leaves a document marked as out of date when files outside your choice changed too. Your uncommitted files are kept by git during the run, no longer in a temporary folder.
   - `/soliton:onboard` names your linter's option that reports comments which switch a rule off without need, when it is not on. It changes no lint setting.
+- An invention: a further run of `/soliton:setup` offers a missing `REVIEW_BEFORE_PUSH` with the value of `REVIEW_PR_AFTER_OPEN`, not with `on`. Who said No to the independent review of each feature is not offered a Yes. Until the key is written, `/soliton:conduct` takes it as `on`, as before.
 
 ### Fixed
 - The context guard no longer reports the size from before a compaction. Right after `/compact` it could ask for a pause although the context was small again; now it is silent until the first answer after the compaction brings a new size, and `--report` says until then that the size is not known yet. Forge 1.73.1 has the fault too.

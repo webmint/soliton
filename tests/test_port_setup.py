@@ -13,7 +13,8 @@ Question 10 says of the skill decompose (H4) came with that skill (015-1), with 
 list for all four) are plans/016-last-agents.md's. ST1 to ST8 are
 plans/013-checked-claims.md's, section 4: the skill counts before it claims, and the type check reaches every package.
 What came with Forge 1.81 are the question on the prompt cache, with U3 and U4 of
-plans/017-forge-1.81.md, section 7 (a further run asks it too, and a No is recorded), and the key REVIEW_BEFORE_PUSH.
+plans/017-forge-1.81.md, section 7 (a further run asks it too, and a No is recorded), and the key REVIEW_BEFORE_PUSH, which a
+further run offers with the answer that the project has already (U9).
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -123,6 +124,10 @@ NO_TO_THE_CACHE = (
     "only on No, in a first run too, also when it is only the default taken. With it no run asks again. It is a record and "
     "switches nothing: Claude Code does not read it. On Yes, and when a cache name was found, leave the key out, not even as "
     "`\"\"`. Never record a No as `\"promptCacheTtl\": \"5m\"`: that shortens the hour of a subscription.\n\n")
+# U9 of plan 017, section 7: what a further run offers; `conduct` takes a missing key as `on`, as in Forge.
+REVIEW_ALREADY_ANSWERED = (
+    "When `REVIEW_BEFORE_PUSH` is missing and `REVIEW_PR_AFTER_OPEN` is there, offer it with the value of that key, not with "
+    "`on`: the user has said already whether an independent review of each feature is worth its price;")
 PIECES = [
     Kept(1, 4,
          Departure("SW1", "for AIDevTeamForge.", "for Soliton."),
@@ -134,6 +139,8 @@ PIECES = [
         Departure("U3", "that STEP 3 writes and that is missing;\n",
                   "that STEP 3 writes and that is missing, but never `promptCacheTtl` or `PROMPT_CACHE_1H`: the next point "
                   "decides on them;\n"),
+        # An invention, approved by the maintainer.
+        Departure("U9", "the next point decides on them;\n", f"the next point decides on them. {REVIEW_ALREADY_ANSWERED}\n"),
         Departure("U3", "- a question of STEP 2 that no earlier run asked;\n",
                   "- a question of STEP 2 that no earlier run asked. The one on the prompt cache (Question 7) is asked when "
                   "its commands find no cache name and `.claude/project-config.json` has no key `PROMPT_CACHE_1H`; otherwise "
@@ -609,6 +616,15 @@ class PromptCacheTest(unittest.TestCase):
                      "**To change the answer** from no to yes, take that line out and run setup again",
                      "From yes to no, take that key out and write the line of the no"):
             self.assertIn(line, readme)
+
+
+class ReviewBeforePushTest(unittest.TestCase):
+    """U9 of plans/017-forge-1.81.md, section 7."""
+
+    def test_a_further_run_offers_the_missing_key_with_the_answer_that_is_there(self):
+        self.assertIn(REVIEW_ALREADY_ANSWERED, section(whole(), "## A Further Run\n", "\n## "))
+        self.assertIn("a further run of `/soliton:setup` offers the missing key with the value that `REVIEW_PR_AFTER_OPEN` has",
+                      read(os.path.join(PLUGIN, "README.md")))
 
 
 class NameTest(unittest.TestCase):
