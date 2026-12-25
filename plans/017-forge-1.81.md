@@ -25,11 +25,11 @@ F at tag `v1.81.0` (commit `1905e02429ab099f97d82784d6b5701fc1bd0fec`), as `refe
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 017-1 | The snapshot, the tests on the new version, the scripts and hooks | mechanical | — | claude-opus-5-6 / medium | draft |
-| 017-2 | The one-hour cache in setup, setup's other questions, the general rules | behaviour | 017-1 | claude-opus-5-6 / medium | draft |
-| 017-3 | From the request to the tasks: later approval rounds, research before the spec, values, boundary tests, the breakdown and its script | behaviour | 017-2 | claude-opus-5-6 / high | draft |
-| 017-4 | From the tasks to the pull request: building, one fix run per round, second review and verify, serious defects, the review before the push, `PR_APPROVAL` | behaviour | 017-3 | claude-opus-5-6 / high | draft |
-| 017-5 | Documents: shared libraries, earlier documents, runs through files | behaviour | 017-4 | claude-opus-5-6 / high | draft |
+| 017-1 | The snapshot, the tests on the new version, the scripts and hooks | mechanical | — | claude-opus-5-6 / medium | ready |
+| 017-2 | The one-hour cache in setup, setup's other questions, the general rules | behaviour | 017-1 | claude-opus-5-6 / medium | ready |
+| 017-3 | From the request to the tasks: later approval rounds, research before the spec, values, boundary tests, the breakdown and its script | behaviour | 017-2 | claude-opus-5-6 / high | ready |
+| 017-4 | From the tasks to the pull request: building, one fix run per round, second review and verify, serious defects, the review before the push, `PR_APPROVAL` | behaviour | 017-3 | claude-opus-5-6 / high | ready |
+| 017-5 | Documents: shared libraries, earlier documents, runs through files | behaviour | 017-4 | claude-opus-5-6 / high | ready |
 
 - **One after another.** There is one mechanical row, and all others need it, so nothing runs side by side. The cache and the approval rounds come first; the trial can have the cache before any row, by one line in its `.claude/settings.json`.
 - **017-4 is the largest row and is not cut**: `implement`, `fix`, `review`, `verify`, `finalize` and `conduct` hand each other the same findings, ids and answers, and half of them on 1.81.0 would contradict the other half.
@@ -310,7 +310,7 @@ A test in 017-1 looks for the last kind in every ported text: an agent of the pl
 
 **Answered on 2026-12-25**: `PR_APPROVAL` and the review before the push come with 1.81.0; only 1.81.0 gets a snapshot, and it is out.
 
-**Still to be approved with the plan**, each by its name:
+**Approved with the plan** on 2026-12-25, each by its name:
 
 1. the exception on the comparison: no comparison with F for each row, one run on the trial's ticket after the port (section 8);
 2. **U3**, an invention: a further run of setup asks for the cache, and a No is recorded in `.claude/project-config.json`, so it is asked once.
@@ -319,4 +319,4 @@ A test in 017-1 looks for the last kind in every ported text: an agent of the pl
 
 ## 11. Status
 
-`draft`, 2026-12-25. A first version for 1.80.0, with parts left open for 1.81.0, had two rounds of independent review on that day. This one had three: six must-fix points, then one, then none. After them U5 and U3 were changed by the answer of F's developer, passed on by the maintainer; a review of these places found no must-fix.
+`approved`, 2026-12-25, by the maintainer: one whole run on the trial's ticket at the end instead of a comparison for each row, and a No to the cache question is recorded. If Forge 1.81.1 is out before 017-1 is merged, its snapshot takes the place of 1.81.0; otherwise U5 is compared with it later. A first version for 1.80.0, with parts left open for 1.81.0, had two rounds of independent review on that day. This one had three: six must-fix points, then one, then none. After them U5 and U3 were changed by the answer of F's developer, passed on by the maintainer; a review of these places found no must-fix.
