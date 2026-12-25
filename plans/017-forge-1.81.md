@@ -245,12 +245,13 @@ Each row's changelog entry says in one sentence what a project that is set up ha
 **Departures that still fit and would now be wrong.** The dry port does not show them:
 
 - **H in `verify`** stands before "PHASE 1". F has a "PHASE 0" now, with the long checks. The stop for a project without `.claude/soliton/`, the line on `<PLUGIN>` and the one on the general rules go before Phase 0.
-- **RV1 in `review`** adds a step 7 to Phase 1. F has a step 7 of its own, which `_review-report.md` quotes by its number. RV1 becomes step 6a.
+- **RV1 in `review`** adds a step 7 to Phase 1. F has a step 7 of its own, which `_review-report.md` quotes by its number. RV1 becomes step 6a, and the pattern of its test takes the letter.
 - **MT5 in `_autonomous-mode`** points to `_implement-pipeline.md` → "Repair effort". The paragraph is in `_code-review.md` now.
 - **AM6 in `_autonomous-mode`** adds "One exception"; F has an exception of its own at the same place ("No Marker"). The two become one sentence.
+- **"user's commits" and FN10 in `finalize`** say that the user's own commits go into the one commit and nobody asks, by the maintainer's word of 2026-12-23. F's script now stops at such a commit when a branch that was squashed before is squashed again, and wants the user asked (1.75.1 C3). S's sentences get the words that they hold for the first squash. When the script stops at a commit it did not make, its question is asked, with the choices it prints, and commits that stay are left alone.
 - **P9 in new places**: F names the `code-reviewer` in `verify` (Phase 2) and in "Open claims" of `review`, and the `qa-engineer` in `review` and in `_second-pass.md`. They get the prefix, and the line `Layer: …` as RV4 and RV6 give it. The test of `verify` that expects one agent expects two.
 
-A test in 017-1 looks for the last kind in every ported text: an agent of the plugin named in bold without its prefix. Today there is one, in the introduction of `review-pr`, which launches nothing: the only exception.
+A test in 017-1 looks for the last kind in every ported text: an agent of the plugin named in bold without its prefix. Three places launch nothing and are its exceptions: the introductions of `review-pr` and `onboard`, and "Code Review" in `_implement-pipeline.md`.
 
 **New**
 
@@ -305,8 +306,8 @@ A test in 017-1 looks for the last kind in every ported text: an agent of the pl
 1. the exception on the comparison: no comparison with F for each row, one run on the trial's ticket after the port (section 8);
 2. **U3**, an invention: a further run of setup asks for the cache.
 
-**To know**: U5 and U6 change F's behaviour too. U5 follows the maintainer's rule; without U6 the new script could not work with the plugin's agents.
+**To know**: U5 and U6 change F's behaviour too. U5 follows the maintainer's rule; without U6 the new script could not work with the plugin's agents. And the maintainer's word that a squash takes the user's own commits in unasked now holds for the first squash of a feature only; at a later one the user is asked, as in F (section 7).
 
 ## 11. Status
 
-`draft`, 2026-12-25. A first version for 1.80.0, with parts left open for 1.81.0, had two rounds of independent review on that day. This one: round 1, six must-fix points.
+`draft`, 2026-12-25. A first version for 1.80.0, with parts left open for 1.81.0, had two rounds of independent review on that day. This one had three: six must-fix points, then one, then none.
