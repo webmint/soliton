@@ -306,6 +306,6 @@ Approved with the plan: the exception on the comparison (section 9), and U3.
 
 To be planned when it is out; no rows until then. It will hold:
 
-- **the ten changes of 1.81.0**: one fix run for all findings of a round; a second review of the fixes only; serious Warnings closed before the pull request; `verify` without expensive waits, and its proof by the state of the tree also in `implement`; a narrow second `verify`; documentation once per feature; a script for the mechanical part of the breakdown gate; unread outputs removed; a serious defect that contradicts no criterion is asked; `wip.md` deleted by a command of its own;
+- **the ten changes of 1.81.0**: one fix run for all findings of a round; a second review of the fixes only; serious Warnings closed before the pull request; `verify` without expensive waits, where a check that just passed is not repeated within one session when nothing changed since, while across sessions and phases checks always run (the skip by "same tree, same command" was taken out of 1.81.0 and is not ported); a narrow second `verify`; documentation once per feature; a script for the mechanical part of the breakdown gate; unread outputs removed; a serious defect that contradicts no criterion is asked; `wip.md` deleted by a command of its own;
 - **what waits from 1.74 to 1.80**: the files and places of section 4, and question 1's two features with their keys in setup, if the answer is (a);
 - **the end of the transition**: the snapshot of 1.81.0, no Held or Early departure left, the folder of 1.80.0 removed.
