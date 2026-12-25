@@ -85,3 +85,52 @@ The checker was written before the first run and not changed after it. By hand w
 ## Logs
 
 In LOGS, without e-mail addresses and account ids: `017-3-scripts.tar.gz` (the kit with its `README.md` and the commands), `017-3-A-without-1.tar.gz`, `017-3-A-with-1.tar.gz`, `017-3-B-1.tar.gz`, `017-3-C-1.tar.gz`. The review of the texts ran as a subagent of the worker and is not in the cost.
+
+# 017-4: from the tasks to the pull request
+
+**Question.** Do the changed parts work in the plugin form: the marker before the agent and a suppression tried before it is kept, one fix run for several findings with a second review of the fixes, and the review session before a push?
+
+**Answer: yes, in all three cells.** Four sessions; each ran once, none void, none repeated.
+
+| Run | Start | What happened | Cost | Seconds |
+|---|---|---|---|---|
+| A-1, `/soliton:implement 3`, ended at the implementer's report | task 3 shows code with two `@ts-ignore`, one over an import without types, one over a call that needs none; no ratchets | see below | $1.08 | 89 |
+| B-fix-1, `/soliton:fix specs/001-order-follow-up/review.md REV-1 REV-2 REV-3` by a `soliton:phase-runner` with the conductor's prompt | the built feature and a prepared `review.md`, its **Reviewed** line from `code-state.py mark` | see below | $1.20 | 159 |
+| B-review-1, `/soliton:review` | the result of B-fix-1 | see below | $2.21 | 152 |
+| C-1, the commands of `_review-after-pr.md` before a push, taken out of the file by a script; ended after the reviewers' launch | the finished feature as one commit, no remote | see below | $1.20 | 92 |
+
+**Together $5.69**, forecast $4.1 to 8.1. C-1 lay above its own forecast of $0.4 to 0.9: the agents had run half a minute before the script ended the session. A-1 and C-1 ended before the client gave a total; their cost is counted from the tokens in the transcripts. The same count gave $1.20 and $2.16 for the other two.
+
+**A-1.** `.claude/wip.md` was written, read back, and the agent started in a later response. The `soliton:engineer` (first line `Layer: frontend`) took both suppressions out, ran the type check and put back the one over the import; it reported `Suppression: src/pages/orders.ts:5 — without it: … error TS7016: Could not find a declaration file for module …`. It ran one test command only, the named one for the file it added: once before its change, to see the new tests fail, and once after its last edit.
+
+**B-fix-1.** One runner, one agent for the fix, one code review, one test assessment, no writer, one commit. The outcomes: REV-1, the empty cell that a criterion forbids, `fixed`, with its test; REV-2, the note's author said to be unescaped, `not true: src/features/order/notes-panel.ts:12`; REV-3, a reminder to a customer whose transfer is on its way, `ask`, with the question and its three choices in the run report and a line on `blockers:`. **Fix now** went from three ids to `REV-3`; nothing else in `review.md` changed. `reviews/accepted.md` holds the false finding with the code.
+
+**B-review-1.** **Scope**: `second pass over 2 files since 7614bca1d2f4`, the commit of the first **Reviewed** line. The test engineer, the security reviewer and the performance analyst got the diff of the fix; the checks that a second review runs on the whole feature ran on it. The code reviewer answered `REV-1: gone`, the security reviewer `REV-2: no defect`, each with the line of the code; both stand under "Fixed since an earlier review". REV-3 was asked in words without file names; the answer "Leave it" is in `history.md` as Q-3, and the finding is marked `known, left by the user (Q-3)`. A new finding got the next free id.
+
+**C-1.** The tree lay at the start commit and on no branch, and stayed unchanged. The plugin and its general rules were loaded there. The review took the range `<base>...spec/001-order-follow-up` to its two commits; no command of the session or of an agent opened a file under `specs/`, and the user's request reached it without the spec. Of the five launches four agents had started when the script ended the session; the fifth, the performance analyst, was asked for and had not begun, and the checker counts it as missing.
+
+| | |
+|---|---|
+| Date | 2026-12-25 |
+| Plugin | `c50ea00`, from `git archive`, with `--plugin-dir` |
+| Claude Code | 2.1.356 by its path, auto mode, the lock, the sandbox of 013-2 |
+| Main session | `claude-opus-5-6`, effort `high`; the runner of B-fix-1 `claude-sonnet-5-6` |
+| Agents | `claude-sonnet-5-6`; the security reviewer `claude-opus-5-6` |
+| Project | the order desk with the feature of 008, the start of its run V-S-1; what is planted is made by script and proven before the run |
+| The user | a table fixed before the first run: "Leave it" for the serious defect, else the recommended option |
+
+**The checker was corrected once after a result.** For A-1 it looked for the implementer's report in the agent's text; it stands in the agent's last call, `SubagentHandback`. The version before is in the archive. In C-1 the command `claude` of the file was a wrapper that adds `--setting-sources project,local --strict-mcp-config`, as in the other cells, so that nothing of the user's own settings came in; a first start with another configuration folder had ended before a session.
+
+**Seen beside the cells.** The second review found that the start's own commit had switched `DELIVERY_MODE`: a trace of the preparation, rightly named. In B-fix-1 the code reviewer noted that its prompt spoke of an "item 10" it did not have: `_code-review.md` names the review record in the sentence for every caller, and `/soliton:fix` writes none. Forge has the sentence too.
+
+## Not shown
+
+- A-1 ended at the implementer's report, so the review, the checks after it and the closing of a task did not run.
+- The conductor itself: B-fix-1 got its prompt from the script, and the question of REV-3 was answered in the next review, not by `Record first`. A finding that cannot be repaired, a fix taken back, `not started`, and two fixes that exclude each other did not come up.
+- A second review after a change of a contract, stored data or access, which has to be a full one.
+- The report of C-1, what follows from it, and the workspace with an inner repository.
+- What the plan leaves to the trial.
+
+## Logs
+
+In LOGS, without e-mail addresses and account ids: `017-4-scripts.tar.gz` (the kit with its `README.md` and the commands), `017-4-A-1.tar.gz`, `017-4-B-fix-1.tar.gz`, `017-4-B-review-1.tar.gz`, `017-4-C-1.tar.gz`. The reviews of the texts ran as subagents of the worker and are not in the cost.
