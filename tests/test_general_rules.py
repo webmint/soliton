@@ -21,12 +21,12 @@ PARTS = {"1": "_session-rules.md", "2": "_session-flow.md"}
 TEMPLATE = "templates/CLAUDE.project.md"
 
 # The table of section 4: the lines of Forge's template, first and last, in the order of each file.
-RULES_LINES = [(70, 103), (105, 115), (120, 124)]
-FLOW_LINES = [(36, 38), (40, 40), (44, 68), (126, 149)]
-PROJECT_LINES = [(1, 15), (19, 34), (40, 40), (42, 42), (105, 105), (117, 118), (151, 155)]
-IN_BOTH = {40, 105}  # a heading whose content is divided
+RULES_LINES = [(71, 105), (107, 117), (122, 126)]
+FLOW_LINES = [(36, 38), (40, 40), (44, 69), (128, 151)]
+PROJECT_LINES = [(1, 15), (19, 34), (40, 40), (42, 42), (107, 107), (119, 120), (153, 157)]
+IN_BOTH = {40, 107}  # a heading whose content is divided
 WRAPPER_LINE = 17  # stands for the Wrapper Mode text of the setup wizard, which goes into part 1 (G1)
-WRAPPER_TEXT = (340, 348)  # its lines in the setup wizard
+WRAPPER_TEXT = (342, 350)  # its lines in the setup wizard
 
 RULES_TITLE = "# General rules, part 1: how to work"
 # G6 is no departure any more: the script that its sentence calls came with 005-1, before this text took effect.

@@ -76,12 +76,6 @@ THIS_PLAN = {}
 # not have yet -> the row that brings them to 1.81.1. A row removes its lines; 017-5 empties the list and takes it out.
 STILL_BEFORE = {
     **dict.fromkeys((
-        ".claude/commands/frg/setup-wizard.md",
-        ".claude/templates/CLAUDE.template.md",
-        ".claude/templates/constitution.template.md",
-        ".claude/templates/agents/security-reviewer.template.md",
-    ), "017-2"),
-    **dict.fromkeys((
         ".claude/commands/frg/research.md",
         ".claude/commands/frg/specify.md",
         ".claude/commands/frg/plan.md",
