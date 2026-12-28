@@ -16,4 +16,4 @@ All three are read-only.
 
 They hold no `CLAUDE.md` and no `.claude/skills/`. 1.85.0 has a `.claude/settings.json`, which Claude Code reads only in a session started in that folder. Claude Code discovers nested `.claude/skills/` folders, but there are none here. The snapshots do hold `.claude/commands/`, and nobody has checked whether Claude Code reads nested `.claude/commands/` folders when you work on files under them. If `/frg:*` commands show up in a Soliton session, they come from these folders: do not use them.
 
-1.85.0 also holds `.claude/rules/forge.md`, and that one is read: a session that opens files of this snapshot gets Forge's rules into its context by itself (seen on 2026-12-28). They are the text to port, for projects with Forge; they do not govern the development of Soliton.
+1.85.0 also holds `.claude/rules/forge.md`. Claude Code reads such a file into every session that opens files of its folder (seen on 2026-12-28), so `claudeMdExcludes` in this repository's `.claude/settings.json` leaves it out. Forge's rules there are the text to port, for projects with Forge; they do not govern the development of Soliton.
