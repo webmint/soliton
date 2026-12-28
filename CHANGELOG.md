@@ -4,7 +4,7 @@
 
 ### Added
 - The repository: a plugin skeleton (`plugin/`) and the marketplace that lists it.
-- A read-only snapshot of Forge 1.73.1 (`reference/forge-1.73.1/`) with a checksum list, and one of Forge 1.81.2 (`reference/forge-1.81.2/`), from which the plugin is ported from now on.
+- A read-only snapshot of Forge 1.73.1 (`reference/forge-1.73.1/`) with a checksum list, one of Forge 1.81.2 (`reference/forge-1.81.2/`), and one of Forge 1.85.0 (`reference/forge-1.85.0/`), from which the plugin is ported from now on.
 - Development checks (`scripts/dev/check.sh`) and repository tests.
 - Orca IDE setup: the `orca.yaml` setup hook, the coordinator and worker roles, and the `/coordinator` command.
 - The brief (`docs/BRIEF.md`) and the plan conventions (`plans/README.md`).
@@ -106,6 +106,16 @@
   - Your answer about a serious defect reaches the next run with the finding's id, so that the finding leaves the **Ask** line of `review.md`.
   - A repair that still fails after three attempts is undone, as before. When all of them were undone, the notes on the findings (`review.md`, `reviews/accepted.md`) become one commit, `docs(…)`; when they did not change there is no commit.
   - The review of what the check at the end of a wave repaired no longer writes into `.claude/wip.md`, and the code reviewer is told of a review record only where there is one.
+- **The step from Forge 1.81.2 to 1.85.0 begins: the scripts and the hooks.** A project that is set up already has nothing to do. Until the last step of it, some texts are those of 1.81.2 and some of 1.85.0. What changes in a session:
+  - `gate.sh` writes beside each result in `gate-timing.tsv` which state of the code the check saw, and why when that cannot be read.
+  - A document gets no `Checked` line while the file that decides one of its rules is missing from its **Sources**, or while its "Not here" calls not read what a rule names. The writer reads what to add; `check` only notes it, so a document with an older line stays valid.
+  - `project-docs.py index --for` names, for a file in no document, the documents of areas with a source file in the same folder. New are `changed`, which lists every changed source file with its document, `answered`, which compares that list with the writers' reports, and `rules`, which compares agreed business rules with the documents. The skills use the three from the next steps on.
+  - The checkout of `/soliton:review-pr` has your own `.claude/rules/`, never those of the pull request.
+  - The audit gate and the squash know a task of the light path, which comes with the next step. They change nothing for a feature of the full path.
+  - The task-review guard has a second case, for a light task: on a branch `spec/<directory>` with a `light-plan.md` that lacks your yes it refuses a commit while source files are changed. Until the light path comes nothing writes such a page. `SOLITON_RUNNER_GUARD=0` switches the case off.
+  - The price table is Forge's again: it has the two models that Soliton had added.
+  - New, and not called by a skill yet: `rules-for.py` with `rule_text.py` (the project's rules for a set of files), `rules-arrived.py` (whether an agent had them before its first edit), `light-step.py`, `delivered-sizes.py` (the size of finished tickets) and `agents-md.py` (each `AGENTS.md` that no session reads).
+  - New, and not switched on yet: the hook that gives the project's rules to every agent that writes or reviews code, the one that stops a runner from editing source files and anybody from writing code before your yes in a light task, and the one that has a light task read its page again after a compaction.
 
 ### Fixed
 - The context guard no longer reports the size from before a compaction. Right after `/compact` it could ask for a pause although the context was small again; now it is silent until the first answer after the compaction brings a new size, and `--report` says until then that the size is not known yet. Forge 1.73.1 has the fault too.

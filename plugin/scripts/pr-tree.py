@@ -16,8 +16,8 @@ Usage:
       Every checkout made for this project: what a review that was cut off left.
 
 The checkout is a detached linked worktree in the system's temporary directory. The project's working tree, index and
-branches are not touched. It is never inside the project: Claude Code takes every `CLAUDE.md` on the way to a file it
-reads below its own directory as instructions, and those of a pull request are written by its author.
+branches are not touched. It is never inside the project: Claude Code takes every `CLAUDE.md` and `.claude/rules/` on the way to a
+file it reads below its own directory as instructions, and those of a pull request are written by its author.
 
 **The local harness wins.** In a standalone project (`SOURCE_ROOT` is `.`) the PR head has a harness of its own. The
 checkout gets the local one in its place: `constitution.md`, the parts of `.claude/` listed in
@@ -59,7 +59,7 @@ HARNESS = ("CLAUDE.md", "constitution.md", ".mcp.json")
 HARNESS_DIR = ".claude"
 # What an agent takes as instructions or settings in any directory; compared without case, as macOS and Windows open them.
 AGENT_FILES = frozenset(("claude.md", "claude.local.md", "agents.md", ".mcp.json", HARNESS_DIR))
-HARNESS_PARTS = ("soliton", "agents", "commands", "checklists", "hooks", "memory", "storage-rules.md",
+HARNESS_PARTS = ("soliton", "agents", "commands", "checklists", "hooks", "memory", "rules", "storage-rules.md",
                  "project-config.json", quality_profile.BINDING_NAME, "model-prices.json", "settings.json", "template-version")
 # folder -> the files in it, at any depth, that Soliton writes about a change; the same list as in `/soliton:review-pr` step 5a.
 RECORDS = {"specs": (".md", ".txt"), "bugs": (".md",), "research": (".md",), "audits": (".md",), "decompositions": (".md",)}

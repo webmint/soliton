@@ -23,8 +23,8 @@ PR_TREE = [
     Departure("section 7", "`constitution.md`, `<PLUGIN>/scripts/`, the parts", "`constitution.md`, the parts"),
     Departure("section 7", '".mcp.json", "scripts/forge")', '".mcp.json")'),
     Departure("section 7", 'HARNESS_PARTS = ("agents", "commands",', 'HARNESS_PARTS = ("soliton", "agents", "commands",'),
-    Departure("section 7", '''"memory", "storage-rules.md", "project-config.json",
-                 quality_profile.BINDING_NAME,''', '''"memory", "storage-rules.md",
+    Departure("section 7", '''"rules", "storage-rules.md", "project-config.json",
+                 quality_profile.BINDING_NAME,''', '''"rules", "storage-rules.md",
                  "project-config.json", quality_profile.BINDING_NAME,'''),
     # Forge's relative path to the script works only from the project's root; the plugin's works from every folder.
     Departure("P6", '"--root", default=os.getcwd()', '"--root", default=quality_profile.REPO'),
@@ -57,20 +57,6 @@ SPEC_COST = [
               "if shown.startswith(REPO + os.sep) else args.prices or shown\n"),
 ]
 
-PRICES = [
-    Departure("section 7", "2026-11-13 (Anthropic first-party API rates; the claude-api skill model descriptions and "
-              "migration guide, Claude Code 2.1.322. Opus 4.7 and 4.6 are not priced there: kept from the 2026-11-08 check)",
-              "2026-12-23 (Anthropic first-party API rates; every row against the page in source)"),
-    Departure("section 7", "fast mode on Opus 5.5 ($8/$40), Opus 5 and Opus 4.8 ($10/$50) is 2x the standard rate; "
-              "Fable 5.2 fast-mode rates were not checked.",
-              "fast mode is 2x the standard rate on every model the page lists for it: Opus 5.6 and Opus 5.5 ($8/$40), "
-              "Opus 5 ($10/$50), Fable 5.2 and Mythos 5.2 ($16/$80)."),
-    Departure("P14", '    "claude-opus-5-5": {', '    "claude-opus-5-6": {"input": 4.0, "output": 20.0, '
-              '"cache_write_5m": 5.0, "cache_write_1h": 8.0, "cache_read": 0.2},\n    "claude-opus-5-5": {'),
-    Departure("P14", '    "claude-sonnet-5-5": {', '    "claude-sonnet-5-6": {"input": 2.0, "output": 10.0, '
-              '"cache_write_5m": 2.5, "cache_write_1h": 4.0, "cache_read": 0.1},\n    "claude-sonnet-5-5": {'),
-]
-
 TEST_PR_TREE = [
     PLACE[0], RUN, script("pr-tree.py"),
     Departure("P4", "refs/forge/", "refs/soliton/"),
@@ -88,10 +74,6 @@ TEST_SPEC_COST = [
     Departure("P4", "Forge conductor mode", "Soliton conductor mode", 9),
     Departure("P4", "forge-review-pr-", "soliton-review-pr-", 5),
     Departure("P4", "test_shipped_rates_of_the_models_forge_runs", "test_shipped_rates_of_the_models_soliton_runs"),
-    Departure("P14", "# Pinned from the claude-api skill (2026-11-13).", "# Pinned from the price page (2026-12-23)."),
-    Departure("P14", '        expected = {\n            "claude-sonnet-5-5"',
-              '        expected = {\n            "claude-sonnet-5-6": (2.0, 10.0, 2.5, 4.0, 0.1),\n'
-              '            "claude-opus-5-6": (4.0, 20.0, 5.0, 8.0, 0.2),\n            "claude-sonnet-5-5"'),
 ]
 
 
@@ -105,7 +87,7 @@ class ScriptsTest(unittest.TestCase):
         check("scripts/forge/spec-cost.py", "scripts/spec-cost.py", SPEC_COST)
 
     def test_model_prices(self):
-        check("scripts/forge/model-prices.json", "scripts/model-prices.json", PRICES)
+        check("scripts/forge/model-prices.json", "scripts/model-prices.json")
 
 
 class TestsTest(unittest.TestCase):

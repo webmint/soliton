@@ -565,7 +565,7 @@ A project may have any number of layers. A layer's name has only lower-case lett
 |---|---|---|
 | `general-rules.py` | a session or an agent starts, is resumed, or was compacted | gives it the general rules, see above |
 | `mix-layer.py` | an agent is launched | adds the project's layer to `soliton:engineer`, `soliton:code-reviewer` and `soliton:qa-engineer`, and the project's choice of model and effort to the agents that follow a tier, see above |
-| `task-review-guard.py` | a Bash command | refuses the commit that completes a task when no code review covers its code. `SOLITON_REVIEW_GUARD=0` in the settings' `env` switches it off |
+| `task-review-guard.py` | a Bash command | refuses the commit that completes a task when no code review covers its code. `SOLITON_REVIEW_GUARD=0` in the settings' `env` switches it off. In a light task (the light path comes with a later version) it also refuses a commit of source files without your yes; `SOLITON_RUNNER_GUARD=0` switches that off |
 | `conductor-start.py` | a session starts, is resumed, or was compacted, in autonomous mode | tells the session that it is the conductor, see "Autonomous mode". `SOLITON_CONDUCTOR=0` keeps it silent |
 | `push-guard.py` | a Bash command or a background watch, in autonomous mode | refuses pushes other than that of a feature's branch, merges, and changes of settings, see "Autonomous mode" |
 | `nested-wait-guard.py` | an agent launches an agent or hands back its result, in autonomous mode | refuses a launch that asks for the background (with `claude -p`), and, in auto mode, a return while something still runs, see "Autonomous mode" |
