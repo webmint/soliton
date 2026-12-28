@@ -25,7 +25,7 @@ F at tag `v1.85.0` (commit `ae5851c641fac0521ed0a5987d90a8fecf3c13f1`), as `refe
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 018-1 | The snapshot, the tests on the new version, the scripts and hooks that no present text contradicts | mechanical | — | claude-opus-5-6 / medium | draft |
+| 018-1 | The snapshot, the tests on the new version, the scripts and hooks that no present text contradicts | mechanical | — | claude-opus-5-6 / medium | ready |
 | 018-2 | The light path as the normal way, with all it shares with building, fixing, reviewing and closing, and the division of what is too large; the project's rules reach the agents; the general rules | behaviour | 018-1 | claude-opus-5-6 / high | draft |
 | 018-3 | The project's ground: constitution and `applies-to`, documents, setup with `AGENTS.md` and safer settings; `evaluate`, `audit`, `security` | behaviour | 018-2 | claude-opus-5-6 / high | draft |
 | 018-4 | The full path: `research`, `specify`, `plan`, `breakdown`, `conduct`, their gates and scripts | behaviour | 018-3 | claude-opus-5-6 / high | draft |
@@ -331,4 +331,4 @@ As in plan 017 there is no mechanism of its own for updates: what is the plugin'
 
 ## 12. Status
 
-`draft`, 2026-12-28. Three rounds of independent review on that day: seven must-fix points, then five, then one; all are settled in the text. The answer to the last one was not reviewed again.
+`approved`, 2026-12-28, by the maintainer: yes to the four questions of section 10, as recorded there; 018-1 `ready`. Three rounds of independent review on that day: seven must-fix points, then five, then one; all are settled in the text. A fourth review, by a reviewer that did not write the text, read the answer to the last one and the four answers: no must-fix, five smaller points, all settled.
