@@ -1,6 +1,6 @@
 # A Codex version of Soliton: a sketch
 
-Written 2026-12-23, revised the same day to the direction the maintainer set, completed 2026-12-24 (section 9): Codex becomes a **full second harness**, made for Codex. It is not a plan: the port of Forge comes first.
+Written 2026-12-23, revised the same day to the direction the maintainer set, completed 2026-12-24 (section 9) and 2026-12-28 (section 10: how its work is tested and merged): Codex becomes a **full second harness**, made for Codex. It is not a plan: the port of Forge comes first.
 
 **What it is for** (the maintainer, 2026-12-23): the question was whether it is possible, and the answer is kept here. The Codex version will be built by Codex itself, because it knows best how it works. When that starts, this text is completed with Soliton's architecture and rules as they are then. Until then nothing here is ordered, and the questions at the end wait.
 
@@ -109,11 +109,13 @@ Sizes are guesses.
 
 | Stage | Brings | Size | Before the next one starts |
 |---|---|---|---|
-| 1 | the base (jobs, answer form, saved results, limit, exit codes) and **review** | 1 plan | it finds the six planted defects of the frozen start of 008; on three real features the maintainer confirms most of its findings; an interrupted run resumes |
+| 1 | the base (jobs, answer form, saved results, limit, exit codes) and **review** | 1 plan | it finds the planted defects of an exam its author never saw (section 10); on three real features the maintainer confirms most of its findings; an interrupted run resumes |
 | 2 | **implement, fix**: Codex builds Claude's approved breakdown | 2–3 plans | three runs of the frozen feature of 003, two clean; both cases of 005 clean; two real features built without repairing the harness by hand |
 | 3 | **verify, finalize, docs**: Codex finishes what it built | 2 plans | the starts of `verify` and `finalize` of 008 clean once; docs passes by itself on two projects; a real feature ends in one commit |
 | 4 | **research, spec, plan, breakdown**: Codex starts a feature | 3 plans | each start of 006 and 007 clean once, with its table of answers |
 | 5 | **the whole run**, setup and the rest | 2–3 plans | the road ends when a real request reaches a pull request without a repair by hand |
+
+**A shorter road** (proposal, 2026-12-28). Forge 1.82.0 made the light path the normal way of a task: one page of plan, the code, one final review. Once Soliton has it, the order would be: the base and the review; the light path and `fix`; the full path only when both work and it is needed. The first stage can start when the light path has gone through one live run in Soliton.
 
 The road may stop after any stage. Stage 1 comes first although stage 2 brings more finished work: it builds what every job needs, where a mistake can damage nothing.
 
@@ -151,7 +153,7 @@ Decided by the maintainer on 2026-12-24: Codex gets texts of its own, in a sourc
 3. **Codex writes its instructions and its driver** from the table, the formats, the checking scripts and the frozen examples, and runs them on those examples.
 4. **Claude compares the result with the table**: where is each rule carried out? For a missing one the author gets the number of the rule and an example of the failure, not Soliton's wording.
 
-The table is written after the catch-up with the newer versions of Forge, or it is written twice.
+The table of a part is written after that part is ported from the newer versions of Forge, or it is written twice.
 
 **Keeping the texts out of reach.** A folder of its own is not enough: the ordinary sandboxes of Codex limit writing, and a command in the `read-only` one read Soliton's skills and the Forge snapshot from another folder without a question [tried]. Three things together:
 
@@ -173,11 +175,43 @@ The table is written after the catch-up with the newer versions of Forge, or it 
 
 Not settled: whether a file tool of Codex that is not a shell command keeps to the profile (the documentation does not say, and in the run the model did not try one); and the tools of the system, since `git` and `python3` of Xcode worked in the profile only with error messages about their caches. Before the work starts, a run that asks for a text by its path has to be refused, and the finished texts are searched for sentences taken from Soliton's.
 
-**The simplest wall is another computer** (the maintainer's proposal, 2026-12-24), one that never had Soliton or Forge on it. It gets the folder of step 3 as an archive, not as a clone, and sends back the finished folder the same way. Then no file tool can reach the texts and the profile is a second guard only. Web search, network and MCP stay off there too, because this repository is public. On this computer the profile is needed, and a separate user or a container if it fails the test above.
+**The simplest wall is another computer** (the maintainer's proposal, 2026-12-24), one that never had Soliton or Forge on it. It gets the folder of step 3 and sends back the finished one through a repository made only for that (section 10), never through a clone of this one. Then no file tool can reach the texts and the profile is a second guard only. Web search, network and MCP stay off there too, because this repository is public. On this computer the profile is needed, and a separate user or a container if it fails the test above.
 
-## 10. Questions before the first stage
+## 10. How its work is tested and merged
 
-1. **When does stage 1 start?** (a) after the trial of Soliton on a real project; (b) once `review` is ported (008-4), beside the rest; (c) now. *Recommended: (a): until then the formats can still move, and the trial shows what the flow itself gets wrong.*
+Agreed with the maintainer on 2026-12-28. Nothing of it exists yet.
+
+**Two roles, never mixed:**
+
+| Role | What it does | What it must not see |
+|---|---|---|
+| **Author** | writes the texts and the driver, on the other computer | this repository, the texts of Soliton and Forge, the exam and its reports |
+| **Executor** | runs a finished version on a project; writes nothing into `codex/` | the answers of the exam |
+
+Nothing the executor sees reaches the author, so an exam may run on this computer, beside the texts.
+
+**The exchange repository**: private and separate, with a history of its own that never held the texts. The maintainer pulls and pushes on the other computer; Codex has no network there.
+
+- *To the author*: the table of rules, the formats, the shared scripts, the training projects; later the numbers of broken rules, each with a description of the failure, and new copies of the shared scripts.
+- *From the author*: the finished folder, and requests for a change in a shared script.
+- *Never in it*: a report of an exam, an exam project, a text of Soliton or Forge.
+
+**The author's own tests**: a few small training projects, cleaned of every file of Soliton and Forge, with known defects. Each run is a process of its own on a fresh copy, started from the author's folder, and the author reads only its log and result. A session without network can probably not start another Codex (inferred). So the maintainer starts a run with one command, or a small script outside the sandbox does.
+
+**The exam** is run by the coordinator on this computer, on projects the author has not seen. The executor's permission profile allows only the project's folder, so that it cannot read the answers. The six planted defects of 008 are described in this public repository (`docs/measurements/008-review-verify-finalize.md`): they serve as training, and an exam needs new ones, kept outside the repository. What goes back is the number of the rule and the failure shown on *another* example; otherwise the next version is fitted to the exam.
+
+**The way into `main`:**
+
+1. The maintainer pushes a finished version to the exchange repository.
+2. The coordinator replaces the whole content of `codex/` with it, on a branch of this repository.
+3. Checks: every rule of the table is carried out; the tests pass; no sentence is taken from the texts of Soliton or Forge; nothing outside `codex/` has changed; the copies of the shared scripts equal the originals (a test).
+4. The exam, then an independent review, a pull request, the merge. One delivery is one commit that names the version it was taken from.
+
+Nobody repairs `codex/` here: the next delivery would overwrite it. A shared script is changed in `plugin/`, by a plan, and its new copy goes to the author.
+
+## 11. Questions before the first stage
+
+1. **When does stage 1 start?** (Proposed since: section 6, "A shorter road".) (a) after the trial of Soliton on a real project; (b) once `review` is ported (008-4), beside the rest; (c) now. *Recommended: (a): until then the formats can still move, and the trial shows what the flow itself gets wrong.*
 2. **Where do Codex's findings go?** (a) a report of its own beside `review.md`; (b) into `review.md`, marked with their author. *Recommended: (a): it stays visible who found what.*
 3. **Which model, and how much of the limit may the runs use?** (a) one model fixed by its full name, and runs that stop while a set part of the weekly limit is left; (b) the user's default, no reserve. *Recommended: (a). OpenAI suggests `gpt-6.2-sol` for everyday work [docs]; the measured runs used `gpt-6.1` models.*
 
