@@ -1,14 +1,16 @@
-# Plan 018: from Forge 1.81.2 to 1.85.0
+# Plan 018: from Forge 1.81.2 to 1.86.0
 
-Forge has gone from 1.81.2 to 1.85.0, and most of it is one thing: a light path that takes a task from the request to the close in one session. The maintainer's order of 2026-12-28: port now, straight to 1.85.0, everything as Forge has it, first what pays most. The aim of the harness stays a senior's quality for reasonable time and money, not a system that catches everything. Written against `main` at `35fbf96`. Nothing under `plugin/` changes with this plan.
+Forge has gone from 1.81.2 to 1.85.0, and most of it is one thing: a light path that takes a task from the request to the close in one session. The maintainer's order of 2026-12-28: port now, straight to 1.85.0, everything as Forge has it, first what pays most. The aim of the harness stays a senior's quality for reasonable time and money, not a system that catches everything. Forge 1.86.0 came out the same day; by his second order rows 018-1 to 018-4 stay on 1.85.0 and only the last row, 018-5, takes 1.86.0. Written against `main` at `35fbf96`, the text of 018-5 at `a3d8096`. Nothing under `plugin/` changes with this plan.
 
 **The rules are those of plan 003, section 5, P1 to P15**, and are not repeated. The ids of earlier departures keep their meaning. **F** is Forge, **S** is Soliton. An **entry** is a point of Forge's changelog, written as release and id: `1.82.0 A1` is the first point under "Added". The letters: A Added, C Changed, F Fixed, E For existing projects; in 1.83.0 D the changed default, Q questions, B business rules, T test code, P pull requests; in 1.84.0 W the words, S where a rule stands.
 
-**In scope**: every change of 1.82.0 to 1.85.0. **Not in scope**: Forge 1.86.0, which is expected and has no text yet (row 018-5).
+**In scope**: every change of 1.82.0 to 1.85.0 (rows 018-1 to 018-4) and of 1.86.0 (row 018-5). Where a section speaks of both, the part on 1.86.0 names it. **Not in scope**: a release of Forge after 1.86.0.
 
 ## 1. Goal
 
 Whoever names a task in words gets it done in one session: Soliton reads the code, forms the task with the user, shows a one-page plan, writes no code before the yes, reviews the whole change once and closes only with evidence. The full path stays for very large work and for whoever wants it. Agents that write or review code start with the project's own rules for their files. A business rule is confirmed by the user word for word, stands in the document of its area, and is compared at the close. Tests go where a break would lose something, and the independent review comes before the pull request opens.
+
+With 018-5 a fix, too, closes only with its code review and its checks, or with the reason in the report; long work is no longer stopped for the context where Claude Code compacts by itself; and in autonomous mode a push guard that cannot check lets nothing through.
 
 ## 2. Source
 
@@ -21,6 +23,12 @@ F at tag `v1.85.0` (commit `ae5851c641fac0521ed0a5987d90a8fecf3c13f1`), as `refe
 - In 42 of the 82 every departure still fits. In the others most breaks have one cause: F's general rules have moved from `CLAUDE.md` to `.claude/rules/forge.md`, and every reference to them changed (V1).
 - F's scripts were run on throwaway repositories in wrapper form, from the plan to the squash of both repositories. Section 6 has what does not work there.
 
+**For 018-5**: F at tag `v1.86.0` (commit `c06ffd2fca3bdcc46547042bdcd51f4033684b5c`), as `reference/forge-1.86.0/`: 240 files, about 4.3 MB. `git diff v1.85.0..v1.86.0` changes 54 files (+1,458, −680), 3 of them new, none deleted; 29 lie under `.claude/` and `scripts/`. 35 are ported (+1,234, −594; 805 of the new lines are tests). Read through git, as above.
+
+- S's departures of today were laid over both versions of the 27 files that a test compares. Where one fits 1.85.0 it also fits 1.86.0, but for six in four files: the first line of `context-guard.py`, the import in `push-guard.py`, and two each in the tests of these two.
+- New for S is one small script with its test, and the test of the close of a fix. F's own test of it (49 cases, 21 of them in wrapper form) was run and is green.
+- `push-guard.py` of 1.86.0 was run with S's departures and with the hook entry of V15 in a throwaway workspace; section 6 (f) has the cases.
+
 ## 3. Work items
 
 | Id | Item | Kind | Depends on | Model | State |
@@ -29,12 +37,13 @@ F at tag `v1.85.0` (commit `ae5851c641fac0521ed0a5987d90a8fecf3c13f1`), as `refe
 | 018-2 | The light path as the normal way, with all it shares with building, fixing, reviewing and closing, and the division of what is too large; the project's rules reach the agents; the general rules | behaviour | 018-1 | claude-opus-5-6 / high | draft |
 | 018-3 | The project's ground: constitution and `applies-to`, documents, setup with `AGENTS.md` and safer settings; `evaluate`, `audit`, `security` | behaviour | 018-2 | claude-opus-5-6 / high | draft |
 | 018-4 | The full path: `research`, `specify`, `plan`, `breakdown`, `conduct`, their gates and scripts | behaviour | 018-3 | claude-opus-5-6 / high | draft |
-| 018-5 | Forge 1.86.0, when it is out. Its content is not known here, and the row is cut when there is a text | behaviour | 018-4 | claude-opus-5-6 / high | draft |
+| 018-5 | Forge 1.86.0: the close of a fix asks for its review and its checks; no stop for the context where Claude Code compacts by itself; a push guard that fails refuses; the hand-back guard watches commands only | behaviour | 018-4 | claude-opus-5-6 / high | draft |
 
 - **The order is the maintainer's**, with one shift. The business rules cannot come after the light path: the light plan, `fix`, the close, `_writing.md` and `_project-docs.md` of 1.85.0 already hold them. So 018-2 brings the confirmed words, their place and the check at the close; 018-3 brings the documents and the constitution around them.
 - **018-2 is the largest row and is not cut.** `light` works through step files that `fix`, `implement`, `review`, `verify` and `finalize` share, and nearly all of them changed: the final review, the tests, the fix runs, the documents, the wording, the source repository. `review` has given its body to `_final-review.md`, which `verify` and `review-pr` read; the implementer's rules have new numbers, which `fix` and `implement` quote; `fix` builds no change specs any more and sends them to `light`; the door, the forming of the task and "Feature Size" hand very large work to `decompose` by its new rules. Any cut through this leaves a skill that contradicts its step file. The worker takes it in two steps, each with a commit and an independent review of its own: first the shared files and the skills that exist, then `light`, the door, `decompose`, the general rules and the hooks.
 - **Only 018-1 is mechanical.** All else changes what a session does, so the rows run one after another. Nothing else could run beside them without writing `port_rules.py`, the README or the same skills.
-- **018-5** waits for a text of F. Until then no row reshapes `nested-wait-guard.py`, `push-guard.py`, `context-guard.py` or the report of `fix` beyond F's 1.85.0 text: F is expected to change them again.
+- **018-5** brings 1.86.0 whole, in one row: the four subjects share `fix`, `conduct`, `_autonomous-mode`, `hooks.json` and the general rules. Until then no row reshapes `nested-wait-guard.py`, `push-guard.py`, `context-guard.py` or the report of `fix` beyond F's 1.85.0 text: 1.86.0 changes all four (section 6, f).
+- **1.86.0 changes nothing that 018-1 to 018-4 have to do.** Some of their text is written twice, above all `context-guard.py` in 018-2 and the README on the context; that is the price of the order, and it is small.
 - **Version**: no row raises it. An update reaches a project only when the maintainer raises it, after 018-4.
 - Skills, agents, step files, checklists and templates are instruction text and get the independent review of the worker role.
 
@@ -48,6 +57,7 @@ Each also writes its tests, `plugin/README.md` for what the user sees, `CHANGELO
 | 018-2 | skills `light` (new), `fix`, `implement`, `review`, `verify`, `finalize`, `review-pr`, `report-bug`, `decompose`; the bridges of section 4 (V10); the line on the general rules in every skill that has it, and two references to the commit forms (V2). `lib/`: new `_door`, `_task-forming`, `_scout`, `_research-report`, `_light-plan`, `_light-close`, `_final-review`; `_agent-assignment`, `_code-review`, `_context-maintenance`, `_decompose-parts`, new `_decompose-tracker`, `_fix-change`, `_fix-docs`, `_fix-findings`, `_implement-pipeline`, `_multi-task-continuation`, `_project-docs`, `_recovery`, `_review-after-pr`, `_review-pr-config`, `_review-report`, `_second-pass`, `_serious-defect`, `_source-repo`, `_test-rules`, `_writing`, `storage-rules`, `_session-rules`, `_session-flow`, new `_session-state`. `task-review.md`, `test-lens.md`. `agents/`: new `scout`, `spec-reviewer`, `spec-reviewer-opus`; the three `phase-runner`, `code-reviewer`, `qa-engineer`, `security-reviewer`, `tech-writer`, `tech-writer-opus`. `hooks/`: `hooks.json`, `general-rules.py`, `mix-layer.py` (its table), `conductor-start.py`, `context-guard.py` |
 | 018-3 | skills `constitute`, `onboard`, `refresh-docs`, `setup` (`SKILL.md`, `write.md`), `evaluate` (new), `audit` (with its report part), `security`. `lib/_docs-run`. All templates but `checklist.local.md`. `scripts/`: `check-enforcement-map.py`, `quality_profile.py` |
 | 018-4 | skills `research`, `specify`, `plan`, `breakdown`, `conduct`. `lib/`: `_approval`, `_autonomous-mode`, `_independent-gate`, `_intent-check`, `_plan-checks`, `_plan-templates`, `_specify-checks`, and item 3a of `_writing` (section 4). `spec-gate.md`, `plan-gate.md`, `breakdown-gate.md`. `scripts/`: `check-breakdown.py`, `spec_lint.py`. Takes `reference/forge-1.81.2/` out |
+| 018-5 | `reference/forge-1.86.0/` and `.sha256` **in the place of** 1.85.0, `reference/README.md`; `scripts/dev/check.sh`; `tests/port_rules.py`, `test_forge_versions.py`, `test_mix_layer.py` (the registered hooks); `CLAUDE.md` ("Layout"), `README.md`, `docs/BRIEF.md`, `plans/README.md`. Skills `fix`, `implement`, `finalize`, `conduct`, `setup` (`SKILL.md`, `write.md`). `lib/`: `_autonomous-mode`, `_code-review`, `_context-maintenance`, `_fix-docs`, `_fix-findings`, `_implement-pipeline`, `_multi-task-continuation`, `_recovery`, `_source-repo`, `_session-rules`, `_session-state`. `hooks/`: `hooks.json`, `context-guard.py`, `nested-wait-guard.py`, `push-guard.py`. `scripts/`: `code-state.py`, `gate.sh`, `light-step.py`, `nested-pending.py`, `task-review.py`, `wave-preflight.py`, `wip-commits.py`; new `claude-version.sh` |
 
 ## 4. Between two rows
 
@@ -74,7 +84,9 @@ As in plan 017: **a file moves whole and once**, a text may name what a later ro
 - **`spec_lint.py`, `check-breakdown.py`** answer in F's new words, which only the new `_approval.md`, `breakdown` and breakdown gate read, so they wait for 018-4. `quality_profile.py` names texts of 018-2 and 018-3 and goes with the last of them.
 - **From 018-1 until 018-4 is merged `main` holds two versions side by side.** No feature is run from it in that time but the cells of section 9, and each cell uses only what its row or an earlier one has moved.
 
-## 5. Every change of 1.82.0 to 1.85.0
+- **018-5 needs no bridge and no list**: every file that 1.86.0 changes moves in that row, so `main` never holds 1.85.0 and 1.86.0 side by side.
+
+## 5. Every change of 1.82.0 to 1.86.0
 
 "none" means: S has no counterpart. The version line that ends each release is left out.
 
@@ -149,6 +161,20 @@ As in plan 017: **a file moves whole and once**, a text may name what a later ro
 | F1 | when a background command stops | `nested-wait-guard.py` 018-1; texts 018-2, 018-4 |
 | E1 | `settings.json` keeps its servers and permissions | section 7 |
 | E2 | a light task begun before | none: S has no light task from before |
+| **1.86.0** A1 | the squash of a fix asks for its code review, its checks and committed code | 018-5: `wip-commits.py`, `task-review.py`, `light-step.py`; `fix`, `_code-review`, `_fix-docs`, `_source-repo` |
+| A2 | what did not run passes with a reason, which the report repeats; `claim --user` | 018-5: `wip-commits.py`; `fix`, `_fix-findings` |
+| A3 | a minimum version of Claude Code, 2.1.352 | 018-5: `claude-version.sh`, called by setup (V16); README |
+| C1 | long work is not stopped where the project has a compaction window | 018-5: `context-guard.py`; `_multi-task-continuation`, `_context-maintenance`, `conduct`, `_autonomous-mode`, `_session-state`; setup's text |
+| C2 | a batch keeps its argument and what its next full check covers | 018-5: `implement`, `_context-maintenance`, `_session-state` |
+| C3 | the context guard speaks once per turn, with a window once per 10,000 tokens | 018-5: `context-guard.py`, `hooks.json` |
+| C4 | in autonomous mode a push guard that fails or is missing refuses | 018-5: `push-guard.py`, `hooks.json` (V15); `_autonomous-mode` |
+| C5 | the hand-back guard watches background commands only | 018-5: `nested-wait-guard.py`, `nested-pending.py`, `wave-preflight.py`; `conduct`, `_autonomous-mode`; section 6 (f) |
+| C6 | a new test that has to fail first runs as `red`; a check keeps its name | 018-5: `_session-rules`, `light-step.py` |
+| F1 | a light task is not closed while its code is not committed | 018-5: `light-step.py`, `code-state.py` |
+| F2 | a file after the final review is named also when the default branch holds the work | 018-5: `code-state.py` |
+| F3 | in an interactive project a missing push guard blocks nothing | already so: S's entry tests for the file first. V15 keeps it |
+| E1 | a stop or warn value beside `autoCompactWindow` no longer stops | section 7; named by setup (V14) |
+| E2 | a fix begun before the update can be closed | 018-5; section 7 |
 
 ### In the diff and not in the changelog
 
@@ -175,7 +201,20 @@ As in plan 017: **a file moves whole and once**, a text may name what a later ro
 | `own_agent.py`, and the marker `# Forge-owned` in the three agents | none: a plugin's agents carry its prefix, so a project's agent cannot take their name |
 | `.claude/settings.json` of F's repository, `release.md` | none: F's own development |
 
-### The 173 files
+**1.86.0**, all in 018-5:
+
+| What | Where |
+|---|---|
+| the count "Tasks completed this session" and the advice to compact after six tasks are gone; only the guard's message pauses a run | `_context-maintenance`, `_multi-task-continuation`, `finalize` |
+| the conductor writes the working runner's id and the answers no runner has yet into its ledger; an id lost in a compaction is left out of the check before a phase | `conduct` |
+| after a compaction a batch reads `session-state.md`, a conductor its ledger | `_session-state` |
+| `context-guard.py --report` says whether there is a stop at all; a `phase boundary` only where there is one | `context-guard.py`, `conduct`, `_autonomous-mode` |
+| a fix without a marker writes no review record | `_recovery`, `fix` |
+| a fix that was taken back leaves its failed check and its blocked review to be named | `_fix-findings` |
+| `task-review.py check` and `hash` refuse for a fix | `task-review.py` |
+| a push guard that takes longer than 8 seconds has failed; a damaged config that still says `autonomous` is a failure, no longer "interactive" | `push-guard.py` |
+
+### The 173 files of 1.82.0 to 1.85.0
 
 | Files of F | Row |
 |---|---|
@@ -188,7 +227,17 @@ As in plan 017: **a file moves whole and once**, a text may name what a later ro
 | `install.sh`, `update.sh`, `install-update-files.md`, `template-checksums`, `template-manifest.json`, `template-version`, `finish_update.py`, `mcp_answers.py`, `merge_checklists.py`, `merge_derived.py`, `move_forge_rules.py`, and their tests `test_install_update.sh`, `test_finish_update.py`, `test_mcp_answers.py`, `test_merge_checklists.py`, `test_merge_derived.py`, `test_move_forge_rules.py` | none: a plugin's update replaces them. What they do for a project beyond that is in section 7 |
 | `own_agent.py`, `test_own_agent.py`, `.claude/settings.json`, `release.md`, `DEVELOPMENT-STATUS.md` | none: above, or F's own notes |
 
-**How this was checked.** The diff but the unported tests was read against the changelog, and what the changelog lacks is in the second table. A script took the 82 entry ids from the changelog and the 173 names from `git diff --name-only` and found each in these tables. From 018-1 on `tests/test_forge_versions.py` does it for the files.
+### The 54 files of 1.86.0
+
+| Files of F | Row |
+|---|---|
+| `_autonomous-mode.md`, `_code-review.md`, `_context-maintenance.md`, `_fix-docs.md`, `_fix-findings.md`, `_implement-pipeline.md`, `_multi-task-continuation.md`, `_recovery.md`, `_source-repo.md`, `conduct.md`, `finalize.md`, `fix.md`, `implement.md`, `setup-wizard.md`, `forge.md`; `context-guard.py`, `nested-wait-guard.py`, `push-guard.py`, `settings-hooks.json`; `code-state.py`, `gate.sh` (a comment), `light-step.py`, `nested-pending.py`, `task-review.py`, `wave-preflight.py` (its words), `wip-commits.py`; `claude-version.sh`; `test_context_guard.py`, `test_nested_wait_guard.py`, `test_push_guard.py`, `test_fix_close.py`, `test_light_close.py`, `test_nested_pending.py`, `test_wip_commits.py`, `test_claude_version.py` | 018-5 |
+| `tests/templates/`: `test_tests_and_gates_agree.py`, `test_unknown_results_and_rounds.py` | 018-5, by the comparison of texts, as above; their new cases read texts only |
+| `README.md`, `CHANGELOG.md`, `docs/`: `agents.md`, `autonomous-mode.md`, `feature-flow-build-to-finish.md`, `light-path.md`, `machine-checks.md`, `other-commands.md`, `setup-and-configuration.md` | not ported, as above. `machine-checks.md` is read for S's README on the hooks, the context and the close of a fix |
+| `install.sh`, `update.sh`, `install-update-files.md`, `template-checksums`, `template-manifest.json`, `template-version`, `test_install_update.sh` | none: a plugin's update replaces them. What `update.sh` says about the context and the version is in section 7 |
+| `DEVELOPMENT-STATUS.md` | none: F's own notes |
+
+**How this was checked.** The diff but the unported tests was read against the changelog, and what the changelog lacks is in the second table. A script took the 82 entry ids from the changelog and the 173 names from `git diff --name-only` and found each in these tables. The same was done for 1.86.0: its whole diff was read, and the script found its 14 entry ids and its 54 names. From 018-1 on `tests/test_forge_versions.py` does it for the files.
 
 ## 6. Where the plugin form differs
 
@@ -219,7 +268,24 @@ As in plan 017: **a file moves whole and once**, a text may name what a later ro
 | "Going on" runs `git diff --stat` with the page's **Base**, a commit of the source, in the workspace | git: bad object | V6: `git -C <Source Root>` |
 | `_source-repo.md` names `$SOURCE_CHECKPOINT` and the marker `wip.md`, which a light task does not have | the session has to work out that **Base** is meant | V6: one sentence says so |
 
-They are F's own, so they go to F's developer as well; when F has them, S's words fall.
+They are F's own, so they go to F's developer as well; when F has them, S's words fall. **1.86.0 answers none of the four**: `light.md`, `_light-plan.md`, `_light-close.md` and `project-docs.py` are the same in both versions, and `_source-repo.md` has one new sentence, on a refused squash; it still names `$SOURCE_CHECKPOINT` and `wip.md`. V5 and V6 stay as they are.
+
+**(f) What 1.86.0 does to the files that section 3 holds back**, and where the plugin form differs there.
+
+| File | 1.86.0 | In S |
+|---|---|---|
+| `push-guard.py` | a failure ends with 1 and a line; the hook entry in the settings turns every failure into a refusal, but only when the project's config says `autonomous`, which the shell looks up before it starts Python | the entry has to find the project without Python: V15 |
+| `nested-wait-guard.py`, and with it `nested-pending.py` | 152 lines shorter: it no longer looks for agents that are still at work, only for background commands | every departure fits. AM5 gets two new places: the introductions of both files say that a runner waits for its agents in the foreground, which is true with `claude -p` only. What else S has to look at is below |
+| `context-guard.py` | runs at `PostToolBatch`; with a compaction window it says "write and work on", never "stop" | its handler moves to the group that 018-2 makes there for `rules-inject.py`. It finds its last note in the session's transcript; a plugin's hook stands there in the same form (looked at in 16 notes of S's own guard) |
+| the report of `fix` | one line, **Not checked** | as F |
+
+- **The push guard's entry.** F's reads `$CLAUDE_PROJECT_DIR/.claude/project-config.json`. S's guard also works when the session was started in a folder below the project or in the source repository of a workspace, and F's entry would switch it off there. So the shell goes up from the real path of `$CLAUDE_PROJECT_DIR` (links resolved, as `project_root.py` does) to the first folder with `.claude/soliton/` and reads the config there. What the project really is, `project_root.py` still decides; but from the source repository it finds the workspace only by a config that can be parsed. So the entry gives the guard the folder it found, and the guard looks there whether the config is damaged.
+  - *Tried*, each from the workspace, from the source repository, from a folder in it and through a link to that folder: a push is refused with its rule, `ls` passes, and with a damaged config or with the script gone `ls` is refused. An interactive project, and a repository beside the project, notice nothing.
+  - *Limits*: a foreign repository that lies inside an autonomous project is refused too when the guard cannot run or the config is damaged. As in F, a command passes when the config is gone, may not be read or no longer says `autonomous`, and when Claude Code stops the hook after 10 seconds.
+  - `onFailure` stays `continue`. F leaves it out, because `block` would also stop an interactive project when the hook runs out of time.
+- **The hand-back in a terminal.** F watches agents no longer because a runner starts them in the foreground and so waits. In a terminal that is not so: every nested agent runs in the background (`docs/measurements/010-review-pr-conduct.md`, AM5), and there, on 2.1.356, S's guard did refuse a hand-back while two agents were at work. The docs say that in a terminal Claude Code itself holds such a subagent until its agents are done (`sub-agents`, "Let subagents spawn their own subagents", read 2026-12-28); S has never seen it, because the guard refused first. The second check falls as well: `nested-pending.py`, which `wave-preflight.py --runner` asks before the next phase, no longer names an agent that is still at work, and only the conductor's own look at the list of agents stays (`conduct`, "Pre-Wave Check").
+  - So **018-5 begins with a probe** (section 9, a). When Claude Code does not hold the runner, the worker asks. Recommended is then to keep 1.85.0's watch over agents as a departure: in `nested-wait-guard.py` and `nested-pending.py` with their tests, in the words of `wave-preflight.py`, and in the lines on it in `conduct` and `_autonomous-mode`.
+- **A fix in wrapper form** F has only tested, not used. Its tests run the whole close there too, and S's run of `fix` is in that form (section 9, c).
 
 ## 7. A project that is already set up
 
@@ -240,19 +306,33 @@ As in plan 017 there is no mechanism of its own for updates: what is the plugin'
 | an `AGENTS.md` | a further run offers the import line |
 | an enforcement map | setup has never written one that points at general rules in `CLAUDE.md`. `constitute` and `audit` run the check |
 
+**With 018-5** comes:
+
+| What changed | A project set up before |
+|---|---|
+| a stop where there is a compaction window | the window is `autoCompactWindow` in the project's or the user's settings, or `CLAUDE_CODE_AUTO_COMPACT_WINDOW`. Without one nothing changes: the stop stays, at 212k or at the project's own values. So a project of 0.2.0 with its 200k and 250k goes on as before, until a further run takes them out and offers the window |
+| `SOLITON_CONTEXT_WARN` or `STOP` beside such a window | stops nothing any more; the stop value says from where on the state is written down. In the changelog, and a further run names it (V14); who wants the stop takes the window out |
+| a model with a window of 200k | `autoCompactWindow` `200000` instead of the `SOLITON_CONTEXT_WINDOW` above: the note then comes from 150k on, and nothing stops |
+| a fix that is not closed | its review runs once more, and a check when none saw this code |
+| a Claude Code older than 2.1.352 | works on; the README names the version, and setup says it at each run (V16). `claude plugin update` cannot say it |
+| autonomous mode with a damaged config, or without `python3` | every command is refused, with the reason, until it is repaired. Before, the guard let all through |
+
+F's own limits of the new close and of the guards (the "Known limits" of its changelog) go into the README where they touch a user: above all that a source file changed by the user between the two squashes of a fix cannot be claimed, and that a window set with `/autocompact` is not seen.
+
 **What `update.sh` and the installer do besides replacing files**, looked at one by one:
 
 | What | In S |
 |---|---|
 | merging `CLAUDE.md`, agents and checklists; backups; continuing a stopped update | not needed: S writes none of its text into these files |
 | offering new permission rules and naming servers that differ; raising the fixed versions with a release | a further run of setup |
-| naming an `AGENTS.md` nobody reads; naming a larger context limit; naming texts of the project that use old command names | a further run of setup |
+| naming an `AGENTS.md` nobody reads; naming a larger context limit, and from 1.86.0 on a stop beside a compaction window; naming texts of the project that use old command names | a further run of setup |
 | the check of the enforcement map before and after | the user runs `constitute` or `audit`; section 5, E6 |
 | stopping without `python3`; "close open sessions" | setup's first step and the README have both |
+| from 1.86.0 on: naming an old Claude Code | setup's first step (V16) and the README |
 
 ## 8. The reference, the tests and the departures
 
-**The snapshots.** 018-1 puts 1.85.0 beside 1.81.2, because files that wait for a later row are still compared with 1.81.2. `port_rules.py` gets back the list of plan 017: each file still on the old version, with its row. 018-4 leaves it empty, takes it out, and deletes `reference/forge-1.81.2/`. 1.73.1 stays as the control. `test_forge_versions.py` goes over every file that differs.
+**The snapshots.** 018-1 puts 1.85.0 beside 1.81.2, because files that wait for a later row are still compared with 1.81.2. `port_rules.py` gets back the list of plan 017: each file still on the old version, with its row. 018-4 leaves it empty, takes it out, and deletes `reference/forge-1.81.2/`. 1.73.1 stays as the control. `test_forge_versions.py` goes over every file that differs. 018-5 puts 1.86.0 in the place of 1.85.0, as 017-6 and 017-7 did with their versions.
 
 **Departures that fall away.** Everything not named here and in the next table keeps its meaning and gets its new neighbour text or count.
 
@@ -263,6 +343,7 @@ As in plan 017 there is no mechanism of its own for updates: what is the plugin'
 | 018-2 | the question on the context window, by a bridge; 018-3 ports the rest |
 | 018-3 | U9 stays and also covers a first key that is `on`, and the pair where the second key stays, which F's setup would take out (section 7). CT3 and CT6 are fitted to F's new "a list is an example" and to its own yes for exact words |
 | 018-4 | R1 to R3 in `research` where the text went to `_scout.md` and `_task-forming.md`: they move there. The bridges (V10), but setup's, which goes with 018-3 |
+| 018-5 | none falls. HK2 in `push-guard.py` is written anew for the changed import and for the damaged config, which it looks for in the folder that the entry found (V15); AM5 gets its two new places (section 6, f); the first line of `context-guard.py` names the new event; three commands that `wip-commits.py` prints get the plugin's real path (P5) |
 
 **Departures that would fit and be wrong**: the general rules say that `conduct` and `decompose` are not loaded by the Skill tool (G9). F lets the session start `decompose` now, so 018-2 writes `conduct` and `evaluate` there.
 
@@ -284,7 +365,9 @@ As in plan 017 there is no mechanism of its own for updates: what is the plugin'
 | V12 | `light-step.py`, `rules-for.py`, `delivered-sizes.py` | the lists of F's own folders lose `scripts/forge/`; commands they print carry the plugin's real path. `light-step.py` reads its step files from the plugin and fills `<PLUGIN>` in; `renamed()` of `rules-for.py` reads the plugin's `templates/constitution.project.md`, or it would silently check nothing |
 | V13 | texts that name a release of F ("before 1.82.0") | as U1: S says by what the file lacks that it is older |
 | U8, new places | `light` (step 0.4 of `specify`), `_light-close` (steps of `finalize`) | they run a step from another skill's file, where the plugin's folder stands as `${CLAUDE_PLUGIN_ROOT}`: each names the script's path itself, as in plan 017 |
-| V14 | setup, "A Further Run" | **an invention, for the plugin form**: it takes the place of the list that F's `update.sh` prints at its end. Besides what is missing it names what is older than S now writes: `@latest`, all MCP servers switched on, the second review key (but where section 7 keeps it), an old context limit, an `AGENTS.md` nobody reads, and lines of the project's own that send work the old way. Each is asked, nothing is changed unasked. A No is not recorded: the next further run, which the user starts, names it again |
+| V14 | setup, "A Further Run" | **an invention, for the plugin form**: it takes the place of the list that F's `update.sh` prints at its end. Besides what is missing it names what is older than S now writes: `@latest`, all MCP servers switched on, the second review key (but where section 7 keeps it), an old context limit, an `AGENTS.md` nobody reads, and lines of the project's own that send work the old way. Each is asked, nothing is changed unasked. A No is not recorded: the next further run, which the user starts, names it again. **From 018-5 on** also a `SOLITON_CONTEXT_WARN` or `STOP` beside a compaction window, and the offer of `autoCompactWindow` says what it brings |
+| V15 | `hooks.json`, the entry of `push-guard.py` (018-5) | **an invention, for the plugin form**: F's entry, with S's switch and the plugin's path, and before it the way up to the folder with `.claude/soliton/`, which the guard gets in `SOLITON_PUSH_GUARD_PROJECT` (section 6, f). It takes the place of `test ! -f … \|\|`, which stays in all other entries. Its message names what S needs: `python3`, the plugin's files (a new session after an update finds them) and a config that is whole. F's `HookEntryTest` is ported onto it, and its cases also run from the source repository, from a folder in it, through a link to that folder, and from a repository beside the project |
+| V16 | `scripts/claude-version.sh`; setup, "Check first" (018-5) | F's script `tools/claude-version.sh`. **Where it is called is an invention, for the plugin form**: F's installer and `update.sh` call it; a plugin has neither, so setup does, in a first and in a further run. As in F it names an old version and goes on. Its test reads the number in `plugin/README.md` |
 
 ## 9. Measurement
 
@@ -300,10 +383,16 @@ As in plan 017 there is no mechanism of its own for updates: what is the plugin'
 | 018-3 | (d) `/soliton:evaluate` on three invented tickets in a list, one of them unclear | two sizes with places, and questions in place of the third | $0.5 to 1.5, 5 min |
 | 018-4 | (a) `/soliton:research` and, in a new session, `/soliton:specify` up to the approval, on a small request with one new business rule | the report has the scout's facts and the confirmed task; the spec has the rule's words, asks nothing twice and names what it chose unasked | $3 to 6, 25 to 40 min |
 | 018-4 | (b) one task of `/soliton:implement` by a `soliton:phase-runner` with the conductor's prompt | the engineer it launches gets its layer and the project's rules; the runner changes no source file and the guard stops no right step | $1 to 2.5, 5 to 15 min |
+| 018-5 | (a) **before anything is changed**: a probe in a terminal, in auto mode, on Haiku, as in plan 010, with a throwaway plugin and the guard of 1.86.0. A runner starts two agents that take a minute each and is told to hand back at once, without waiting | it counts only when the transcript shows that the runner handed back or ended its turn while an agent was at work; otherwise once more with other words. Then: the runner's report reaches the session only after both agents have ended, by the times in the transcripts. What the report says is not judged. If not: section 6 (f) | under $0.2, 5 min |
+| 018-5 | (b) a session on Haiku in an autonomous project, with the plugin's own `hooks.json`; once whole, once with `push-guard.py` taken out of the copy | whole: `ls` runs, a push to the default branch is refused with its rule. Without the script: `ls` is refused with the entry's message, and the session stops and says so | under $0.2, 5 min |
+| 018-5 | (c) `/soliton:fix` for one bug in the source repository, given in words, in the project of 018-2 with the layers `code-review` and `testing` beside its own. Before the start a source file that has nothing to do with the bug is changed and not committed; by the prepared answers it is the user's | in the transcript, `task-review.py record` wrote the source's commit into the marker, and the squash took both repositories, at once or after the session did what its lines say; the source has one new commit, and no `[WIP]` is left in either repository; the user's file is changed and uncommitted as before; the report has **Not checked** when the squash printed something for it, and only then | $1.5 to 3, 10 to 15 min |
+| 018-5 | (d) `/soliton:implement all` on the feature of plan 003, in the project that was converted for S there; the worker brings it to the form of 1.86.0 where a start check asks for it. `CLAUDE_CODE_AUTO_COMPACT_WINDOW` is `150000`: the note then comes from 100k on and the compaction near 117k, and that session had 97k at its first agent, 112k after task 1 and 68k after a compaction. The prepared answers cover the review checkpoint before task 3 | at least one compaction before the last task; no pause for the context, and nobody is asked for `/compact`; between two compactions the note comes once per 10,000 tokens; `session-state.md` has the **Run** line; after the compaction the session goes on by itself with the next step; each full check covers every task finished since the one before. A stop at a second blocking review, which this feature has had twice, is no miss: what ran until then is judged, and the cell runs once more only when no compaction came before it | $4.5 to 7, 15 to 25 min |
 
-**Together about $16 to 33 and 1.5 to 3 hours of runs.** The light run has F's figures behind it ($10 to 23 and 55 to 105 minutes on real tickets of small and middle size); the task here is smaller. The others have the cells of plans 009, 010 and 017 ($1 to 2.7 each). **The whole port**: plan 017 took 2 h 15 min from the first row's start to the last merge, runs included, for about half of this text. That makes some 4 to 7 hours of work here, half of it 018-2.
+**018-2 to 018-4 together: about $16 to 33 and 1.5 to 3 hours of runs.** The light run has F's figures behind it ($10 to 23 and 55 to 105 minutes on real tickets of small and middle size); the task here is smaller. The others have the cells of plans 009, 010 and 017 ($1 to 2.7 each). **The whole port**: plan 017 took 2 h 15 min from the first row's start to the last merge, runs included, for about half of this text. That makes some 4 to 7 hours of work here, half of it 018-2.
 
-**Not shown here, left to use**: a light task with a pull request and its independent review; very large work and its division, on GitHub too; `constitute applies-to`; a light task continued after a compaction; a plan and a breakdown on the new texts; the update of an open pull request; a second independent review; a whole conductor run.
+**018-5: about $6 to 10.5 and 35 to 50 minutes of runs**, by the runs of `fix` ($1.2 to 2) and `implement` ($4 to 5.3) in plans 003, 005 and 017. The row itself some 1.5 to 2.5 hours from its start to the merge, runs included: the rows 017-3 to 017-5, of about this size, took 20 to 40 minutes each, and here come the runs, the two inventions and a longer review. The forecast is no ceiling here either.
+
+**Not shown here, left to use**: a light task with a pull request and its independent review; very large work and its division, on GitHub too; `constitute applies-to`; a light task continued after a compaction; a plan and a breakdown on the new texts; the update of an open pull request; a second independent review; a whole conductor run. Of 1.86.0: a conductor's run over a compaction; a fix with several findings, with a review that blocks, or closed with a reason; a runner in VS Code or the desktop app, where nested agents run in the background too and the docs promise nothing; setup naming an old Claude Code or a stop beside a window. Tests and the comparison of texts hold these.
 
 ## 10. For the approval
 
@@ -316,6 +405,13 @@ As in plan 017 there is no mechanism of its own for updates: what is the plugin'
 3. **V14, an invention**: a further run of setup names what is older than S now writes, because no `update.sh` does it. Recommended: yes. Otherwise it stands in the changelog only. **Answer: yes.** It names what is out of date and asks about each.
 4. **The four points of section 6 on the wrapper form** go to F's developer. Recommended: yes, by the maintainer, as with the seven points of plan 017. S does not wait for the answer. **Answer: yes.** The maintainer passes them on.
 
+**For 018-5, open.** The text of this row was added on 2026-12-28 after the plan was approved, on the maintainer's order; the answers above do not cover it. Section 12 speaks of the plan without it. Three rounds of independent review of this text on the same day: five must-fix points, then one, then none; the smaller points are settled too.
+
+5. **V15, an invention**: how the push guard refuses when it fails. (a) F's entry, with the way up to the project: recommended. (b) F's entry as it is: in a session that was started below the project or in the source repository, the guard is then off, which it is not today. (c) As today: a guard that fails lets everything through.
+6. **V16 and the addition to V14, inventions**: setup names an old Claude Code and a stop beside a compaction window, because S has no installer and no `update.sh`. Recommended: yes. Otherwise only the README and the changelog say it. The number 2.1.352 is F's, from F's own sessions; S has measured on 2.1.356 and later, and nothing older.
+7. **The measurement of 018-5**: no comparison with F, four small cells (section 9), as in question 1. Recommended: yes. The first, the probe in a terminal, decides whether the watch over agents falls; without it S would rely on a sentence of the docs.
+8. **When the plugin's version is raised**: sections 3 and 11 say after 018-4. Recommended: once, after 018-5. Otherwise a project first gets the stop at 212k and shortly after loses it again.
+
 ## 11. What is left out
 
 | What | Why |
@@ -326,7 +422,8 @@ As in plan 017 there is no mechanism of its own for updates: what is the plugin'
 | a branch in the source repository for the full path | F and S leave it to the user, and the README says so; only the light path starts without any preparation |
 | the MCP servers in the plugin | section 6 (e) |
 | F's tests of its texts as a whole, `test_no_quotas.py` above all | the comparison of texts holds them |
-| guesses about 1.86.0 | row 018-5 waits for its text |
+| a release of F after 1.86.0 | 018-5 takes the tag `v1.86.0`; a later one is the maintainer's to add, as 1.81.1 and 1.81.2 were in plan 017 |
+| 1.85.0's watch over agents, kept beside F's 1.86.0 (the files in section 6, f) | only when the probe of section 9 shows that Claude Code does not hold a runner in a terminal |
 | a raised plugin version | the maintainer's step, after 018-4 |
 
 ## 12. Status
