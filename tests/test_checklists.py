@@ -27,7 +27,10 @@ LAST_GENERAL_ID = 500
 GATE_OFF = re.compile(r"(?mi)^\*\*Gate\*\*:\s*off\b")
 
 
-def departures(gate, *own):
+BELOW_900 = " below 900 (from 900 on: Forge items whose number this project had given to its own)"
+
+
+def departures(gate, *own, below=""):
     """C1 to C3 and the name of the harness (P4), which every general checklist has, and those of this one."""
     local = f"`.claude/soliton/checklists/{gate}.local.md`"
     lenses = " Each lens reads its own section there too." if gate == "plan-gate" else ""
@@ -40,7 +43,7 @@ def departures(gate, *own):
                   f"**How to use**:\n- **The project's part**: read {local} as well, when it exists. Its items count "
                   "like the ones below. An item below that it marks `off:` does not apply; a line there with the id of "
                   f"an item below and only an origin changes nothing.{lenses}\n"),
-        Departure("C3", f"New items take the next free id{in_their_lens}; ids are never reused. An escape that an "
+        Departure("C3", f"New items take the next free id{in_their_lens}{below}; ids are never reused. An escape that an "
                         "existing item already covers adds its origin to that item instead of a new item.",
                   "New items go into the project's part and take the next free id there, from 501 on (`plan-gate`: in "
                   "their lens); ids are never reused. An escape that an existing item already covers adds its origin "
@@ -76,14 +79,14 @@ CHECKLISTS = {
                   'as `_independent-gate.md` → "Reviewers" and "Model" say')),
     "task-review": departures(
         "task-review",
-        Departure("C5", "complies with `CLAUDE.md` and `constitution.md`",
-                  'complies with `CLAUDE.md`, the general rules (`_session-rules.md` → "Key Rules") and '
-                  "`constitution.md`"),
-        Departure("C11", "**Reviewer**: `code-reviewer`;", "**Reviewer**: `soliton:code-reviewer`;")),
+        Departure("C5", "complies with `CLAUDE.md`, the rules in `.claude/rules/` and `constitution.md`,",
+                  'complies with `CLAUDE.md`, the general rules (`_session-rules.md` → "Key Rules"), the rules in '
+                  "`.claude/rules/` and `constitution.md`,"),
+        Departure("C11", "**Reviewer**: `code-reviewer`;", "**Reviewer**: `soliton:code-reviewer`;"), below=BELOW_900),
     "test-lens": departures(
         "test-lens",
         Departure("C11", "`code-reviewer` in the code review, `qa-engineer` in the test assessment",
-                  "`soliton:code-reviewer` in the code review, `soliton:qa-engineer` in the test assessment")),
+                  "`soliton:code-reviewer` in the code review, `soliton:qa-engineer` in the test assessment"), below=BELOW_900),
 }
 
 

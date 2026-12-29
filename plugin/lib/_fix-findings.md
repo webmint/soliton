@@ -19,7 +19,7 @@ Every finding ends with exactly one line, and one finding never stops the others
 - `<id>: fixed: <what changed, in a few words>`;
 - `<id>: not true: <file:line>: <what the code there does>`;
 - `<id>: not fixed: <reason>[ (STOP <n>)]`;
-- `<id>: ask: <the consequence for the user>`: a serious defect that the spec asks for or does not mention (`_serious-defect.md`, read then), or different behaviour that no answer of the user approves yet ("Different behaviour");
+- `<id>: ask: <the consequence for the user>`: a serious defect that the spec asks for or does not mention (`_serious-defect.md`, read then), or different behaviour or a far-reaching repair that no answer of the user approves yet ("Different behaviour", 1.3);
 - `<id>: not started`.
 
 `<id>` is the finding's id, its bug file, or its severity and location. Where a step of `/soliton:fix` or `_implement-pipeline.md` says to stop, return `blocked` or ask because of one finding, that finding gets `not fixed` with the reason and the STOP number the step names, and the run goes on. A stop that concerns the whole run (staged changes, a dirty source repository, files nobody claimed, a marker of another run, a refused commit) stays a stop.
@@ -28,12 +28,12 @@ Every finding ends with exactly one line, and one finding never stops the others
 
 Diagnose every finding before any code changes, each with 1.2, 1.3 and 2.1–2.3 of its own and a 2.4 block of its own, headed by its id.
 
-**Different behaviour**: a finding or bug file that asks for behaviour the spec or the code does not intend today (an Include answer of the intent check, "fix now" on a defect the spec asks for, a request) is a fix of this run as well. Read `_fix-change.md` once; for this finding its sections and the **Change:** lines of `/soliton:fix` replace the bug steps: the diagnosis block is its Gate, the marker entry gets `Kind: change`, `Now:`, `After:` and `Answers:`, the agent its prompt, the review its **Change:** line. What a user's answer already settles is not asked (`_fix-change.md` → "Direct change"). A reading that no answer settles: attended, ask as "Direct change" says; autonomous, `ask`, with Now, After and the readings as the question.
+**Different behaviour**: a finding or bug file that asks for behaviour the spec or the code does not intend today (an Include answer of the intent check, "fix now" on a defect the spec asks for, a request) is a fix of this run as well. Read `_fix-change.md` once; for this finding its sections and the **Change:** lines of `/soliton:fix` replace the bug steps: the diagnosis block is its Gate, the marker entry gets `Kind: change`, `Now:`, `After:` and `Answers:`, the agent its prompt, the review its **Change:** line. What a user's answer already settles is not asked (`_fix-change.md` → "What Changes"). A reading that no answer settles: attended, ask as "What Changes" says; autonomous, `ask`, with Now, After and the readings as the question.
 
 What ends at the diagnosis:
 - The code shows that it is not true: `not true`. Never because the spec asks for the behaviour or a test expects it: that is `ask` when it is serious, else `not fixed`, quoting the spec.
 - The code changed since the report and the defect is gone: `fixed`, naming the commit.
-- Too large (1.3, counted per finding): `not fixed: needs /soliton:research "<it in words>" (STOP 1)`.
+- Too large (1.3, judged per finding): `not fixed: needs /soliton:light "<it in words>" (STOP 1)`. Where 1.3 returns `user gate fix-scope`: attended, ask; autonomous, `ask`, with what the repair changes as the consequence.
 - One of its files holds an uncommitted edit of the user's: ask; autonomous: `not fixed`, naming the file.
 
 **One cause**: findings with the same root cause are one fix, with one diagnosis that names all their ids.
@@ -77,7 +77,7 @@ One fix after another, in the order of the list:
 
 **Taking a fix back**: `git revert --no-edit` its `[WIP]` commits, newest first (wrapper mode: also those with the same label in the Source Root repository); `State: not fixed: <reason>`. A conflict: `git revert --abort`, then STOP with the marker in place; a runner returns `blocked`, `blockers: STOP 6 (revert conflict: <files>)`.
 
-After the last one, Phases 5 (Verify), 6 (Code Review), 7 (Test Assessment) and 7.5 run once, over the combined change, with the one re-review of `_code-review.md` at most. When Phase 5 still fails after its 3 attempts, or the review is still BLOCK after its re-review, take back the fix that the error or the Critical is about, run the checks again, and go on when they pass (repetition in test files never takes a fix back); you cannot tell which fix it is, or they still fail: STOP as that step says; a runner returns `blocked` (STOP 6) with the failure. At any of these STOPs the outcomes known so far are in the run report.
+After the last one, Phases 5 (Verify), 6 (Code Review), 7 (Test Assessment) and 7.5 run once, over the combined change, with the one re-review of `_code-review.md` at most. When Phase 5 still fails after its 3 attempts, or the review is still BLOCK after its re-review, take back the fix that the error or the Critical is about, run the checks again, and go on when they pass (repetition in test files takes a fix back only when a project rule that names test code makes it Critical); you cannot tell which fix it is, or they still fail: STOP as that step says; a runner returns `blocked` (STOP 6) with the failure. At any of these STOPs the outcomes known so far are in the run report.
 
 ## Commit and Records (adds to Phase 8)
 

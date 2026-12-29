@@ -7,8 +7,9 @@ Referenced by `/soliton:specify` (the request record), `/soliton:verify` (Phase 
 Where it is kept follows the spec's format, never mixed:
 - **A `**Format**: 2` spec** (that header line; a new spec takes the format of the template in `/soliton:specify`): `specs/<KEY|NNN>-*/history.md`; `/soliton:specify` creates it in Phase 4. The request is read from exactly two places: the `**Request (verbatim)**` block of the feature's own `specs/<KEY|NNN>-*/research-report.md`, which item 2 then leaves there (not copied), and `history.md`, which holds every other item, a `research/YYYY-MM-DD-<slug>.md` report's block or Topic line included.
 - **An older spec**: its own `## Request (verbatim)` section, as below.
+- **The light path** (`/soliton:light`): `## Ticket`, `## Task` and `## Answers` of its `light-plan.md`; an answer to a later question goes under Answers.
 
-"The request record" means that place. It holds, each as a quoted or fenced block:
+"The request record" means that place. For a spec it holds, each as a quoted or fenced block:
 1. `$ARGUMENTS` exactly as `/soliton:specify` received it, unless it is only a path.
 2. The `/soliton:research` report's `**Request (verbatim)**` block (the run of `>` lines after the field), copied whole, labels included. A report from before this block existed: its `**Topic**:` line, labelled `research Topic line, not verbatim`.
 3. When the request names another file: the part of it that states the request, verbatim.
@@ -24,7 +25,7 @@ Rules:
   - A question with its answer (items 4–6): `### Q-N <question as asked> (<source>, YYYY-MM-DD)`, then `A: <answer as given>`. `<source>` is `/soliton:specify Phase 2`, `/soliton:specify Phase 1.6`, `/soliton:specify HARD GATE`, `/soliton:verify intent`, `/soliton:<command> serious defect`, `size check` or `small-change check`. A HARD GATE change request's question is the gate's own. A `/soliton:plan HARD GATE` entry in `history.md` is a plan decision (`_plan-checks.md` → "Open Decisions", **Answers**), not a request-record item, unless it changes the spec (`_approval.md` section 4): then it counts like a `/soliton:specify HARD GATE` answer.
   - **Numbers**: the command that asks takes the highest `Q-N` in the spec and `history.md`, plus one. An Open Question of the spec (`- **Q-N** …`) keeps its number: once answered, the answer goes under `### Q-N` and the spec drops the open line.
   - **The spec records what was decided**: each answer from Phase 2 or a HARD GATE, change requests included, is reflected in the spec as a `DEC` line, an Out of Scope line or an AC, so the spec hash changes and the gate reviews it; `history.md` keeps the words.
-- **A split**: the request is never rewritten. The user's split answer (source `size check`) is an Exclude answer for the parts it leaves to other features, for every reader of the request record.
+- **An earlier split**: the request is never rewritten. The user's split answer (source `size check`) is an Exclude answer for the parts it leaves to other features, for every reader of the request record.
 - **Autonomous mode**: of the runner's Inputs, only the user's answers enter the request record. An answer the runner takes from the sources of truth is a decision, recorded under Decisions (Format 2: a `DEC` line), never a request-record entry.
 
 ## Running the Check

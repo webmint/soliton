@@ -26,7 +26,11 @@ When no review ran, the first line says so and why (the project switched the gat
 '''
 
 STEP_FILES = {
-    "_specify-checks": [],
+    "_specify-checks": [
+        # Bridges of plans/018-forge-1.85.md, section 4, here and in `_intent-check`.
+        Departure("V10, until 018-4", '"A change spec, built by `/soliton:fix` (recommended)"',
+                  '"A change spec, built by `/soliton:light` (recommended)"'),
+    ],
     "_approval": [
         Departure("U1", "a spec approved before 1.80.0 has none: its last commit before the revision",
                   "when it is not there, for a spec approved without that copy: its last commit before the revision"),
@@ -90,6 +94,10 @@ STEP_FILES = {
         Departure("T2", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
         Departure("P4", "a spec written before 1.36.0", "a spec written before Forge 1.36.0"),
         Departure("P4", "--git-path forge", "--git-path soliton"),
+        Departure("V10, until 018-4", "- **A split**: the request is never rewritten.",
+                  "- **An earlier split**: the request is never rewritten."),
+        Departure("V10, until 018-4", '\n"The request record" means that place. It holds, each as a quoted or fenced block:',
+                  '- **The light path** (`/soliton:light`): `## Ticket`, `## Task` and `## Answers` of its `light-plan.md`; an answer to a later question goes under Answers.\n\n"The request record" means that place. For a spec it holds, each as a quoted or fenced block:'),
     ],
     "_decompose-parts": [Departure("P4", "`decompose.md`", "`/soliton:decompose`", 2)],
 }

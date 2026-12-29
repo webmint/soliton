@@ -37,6 +37,10 @@ QUALITY_PROFILE = [
               "os.path.relpath(project_root.SCRIPTS, HARNESS)"),
     Departure("P6", "the same paths on every project)", "paths in the plugin's folder)"),
     Departure("P6", '        "<PLUGIN>/', '        "', 77),
+    # The phases of `review` that read these keys stand in `_final-review.md` since 018-2; Forge's own list comes with 018-3.
+    Departure("V10, until 018-3", '"skills/review/SKILL.md"', '"lib/_final-review.md"', 8),
+    Departure("V10, until 018-3", '        "skills/research/SKILL.md",\n        "lib/_final-review.md",\n        "skills/specify/SKILL.md",\n    ],\n',
+              '        "skills/research/SKILL.md",\n        "skills/review/SKILL.md",\n        "skills/specify/SKILL.md",\n    ],\n', 2),
     Departure("P6", "def check_consumers(profile: dict, repo: str = REPO,",
               "def check_consumers(profile: dict, repo: str = HARNESS,"),
     Departure("P6", "check_consumers(profile, repo=repo)", "check_consumers(profile)"),

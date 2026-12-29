@@ -1,7 +1,7 @@
 """The skills review and security and the agent performance-analyst are Forge's, ported by the rules of
 plans/003-first-skills.md, section 5, with the departures of plans/008-review-verify-finalize.md, sections 5 and 7, and the
 clause that plans/012-checks-through-gate.md asks for (GA7), and the changes of plans/017-forge-1.81.md, section 7 (RV1 is a
-step 6a; P9), listed here.
+step 6a; P9), listed here. With plans/018-forge-1.85.md the phases of `review` stand in the step file _final-review.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -12,7 +12,7 @@ import unittest
 from tests.port_rules import GATE, MODELS, PLUGIN, SKILL_LINE, Departure, check, forge_file, read
 from tests.test_port_implement import RULES_LINE
 
-REVIEW, SECURITY = "skills/review/SKILL.md", "skills/security/SKILL.md"
+REVIEW, SECURITY, FINAL = "skills/review/SKILL.md", "skills/security/SKILL.md", "lib/_final-review.md"
 ANALYST = "agents/performance-analyst.md"
 ANALYSTS_TEMPLATE = ".claude/templates/agents/performance-analyst.template.md"
 SCALE = "Answer only the scale questions"
@@ -31,8 +31,6 @@ def layer(name):
 
 REVIEW_DEPARTURES = [
     Departure("H", "## PHASE 1: Load Context\n", f"{head('review')}## PHASE 1: Load Context\n"),
-    Departure("REF", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
-    Departure("REF", '`CLAUDE.md` → "Talking to the User"', '`_session-rules.md` → "Talking to the User"'),
     Departure("P4", "Forge's records are not there", "Soliton's records are not there"),
     Departure("RV1", "and a folder with such a name is the client's code)\n",
               "and a folder with such a name is the client's code)\n"
@@ -40,7 +38,16 @@ REVIEW_DEPARTURES = [
               "well; otherwise STOP: \"This project has layers, but none for [the review | the tests | the review and the "
               "tests]: [each missing file with its path, `.claude/soliton/agents/<name>.local.md`] is missing. Add what is "
               "missing, then run `/soliton:review` with the same arguments again.\"\n"),
+    Departure("V13", "(`**Type**: change`, built by `/soliton:fix` before 1.82.0)",
+              "(`**Type**: change`, built by an earlier `/soliton:fix`)"),
+]
+
+# RV2 to RV7 and P9: with 018-2 the phases stand in a step file, which the light path runs too.
+FINAL_REVIEW = [
     Departure("P9", "(the **qa-engineer** gets Phase 4's input 6", "(the **`soliton:qa-engineer`** gets Phase 4's input 6"),
+    # No agent of the plugin can be missing.
+    Departure("AG", " Where a phase says \"do it yourself\" for a missing agent, the light path launches `general-purpose` with "
+                    "the same prompt: its session wrote the code.", ""),
     Departure("P9", "(the **code-reviewer** of 4.7, launched for them",
               f"(the **`soliton:code-reviewer`** of 4.7{layer('code-review')}, launched for them"),
     Departure("RV2", "If `.claude/agents/security-reviewer.md` exists, launch the **security-reviewer** agent",
@@ -58,25 +65,30 @@ REVIEW_DEPARTURES = [
               f"Launch the **`soliton:qa-engineer`** agent{layer('testing')}."),
     Departure("RV4", "\n\nIf the agent doesn't exist, skip this phase and note in the report: _Skipped — no qa-engineer agent "
                      "configured._", ""),
-    Departure("RV5", "The checklist `${CLAUDE_PLUGIN_ROOT}/checklists/test-lens.md`, when it exists and its `**Gate**:` line "
+    Departure("RV5", "the checklist `<PLUGIN>/checklists/test-lens.md`, when it exists and its `**Gate**:` line "
                      "does not say `off`: the agent reports every failed item by its id (otherwise note in the report: "
                      "_Skipped — test-lens checklist off or missing._)",
-              "The checklist `${CLAUDE_PLUGIN_ROOT}/checklists/test-lens.md`, together with the project's part of it, "
+              "the checklist `<PLUGIN>/checklists/test-lens.md`, together with the project's part of it, "
               "`.claude/soliton/checklists/test-lens.local.md`, when that file exists; unless the project's part says "
               "`**Gate**: off`: the agent reports every failed item by its id (otherwise note in the report: _Skipped — "
               "test-lens checklist off._)"),
     Departure("RV6", "Launch the **code-reviewer** agent (or, when it does not exist, do it yourself and note in the report: "
                      "_Covered by the main session; no code-reviewer agent configured._) with:",
               f"Launch the **`soliton:code-reviewer`** agent{layer('code-review')}, with:"),
+    Departure("RV7", "and, unless its `**Gate**:` line says `off`, the project's own items (origin neither `seed` nor `field`) "
+                     "of `<PLUGIN>/checklists/task-review.md`, both pasted whole:",
+              "and the project's own items of the task-review checklist (those with an id from 501 in "
+              "`.claude/soliton/checklists/task-review.local.md`, unless its `**Gate**:` line says `off`), both pasted whole:"),
     Departure("RV6", "Launch the **code-reviewer** agent separately from PHASE 4.5 (or, when it does not exist, do it "
                      "yourself and note in the report: _Covered by the main session; no code-reviewer agent configured._), "
                      "with only the list",
               f"Launch the **`soliton:code-reviewer`** agent separately from PHASE 4.5{layer('code-review')}, with only the "
               "list"),
-    Departure("RV7", "The project's own items of `${CLAUDE_PLUGIN_ROOT}/checklists/task-review.md`, pasted whole (those whose "
-                     "origin is neither `seed` nor `field`), unless its `**Gate**:` line says",
-              "The project's own items of the task-review checklist, pasted whole (those with an id from 501 in "
-              "`.claude/soliton/checklists/task-review.local.md`), unless the `**Gate**:` line there says"),
+    Departure("RV6", "Launch the **code-reviewer** agent as `<PLUGIN>/lib/_code-review.md`",
+              f"Launch the **`soliton:code-reviewer`** agent{layer('code-review')}, as `<PLUGIN>/lib/_code-review.md`"),
+    Departure("RV7", "5 (of `task-review.md` the `seed` and `field` items; Phase 4 has the tests,",
+              "5 (of `task-review.md` the plugin's part, without the items that the project's part takes out; Phase 4 has the "
+              "tests,"),
 ]
 
 SECURITY_DEPARTURES = [
@@ -107,6 +119,9 @@ class SkillsTest(unittest.TestCase):
     def test_review_is_forges_command(self):
         check(".claude/commands/frg/review.md", REVIEW, REVIEW_DEPARTURES)
 
+    def test_the_final_review_is_forges(self):
+        check(".claude/commands/_final-review.md", FINAL, FINAL_REVIEW)
+
     def test_security_is_forges_command(self):
         check(".claude/commands/frg/security.md", SECURITY, SECURITY_DEPARTURES)
 
@@ -132,8 +147,8 @@ class SkillsTest(unittest.TestCase):
         self.assertEqual(stop(REVIEW, "review"), stop("skills/fix/SKILL.md", "fix"))
 
     def test_every_agent_that_is_launched_is_one_of_the_plugin(self):
-        for skill, agents in ((REVIEW, ["code-reviewer", "code-reviewer", "code-reviewer", "performance-analyst",
-                                        "qa-engineer", "qa-engineer", "security-reviewer"]), (SECURITY, ["security-reviewer"])):
+        for skill, agents in ((REVIEW, []), (SECURITY, ["security-reviewer"]),
+                              (FINAL, [*["code-reviewer"] * 4, "performance-analyst", "qa-engineer", "qa-engineer", "security-reviewer"])):
             text = read(os.path.join(PLUGIN, skill))
             self.assertEqual(sorted(re.findall(r"\*\*`soliton:([a-z-]+)`\*\*", text)), agents, skill)
             self.assertEqual(re.findall(r"(?<!soliton:)\b(?:security-reviewer|performance-analyst|qa-engineer|code-reviewer)\b",

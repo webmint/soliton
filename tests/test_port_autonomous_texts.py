@@ -42,6 +42,22 @@ AUTONOMOUS_MODE = [
     Departure("AM6", 'Exception: `_recovery.md` → "No Marker".',
               f'Two exceptions: `_recovery.md` → "No Marker"; and an agent launch refused because "{CHANGED_NEIGHBOUR}" '
               "is made once more, the same launch, alone in its response; refused again: `blocked`."),
+    # Bridges of plans/018-forge-1.85.md, section 4.
+    Departure("V10, until 018-4", "2. `constitution.md`;", "2. `constitution.md` and `[confirmed]` rules;"),
+    Departure("V10, until 018-4", '| `scope` | `<PLUGIN>/lib/storage-rules.md` → "Feature Size"; `/soliton:research` Phase 4 Size Check; `/soliton:specify` Phase 4 Size Check | A size signal fires:',
+              '| `scope` | `<PLUGIN>/lib/storage-rules.md` → "Feature Size" (`/soliton:specify` Phase 4) | Too large:'),
+    Departure("V10, until 018-4", '| STOP 1: `blocked`, recommend `/soliton:research` |',
+              '| A far-reaching repair: the user is asked; larger: STOP 1 |'),
+    Departure("V10, until 018-4", '| `/soliton:fix` 2.4 HARD GATE; `_fix-change.md` (a change spec) | Self-confirm on evidence; else STOP 6 |',
+              '| `/soliton:fix` 2.4; `_fix-change.md` | Self-confirm on evidence (no rule); else STOP 6 |'),
+    Departure("V10, until 018-4", 'alone in its response; refused again: `blocked`.\n',
+              'alone in its response; refused again: `blocked`. By `runner-guard`: launch the specialist.\n'),
+    Departure("V10, until 018-4", 'follow-ups: "<request>"; … (point `scope`; older defects) | none',
+              'follow-ups: "<request>"; … (older defects) | none'),
+    Departure("V10, until 018-4", '- `follow-ups` holds the other requests of a split and defects in older code',
+              '- `follow-ups` holds defects in older code'),
+    Departure("V10, until 018-4", '2. Resolve each conflict so that both sides',
+              '2. Resolve each conflict (in source: the specialist) so that both sides'),
 ]
 
 REVIEW_AFTER_PR = [
@@ -50,6 +66,7 @@ REVIEW_AFTER_PR = [
                          "push, its `_review-pr-config.md` has no \"A Local Range\" (`<start>` is older than this Forge "
                          "version): no review;",
               "The tree lacks `.claude/soliton/` or `.claude/project-config.json`: no review;"),
+    Departure("V13", "because there that key switched it off before 1.83.0.", "because there that key alone used to switch it off."),
     Departure("P4", "/forge-review-pr-<repo>-<feature>`", "/soliton-review-pr-<repo>-<feature>`"),
     Departure("P4", "/forge/review-pr/<feature>.md`", "/soliton/review-pr/<feature>.md`"),
     Departure("P4", "a commit Forge did not make", "a commit Soliton did not make"),
@@ -96,7 +113,7 @@ class StepFilesTest(unittest.TestCase):
                 if line.startswith("- **Permission denied**")]
         self.assertEqual(len(rule), 1)
         self.assertEqual([rule[0].count(CHANGED_NEIGHBOUR), rule[0].count("Two exceptions:")], [1, 1])
-        self.assertTrue(rule[0].endswith("refused again: `blocked`."))
+        self.assertTrue(rule[0].endswith("refused again: `blocked`. By `runner-guard`: launch the specialist."))
 
 
 if __name__ == "__main__":

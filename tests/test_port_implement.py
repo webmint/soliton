@@ -1,5 +1,5 @@
 """The skill implement, the agent code-reviewer and the preset `code-review` are Forge's, ported by the rules of
-plans/003-first-skills.md, section 5, with the departures of its section 6 (I1 to I6, `code-reviewer`), listed here. In
+plans/003-first-skills.md, section 5, with the departures of its section 6 (I1 to I5, `code-reviewer`; I6 is V1 of plans/018-forge-1.85.md), listed here. In
 place of I2 stands the line on the general rules of plans/004-general-part.md, section 4, and the first point of I4
 stands before it, as in plans/005-fix.md (FX1): without the folder the hook that brings the rules is silent by design.
 IM1 to IM5 are that plan's, section 5 (IM5a is gone: Forge 1.81.1 names the files itself); IM6 is plans/007-plan-breakdown.md's: two agents more, and with them the message
@@ -62,7 +62,6 @@ IMPLEMENT = [
               "code.\n\nAn Agent field `<agent> (Layer: <name>)`: launch `<agent>`, and make `Layer: <name>` the first "
               "line of the prompt, before the text below. Do the same in every repair of this task. Never write, quote "
               "or sum up the layer yourself: the plugin adds it.\n"),
-    Departure("I6", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
 ]
 
 SOURCE = ".claude/templates/agents/code-reviewer.template.md"

@@ -285,7 +285,7 @@ CONSUMERS: dict[str, list[str]] = {
         "skills/fix/SKILL.md",
         "skills/plan/SKILL.md",
         "skills/research/SKILL.md",
-        "skills/review/SKILL.md",
+        "lib/_final-review.md",
         "skills/specify/SKILL.md",
         "skills/verify/SKILL.md",
     ],
@@ -298,7 +298,7 @@ CONSUMERS: dict[str, list[str]] = {
         "skills/decompose/SKILL.md",
         "skills/plan/SKILL.md",
         "skills/research/SKILL.md",
-        "skills/review/SKILL.md",
+        "lib/_final-review.md",
         "skills/specify/SKILL.md",
         "skills/verify/SKILL.md",
     ],
@@ -342,7 +342,7 @@ CONSUMERS: dict[str, list[str]] = {
         "skills/finalize/SKILL.md",
         "skills/fix/SKILL.md",
         "skills/plan/SKILL.md",
-        "skills/review/SKILL.md",
+        "lib/_final-review.md",
         "skills/specify/SKILL.md",
         "skills/verify/SKILL.md",
     ],
@@ -365,13 +365,13 @@ CONSUMERS: dict[str, list[str]] = {
         "lib/_implement-pipeline.md",
         "skills/audit/SKILL.md",
         "skills/plan/SKILL.md",
-        "skills/review/SKILL.md",
+        "lib/_final-review.md",
         "skills/specify/SKILL.md",
     ],
     "newExports": [
         "scripts/new-exports.py",
         "lib/_code-review.md",
-        "skills/review/SKILL.md",
+        "lib/_final-review.md",
     ],
     "decisionRecords": [
         "scripts/check-decision-records.py",
@@ -382,7 +382,7 @@ CONSUMERS: dict[str, list[str]] = {
     "hubFiles": [
         "scripts/hub-files.py",
         "skills/plan/SKILL.md",
-        "skills/review/SKILL.md",
+        "lib/_final-review.md",
     ],
 }
 

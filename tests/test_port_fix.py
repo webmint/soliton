@@ -21,7 +21,6 @@ FIX = [
               f"{SKILL_LINE}\n\n{RULES_LINE}\n\n"),
     Departure("FX3", "`<AGENT>` the agent 2.3 selected;",
               "`<AGENT>` the agent 2.3 selected, launched as 4.1 says, with its layer line;"),
-    Departure("FX4", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
     Departure("FX5", "stops the run before the diagnosis; Phase 3 runs it again.\n",
               "stops the run before the diagnosis; Phase 3 runs it again.\n"
               "5. When `.claude/soliton/agents/` holds a layer other than `code-review` and `testing`, it holds these two "

@@ -24,7 +24,7 @@ The general rules of Soliton hold for the whole run. A hook puts them into your 
 
 ## Prerequisites
 
-1. A spec must exist with **Status: Approved**; if it is still "Draft", stop and inform the user. A change spec (`**Type**: change`) has no plan: stop and tell the user to run `/soliton:fix specs/<KEY|NNN>-*` once it is approved
+1. A spec must exist with **Status: Approved**; if it is still "Draft", stop and inform the user. A change spec (`**Type**: change`) has no plan: stop: `/soliton:light specs/<directory>` builds it
 2. Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/spec_lint.py" hash specs/[feature-name] --check`. Its line (whether the spec changed after its last spec-gate review, and any unreviewed changes) goes into the HARD GATE summary; exit 2 (no gate report or no hash, e.g. gate off or a spec gated before Forge 1.37.1) is noted there, not a stop
 3. A `plan.md` that exists is written again whole, as Draft, through the plan-gate and approval; a re-run after a breakdown stop (a plan gap, a changed spec, no Build Order: the user's message or the conductor's Inputs) settles each point it names. The old approval and gate report do not carry over.
 4. When the plan-gate runs its QA lens (the gate is on, the spec is not structural) and `.claude/soliton/agents/` holds a layer other than `code-review` and `testing`, it holds `testing` as well; otherwise STOP: "This project has layers, but none for the tests: `.claude/soliton/agents/testing.local.md` is missing, and the review of the plan needs it. Add it, then run `/soliton:plan` with the same arguments again." Autonomous mode: return `blocked` with `blockers: STOP 4 (layer testing missing)`.

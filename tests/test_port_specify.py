@@ -20,6 +20,29 @@ AFTER_ARGUMENTS = ("- `$ARGUMENTS` — The feature directory `/soliton:research`
 SPECIFY = [
     Departure("S1", AFTER_ARGUMENTS, f"{AFTER_ARGUMENTS}\n{NOT_SET_UP}\n\n{SKILL_LINE}\n\n{RULES_LINE}\n"),
     Departure("P4", "from before 1.39.0", "from before Forge 1.39.0"),
+    # Bridges of plans/018-forge-1.85.md, section 4.
+    Departure("V10, until 018-4", 'its Request block states it, or after a split its `**This part**:` line does;',
+              'its Request block states it, or in the report of an earlier split its `**This part**:` line does;'),
+    Departure("V10, until 018-4", '2. **The directory has a `spec.md`**:',
+              '2. **Divided** (a `**Scope**: divided` line in its spec or report; `${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Feature Size"): stop as that section says.\n3. **The directory has a `spec.md`**:'),
+    Departure("V10, until 018-4", '\n3. **It has none**:',
+              '\n4. **It has none**:'),
+    Departure("V10, until 018-4", '\n4. **No directory, or no finished report**:',
+              '\n5. **No directory, or no finished report**:'),
+    Departure("V10, until 018-4", 'Its `**This part**:` field, after a split, is the part this spec covers.',
+              'A `**This part**:` field (of an earlier split) names the part this spec covers.'),
+    Departure("V10, until 018-4", 'once approved, `/soliton:fix` builds it, then `/soliton:review`, `/soliton:verify` and `/soliton:finalize` run as for any spec.',
+              'once approved, `/soliton:light specs/<directory>` builds it.'),
+    Departure("V10, until 018-4", 'makes it a feature spec, or a split.',
+              'makes it a feature spec.'),
+    Departure("V10, until 018-4", '(its `### 3.N` groups), in order.',
+              '(its `### 3.N` groups). "Divide": as that section says; kept whole after that, go on with PHASE 4.5.'),
+    Departure("V10, until 018-4", '(a change spec: `/soliton:fix`).',
+              '(a change spec: `/soliton:light`).'),
+    Departure("V10, until 018-4", '- after a Size Check split, each other request of the split as `/soliton:research "<request>"`.\n',
+              ''),
+    Departure("V10, until 018-4", '(a change spec: `/soliton:fix specs/<KEY|NNN>-*`).',
+              '(a change spec: `/soliton:light specs/<directory>`).'),
 ]
 
 REVIEWER, ON_OPUS = "agents/independent-reviewer.md", "agents/independent-reviewer-opus.md"

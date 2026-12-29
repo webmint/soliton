@@ -83,11 +83,15 @@ STEP_FILES = {
                   "has it. The other agents with `soliton:`"),
         Departure("AA9", "| api-designer |", "| soliton:api-designer |"),
         Departure("AA9", "| design-auditor |", "| soliton:design-auditor |"),
+        Departure("V4, V8", "Agents marked `# Forge-owned` in their file get no task.",
+                  "`soliton:phase-runner`, `soliton:scout` and `soliton:spec-reviewer` get no task, nor do their `-opus` and `-haiku` forms."),
         Departure("AS1", "\n\n**Mechanical tasks** (", f"\n\n{AS1}\n**Mechanical tasks** ("),
         Departure("AS1", "A row that names another agent keeps it.\n",  # corrected by the review of 013-2
                   "A row that names another agent keeps it, and a row of `CLAUDE.md`'s file-layer table still goes first.\n"),
     ],
-    "_project-docs": [],
+    "_project-docs": [
+        Departure("P4", "Forge gives this section,", "Soliton gives this section,"),
+    ],
     "_fix-docs": [
         Departure("FX10", "Launch the **tech-writer** agent (not installed: a `general-purpose` agent) with this prompt:",
                   "Launch the **`soliton:tech-writer`** agent with this prompt:"),

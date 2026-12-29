@@ -61,7 +61,7 @@ The signal holds when all five do, judged from the request, the research report 
 4. The request changes existing behaviour and adds no new part of the product (a page, screen, flow or entity).
 5. At most two layers change (the layers of `<PLUGIN>/lib/storage-rules.md` → "Feature Size": database, API, interface, another module). A change through the database, the API and the interface needs a plan for the contract between them.
 
-When it holds, show the user the five facts with their numbers (the files by path) and ask: "A change spec, built by `/soliton:fix` (recommended)" or "A full spec". The user decides. **Autonomous mode** (`_autonomous-mode.md`, point `small-change`): never chosen: return `blocked (user gate small-change)` with the five facts and the two options. Record the options and the answer as a `### Q-N` entry in `history.md`, source `small-change check` (`_intent-check.md` → "The Request Record").
+When it holds, show the user the five facts with their numbers (the files by path) and ask: "A change spec, built by `/soliton:light` (recommended)" or "A full spec". The user decides. **Autonomous mode** (`_autonomous-mode.md`, point `small-change`): never chosen: return `blocked (user gate small-change)` with the five facts and the two options. Record the options and the answer as a `### Q-N` entry in `history.md`, source `small-change check` (`_intent-check.md` → "The Request Record").
 
 - **Change spec**: `**Type**: change` (`/soliton:specify` → "Spec type"). Phase 2 asks its Decision Points as for any spec.
 - **Full spec**: the run goes on as before. When the signal does not hold, nothing is asked.

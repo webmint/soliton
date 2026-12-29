@@ -6,7 +6,7 @@ description: Strict Review of a Pull Request Without a Spec
 
 Review of a pull request (merge request) or of local commits from the outside, judged without a spec: for a change that never went through the spec cycle, and as the independent look `/soliton:conduct` starts at a finished feature (a separate session, `_review-after-pr.md`). It is stricter than `/soliton:review`: nothing in the diff gets the benefit of the doubt, and the **code-reviewer** adds a constitution and architecture pass.
 
-Read-only: no edits, no commits, no comments on the PR; the only writes are the fetched refs and a temporary checkout outside the project, removed before it ends. The report is printed in chat; save it only when the user asks. It runs only the PR and issue commands `.claude/project-config.json` configures and the tools they name, and never falls back to a host or tracker the project did not configure.
+Read-only: no edits, no commits, no comments on the PR; the only writes are the fetched refs and a temporary checkout outside the project, removed before it ends. The report is printed in chat; saved only when the user asks. It runs only the PR and issue commands `.claude/project-config.json` configures and the tools they name, and never falls back to a host or tracker the project did not configure.
 
 ## Usage
 ```
@@ -38,7 +38,7 @@ The keys (`PR_*`, `ISSUE_*`, `JIRA_*` in `.claude/project-config.json`), their d
 
 ## PHASE 1: Load Context
 
-**Source Root**: Read `.claude/project-config.json` for `SOURCE_ROOT`. When it is not `.` (wrapper mode), run every git, PR and issue command inside that directory (Soliton's scripts run from the project root and find it themselves) and tell the agents that changed paths are relative to it.
+**Source Root**: Read `.claude/project-config.json` for `SOURCE_ROOT`. When it is not `.` (wrapper mode), run every git, PR and issue command inside that directory (Soliton's scripts run from the project root and find it) and tell the agents that changed paths are relative to it.
 
 **Cleanup on every stop**: a stop after step 5 first deletes its refs and step 5b's checkout, as PHASE 6 does.
 
@@ -64,7 +64,7 @@ The keys (`PR_*`, `ISSUE_*`, `JIRA_*` in `.claude/project-config.json`), their d
    - A failed fetch or an empty merge-base (shallow clone): delete the refs, continue with the diff only, and say so under "Not reviewed".
 5a. **The diff and the changed files** (below, `<head>` is `refs/soliton/review-pr/<N>`), without Soliton's own records (what the command below excludes: the author's spec and reports are not evidence here; anything else in those folders is reviewed). Name each path left out under "Not reviewed". Nothing left: skip PHASES 2–5, say "no code changed", verdict `APPROVE`.
    - With the PR head: this session takes only the file list (`--name-only`) and `--stat`; the agents run the diff themselves: `git diff <merge-base> <head> -- . ':(exclude)specs/*.md' ':(exclude)specs/*.txt' ':(exclude)bugs/*.md' ':(exclude)research/*.md' ':(exclude)audits/*.md' ':(exclude)decompositions/*.md'` (per path when it is too large for one output).
-   - Without it: `PR_DIFF_COMMAND` with `<N>` replaced, skipping those records; the changed files are the paths in it. Too large for one output: re-run it piped through `sed -n '<a>,<b>p'` for consecutive line ranges; stop at what fits and list the remaining files under "Not reviewed". When this command cannot run either, stop: "⛔ The pull request cannot be read: neither its commands nor its git ref answered."
+   - Without it: `PR_DIFF_COMMAND` with `<N>` replaced, skipping those records; the changed files are the paths in it. Too large for one output: re-run it piped through `sed -n '<a>,<b>p'` for consecutive line ranges; stop at what fits and list the other files under "Not reviewed". When this command cannot run either, stop: "⛔ The pull request cannot be read: neither its commands nor its git ref answered."
    - Never write the diff to a file and read it back: it is stale with the PR's next commit.
 5b. **The PR's files** (with the PR head, code changed): `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/pr-tree.py" add <N>` prints `tree: <dir>`, the PR head checked out outside the project, and `root: <dir>`, for its removal. Run it, and `remove` in PHASE 6, as one plain command, without `cd … &&`, `$( )` or `;`: the permission rules match no other form. In a standalone project the checkout holds the local `CLAUDE.md`, `constitution.md` and `.claude/`, never the PR's own, and no `CLAUDE.md`, `AGENTS.md`, `.mcp.json` or `.claude/` of the PR in any folder: what the PR changes in such files is reviewed from the diff. It fails: go on without `<tree>` and say why under "Not reviewed".
    - `PR_CHECK_COMMAND` set and a `<tree>`: start it beside the agents and wait for it before the report: `"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" pr-check -- bash -c 'export CLAUDE_PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT}"; cd "<tree>" && <the command>'`. Failed: a **Critical** under Tests with its first error lines, unless it fails the same way for a reason outside the PR (no service, no credentials): then "Not reviewed". Unset: one line under "Not reviewed", "the PR's tests were not run".
@@ -100,14 +100,14 @@ PHASES 2–5 are independent: launch them together, for every pull request, howe
 ## PHASE 2: Constitution & Architecture Review
 
 Launch the **`soliton:code-reviewer`** agent, with `Layer: code-review` as the first line of its prompt when the project has that layer. Give it:
-1. The path `constitution.md`, to read whole.
+1. The path `constitution.md`, to read whole, and "Confirmed Rules" of the configuration file.
 2. The checklist `${CLAUDE_PLUGIN_ROOT}/checklists/task-review.md`, together with the project's part of it, `.claude/soliton/checklists/task-review.local.md`, when that file exists; unless the project's part says `**Gate**: off`: report every failed item by its id.
 3. With the PR head, the output of `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/comment_lint.py" --base <merge-base> --head <head>` (a `C` line is Critical, also with the checklist off); without it, the reviewer reads the added comments in the diff.
 4. Instruction: "Run your whole checklist at maximum strictness. For architecture and patterns, search the rest of the repository (`<tree>`; not only the changed files) for existing code that does the same or a structurally similar thing as anything this PR adds; find the PR's new exports in the diff. A new way of doing something the repository already has a pattern for is at least a Warning, even when the new code works and even in a small bug fix: a minimal-change framing does not excuse leaving the codebase less consistent. A hand-written type that overlaps a generated or shared type is Critical. A fix that reads a value from another field or source names each place that writes that source and what it writes there; a fix not checked that way says 'unverified'."
 
 ## PHASE 2.5: Comment and Document Truth
 
-Needs the PR head; without it: _Skipped — comment and document truth: the PR head was not fetched._ This launch gets only what PHASE 4.7 names (its "Report only" line included), not the list above. Read `${CLAUDE_PLUGIN_ROOT}/skills/review/SKILL.md` → PHASE 4.7 and run it (its own code-reviewer launch) with `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/comment-claims.py" --base <merge-base> --head <head>`. In its instruction, replace "The code in this checkout is the final code." with "The final code is the PR head: read it in `<tree>` (without one: `git show <head>:<path>`), not in the working tree." Each false sentence is a **Warning** under Constitution & Architecture.
+Needs the PR head; without it: _Skipped — comment and document truth: the PR head was not fetched._ This launch gets only what PHASE 4.7 names (its "Report only" line included), not the list above. Read `${CLAUDE_PLUGIN_ROOT}/lib/_final-review.md` → PHASE 4.7 and run it (its own code-reviewer launch) with `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/comment-claims.py" --base <merge-base> --head <head>`. In its instruction, replace "The code in this checkout is the final code." with "The final code is the PR head: read it in `<tree>` (without one: `git show <head>:<path>`), not in the working tree." Each false sentence is a **Warning** under Constitution & Architecture.
 
 ## PHASE 3: Security Review
 
@@ -115,15 +115,15 @@ Launch the **`soliton:security-reviewer`** agent with the path `constitution.md`
 
 ## PHASE 4: Performance Review
 
-Launch the **`soliton:performance-analyst`** agent with the scale questions of `/soliton:review` PHASE 3 item 5, pasted verbatim from `${CLAUDE_PLUGIN_ROOT}/skills/review/SKILL.md` (there is no Runtime section).
+Launch the **`soliton:performance-analyst`** agent with the scale questions of `${CLAUDE_PLUGIN_ROOT}/lib/_final-review.md` PHASE 3 item 5, pasted verbatim (there is no Runtime section).
 
 ## PHASE 5: Test Assessment
 
-Launch the **`soliton:qa-engineer`** agent, with `Layer: testing` as the first line of its prompt when the project has that layer, with the PR's test files and the checklist `${CLAUDE_PLUGIN_ROOT}/checklists/test-lens.md`, together with the project's part of it, `.claude/soliton/checklists/test-lens.local.md`, when that file exists; unless the project's part says `**Gate**: off`. It assesses coverage gaps, untested criteria and test strength (would each test fail if the change were broken), each with a severity (an untested criterion is at least a Warning), and counts coverage against the criteria list: a label in the PR's tests is the author's, not a criterion, and TL-05 does not apply (the author never had the list's ids).
+Launch the **`soliton:qa-engineer`** agent, with `Layer: testing` as the first line of its prompt when the project has that layer, with the PR's test files, `${CLAUDE_PLUGIN_ROOT}/lib/_test-rules.md` and the checklist `${CLAUDE_PLUGIN_ROOT}/checklists/test-lens.md`, together with the project's part of it, `.claude/soliton/checklists/test-lens.local.md`, when that file exists; unless the project's part says `**Gate**: off`. It assesses coverage gaps, untested criteria and test strength (would it fail if the change were broken), each with a severity (an untested criterion is at least a Warning). With no `Not tested:` lines here, a behaviour with no test, guard or reason counts only when its break loses something. Coverage counts against the criteria list; ids in the PR's test titles are not judged.
 
 ## PHASE 6: Report
 
-When no agent and no check runs any more: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/pr-tree.py" remove <root>`, then delete the refs step 5 created (`git update-ref -d refs/soliton/review-pr/<N>` and `…/<N>-base`). A Suggestion counts as Info. Never lower another severity or soften the verdict: if you disagree with a rating, add a note under it. Then print:
+When no agent or check runs any more: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/pr-tree.py" remove <root>`, then delete the refs step 5 created (`git update-ref -d refs/soliton/review-pr/<N>` and `…/<N>-base`). A Suggestion counts as Info. Never lower another severity or soften the verdict: if you disagree with a rating, add a note under it. Then print:
 
 ```
 PR #<N> — <title, or "title unknown"> — <issue key, "no issue", or "issue not read">
@@ -163,4 +163,4 @@ The Open questions section merges the agents' lists and step 6a's open questions
 - `APPROVE WITH WARNINGS`: the remaining findings belong in follow-up issues; say why for each.
 - `APPROVE`: no findings above Info / Low.
 
-The review holds for the head commit in the header only: a new commit to the PR needs a new run.
+The review holds only for the head commit in the header: a new commit needs a new run.

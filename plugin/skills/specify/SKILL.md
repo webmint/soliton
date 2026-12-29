@@ -38,11 +38,12 @@ A new spec, of any type, size or source, starts from the finished `/soliton:rese
    - `$ARGUMENTS` starts with a feature directory or its `research-report.md`, or asks to change the spec of a feature it names: that directory;
    - `$ARGUMENTS` is empty: the directory of the current `spec/<directory>` branch;
    - the directory of a ticket the request names (`${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Feature Directories");
-   - a directory without a `spec.md` whose report covers this request: its Request block states it, or after a split its `**This part**:` line does;
+   - a directory without a `spec.md` whose report covers this request: its Request block states it, or in the report of an earlier split its `**This part**:` line does;
    - the directory of the current `spec/<directory>` branch, when it has a `spec.md`: ask whether the request revises that spec. No: a new feature, and it has no directory.
-2. **The directory has a `spec.md`**: this run revises that spec, with or without a report. Go on at 0.2.
-3. **It has none**: its `research-report.md` must be finished: a `**Request (verbatim)**` block that quotes a request, and the sections Summary, Codebase Findings and Constitution Constraints, each filled in ("none" is an answer), in any language. A report from before Forge 1.39.0 that `$ARGUMENTS` names (`research/YYYY-MM-DD-<slug>.md`) counts the same way; its `**Topic**:` line may stand for the block.
-4. **No directory, or no finished report**: stop. Write nothing, ask nothing and offer no other way:
+2. **Divided** (a `**Scope**: divided` line in its spec or report; `${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Feature Size"): stop as that section says.
+3. **The directory has a `spec.md`**: this run revises that spec, with or without a report. Go on at 0.2.
+4. **It has none**: its `research-report.md` must be finished: a `**Request (verbatim)**` block that quotes a request, and the sections Summary, Codebase Findings and Constitution Constraints, each filled in ("none" is an answer), in any language. A report from before Forge 1.39.0 that `$ARGUMENTS` names (`research/YYYY-MM-DD-<slug>.md`) counts the same way; its `**Topic**:` line may stand for the block.
+5. **No directory, or no finished report**: stop. Write nothing, ask nothing and offer no other way:
    ```
    ⛔ A spec starts from a research report, and there is none for this request. Run:
    /soliton:research "<the request as given>"
@@ -101,7 +102,7 @@ Before doing ANY analysis, read these files for context:
 2. `.claude/memory/MEMORY.md` — past lessons and known pitfalls
 3. `CLAUDE.md` — project structure and commands
 4. `docs/architecture.md` (`DOCS_LAYOUT` set: where `project-docs.py places` says), and the documents related to the request: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/project-docs.py" index` prints one line per document of `docs/` with what it covers, its sources and entry points. `stale` means the code changed since: check it in the code. No documents: rely on the codebase analysis of Phase 3
-5. The research report of 0.1. Its `**This part**:` field, after a split, is the part this spec covers. Its `**Depends on**` field, when present, is constraints, not the request. Check it is not stale: after `git fetch origin` (a failed fetch is noted in the HARD GATE summary, and the diff runs against the ref as it is), run `git diff --name-only <Investigated at sha> <ref> -- <scoped paths>`, with `<ref>` = the first that resolves (`git rev-parse --verify -q`): the binding's `integrationRef` (wrapper mode, in the Source Root: its `sourceIntegrationRef` first), `origin/[DEFAULT_BRANCH]`, `[DEFAULT_BRANCH]`. Any output, or an error from the diff, means a merge touched the investigated area: do not use its findings (its Request block is still the request: record it), tell the user it is stale: bring the branch up to date (`git rebase <ref>`), then run `/soliton:research` again. A report without an `**Investigated at**:` line counts as stale. **Autonomous mode**: write the stale report under the run report's `## HARD GATE notes` and go on with its Request block only.
+5. The research report of 0.1. A `**This part**:` field (of an earlier split) names the part this spec covers. Its `**Depends on**` field, when present, is constraints, not the request. Check it is not stale: after `git fetch origin` (a failed fetch is noted in the HARD GATE summary, and the diff runs against the ref as it is), run `git diff --name-only <Investigated at sha> <ref> -- <scoped paths>`, with `<ref>` = the first that resolves (`git rev-parse --verify -q`): the binding's `integrationRef` (wrapper mode, in the Source Root: its `sourceIntegrationRef` first), `origin/[DEFAULT_BRANCH]`, `[DEFAULT_BRANCH]`. Any output, or an error from the diff, means a merge touched the investigated area: do not use its findings (its Request block is still the request: record it), tell the user it is stale: bring the branch up to date (`git rebase <ref>`), then run `/soliton:research` again. A report without an `**Investigated at**:` line counts as stale. **Autonomous mode**: write the stale report under the run report's `## HARD GATE notes` and go on with its Request block only.
 
 ## PHASE 1.5: Prior Art
 
@@ -122,7 +123,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/lib/_specify-checks.md` → "Small Change" and apply
 
 A spec is **structural** when it preserves behaviour: it extracts a single source for a concept, adds a seam, or adds a machine check, and no acceptance criterion describes new or changed user-facing behaviour. Every other spec is a **feature** spec. A change that also alters behaviour is split (the behaviour change goes through a change spec or its own feature spec) or stays a feature spec.
 
-A spec is a **change** spec when the user chose it at the small-change check above. Its Current State is Now, quoted from the code; its acceptance criteria are After; its Affected Areas lists the files. It runs no gate (`_independent-gate.md`), no `/soliton:plan` and no `/soliton:breakdown`, and no Size Check: once approved, `/soliton:fix` builds it, then `/soliton:review`, `/soliton:verify` and `/soliton:finalize` run as for any spec.
+A spec is a **change** spec when the user chose it at the small-change check above. Its Current State is Now, quoted from the code; its acceptance criteria are After; its Affected Areas lists the files. It runs no gate (`_independent-gate.md`), no `/soliton:plan` and no `/soliton:breakdown`, and no Size Check: once approved, `/soliton:light specs/<directory>` builds it.
 
 A structural spec runs a lean pipeline (`_independent-gate.md` → "When It Runs"): fewer plan-gate lenses and no breakdown-gate. Everything else runs as for a feature spec.
 
@@ -240,11 +241,11 @@ The acceptance criteria of a structural spec are invariants, each with the check
 - **Regression**: "the existing tests pass unchanged"; no test is weakened to pass.
 - A binding key that is unset uses the manual form: the AC names the search or the counting command itself, and the spec says so.
 
-Once the criteria are written, check the type again: a criterion that changes user-facing behaviour makes it a feature spec, or a split.
+Once the criteria are written, check the type again: a criterion that changes user-facing behaviour makes it a feature spec.
 
 ### Size Check
 
-A `**Format**: 2` feature or structural spec, once its criteria are written: run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/spec_lint.py" scope specs/<KEY|NNN>-*`, read `${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Feature Size" and apply it. The parts are the spec's behaviours (its `### 3.N` groups), in order.
+A `**Format**: 2` feature or structural spec, once its criteria are written: run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/spec_lint.py" scope specs/<KEY|NNN>-*`, read `${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Feature Size" and apply it. The parts are the spec's behaviours (its `### 3.N` groups). "Divide": as that section says; kept whole after that, go on with PHASE 4.5.
 
 ## PHASE 4.5: Independent Gate (spec-gate)
 
@@ -252,12 +253,11 @@ Read `${CLAUDE_PLUGIN_ROOT}/lib/_independent-gate.md` and run the **spec-gate** 
 
 ## PHASE 5: User Approval
 
-**HARD GATE**: The spec MUST be approved before proceeding to `/soliton:plan` (a change spec: `/soliton:fix`).
+**HARD GATE**: The spec MUST be approved before proceeding to `/soliton:plan` (a change spec: `/soliton:light`).
 
 Read `${CLAUDE_PLUGIN_ROOT}/lib/_approval.md` and run it: the user approves the spec by answering its items, one at a time, in both delivery modes (a `/soliton:conduct` runner: its "Conductor Mode"). With the gate result, tell the user in words:
 - the spec's path and, for a `**Format**: 2` spec, its `## 1. Summary`;
 - each value the run picked within an answer or the request, with the answer it came from (its `Q-N` in brackets) or "the request";
-- after a Size Check split, each other request of the split as `/soliton:research "<request>"`.
 
-Once approved, the user runs `/soliton:plan` (a change spec: `/soliton:fix specs/<KEY|NNN>-*`).
+Once approved, the user runs `/soliton:plan` (a change spec: `/soliton:light specs/<directory>`).
 

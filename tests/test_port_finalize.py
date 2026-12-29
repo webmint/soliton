@@ -34,9 +34,6 @@ def step_6():
 FINALIZE = [
     Departure("H", "## Source Repo (Wrapper Mode)\n",
               f"{NOT_SET_UP}\n\n{SKILL_LINE}\n\n{RULES_LINE}\n\n## Source Repo (Wrapper Mode)\n"),
-    Departure("REF", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
-    Departure("REF", '`CLAUDE.md` → "Talking to the User"', '`_session-rules.md` → "Talking to the User"'),
-    Departure("REF", '`CLAUDE.md` → "Key Rules"', '`_session-rules.md` → "Key Rules"'),
     Departure("P4", "without Forge ids", "without Soliton ids"),
     Departure("FN1", "The changed files: `/soliton:review` Phase 1 step 6 with those values (its `<base>`, from the binding's "
                      "`integrationRef` and `DEFAULT_BRANCH`, and its exclusions; in the Source Root in wrapper mode); they "
@@ -56,7 +53,7 @@ FINALIZE = [
               "record goes to `test-lens.local.md`). When the file is missing, make it from "
               "`${CLAUDE_PLUGIN_ROOT}/templates/checklist.local.md`, with the headings that the template asks for. The "
               "check is:"),
-    Departure("FN5", "with the next free id and", "with the next free id from 501 on and"),
+    Departure("FN5", "with the next free id below 900,", "with the next free id from 501 on,"),
     Departure("FN5", "deduplicated: when an existing item already covers the failure mode, add the origin to that item "
                      "instead.",
               "deduplicated, against the general checklist (`${CLAUDE_PLUGIN_ROOT}/checklists/<gate>.md`) too: when an "
@@ -68,11 +65,10 @@ FINALIZE = [
               "Note the files that are open before the writer starts: `git status --porcelain --untracked-files=all` (wrapper "
               "mode: in the source repository too).\n\nLaunch the **tech-writer** agent"),
     Departure("FN7", "Launch the **tech-writer** agent", "Launch the **`soliton:tech-writer`** agent"),
-    Departure("FN7", "Not installed: launch a `general-purpose` agent with the same prompt. The tech-writer runs on its own "
-                     "model; launch the substitute with the Agent tool's `model: sonnet`.\n\n", ""),
-    Departure("FN11", "Use the document-when/skip-when criteria from your workflow.\"",
-              "Use the document-when/skip-when criteria from your workflow. End with the path of every document you wrote or "
-              "stamped and of every source file you corrected.\""),
+    Departure("FN7", "Not installed: `general-purpose`, `sonnet`, same prompt.\n\n", ""),
+    Departure("FN11", "Answer for each agreed rule ('The Report').\"",
+              "Answer for each agreed rule ('The Report'). End with the path of every document you wrote or stamped and of every "
+              "source file you corrected.\""),
     Departure("FN13", "(a failure: revert that file and say so)",
               "(a failure: revert that file and say so; one that was open before the writer started is left as it is, not "
               "committed and named to the user)"),
@@ -80,8 +76,8 @@ FINALIZE = [
               'in the source repository, by path too (relative to it): `git -C "$SOURCE_ROOT" add [corrected source files] && '
               'git -C "$SOURCE_ROOT" commit -q -m "<the same message>"`; a hook refuses the commit: show what it printed, '
               "unstage these files, name them and stop; `--no-verify` only on the user's word."),
-    Departure("FN11", 'git add docs/ [corrected source files] && git commit -m "[WIP] Feature docs: [feature-name]"\n```\n',
-              "git add [the documents that the tech-writer names, by path] [corrected source files] && git commit -m \"[WIP] "
+    Departure("FN11", 'git add docs/ constitution.md [corrected sources] && git commit -m "[WIP] Feature docs: [feature-name]"\n```\n',
+              "git add [the documents that the tech-writer names, by path] [constitution.md, when you changed it here] [corrected sources] && git commit -m \"[WIP] "
               "Feature docs: [feature-name]\"\n```\nNo such list (the agent failed): the files under `docs/` that are open "
               "now and were not in the note. A noted file that the feature's documents need and that the writer left "
               "unchanged is named to the user, not added.\nA noted file that the writer changed too is committed whole, with "
@@ -106,8 +102,9 @@ FINALIZE = [
               "before, the script stops at them (exit 1, above): ask what its lines ask, with the choices they name and no "
               "other. Note the files that are open now, `git status --porcelain "
               "--untracked-files=all` (wrapper mode: in the source repository too), for Phase 4."),
-    Departure("user's commits, FN10", "from this feature into a single clean commit.\n",
-              "from this feature into a single clean commit. Every other commit since the squash base goes into it too: those "
+    # Forge 1.85.0 has dropped the sentence that opened the phase; what follows needs it.
+    Departure("user's commits, FN10", "## PHASE 3: Feature Squash\n\n",
+              "## PHASE 3: Feature Squash\n\nThe squash makes all `[WIP]` and `[checkpoint]` commits from this feature into one. Every other commit since the squash base goes into it too: those "
               "of `/soliton:fix`, and, at the feature's first squash, always those that the user made by hand. Do not ask about "
               "them then and keep none apart. At a later squash the user's answer in Phase 1 holds: their commits go in, or they "
               "stay and are left alone. Only the script rewrites a branch; never do it by hand, before or after the squash (no rebase, cherry-pick, reset, "
@@ -120,7 +117,7 @@ FINALIZE = [
               "or revert one. `/soliton:fix`, `/soliton:refresh-docs` and an earlier squash also leave commits without a mark: `fix(…)`, `feat(…)`, "
               "`docs: …`, in the source repository `[TICKET-ID] - …` or a description alone. One of such a form that no bug "
               "file and nothing else in the project accounts for is named too, as \"yours, or of an earlier fix\". When "
-              "`status` exits 1 or 2 here, do as with the squash below.\n"),
+              "`status` exits 1 or 2 here, do as with the squash below.\n\n"),
     Departure("FN10", "**Commit**: [short hash] [commit message]\n",
               "**Commit**: [short hash] [commit message] ([N] commits made into one; the state before: [old hash])\n"
               "**Your own commits**: [how many of these you made yourself, with their subjects: they are part of the one commit "

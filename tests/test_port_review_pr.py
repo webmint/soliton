@@ -11,7 +11,7 @@ from tests.port_rules import PLUGIN, Departure, check, read
 from tests.test_port_implement import RULES_LINE
 from tests.test_port_review import head, layer
 
-SKILL, REVIEW = "skills/review-pr/SKILL.md", "skills/review/SKILL.md"
+SKILL, REVIEW, FINAL = "skills/review-pr/SKILL.md", "skills/review/SKILL.md", "lib/_final-review.md"
 ROOT = "${CLAUDE_PLUGIN_ROOT}"
 CHECKLISTS = f"{ROOT}/checklists"
 
@@ -24,7 +24,6 @@ def own_part(gate):
 
 REVIEW_PR = [
     Departure("H", "## Configuration\n", f"{head('review-pr')}## Configuration\n"),
-    Departure("REF", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
     Departure("P4", "refs/forge/", "refs/soliton/", 7),
     Departure("P4", "without Forge's own records", "without Soliton's own records"),
     Departure("P2", "the `scripts/forge` scripts run", "Soliton's scripts run"),
@@ -51,7 +50,7 @@ REVIEW_PR = [
                     "agent configured._). Neither: _Skipped — no performance-analyst or code-reviewer agent configured._", ""),
     Departure("AG", "Launch the **qa-engineer** agent with the PR's test files",
               f"Launch the **`soliton:qa-engineer`** agent{layer('testing')}, with the PR's test files"),
-    Departure("RP4", f"`{CHECKLISTS}/test-lens.md`, when it exists and its `**Gate**:` line does not say `off`",
+    Departure("RP4", f"`{CHECKLISTS}/test-lens.md` (when it exists and its `**Gate**:` line does not say `off`)",
               own_part("test-lens")),
     Departure("AG", " No such agent: _Skipped — no qa-engineer agent configured._", ""),
 ]
@@ -93,21 +92,17 @@ class SkillTest(unittest.TestCase):
         for agent in launched:
             self.assertTrue(os.path.isfile(os.path.join(PLUGIN, "agents", f"{agent}.md")), agent)
 
-    def test_what_it_takes_from_review_is_there_and_needs_no_path_of_the_plugin(self):
-        """`${CLAUDE_PLUGIN_ROOT}` is replaced when a skill is loaded, not when its file is read (P5). PHASES 2.5 and 4 read
-        `review` as a file: the only one in what they take is in the command that they replace."""
-        review = read(os.path.join(PLUGIN, REVIEW))
-        truth = phase(review, "PHASE 4.7: ")
-        command = f'python3 "{ROOT}/scripts/comment-claims.py" --base '
-        self.assertEqual([truth.count(ROOT), truth.count(command)], [1, 1])
-        scale = re.findall(r'^5\. The scale questions: ".*"$', phase(review, "PHASE 3: "), re.M)
-        self.assertEqual(len(scale), 1)
-        self.assertNotIn(ROOT, scale[0])
+    def test_what_it_takes_from_the_final_review_is_there(self):
+        """PHASES 2.5 and 4 read `_final-review.md`; the one command in what they take is the one that they replace."""
+        final = read(os.path.join(PLUGIN, FINAL))
+        truth = phase(final, "PHASE 4.7: ")
+        self.assertEqual([truth.count("<PLUGIN>"), truth.count('python3 "<PLUGIN>/scripts/comment-claims.py" --base ')], [1, 1])
+        self.assertEqual(len(re.findall(r'^5\. The scale questions: ".*"$', phase(final, "PHASE 3: "), re.M)), 1)
         # What PHASE 2.5 says to replace, and the line it says is there.
         old = re.search(r'In its instruction, replace "([^"]+)" with ', self.text).group(1)
         self.assertEqual(truth.count(old), 1)
         self.assertIn('"Report only: change no file."', truth)
-        self.assertIn(command, phase(self.text, "PHASE 2.5: "))
+        self.assertIn(f'python3 "{ROOT}/scripts/comment-claims.py" --base ', phase(self.text, "PHASE 2.5: "))
 
 
 if __name__ == "__main__":

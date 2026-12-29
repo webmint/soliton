@@ -29,7 +29,7 @@ Every STOP report gives what is blocked, the options with a recommendation, and 
 
 When sources conflict, earlier entries win:
 1. the user's instructions;
-2. `constitution.md`;
+2. `constitution.md` and `[confirmed]` rules;
 3. the planning sources (`.claude/quality-profile.json` → `planningSources`, when set; otherwise `ROADMAP_FILE` and `docs/`);
 4. `docs/architecture.md`;
 5. the existing code and docs.
@@ -51,7 +51,7 @@ A point is autonomous only when "When It Applies" holds; then its behaviour is t
 | `audit-gate` | `/soliton:specify` 0.4; `/soliton:research` Phase 1 step 10 | Audit due: STOP 8 |
 | `spec-type` | `/soliton:specify` Phase 1.6 | An unsure spec type: choose, record |
 | `ticket` | `<PLUGIN>/lib/storage-rules.md` → "Feature Directories"; `/soliton:research` Phase 1 step 6 | Several ticket keys: `blocked (user gate ticket)` |
-| `scope` | `<PLUGIN>/lib/storage-rules.md` → "Feature Size"; `/soliton:research` Phase 4 Size Check; `/soliton:specify` Phase 4 Size Check | A size signal fires: `blocked (user gate scope)` |
+| `scope` | `<PLUGIN>/lib/storage-rules.md` → "Feature Size" (`/soliton:specify` Phase 4) | Too large: `blocked (user gate scope)` |
 | `small-change` | `_specify-checks.md` → "Small Change" | Signal holds: `blocked (user gate small-change)` |
 | `existing-spec` | `/soliton:research` Phase 1 step 7 | Return `blocked (existing spec …)` |
 | `jira-site` | `/soliton:research` Phase 1 step 8 | Several Jira sites, no `JIRA_SITE`: proceed without the issue |
@@ -67,8 +67,8 @@ A point is autonomous only when "When It Applies" holds; then its behaviour is t
 | `intent` | `_intent-check.md` → "Handling the Result" (`/soliton:verify` Phase 3.5) | Unanswered DIRECT surfaces: STOP 1, `blocked (intent: …)` |
 | `defect` | `_serious-defect.md` (`/soliton:review`, `/soliton:verify`, `/soliton:fix`) | A serious defect that no criterion forbids: an `ask` line; the user answers |
 | `bugs` | `_verify-issues.md` (`/soliton:verify` Phase 9) | "Yes": file every Critical issue (Warnings go to `## For the register`); fix no product code |
-| `fix-scope` | `/soliton:fix` 1.3 | STOP 1: `blocked`, recommend `/soliton:research` |
-| `fix` | `/soliton:fix` 2.4 HARD GATE; `_fix-change.md` (a change spec) | Self-confirm on evidence; else STOP 6 |
+| `fix-scope` | `/soliton:fix` 1.3 | A far-reaching repair: the user is asked; larger: STOP 1 |
+| `fix` | `/soliton:fix` 2.4; `_fix-change.md` | Self-confirm on evidence (no rule); else STOP 6 |
 | `commit` | `_source-repo.md` → "Squash" (`/soliton:finalize`, `/soliton:fix`, wrapper mode) | Use the proposed message |
 | `research-save` | `/soliton:research` Phase 5 | Save without asking |
 
@@ -86,7 +86,7 @@ The breakdown's HARD GATE self-approves only after its independent gate (`_indep
 - **Check output stays out of context**: run every check (type check, lint, tests, build) through `"<PLUGIN>/scripts/gate.sh" <name> -- <command>`; read the log only with a targeted search, to diagnose a failure.
 - **Searches on the light model**: launch read-only codebase searches as `soliton:explorer`, which runs on the light model. A long file you only need to locate something in: the same. What the command tells you to read, and what you review or change, you read yourself.
 - **Reading budget**: read each file once per run, and only the part you need (`offset`/`limit`, a heading, `grep`) unless you need all of it; re-read it only when it changed since. A Bash command whose output may run past ~50 lines (other than the checks, which go through `gate.sh`) writes to a file that you read with `tail` or `grep`.
-- **Permission denied** (by the user, a hook or the permission mode): stop that action. No way around it (undo what you did only for that); return `status: blocked (permission denied: <the exact action>)`. Two exceptions: `_recovery.md` → "No Marker"; and an agent launch refused because "another call in this response was changed after auto mode reviewed it" is made once more, the same launch, alone in its response; refused again: `blocked`.
+- **Permission denied** (by the user, a hook or the permission mode): stop that action. No way around it (undo what you did only for that); return `status: blocked (permission denied: <the exact action>)`. Two exceptions: `_recovery.md` → "No Marker"; and an agent launch refused because "another call in this response was changed after auto mode reviewed it" is made once more, the same launch, alone in its response; refused again: `blocked`. By `runner-guard`: launch the specialist.
 - **Claims**: a file and line, a count, "unused", "no test covers it" or how a tool behaves, from an agent or your own memory, goes into a report, a verdict or `MEMORY.md` only after you checked it with one search or run.
 - **Repeated repairs**: a repair of the same failed item relaunches the specialist one `effort` level above its own (`_code-review.md` → "Repair effort").
 - **Session state**: a runner skips the commands' steps that write or reset `.claude/session-state.md` (reading it is fine): parallel runners would overwrite each other's snapshot. The conductor's ledger is the resume source.
@@ -106,18 +106,18 @@ gates: <name=exit (counts)>, …[; quality: <the line of escapes.md, closing onl
 blockers: <one line each, with its STOP number, finding id, or severity and location; past the line cap, Criticals first, then "+<n> more: <report path>"> | none
 nested: all completed (<n>) | none | pending <ids> (a STOP only)
 next: <exact next command>
-follow-ups: "<request>"; … (point `scope`; older defects) | none
+follow-ups: "<request>"; … (older defects) | none
 ```
 - `nested` says how many agents it launched and that all of them completed and no background command of its own still runs. A block without it is unverified: the conductor runs the pre-wave check before it starts anything in that tree. Only a STOP returns while nested work is pending: `status: blocked`, the STOP number on `blockers:` and `nested: pending <every pending id>`; every other return (`done`, `blocked (user gate …)`, `blocked (write refused …)`) comes after that work has ended.
 - The breakdown-gate runs inside `/soliton:breakdown`; the spec-gate and the plan-gate run in their own phase runner (`_independent-gate.md` → "When It Runs"). Their reviewers return the gate's own lines, and the runner that ran the gate puts each `**Gate**:` line in its run report and `<gate> C<n> W<n> N<n>` in `gates:`.
-- `follow-ups` holds the other requests of a split and defects in older code (`_review-report.md`), each as the user will start it; open items go under `## For the register`.
+- `follow-ups` holds defects in older code (`_review-report.md`), each as the user will start it; open items go under `## For the register`.
 - What reaches the user (a gate summary, a `blockers:` line) is in words: `_session-rules.md` → "Talking to the User".
 
 ## Rebase Runner
 
 Launched by the conductor when its own rebase of the spec branch hit conflicts and was aborted (`/soliton:conduct` → "Rebase Points"). No Soliton skill, never `/soliton:fix`.
 1. `git rebase <PUSH_REMOTE>/<DEFAULT_BRANCH>`; one already in progress (a dead runner's): continue it. Inputs that say "source repository" (wrapper mode): every git command here is `git -C "$SOURCE_ROOT"`, and the rebase goes onto the `<ref>` given.
-2. Resolve each conflict so that both sides keep their intent: the spec's task, and the default branch's commits to that file. When they exclude each other: `git rebase --abort`, `blocked` (STOP 6) with the file and both sides.
+2. Resolve each conflict (in source: the specialist) so that both sides keep their intent: the spec's task, and the default branch's commits to that file. When they exclude each other: `git rebase --abort`, `blocked` (STOP 6) with the file and both sides.
 3. Before the review (before the plan there is no code): the type check, lint, build and the tests of the conflicted files, through `gate.sh`. What the merge broke, the specialist agent of the file's layer (`_agent-assignment.md`; an agent with a layer gets its layer line first) repairs, committed as `[WIP] Rebase: <feature>`.
 
 ## Pull Requests

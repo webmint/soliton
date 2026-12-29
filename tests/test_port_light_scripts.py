@@ -471,8 +471,6 @@ TEST_LIGHT_STEP = [
             handle.write(kept + main + old + "".join(f"    {line}\\n" for line in said.splitlines()))
 
     def test_the_rules_are_those_of_the_step_and_every_shared_part("""),
-    # The rule on options is the eleventh from 018-2 on; until then the last one is the ninth.
-    Departure("018-2", '"11. Add no option"', '"9. Types:"'),
 ]
 
 RULE_FORM_TEST = ("tests/scripts/forge/test_rule_form.py", "../tests/test_rule_form.py")

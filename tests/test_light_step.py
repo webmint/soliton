@@ -280,7 +280,7 @@ class LightStep(unittest.TestCase):
         with open(os.path.join(self.root, ".claude", ".gate-logs", "001-a-rules-2.md"), encoding="utf-8") as handle:
             rules = handle.read()
         self.assertIn("RULES FOR web/**/*.vue\n", rules)
-        for sign in ("# Test Rules: What a Test Must Prove", "## Implementer Rules", "9. Types:", "## Existing types"):
+        for sign in ("# Test Rules: What a Test Must Prove", "## Implementer Rules", "11. Add no option", "## Existing types"):
             self.assertIn(sign, rules)
         self.assertNotIn("## Reuse Section", rules)
         self.run_it("rules", "specs/001-a")

@@ -183,6 +183,7 @@ The agent prompt:
 You are executing Task [N] from an approved task breakdown.
 
 ## Task
+Feature: specs/<directory>
 [Full task description from breakdown]
 
 ## Acceptance Criteria
@@ -201,7 +202,7 @@ You are executing Task [N] from an approved task breakdown.
 
 ## Rules
 1. Make ONLY the changes described above — nothing more, except consolidation: when your change would add or extend a copy of logic that exists elsewhere, reuse or extract the shared definition (the seam task the plan's "Copies and Hubs" names, or, for a copy the plan missed, the extraction inside this task when it stays within this task's files and their direct consumers); otherwise stop and report the copy
-[the "Implementer Rules" block of `_implement-pipeline.md`, rules 2–9, pasted verbatim]
+[the "Implementer Rules" block of `_implement-pipeline.md`, rules 2–11, pasted verbatim]
 
 ## Reuse
 [The task's `Reuse` field: the plan's Reuse Map rows to use and the themes to fix; then as `_implement-pipeline.md` → "Reuse Section" says]
@@ -255,6 +256,8 @@ Update `.claude/wip.md` — change Phase to `4 (Complete)`.
      **Contract**: Expects [X/Y verified] | Produces [X/Y verified]
      **Reuse checks**: [the agent's `Reuse check:` lines, one per new exported symbol, or "none"]
      **Suppressions**: [the agents' `Suppression:` lines, or "none"]
+     **Not tested**: [the task's and the agents' `Not tested:` lines, or "none"]
+     **Docs**: [the agents' `Docs:` lines]
      **Notes**: [as "Tasks" says]
      ```
 2. Update the task index (`specs/<KEY|NNN>-feature/tasks/README.md`) — mark this task's status as Complete
