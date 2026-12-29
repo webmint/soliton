@@ -52,7 +52,7 @@ A choice settled by `constitution.md`, `CLAUDE.md`, the report or an existing co
 
 ## Small Change
 
-Runs once Prior art is recorded (`/soliton:specify` Phase 1.6), before the questions. Skip it when the directory already has a `spec.md`, or when `history.md` already records an answer with source `small-change check`.
+Runs once Prior art is recorded (`/soliton:specify` Phase 1.6), before the questions. Skip it when the directory already has a `spec.md`, when a `light-plan.md` there says `Full path` (the user has chosen the way), or when `history.md` already records an answer with source `small-change check`.
 
 The signal holds when all five do, judged from the request, the research report and Prior art:
 1. At most 5 source files change (tests, docs, specs, generated files and locale files not counted).

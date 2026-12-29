@@ -16,7 +16,7 @@ Check first, in this order, and STOP at the first that fails. Before that, ask a
 
 ## A Further Run
 
-When `.claude/soliton/` exists, setup ran before, was cut off, or the folder was made by hand. What the project has is then the answer to its question: read the values from `CLAUDE.md`, the layers, `.claude/project-config.json` and `.claude/settings.json` (no key there that begins with `SOLITON_CONTEXT_`: 200k), and ask nothing they answer. Go through the steps below and offer only:
+When `.claude/soliton/` exists, setup ran before, was cut off, or the folder was made by hand. What the project has is then the answer to its question: read the values from `CLAUDE.md`, the layers, `.claude/project-config.json` and `.claude/settings.json`, and ask nothing they answer. Go through the steps below and offer only:
 
 - a layer for a kind of code that STEP 1 finds and that has neither a layer nor an agent of the project's own (Question 7);
 - a file, section, field, key or line that STEP 3 writes and that is missing, but never `promptCacheTtl` or `PROMPT_CACHE_1H`: the next point decides on them. When `REVIEW_BEFORE_PUSH` is missing and `REVIEW_PR_AFTER_OPEN` is there, offer it with the value of that key, not with `on`: the user has said already whether an independent review of each feature is worth its price;
@@ -259,8 +259,7 @@ Then ask: "Agents are grouped into three tiers based on the reasoning they requi
 
 On a first run in a project whose `.claude/project-config.json` has such values already, offer first to keep those that are right. The writer of `/soliton:onboard` and the runners of `/soliton:conduct`, except the one for a wave, follow the model of Think or Do; the architect as a reviewer of plans follows the model of Do and the effort of Think. The writer of all other documents, the independent reviewers and the search agent keep Soliton's own.
 
-Then ask both in one call (recorded in `settings.json`, step 3.3; a No to the second in `project-config.json`, step 3.8):
-- Unless `env` in `.claude/settings.json` has a key that begins with `SOLITON_CONTEXT_`: "Which context window does your main session use?" — **200k** (default) or **1M**. The context guard asks to wind down and then to stop: at 150K and 170K tokens for 200k, at 200K and 250K for 1M (step 3.3). That is far below 1M on purpose: every turn reads the whole context again, so a smaller one costs less. With a wrong answer it stops a 1M session too early, or never speaks in a 200k session.
+Then ask (recorded in `settings.json`, step 3.3; a No in `project-config.json`, step 3.8):
 - Unless `.claude/project-config.json` has the key `PROMPT_CACHE_1H`, an earlier No: "Keep the main session's prompt cache for one hour instead of five minutes?" — **Yes** when Claude Code is billed by use: you signed in with an Anthropic Console account, your company gave you a key or a gateway, or you use a cloud provider or usage credits. An agent often runs longer than five minutes, and the main session then pays for its whole context again (a one-hour write costs more; on Bedrock some models lack it). **No** on a Claude subscription (Pro, Max, Team) within its plan: it has the hour already. Find the default (print names, never values):
   ```bash
   env | grep -viE '^[^=]*=(0|false|no|off)?$' | sed -nE 's/^(CLAUDE_CODE_USE_(BEDROCK|VERTEX|FOUNDRY|MANTLE|ANTHROPIC_[A-Z_]+)|ANTHROPIC_(API_KEY|AUTH_TOKEN)|CLAUDE_CODE_PROMPT_CACHE_TTL|ENABLE_PROMPT_CACHING_1H|FORCE_PROMPT_CACHING_5M)=.*/\1/p'
@@ -304,8 +303,8 @@ If AC_VERIFICATION is "off" or "api-only", do NOT add chrome-devtools to `.mcp.j
 
 ### Question 9: Delivery Mode
 "How should features be delivered?"
-- **Conductor** (recommended, default) — name a task or a ticket and the session runs the whole spec cycle (`/soliton:conduct`, one subagent per phase), research first. You approve each spec, plan and pull request before it opens; a breakdown self-approves after a clean independent gate; otherwise you are asked only at STOP conditions (`${CLAUDE_PLUGIN_ROOT}/lib/_autonomous-mode.md`). The push guard hook then limits pushes to feature branches and denies force pushes, merges and settings writes. Writes `DELIVERY_MODE: "autonomous"`.
-- **Manual** — you run each command by hand; every command stops at its gates and questions, and you approve each spec, plan and breakdown. Writes `DELIVERY_MODE: "interactive"`.
+- **Conductor** (recommended, default) — the full path (on request, and for a roadmap) runs by itself (`/soliton:conduct`, one subagent per phase). You approve each spec, plan and pull request before it opens; a breakdown self-approves after a clean independent gate; otherwise you are asked only at STOP conditions (`${CLAUDE_PLUGIN_ROOT}/lib/_autonomous-mode.md`). The push guard hook then limits pushes to feature branches and denies force pushes, merges and settings writes. Writes `DELIVERY_MODE: "autonomous"`.
+- **Manual** — you run each command of the full path by hand; each stops at its gates and questions, and you approve each spec, plan and breakdown. Writes `DELIVERY_MODE: "interactive"`.
 
 **Conditional follow-ups (if Conductor):**
 - "Which points stay interactive?" (multi-select, default none; offer **All** first): `breakdown`, `fix`, the other point ids of `_autonomous-mode.md` → "Interactive Points". Store as `DELIVERY_GATES`, space-separated `<point>=interactive` pairs (empty string for none), or `all` when the user picks **All** (every point except `context`).

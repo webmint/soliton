@@ -53,6 +53,9 @@ SETTINGS = {
     "tech-writer": (None, None),
     "independent-reviewer": (None, None),
     "independent-reviewer-opus": (None, None),
+    "spec-reviewer": (None, None),
+    "spec-reviewer-opus": (None, None),
+    "scout": (None, None),
     "explorer": (None, None),
     "phase-runner-haiku": (None, None),
 }

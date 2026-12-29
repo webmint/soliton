@@ -147,4 +147,4 @@ Read `<PLUGIN>/lib/_code-review.md` now and follow it: the inputs of the **code-
 
 ## Memory
 
-Something noteworthy (a gotcha, a recurring root cause) goes into `.claude/memory/MEMORY.md`, by the **Memory Entry Rules** of `<PLUGIN>/lib/storage-rules.md`. Commit the entry alone: `/soliton:implement` with "WIP Commit" (`memory`), squashed later by `/soliton:finalize`; `/soliton:fix`, whose squash already ran, with `git add .claude/memory/MEMORY.md && git commit -m "docs: memory — <entry title>"`, following `_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution".
+Something noteworthy (a gotcha, a recurring root cause) goes into `.claude/memory/MEMORY.md`, by the **Memory Entry Rules** of `<PLUGIN>/lib/storage-rules.md`. Commit the entry alone: `/soliton:implement` with "WIP Commit" (`memory`), squashed later by `/soliton:finalize`; `/soliton:fix`, whose squash already ran, with `git add .claude/memory/MEMORY.md && git commit -m "docs: memory — <entry title>"`, following `_session-state.md` → "Commit Convention" and `CLAUDE.md` → "Attribution".

@@ -4,7 +4,10 @@ what it added.
 
 Run: python3 -m unittest discover -s tests -t .
 """
+import importlib.util
 import os
+import re
+import tempfile
 import unittest
 
 from tests.port_rules import PLUGIN, SKILL_LINE, Departure, check, read
@@ -50,12 +53,24 @@ RESEARCH = [
               "run step 0.4 of `${CLAUDE_PLUGIN_ROOT}/skills/specify/SKILL.md` now, its script as "
               '`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/audit-gate.py"`, its'),
     Departure("R3", "(follow the **Commit Convention** section in CLAUDE.md)",
-              '(follow `_session-rules.md` → "Commit Convention")'),
+              '(follow `_session-state.md` → "Commit Convention")'),
     # Bridges of plans/018-forge-1.85.md, section 4: a request is divided or kept whole, and only `specify` counts.
     Departure("V10, until 018-4", " (the Size Check's recommended split is about scope, not approach)",
               ''),
     Departure("V10, until 018-4", 'Never paraphrase it; a split leaves it whole (the part goes in `**This part**:`).',
               'Never paraphrase it.'),
+    Departure("V10, until 018-4", "its only writes are the report, its directory, the spec branch and one commit (Phase 5)",
+              "its only writes are the report, its directory, the **Status** of a light task's page there, the spec branch and "
+              "one commit (Phase 5)"),
+    # The page of a light task that goes on here must leave `Open`, or the guards refuse the code of the full path.
+    Departure("V10, until 018-4", 'Phase 5 "If yes" item 1 reuses it. Nor is',
+              'Phase 5 "If yes" item 1 reuses it. An unfinished `light-plan.md` in it, or in the directory of the branch '
+              '`spec/<directory>` you are on when it is the same request: its `## Ticket` is the request, and its `## Task` and `## Answers` go word for word into the Request block, so that nobody asks them again; its '
+              "**Status** becomes `Full path (<date>)` when the report is written (Phase 5); its **Way** and **Scope** lines go into the report's header. Nor is"),
+    Departure("V10, until 018-4", "then commit it alone (follow", "then commit it, with a `light-plan.md` that takes its new **Status** "
+              "now (Phase 1 step 7) and nothing else (follow"),
+    Departure("V10, until 018-4", '`git add specs/<directory>/research-report.md && git commit',
+              '`git add specs/<directory>/research-report.md [specs/<directory>/light-plan.md] && git commit'),
     Departure("V10, until 018-4", 'the conductor resumes that spec instead.\n',
               'the conductor resumes that spec instead. A report or spec that covers this request and is **divided** (`${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Feature Size"): stop as that section says.\n'),
     Departure("V10, until 018-4", 'read it immediately, and run the **Size Check** below. Do NOT save',
@@ -75,6 +90,22 @@ class SkillTest(unittest.TestCase):
 
     def test_the_skill_is_forges_command(self):
         check(".claude/commands/frg/research.md", SKILL, RESEARCH)
+
+    def test_a_light_task_that_goes_on_here_is_no_longer_guarded(self):
+        """The hooks refuse source files while the page of a light task is open: with the state that this skill gives it, not."""
+        state = re.search(r"its \*\*Status\*\* becomes `([^`]+)`", read(os.path.join(PLUGIN, SKILL))).group(1)
+        spec = importlib.util.spec_from_file_location("light_task", os.path.join(PLUGIN, "hooks", "light_task.py"))
+        light_task = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(light_task)
+        with tempfile.TemporaryDirectory() as project:
+            os.makedirs(os.path.join(project, ".git"))
+            os.makedirs(os.path.join(project, "specs", "001-a"))
+            with open(os.path.join(project, ".git", "HEAD"), "w", encoding="utf-8") as handle:
+                handle.write("ref: refs/heads/spec/001-a\n")
+            for status, guarded in (("Open", True), (state.replace("<date>", "2026-01-01"), False)):
+                with open(os.path.join(project, "specs", "001-a", "light-plan.md"), "w", encoding="utf-8") as handle:
+                    handle.write(f"# a\n\n**Status**: {status}\n**Way**: the full path\n")
+                self.assertEqual(bool(light_task.missing_yes(project)), guarded, status)
 
     def test_the_line_on_the_general_rules_is_the_one_of_implement(self):
         def line(skill):

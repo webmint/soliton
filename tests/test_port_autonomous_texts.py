@@ -43,6 +43,10 @@ AUTONOMOUS_MODE = [
               f'Two exceptions: `_recovery.md` → "No Marker"; and an agent launch refused because "{CHANGED_NEIGHBOUR}" '
               "is made once more, the same launch, alone in its response; refused again: `blocked`."),
     # Bridges of plans/018-forge-1.85.md, section 4.
+    Departure("V10, until 018-4", "the main session acts as its conductor when the user asks for work (`<PLUGIN>/hooks/conductor-start.py`), and",
+              "the main session is its conductor when work takes the full path (`_door.md`), and"),
+    Departure("V10, until 018-4", "or its phase-boundary `--report` above ~250k tokens (",
+              "or its `phase boundary` number between phases ("),
     Departure("V10, until 018-4", "2. `constitution.md`;", "2. `constitution.md` and `[confirmed]` rules;"),
     Departure("V10, until 018-4", '| `scope` | `<PLUGIN>/lib/storage-rules.md` → "Feature Size"; `/soliton:research` Phase 4 Size Check; `/soliton:specify` Phase 4 Size Check | A size signal fires:',
               '| `scope` | `<PLUGIN>/lib/storage-rules.md` → "Feature Size" (`/soliton:specify` Phase 4) | Too large:'),

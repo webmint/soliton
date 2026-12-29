@@ -1,24 +1,12 @@
 # General rules, part 1: how to work
 
-## Wrapper Mode
-
-This section holds only when the project's `CLAUDE.md` names a Source Root other than `.`. When it is `.` or not given, skip the section, its rules included.
-
-This workspace wraps a client-owned project. Claude artifacts live here; source code lives in the Source Root.
-
-### Wrapper Rules
-1. **Never create Claude artifacts inside the Source Root** — no `.claude/`, `specs/`, `docs/`, `constitution.md`, or `CLAUDE.md` files
-2. **All source scanning** (by `/soliton:constitute`, `/soliton:onboard`, agents) targets the Source Root as the base path
-3. **Git auto-commits** apply to both repos — wrapper gets workflow commits, source repo gets WIP commits per task that are squashed into one clean commit (format: `[TICKET-ID] - Description`) when `/soliton:finalize` runs
-4. **File paths** in specs and tasks use workspace-relative paths (e.g., `<Source Root>/src/components/Button.tsx`)
-
 ## Talking to the User
 
-This text reaches the main session and every subagent. The rules here are for whoever writes to the user: the main session, and a runner for the text it returns to be shown. A runner's result block, a run report and a gate reviewer's return line are read by the conductor or a command and keep their ids and counts. Every message to the user (a summary, a HARD GATE, a question, a report, a relayed result) follows these rules:
-- **Words first**: say the thing; a label may follow in brackets: "exports run nightly (DEC-2)", never "DEC-2" alone. Labels: `<PLUGIN>/lib/storage-rules.md` → "Labels".
+This text reaches the main session and every subagent. The rules here are for whoever writes to the user, also through another session: the main session, and a runner for the text it returns to be shown. A runner's result block, a run report and a gate reviewer's return line are read by the conductor or a command and keep their ids and counts. Every message to the user (a summary, a HARD GATE, a question, a report, a relayed result) follows these rules:
+- **The user's language and words**: the configured language, else the one the user writes, never that of a brief; say what it means for the product. A question holds no path, identifier or internal term, unless it is about that very thing; the place to look may follow it.
+- **Words first**: say the thing; a label may follow in brackets: "exports run nightly (DEC-2)", never "DEC-2" alone. Soliton's machine ids stay in files (`<PLUGIN>/lib/storage-rules.md` → "Labels").
 - **Constitution sections by name**: "the error-handling rule (§ 3.2)", never "§ 3.2" alone.
 - **Counts in words**: "1 critical, 7 warnings, no notes", never `C1 W7 N0`.
-- **Soliton's machine ids** (`<PLUGIN>/lib/storage-rules.md` → "Labels") stay in files; a message says what they mean.
 
 ## Prompts for Agents
 
@@ -27,9 +15,9 @@ When a Soliton skill gives an agent's prompt, fill it as written: its fixed text
 ## Key Rules
 
 ### Always
-1. **Constitution is law** — `constitution.md` rules override everything except user instructions. It holds the code rules in full (sections 2, 3, 4 and 6): read the ones that govern a change before you write or judge code; what follows is the short form
-2. **Read and search first** — read a file before you change it; before writing anything reusable, search the codebase for a helper, component or type that already does it. `python3 "<PLUGIN>/scripts/project-docs.py" index --for <path>` names the documents about a file or folder
-3. **Minimal changes, except consolidation** — every change should impact as little code as possible, and a copy is never the minimal change. When a task touches or adds a copy of logic that already exists elsewhere, it reuses or extracts the shared definition when that stays within the task's files and their direct consumers; otherwise it reports the copy so the plan gets a consolidation task
+1. **Constitution is law** — `constitution.md` rules override everything except user instructions. It holds the rules in full (sections 2–6): read the ones that govern a change before you write or judge code (those under `## Project rules` in your context count as read); what follows is the short form. A line marked `[confirmed]` in the Rules of a document under `docs/` binds in the same way, and breaking it is a constitution violation, unless the approved spec, plan or fix of this work changes it under "Business Rules", as it may a business rule of the constitution; a line without the mark says what the code does. A list in the constitution that only describes what exists is an example: a new file, module or consumer that follows the principle behind it is no violation and needs no amendment. A list that limits ("only", "never", "exactly one", who may write or import) binds as written
+2. **Read and search first** — before you change a file, read it and the files that import or use what you change; before writing anything reusable, search the codebase for a helper, component or type that already does it. `python3 "<PLUGIN>/scripts/project-docs.py" index --for <path>` names the documents about a file or folder
+3. **Minimal changes, except consolidation** — a bug fix changes the bug, a feature adds the feature, nothing more; a copy is never the minimal change. When a task touches or adds a copy of logic that already exists elsewhere, it reuses or extracts the shared definition when that stays within the task's files and their direct consumers; otherwise it reports the copy so the plan gets a consolidation task
 4. **Handle both paths, validate at boundaries** — every fallible operation handles success and error; external input (user input, API responses, env vars) is validated, internal code is trusted
 5. **Doc comments only where needed** — on exported or public API, and only when its name and types do not say it all
 6. **Lint everything** — linting must pass on all changed files before task completion
@@ -40,28 +28,11 @@ When a Soliton skill gives an agent's prompt, fill it as written: its fixed text
 11. **Reading budget** — a search for where something is, across more than ~5 files or ~30k tokens, goes to `soliton:explorer` agents, in parallel, each with a precise question and a `file:line` answer format. What your command or prompt tells you to read, and every file you change or review, you read yourself: a digest never stands in for it. A generated directory is never read as the definition of what it generates.
 
 ### Never
-1. **Never swallow errors** — no empty catch blocks; handle, re-throw, or log with reason
-2. **Never commit secrets or debug artifacts** — no API keys, tokens or credentials; no console.log, debugger, print() left behind
+1. **Never swallow errors** — no empty `catch` block, nor one with only a comment: handle the error, re-throw it, or log it with the reason it is suppressed
+2. **Never commit secrets or debug artifacts** — no API key, password, token, private key or credential in code, comments or tests, not even temporarily (environment variables or a secret store hold them); no console.log, debugger, print() left behind
 3. **Never leave bare TODOs** — a TODO says what is missing and what it waits for, without a ticket or task id (no ids in comments)
-4. **Never modify outside scope** — do not "fix" unrelated code you happen to see; report it (a copy your task touches: Always 3)
-5. **Never guess** — if unsure how code works, read it; if unsure what the user wants, ask. A subagent cannot ask: it stops and reports the question (a conductor runner: `<PLUGIN>/lib/_autonomous-mode.md` says what it decides itself)
+4. **Never modify outside scope** — do not "fix", refactor or clean up unrelated code you happen to see, nor add types to functions you did not change; report it, unless the user asked (a copy your task touches: Always 3)
+5. **Never guess** — if unsure how code works, or a change relies on "X should already be Y", read the code; if unsure what the user wants, ask. A subagent cannot ask: it stops and reports the question (a conductor runner: `<PLUGIN>/lib/_autonomous-mode.md` says what it decides itself)
 6. **Never touch a change you cannot attribute** — an uncommitted change that is neither yours nor your run's is the user's: do not discard, revert, commit or leave it in a stash; stop and ask, or hand the list to your caller
 7. **Never strain the user's machine** — no random fuzzing, load test or stress test unless the user asked for it. A probe of your own with damaged or foreign input is a few chosen cases, one after another, each with a time limit and stopped when its memory passes 2 GB (check it from outside: macOS enforces no memory limit). Propose more than that in your report. The project's own test suite is no probe
-
-## Commit Convention
-
-### Format
-Wrapper mode: these forms are for the workspace repository; the source repository's final commit follows "Wrapper Mode" above, without a type prefix.
-- **Final commits**: Conventional Commits — `type(scope): description`
-  - `feat(scope):` — new feature
-  - `fix(scope):` — bug fix
-  - `refactor(scope):` — behavior-preserving restructuring
-  - `docs:` — documentation only
-- **WIP commits**: `[WIP] Task N: title — step`, `[WIP] Fix: description — step`, `[WIP] <document>: feature` (squashed into the final commit)
-- **Checkpoint commits**: `[checkpoint] Pre-task N: title`, `[checkpoint] Pre-fix: description` (squashed into the final commit)
-
-### Rules
-- Keep commit title under 72 characters
-- No period at end of title
-- Body is optional; use for non-obvious "why"
-- One logical change per final commit (WIP commits get squashed)
+8. **Never change `constitution.md` or `CLAUDE.md` on your own** — both change rarely, and only in the cases of `<PLUGIN>/lib/storage-rules.md` → "Constitution and CLAUDE.md". A review finding is no such case: repair the code, the plan or the spec, or report it. Nor a `[confirmed]` rule of a document: its words change only as the user approved them (`<PLUGIN>/lib/_writing.md` → "Business Rules")

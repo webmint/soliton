@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""General rules (SessionStart and SubagentStart hook): general-rules.py <1|2>.
+"""General rules (SessionStart and SubagentStart hook): general-rules.py <1|2|3>.
 
-Gives one of the two parts of Soliton's general rules (`lib/_session-rules.md`, `lib/_session-flow.md`) to the session
-or subagent that starts, after a paragraph that says what the text is. There are two parts, each with a command of its
-own, because one string of a hook holds at most 10,000 characters. Together they cost about 6,800 tokens for each
-session and subagent.
+Gives one of the three parts of Soliton's general rules (`lib/_session-rules.md`, `lib/_session-flow.md`,
+`lib/_session-state.md`) to the session or subagent that starts, after a paragraph that says what the text is. There are
+three parts, each with a command of its own, because one string of a hook holds at most 10,000 characters. Together they
+cost about 7,800 tokens for each session and subagent.
 
 SessionStart also runs inside a subagent that has compacted itself, with the subagent's id and type in the input. So the
 rules come back there as they do in the session.
@@ -29,9 +29,9 @@ import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 PLUGIN = os.path.dirname(HERE)
-PARTS = {"1": "_session-rules.md", "2": "_session-flow.md"}
+PARTS = {"1": "_session-rules.md", "2": "_session-flow.md", "3": "_session-state.md"}
 WITHOUT_CLAUDE_MD = ("Explore", "Plan", "soliton:explorer")
-INTRO = ("This project uses Soliton: it has the folder `.claude/soliton/`. Below is part {part} of 2 of the general "
+INTRO = ("This project uses Soliton: it has the folder `.claude/soliton/`. Below is part {part} of 3 of the general "
          "rules that come with the Soliton plugin, its file `{name}`. The project's own part is `CLAUDE.md` and "
          "`constitution.md`. The general rules add to it; where both speak about the same thing, the project's text "
          "holds. `<PLUGIN>`, here and in the plugin's files, is `{plugin}`, and so is `${{CLAUDE_PLUGIN_ROOT}}` in a "

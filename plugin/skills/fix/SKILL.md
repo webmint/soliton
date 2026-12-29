@@ -32,7 +32,7 @@ First of all: when the project has no folder `.claude/soliton/`, STOP: "This pro
 
 `<PLUGIN>` in the step files, the checklists and the further parts of this skill is `${CLAUDE_PLUGIN_ROOT}`. In a prompt for an agent, write that path instead of `<PLUGIN>`. In a file of the project, a commit message or a report, write neither, only the file's name.
 
-The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a session, as "General rules, part 1" and "part 2". If they are not there, the plugin's hooks did not run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md` and `${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` now. If you may not read them, stop.
+The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a session, as "General rules, part 1", "part 2" and "part 3". If they are not there, the plugin's hooks did not run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md`, `${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` and `${CLAUDE_PLUGIN_ROOT}/lib/_session-state.md` now. If you may not read them, stop.
 
 Read `${CLAUDE_PLUGIN_ROOT}/lib/_implement-pipeline.md` now: its "Rules for the Whole Run" hold from here on, and each phase names the section it runs. Its values: `<LABEL>` `Fix: [short description]`; `<GATE>` `fix`; `<CHECKPOINT>` `Pre-fix: [short description]`; `<SCOPE>` the diagnosis's File(s) and the test files of its **Test** line; `<ASKED>` the bug, its root cause, the approved approach and the test decision (2.4), or for a change its Now and After; `<AGENT>` the agent 2.3 selected, launched as 4.1 says, with its layer line; `<OPEN>` the report's **Open findings** line (8.3), and for a fix that belongs to a spec what its review accepted (comment-lint false positives, copies and suppressions the user keeps) also in `specs/<dir>/reviews/accepted.md`; `<RERUN>` `/soliton:fix`; `<RECORD>` no. Every agent prompt carries only facts (`_session-rules.md` → "Prompts for Agents").
 
@@ -258,7 +258,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wip-commits.py" squash workspace --wip -m
 ```
 It leaves commits that are on a remote as they are: say so in the report. Exit 1: nothing was changed; show its lines and stop, with the marker in place. Exit 2 (git failed): the same, with its message. A commit it names that the user says belongs to the fix: again with `--all`. Autonomous mode: STOP 5.
 
-Follow `_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution".
+Follow `_session-state.md` → "Commit Convention" and `CLAUDE.md` → "Attribution".
 
 ### 8.1.1: Source Repo Squash
 
@@ -273,7 +273,7 @@ If the input was a bug file (1.0) that is not `Fixed` yet:
    - The root cause from Phase 2.4
    - What was changed
    - The commit reference from Phase 8.1 (wrapper mode: the source commit of 8.1.1, or the source HEAD)
-4. Commit it alone, following `_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution": `git add <bug file> && git commit -m "docs: bug — <bug title>"` (the form of the Memory commit, `_implement-pipeline.md` → "Memory")
+4. Commit it alone, following `_session-state.md` → "Commit Convention" and `CLAUDE.md` → "Attribution": `git add <bug file> && git commit -m "docs: bug — <bug title>"` (the form of the Memory commit, `_implement-pipeline.md` → "Memory")
 
 ### 8.2: Delete WIP Marker
 

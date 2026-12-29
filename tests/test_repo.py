@@ -40,6 +40,8 @@ ALIASES_ALLOWED = {
     "hooks/mix-layer.py": "the hook knows which words a launch takes",
     "README.md": "it says what the keys of the choice take",
 }
+# The one agent that runs on the model of the session, as in Forge: who decides by a report reads with the same eyes.
+INHERITS = {"agents/scout.md": "inherit"}
 
 # Where the name of the variable may stand without braces (P5, P6).
 BARE_VARIABLE = {
@@ -67,9 +69,9 @@ STEP_FILE = re.compile(r"(?<![\w-])(_[a-z][a-z-]*\.md)")
 # Not `review-p[r]`: a pattern that finds a process and not its own search.
 CALLED = re.compile(r"(/?)\bsoliton:([a-z][a-z-]*)(?![a-z\[-])")
 # The general rules are the plugin's, the rest of CLAUDE.md the project's (plans/004-general-part.md, section 4).
-GENERAL_RULES = ("lib/_session-rules.md", "lib/_session-flow.md")
+GENERAL_RULES = ("lib/_session-rules.md", "lib/_session-flow.md", "lib/_session-state.md")
 PROJECTS_CLAUDE_MD = "templates/CLAUDE.project.md"
-GENERAL_SECTION = re.compile(r'(?<![\w-])(_session-(?:rules|flow)\.md)`? → "([^"]+)"')
+GENERAL_SECTION = re.compile(r'(?<![\w-])(_session-(?:rules|flow|state)\.md)`? → "([^"]+)"')
 # An agent of the plugin in bold is one that is launched, and a launch needs its prefix (P9; plans/017-forge-1.81.md, section 7).
 BOLD_NAME = re.compile(r"\*\*`?([A-Za-z][a-z]*(?:-[a-z]+)*)`?\*\*")
 # (file, what the line has to hold): places that launch nothing.
@@ -129,7 +131,7 @@ def model_names(path, text):
     for match in MODEL_ALIAS.finditer(text) if path not in ALIASES_ALLOWED else ():
         yield match.start(), f"the alias {match.group()} instead of a full id"
     for match in MODEL_LINE.finditer(text):
-        if match.group(1).strip("\"'") not in MODELS.values():
+        if match.group(1).strip("\"'") not in (*MODELS.values(), INHERITS.get(path)):
             yield match.start(), f"no id of MODELS in: {match.group()}"
 
 
@@ -299,6 +301,7 @@ class RulesTest(unittest.TestCase):
         self.assert_found(model_names, "lib/_a.md", "claude-opus-5-5", "claude-opus-5-6[1m]",
                           "claude-3-5-haiku-20241022", "on `sonnet`", '"model": "opus"')
         self.assert_found(model_names, "agents/a.md", "model: {{MODEL_DO}}", "model: inherit")
+        self.assert_clean(model_names, "agents/scout.md", "model: inherit\n")
         self.assert_clean(model_names, "agents/a.md", *(f"model: {model}\n" for model in MODELS.values()))
         self.assert_clean(model_names, "lib/_a.md", "It runs claude-opus-5-6.", "when this session runs Opus",
                           "`claude -p`", "claude-code")
@@ -346,7 +349,7 @@ class RulesTest(unittest.TestCase):
                           "the **Key Rules** section in CLAUDE.md", "the **Commit Convention** in CLAUDE.md",
                           '`_session-rules.md` → "After a Compaction"', '`<PLUGIN>/lib/_session-flow.md` → "Key Rules"')
         self.assert_clean(general_sections, "lib/_a.md", '`CLAUDE.md` → "Attribution"',
-                          '`CLAUDE.md` → "Available Agents"', '`_session-rules.md` → "Commit Convention"', '`_session-flow.md` → "After a Compaction"')
+                          '`CLAUDE.md` → "Available Agents"', '`_session-state.md` → "Commit Convention"', '`_session-state.md` → "After a Compaction"')
 
 
 if __name__ == "__main__":

@@ -71,39 +71,12 @@ NOT_PORTED = {}
 
 # P11: the targets that the plan in work brings itself -> the item. 003-7 and 017-5 emptied it.
 THIS_PLAN = {
-    "agents/scout.md": "018-2",
-    "lib/_task-forming.md": "018-2",
-    "skills/light/SKILL.md": "018-2",
-    "lib/_door.md": "018-2",
-    "agents/spec-reviewer.md": "018-2",
-    "agents/spec-reviewer-opus.md": "018-2",
     "skills/evaluate/SKILL.md": "018-3",
 }
 
 # Plan 018: Forge's files whose text in the plugin is still that of 1.81.2, and those new in 1.85.0 that the plugin does
 # not have yet -> the row that brings them to 1.85.0. A row removes its lines; 018-4 empties the list and takes it out.
 STILL_BEFORE = {
-    **dict.fromkeys((
-        ".claude/agents/runner.md",
-        ".claude/agents/scout.md",
-        ".claude/agents/spec-reviewer.md",
-        ".claude/commands/_decompose-parts.md",
-        ".claude/commands/_decompose-tracker.md",
-        ".claude/commands/_door.md",
-        ".claude/commands/_light-close.md",
-        ".claude/commands/_light-plan.md",
-        ".claude/commands/_research-report.md",
-        ".claude/commands/_scout.md",
-        ".claude/commands/_task-forming.md",
-        ".claude/commands/frg/decompose.md",
-        ".claude/commands/frg/light.md",
-        ".claude/hooks/forge/conductor-start.py",
-        ".claude/hooks/forge/context-guard.py",
-        ".claude/hooks/forge/settings-hooks.json",
-        ".claude/rules/forge.md",
-        "tests/hooks/test_conductor_start.py",
-        "tests/hooks/test_context_guard.py",
-    ), "018-2"),
     **dict.fromkeys((
         ".claude/commands/_docs-run.md",
         ".claude/commands/frg/audit.md",
@@ -163,7 +136,7 @@ COMMON = [
     ("P4", r"\bfrg:", "soliton:"),
     # V1 (plan 018): Forge's general rules are one file, Soliton's stand in parts; a reference names the part with the section.
     ("V1", r'`\.claude/rules/forge\.md` → "(Prompts for Agents|Talking to the User|Key Rules)"', r'`_session-rules.md` → "\1"'),
-    ("V1", r'`\.claude/rules/forge\.md` → "After a Compaction"', '`_session-flow.md` → "After a Compaction"'),
+    ("V1", r'`\.claude/rules/forge\.md` → "After a Compaction"', '`_session-state.md` → "After a Compaction"'),
 ]
 
 

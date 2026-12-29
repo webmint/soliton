@@ -635,8 +635,8 @@ class SettingsTest(unittest.TestCase):
             "tech-writer-opus": ("MODEL_THINK", None),
             "phase-runner-opus": ("MODEL_THINK", None),
             "phase-runner": ("MODEL_DO", None),
-            **dict.fromkeys(("tech-writer", "independent-reviewer", "independent-reviewer-opus", "explorer",
-                             "phase-runner-haiku"), (None, None)),
+            **dict.fromkeys(("tech-writer", "independent-reviewer", "independent-reviewer-opus", "spec-reviewer",
+                             "spec-reviewer-opus", "scout", "explorer", "phase-runner-haiku"), (None, None)),
         })
 
     def test_the_key_of_the_model_is_forges(self):
@@ -710,19 +710,23 @@ class ProjectFolderTest(HookCase):
 
 
 class HooksJsonTest(HookCase):
-    # (event, matcher; without one the part of the general rules, or the script) -> script, timeout
+    # (event, matcher, script with its arguments) -> timeout
     REGISTERED = {
-        ("SessionStart", "1"): ("general-rules.py", 10),
-        ("SessionStart", "2"): ("general-rules.py", 10),
-        ("SessionStart", "conductor-start.py"): ("conductor-start.py", 10),
-        ("SubagentStart", "1"): ("general-rules.py", 10),
-        ("SubagentStart", "2"): ("general-rules.py", 10),
-        ("PreToolUse", "Agent"): ("mix-layer.py", 10),
-        ("PreToolUse", "Bash"): ("task-review-guard.py", 30),
-        ("PreToolUse", "Bash|Monitor"): ("push-guard.py", 10),
-        ("PreToolUse", "Agent|SubagentHandback"): ("nested-wait-guard.py", 10),
-        ("PreToolUse", "Read"): ("allow-plugin-read.py", 10),
-        ("PostToolUse", "*"): ("context-guard.py", 10),
+        **{("SessionStart", None, f"general-rules.py {part}"): 10 for part in (1, 2, 3)},
+        ("SessionStart", None, "conductor-start.py"): 10,
+        ("SessionStart", None, "rules-check.py"): 10,
+        **{("SubagentStart", None, f"general-rules.py {part}"): 10 for part in (1, 2, 3)},
+        **{("SubagentStart", None, f"rules-inject.py part {part}"): 15 for part in range(1, 16)},
+        ("PreToolUse", "Agent", "mix-layer.py"): 10,
+        ("PreToolUse", "Agent", "rules-inject.py record"): 15,
+        ("PreToolUse", "Bash", "task-review-guard.py"): 30,
+        ("PreToolUse", "Bash|Monitor", "push-guard.py"): 10,
+        ("PreToolUse", "Edit|Write|NotebookEdit", "runner-guard.py"): 15,
+        ("PreToolUse", "Agent|SubagentHandback", "nested-wait-guard.py"): 10,
+        ("PreToolUse", "Read", "allow-plugin-read.py"): 10,
+        ("PostToolUse", "Agent", "rules-inject.py done"): 15,
+        ("PostToolUse", "*", "context-guard.py"): 10,
+        ("PostToolBatch", None, "rules-inject.py done"): 15,
     }
 
     def setUp(self):
@@ -733,7 +737,9 @@ class HooksJsonTest(HookCase):
         for event, entries in json.loads(self.text)["hooks"].items():
             for entry in entries:
                 for handler in entry["hooks"]:
-                    key = event, entry.get("matcher") or re.split(r"[ /]", handler["command"])[-1].strip('"')
+                    script, arguments = re.search(r'\|\| python3 (?:-S )?"\$\{CLAUDE_PLUGIN_ROOT\}/hooks/([\w-]+\.py)"(.*)$',
+                                                  handler["command"]).groups()
+                    key = event, entry.get("matcher"), script + arguments
                     self.assertNotIn(key, self.handlers)
                     self.handlers[key] = handler
         self.plugin = os.path.join(self.root, "a plugin")
@@ -755,13 +761,30 @@ class HooksJsonTest(HookCase):
         return {"cwd": self.project, "tool_input": {"subagent_type": "soliton:engineer", "prompt": "Layer: frontend"}}
 
     def test_the_hooks_that_are_registered(self):
-        found = {key: (re.search(r"hooks/([\w-]+\.py)", handler["command"]).group(1), handler["timeout"])
-                 for key, handler in self.handlers.items()}
-        self.assertEqual(found, self.REGISTERED)
+        self.assertEqual({key: handler["timeout"] for key, handler in self.handlers.items()}, self.REGISTERED)
+        # The rules reach an agent in the parts that the script counts, and an edit waits for no site packages.
+        with open(os.path.join(PLUGIN, "hooks", "rules-inject.py"), encoding="utf-8") as handle:
+            self.assertIn("\nPARTS = 15\n", handle.read())
+        self.assertEqual([key[2] for key, handler in self.handlers.items() if " -S " in handler["command"]], ["runner-guard.py"])
+
+    def test_every_hook_that_forge_registers_is_registered_the_same_way(self):
+        with open(forge_file(".claude/hooks/forge/settings-hooks.json"), encoding="utf-8") as handle:
+            groups = json.load(handle)["hooks"]
+        forges = {}
+        for event, entries in groups.items():
+            for entry in entries:
+                for handler in entry["hooks"]:
+                    script, arguments = re.search(r'/hooks/forge/([\w-]+\.py)"(?:; .* "\$f")?((?: \w+\b(?!>))*)', handler["command"]).groups()
+                    forges[event, entry.get("matcher"), script + arguments] = handler["timeout"]
+        self.assertEqual(len(forges), 25)
+        self.assertEqual({key: self.REGISTERED.get(key) for key in forges}, forges)
+        # The others: what Forge keeps in the project's files, and the hooks of the plugin form.
+        self.assertEqual({what.split()[0] for _event, _matcher, what in set(self.REGISTERED) - set(forges)},
+                         {"general-rules.py", "mix-layer.py", "allow-plugin-read.py"})
 
     def test_every_script_it_names_exists(self):
         scripts = re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\"\\\s]+)", self.text)
-        self.assertEqual(set(scripts), {f"hooks/{script}" for script, _timeout in self.REGISTERED.values()})
+        self.assertEqual(set(scripts), {f"hooks/{what.split()[0]}" for _event, _matcher, what in self.REGISTERED})
         for script in scripts:
             self.assertTrue(os.path.isfile(os.path.join(PLUGIN, script)), script)
 
@@ -781,10 +804,10 @@ class HooksJsonTest(HookCase):
         self.copy_plugin()
         os.makedirs(os.path.join(self.project, ".claude", "soliton"))
         for event, more in (("SessionStart", {"source": "startup"}), ("SubagentStart", {"agent_type": "a"})):
-            for part, name in (("1", "_session-rules.md"), ("2", "_session-flow.md")):
+            for part, name in (("1", "_session-rules.md"), ("2", "_session-flow.md"), ("3", "_session-state.md")):
                 with self.subTest(event=event, part=part):
                     data = {"hook_event_name": event, "cwd": self.project, **more}
-                    code, out, err = self.run_command((event, part), data)
+                    code, out, err = self.run_command((event, None, f"general-rules.py {part}"), data)
                     self.assertEqual((code, err), (0, b""))
                     given = json.loads(out)["hookSpecificOutput"]
                     self.assertEqual(given["hookEventName"], event)
@@ -793,7 +816,7 @@ class HooksJsonTest(HookCase):
 
     def test_the_mixing_hook_runs(self):
         self.copy_plugin()
-        code, out, err = self.run_command(("PreToolUse", "Agent"), self.launch_call())
+        code, out, err = self.run_command(("PreToolUse", "Agent", "mix-layer.py"), self.launch_call())
         self.assertEqual((code, err), (0, b""))
         self.assertEqual(json.loads(out)["hookSpecificOutput"]["updatedInput"]["prompt"],
                          "Layer: frontend\n\n" + BLOCK.format("frontend", LAYER))
@@ -801,7 +824,7 @@ class HooksJsonTest(HookCase):
     def test_the_reading_hook_runs(self):
         self.copy_plugin()
         data = {"tool_name": "Read", "tool_input": {"file_path": os.path.join(self.plugin, "lib", "_writing.md")}}
-        code, out, err = self.run_command(("PreToolUse", "Read"), data)
+        code, out, err = self.run_command(("PreToolUse", "Read", "allow-plugin-read.py"), data)
         self.assertEqual((code, err), (0, b""))
         self.assertEqual(json.loads(out)["hookSpecificOutput"]["permissionDecision"], "allow")
 
@@ -810,7 +833,7 @@ class HooksJsonTest(HookCase):
         os.makedirs(os.path.join(self.project, ".claude", "soliton"))
         data = {"tool_name": "Bash", "cwd": self.project,
                 "tool_input": {"command": 'git commit -m "[WIP] Task 1: A badge \u2014 complete"'}}
-        code, out, err = self.run_command(("PreToolUse", "Bash"), data)
+        code, out, err = self.run_command(("PreToolUse", "Bash", "task-review-guard.py"), data)
         self.assertEqual((code, out), (2, b""))
         self.assertIn(b"commit refused", err)
 
@@ -823,10 +846,10 @@ class HooksJsonTest(HookCase):
 
     # What each hook of autonomous mode acts on, by its key in REGISTERED.
     AUTONOMOUS = {
-        ("PreToolUse", "Bash|Monitor"): {"tool_name": "Bash", "tool_input": {"command": "git push origin main"}},
-        ("PreToolUse", "Agent|SubagentHandback"): {"tool_name": "Agent", "agent_id": "a1",
-                                                   "tool_input": {"prompt": "x", "run_in_background": True}},
-        ("SessionStart", "conductor-start.py"): {"hook_event_name": "SessionStart", "source": "startup"},
+        ("PreToolUse", "Bash|Monitor", "push-guard.py"): {"tool_name": "Bash", "tool_input": {"command": "git push origin main"}},
+        ("PreToolUse", "Agent|SubagentHandback", "nested-wait-guard.py"): {
+            "tool_name": "Agent", "agent_id": "a1", "tool_input": {"prompt": "x", "run_in_background": True}},
+        ("SessionStart", None, "conductor-start.py"): {"hook_event_name": "SessionStart", "source": "startup"},
     }
 
     def test_the_two_guards_refuse_and_the_start_note_shows_in_autonomous_mode(self):
@@ -849,11 +872,55 @@ class HooksJsonTest(HookCase):
         os.makedirs(os.path.join(self.project, ".claude", "soliton"))
         transcript = os.path.join(self.root, "session.jsonl")
         with open(transcript, "w", encoding="utf-8") as handle:
-            handle.write(json.dumps({"type": "assistant", "message": {"usage": {"input_tokens": 5000}}}) + "\n")
+            handle.write(json.dumps({"type": "assistant", "message": {"usage": {"input_tokens": 4200}}}) + "\n")
         data = {"tool_name": "Bash", "cwd": self.project, "transcript_path": transcript}
-        code, out, err = self.run_command(("PostToolUse", "*"), data, SOLITON_CONTEXT_WARN="4000")
+        code, out, err = self.run_command(("PostToolUse", "*", "context-guard.py"), data, SOLITON_CONTEXT_WARN="4000")
         self.assertEqual((code, err), (0, b""))
         self.assertIn("Wind down", json.loads(out)["hookSpecificOutput"]["additionalContext"])
+
+    def light_task(self, status):
+        self.copy_plugin()
+        os.makedirs(os.path.join(self.project, ".claude", "soliton"), exist_ok=True)
+        subprocess.run(["git", "init", "-q", "-b", "spec/001-a", self.project], check=True)
+        os.makedirs(os.path.join(self.project, "specs", "001-a"))
+        with open(os.path.join(self.project, "specs", "001-a", "light-plan.md"), "w", encoding="utf-8") as handle:
+            handle.write(f"# A\n**Status**: {status}\n**Next**: Step 4\n**Way**: light\n\n## Files\n### Step 1: x\n- src/a.ts (new)\n")
+
+    def test_no_code_before_the_yes_through_the_command_of_the_runner_guard(self):
+        data = {"tool_name": "Write", "tool_input": {"file_path": os.path.join(self.project, "src", "a.ts")}, "cwd": self.project}
+        guard = ("PreToolUse", "Edit|Write|NotebookEdit", "runner-guard.py")
+        self.light_task("Open")
+        code, out, err = self.run_command(guard, data)
+        self.assertEqual((code, out), (2, b""))
+        self.assertIn(b"the user's yes", err)
+        page = os.path.join(self.project, "specs", "001-a", "light-plan.md")
+        self.assertEqual(self.run_command(guard, {**data, "tool_input": {"file_path": page}}), (0, b"", b""))
+
+    def test_after_a_compaction_the_light_task_is_read_again(self):
+        self.light_task("Approved by user (2026-01-01)")
+        check = ("SessionStart", None, "rules-check.py")
+        code, out, err = self.run_command(check, {"hook_event_name": "SessionStart", "source": "compact", "cwd": self.project})
+        self.assertEqual((code, err), (0, b""))
+        told = json.loads(out)["hookSpecificOutput"]["additionalContext"]
+        self.assertIn(f'python3 "{os.path.realpath(self.plugin)}/scripts/light-step.py" rules specs/001-a', told)
+        self.assertEqual(self.run_command(check, {"hook_event_name": "SessionStart", "source": "startup", "cwd": self.project})[1], b"")
+
+    def test_the_projects_rules_reach_an_agent_through_the_commands(self):
+        self.copy_plugin()
+        os.makedirs(os.path.join(self.project, ".claude", "soliton"))
+        with open(os.path.join(self.project, "constitution.md"), "w", encoding="utf-8") as handle:
+            handle.write("## 2. A\n\n### 2.1 X\n\n- RULE-LINE\n")
+        data = {"cwd": self.project, "session_id": "s", "prompt_id": "p", "tool_name": "Agent", "tool_use_id": "t",
+                "tool_input": {"subagent_type": "soliton:code-reviewer", "prompt": "Review `src/a.ts`"}}
+        temp = {"TMPDIR": self.root}
+        self.assertEqual(self.run_command(("PreToolUse", "Agent", "rules-inject.py record"), data, **temp), (0, b"", b""))
+        start = {"cwd": self.project, "session_id": "s", "prompt_id": "p", "agent_id": "a1", "agent_type": "soliton:code-reviewer"}
+        code, out, err = self.run_command(("SubagentStart", None, "rules-inject.py part 1"), start, **temp)
+        self.assertEqual((code, err), (0, b""))
+        self.assertIn("RULE-LINE", json.loads(out)["hookSpecificOutput"]["additionalContext"])
+        self.assertEqual(self.run_command(("SubagentStart", None, "rules-inject.py part 15"), start, **temp), (0, b"", b""))
+        for event, matcher in (("PostToolUse", "Agent"), ("PostToolBatch", None)):
+            self.assertEqual(self.run_command((event, matcher, "rules-inject.py done"), data, **temp), (0, b"", b""))
 
 
 if __name__ == "__main__":

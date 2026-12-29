@@ -20,7 +20,7 @@ When the project has no folder `.claude/soliton/`, stop and tell the user: "This
 
 `<PLUGIN>` in the step files, the checklists and the further parts of this skill is `${CLAUDE_PLUGIN_ROOT}`. In a prompt for an agent, write that path instead of `<PLUGIN>`. In a file of the project, a commit message or a report, write neither, only the file's name.
 
-The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a session, as "General rules, part 1" and "part 2". If they are not there, the plugin's hooks did not run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md` and `${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` now. If you may not read them, stop.
+The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a session, as "General rules, part 1", "part 2" and "part 3". If they are not there, the plugin's hooks did not run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md`, `${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` and `${CLAUDE_PLUGIN_ROOT}/lib/_session-state.md` now. If you may not read them, stop.
 
 ## Source Repo (Wrapper Mode)
 
@@ -88,7 +88,7 @@ Writes `specs/[feature]/summary.md`, the PR-ready record of the feature (the aud
    - `verification.md`: the `**Verified by**:` line when it says code reading, AC rows marked MANUAL, the Warnings an APPROVED verdict left open, and the intent check's skip or could-not-run line;
    - `runs/{spec-gate,plan-gate,breakdown,review,verify}.md`, when present: each `**Gate**:` line and `## HARD GATE notes`;
    - the gate reports in `gates/`: a first line `(general-purpose; …)` and `Not run: …` lines. For the spec-gate, each plan-gate lens and the breakdown-gate, a missing report gives a line only when the project's part of that gate's checklist, `.claude/soliton/checklists/<gate>.local.md`, does not say `**Gate**: off` (no such file means on) and `_independent-gate.md` → "When It Runs" runs it for this spec type; a gate switched off gives "<the gate, in words, e.g. the plan review>: switched off in this project". No `gates/` folder: one line, "independent gates: none recorded" (light path: none).
-3. **Commit** (follow `_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution"): `git add specs/[feature]/summary.md && git commit -m "[WIP] Feature summary: <KEY|NNN>-feature-name"`; skip the commit when `summary.md` is unchanged (a rerun)
+3. **Commit** (follow `_session-state.md` → "Commit Convention" and `CLAUDE.md` → "Attribution"): `git add specs/[feature]/summary.md && git commit -m "[WIP] Feature summary: <KEY|NNN>-feature-name"`; skip the commit when `summary.md` is unchanged (a rerun)
 
 ## PHASE 1.5: Escape Analysis
 
@@ -183,7 +183,7 @@ First run `status` of Phase 1 step 3 once more, with the same options, if any, a
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wip-commits.py" squash workspace --feature specs/<directory> -m "feat([feature-name]): [spec title — what it does, from the spec overview]"
 ```
-The message follows `_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution". With the options of Phase 1, if any.
+The message follows `_session-state.md` → "Commit Convention" and `CLAUDE.md` → "Attribution". With the options of Phase 1, if any.
 - `pushed`: some of the commits are on a remote, as last fetched; they stay as they are. Warn the user: "WIP commits are pushed already: no squash, to keep shared history. Consider an interactive rebase before the PR."
 - Exit 1: nothing was changed; show its lines (a hook's refusal among them) and stop. Exit 2: git failed; show its message and stop. Run again, `/soliton:finalize` goes on from here.
 

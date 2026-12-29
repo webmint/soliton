@@ -13,7 +13,7 @@ When the project has no folder `.claude/soliton/`, stop and tell the user: "This
 
 `<PLUGIN>` in the step files, the checklists and the further parts of this skill is `${CLAUDE_PLUGIN_ROOT}`. In a prompt for an agent, write that path instead of `<PLUGIN>`. In a file of the project, a commit message or a report, write neither, only the file's name.
 
-The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a session, as "General rules, part 1" and "part 2". If they are not there, the plugin's hooks did not run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md` and `${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` now. If you may not read them, stop.
+The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a session, as "General rules, part 1", "part 2" and "part 3". If they are not there, the plugin's hooks did not run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md`, `${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` and `${CLAUDE_PLUGIN_ROOT}/lib/_session-state.md` now. If you may not read them, stop.
 
 ## PHASE 0: Preconditions
 
@@ -87,7 +87,7 @@ Launch your agents in the foreground (no run_in_background); before you return, 
 Write the full report to specs/<KEY|NNN>-*/runs/<phase>[-task-NNN | -W<n> | -<n> for a fix, the next free number].md. Return only the result block (`_autonomous-mode.md` → "Result block").
 ```
 
-- **Branch**: the spec branch the runner works on; for `research` the default branch: it creates the feature directory and the spec branch (point `research-save`), which later runners get as `Feature:` and `Branch:`.
+- **Branch**: the spec branch the runner works on; for `research` the default branch (after a light task its own): it creates the feature directory and the spec branch (point `research-save`), which later runners get as `Feature:` and `Branch:`.
 - **research**: drop the `Write the full report` sentence: its report is `research-report.md`.
 - **spec-gate**, **plan-gate**: the `Invoke Skill` sentence reads "Read ${CLAUDE_PLUGIN_ROOT}/lib/_independent-gate.md, run the <gate> on <the spec or the plan>, then follow ${CLAUDE_PLUGIN_ROOT}/skills/<specify|plan>/SKILL.md from its gate step to its end."
 - **closing**: its Inputs hold the ledger's Open items; `MERGE_MODE` `pr` adds: "Stop after /soliton:finalize: return `blocked (user gate pr)` with the `## Pull request` section `_autonomous-mode.md` → "Pull Requests" names."
@@ -169,7 +169,7 @@ STOP the run only when no eligible item remains, or for a STOP that is not confi
 The context guard (`${CLAUDE_PLUGIN_ROOT}/hooks/context-guard.py`) reports the main-session size:
 - **Wind-down message**: finish the current phase, start no other.
 - **Stop message**: stop at the nearest safe point (no half-applied edit; the last runner returned and its output is committed). Update the ledger's **Current** line (spec, phase, run kind, exact next command), then tell the user: "Context limit reached — clear the context, then resume with: /soliton:conduct".
-- **Phase boundary**: run `python3 "${CLAUDE_PLUGIN_ROOT}/hooks/context-guard.py" --report`; above ~250k tokens, act as on the stop message.
+- **Phase boundary**: run `python3 "${CLAUDE_PLUGIN_ROOT}/hooks/context-guard.py" --report`; from its `phase boundary` on, act as on the stop message.
 
 ## Status Ledger
 

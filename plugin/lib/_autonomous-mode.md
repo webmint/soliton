@@ -1,6 +1,6 @@
 # Autonomous Mode: Rules for Conductor Runs
 
-Referenced by `/soliton:conduct` and by every command that has an interactive point. Interactive delivery (manual mode) waits for the user at every gate and question; a missing `DELIVERY_MODE` means it. Autonomous delivery (the setup wizard's default, "Conductor"): `/soliton:conduct` runs the spec cycle one subagent per phase, the main session acts as its conductor when the user asks for work (`<PLUGIN>/hooks/conductor-start.py`), and the runners decide where the commands would ask, as each step's **Autonomous mode** line and the rules below say. The user approves every spec, plan (`_approval.md`) and, unless `PR_APPROVAL` is `auto`, pull request before it opens, and is otherwise consulted only for STOP conditions and for the points the project keeps interactive.
+Referenced by `/soliton:conduct` and by every command that has an interactive point. Interactive delivery (manual mode) waits for the user at every gate and question; a missing `DELIVERY_MODE` means it. Autonomous delivery (the setup wizard's default, "Conductor"): `/soliton:conduct` runs the spec cycle one subagent per phase, the main session is its conductor when work takes the full path (`_door.md`), and the runners decide where the commands would ask, as each step's **Autonomous mode** line and the rules below say. The user approves every spec, plan (`_approval.md`) and, unless `PR_APPROVAL` is `auto`, pull request before it opens, and is otherwise consulted only for STOP conditions and for the points the project keeps interactive.
 
 ## When It Applies
 
@@ -20,7 +20,7 @@ Stop, report, and wait for the user:
 4. A system-level install (a package manager, a runtime, a global tool), or an environment problem the agent cannot fix. Project-local installs justified in `plan.md` or by a boundary done condition are routine.
 5. A destructive or irreversible operation outside the spec branch (rewriting the default branch's history, deleting user files).
 6. The same blocker after 3 attempts (failing tests, flaky infrastructure, a review BLOCK after repair, a breakdown-gate Critical after its loop; at the spec-gate and plan-gate an open Critical is an approval item); or a blocker confined to the spec that the runner cannot clear (a contract violation, a spec changed after its plan, an answer that changes the spec, started tasks under a new breakdown, a breakdown not approved, a plan gap or a plan without a Build Order at the breakdown, a REJECTED verify).
-7. The context guard's stop message in the conductor session, or its phase-boundary `--report` above ~250k tokens (`/soliton:conduct` → "Context Limit").
+7. The context guard's stop message in the conductor session, or its `phase boundary` number between phases (`/soliton:conduct` → "Context Limit").
 8. The audit gate is closed (an audit is due, or its blocking themes are unfixed): an audit and its triage need the user.
 
 Every STOP report gives what is blocked, the options with a recommendation, and the exact resume command.

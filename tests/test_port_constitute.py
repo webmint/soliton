@@ -66,6 +66,9 @@ CONSTITUTE = [
               "and nothing else there\n"),  # "as listed": with the correction of CT6
     Departure("CT7", "`.claude/quality-profile.json` and the memory entry;",
               "`.claude/quality-profile.json`, the memory entry and the other files you changed;"),
+    # A bridge of plans/018-forge-1.85.md, section 4: a named task goes through the door.
+    Departure("V10, until 018-3", "in a greenfield one the first `/soliton:research`",
+              "in a greenfield one the first task, named in a new session"),
 ]
 
 

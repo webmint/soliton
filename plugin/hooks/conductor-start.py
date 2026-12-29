@@ -2,9 +2,9 @@
 """Conductor start note (SessionStart hook, Soliton-owned).
 
 In a project whose `.claude/project-config.json` sets DELIVERY_MODE "autonomous" (the setup
-wizard's "Conductor" answer), the main session is the conductor by default: when the user asks
-for work to be built, changed or fixed, it follows `<PLUGIN>/skills/conduct/SKILL.md` without the
-user typing the command. This hook says so by printing a short note, which Claude Code adds to
+wizard's "Conductor" answer), a request for work goes through the door
+(`<PLUGIN>/lib/_door.md`) without the user typing a command, and the full path is the
+conductor's. This hook says so by printing a short note, which Claude Code adds to
 the session's context at startup, resume, clear and compact. SessionStart also runs in a
 subagent that has compacted itself, with an `agent_id` in the input; there the hook prints
 nothing, so phase runners never see the note.
@@ -28,9 +28,9 @@ from soliton_config import is_autonomous, project_config  # noqa: E402  (sibling
 import project_root  # noqa: E402  (soliton_config sets its path)
 
 NOTE = """Soliton conductor mode is on in this project (DELIVERY_MODE autonomous).
-- When the user asks for work to be built, changed or fixed (a ticket key, an issue link, or a described task), this session is the conductor: read <PLUGIN>/skills/conduct/SKILL.md and follow it, with the user's words as its argument. When it stops at its preconditions, tell the user its message and stop.
-- Commands the user types (/soliton:decompose, /soliton:audit, /soliton:review-pr, /soliton:fix, any other) run as usual. Questions: answer as usual when no conductor run is active; during a run, answer briefly without reading sources, or suggest a separate session.
-- When it is unclear whether the user wants work started, ask once.
+- When the user asks for work to be built, changed or fixed (a ticket key, an issue link, or a described task), or to go on with it: read <PLUGIN>/lib/_door.md and take the way it names, with the user's words.
+- A command that is running goes on, also after a compaction, and does not pass the door again. Commands the user types run as usual.
+- During a conductor run (/soliton:conduct) answer questions briefly without reading sources, or suggest a separate session.
 - When this session's own instructions give it another role (for example one that only hands work to other sessions), that role wins and this note does not apply."""
 NOTE = NOTE.replace("<PLUGIN>", os.path.dirname(project_root.SCRIPTS))
 

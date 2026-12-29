@@ -18,7 +18,7 @@ P4 = "Soliton's records are not there"
 NOT_SET_UP = ("When the project has no folder `.claude/soliton/`, stop and tell the user: \"This project is not set up for "
               "Soliton: there is no `.claude/soliton/`. Run `/soliton:setup` first, then run `/soliton:finalize` with the "
               "same arguments again.\"")
-CONVENTION = '`_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution"'
+CONVENTION = '`_session-state.md` → "Commit Convention" and `CLAUDE.md` → "Attribution"'
 
 
 def step_6():

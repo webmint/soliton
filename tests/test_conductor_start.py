@@ -52,7 +52,9 @@ class ConductorStartTest(unittest.TestCase):
     def test_autonomous_prints_the_note(self):
         self.config({"DELIVERY_MODE": "autonomous"})
         out = self.run_hook()
-        self.assertIn(os.path.join(REPO, "plugin", "skills", "conduct", "SKILL.md"), out)
+        self.assertIn(os.path.join(REPO, "plugin", "lib", "_door.md"), out)
+        self.assertNotIn("skills/conduct", out)  # the door names the way, also to the conductor
+        self.assertIn("does not pass the door again", out)  # the note comes again after a compaction
         self.assertIn("another role", out)
         self.assertLessEqual(len(out), 1200)
 

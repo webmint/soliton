@@ -28,6 +28,10 @@ When no review ran, the first line says so and why (the project switched the gat
 STEP_FILES = {
     "_specify-checks": [
         # Bridges of plans/018-forge-1.85.md, section 4, here and in `_intent-check`.
+        # The door would send the change spec of a task that came from the light path to `plan`, which sends it back.
+        Departure("V10, until 018-4", "Skip it when the directory already has a `spec.md`, or when",
+                  "Skip it when the directory already has a `spec.md`, when a `light-plan.md` there says `Full path` (the user "
+                  "has chosen the way), or when"),
         Departure("V10, until 018-4", '"A change spec, built by `/soliton:fix` (recommended)"',
                   '"A change spec, built by `/soliton:light` (recommended)"'),
     ],
@@ -100,6 +104,7 @@ STEP_FILES = {
                   '- **The light path** (`/soliton:light`): `## Ticket`, `## Task` and `## Answers` of its `light-plan.md`; an answer to a later question goes under Answers.\n\n"The request record" means that place. For a spec it holds, each as a quoted or fenced block:'),
     ],
     "_decompose-parts": [Departure("P4", "`decompose.md`", "`/soliton:decompose`", 2)],
+    "_decompose-tracker": [],
 }
 
 

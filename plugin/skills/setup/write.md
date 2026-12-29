@@ -80,7 +80,7 @@ One file for each layer of Question 7, plus `code-review` and `testing` when the
 
 Read `<PLUGIN>/templates/settings.project.json` and write `.claude/settings.json`. An existing file is merged, object by object: inside `permissions`, `env`, `enabledPlugins` and `extraKnownMarketplaces` too, only the missing keys are added, and each missing rule goes to the end of `permissions.allow`. Ask the user only where the same key already has another value.
 
-**Context window** (Question 7): write `"env": { "SOLITON_CONTEXT_WARN": "200000", "SOLITON_CONTEXT_STOP": "250000" }` for **1M**, with or without `/autocompact 1M` (merge into an existing `env` object). For 200k, add nothing. When `env` already has a key that begins with `SOLITON_CONTEXT_`, it stays as it is and none is added: that is the project's answer.
+**Context limit**: not asked. A `SOLITON_CONTEXT_*` value already there stays. Only a 200k model needs one: `SOLITON_CONTEXT_WINDOW` `200000`.
 
 **Prompt cache** (Question 7): on **Yes** add the key `"promptCacheTtl": "1h"` (Claude Code 2.1.242 or later; the main session only). Not `ENABLE_PROMPT_CACHING_1H`: it also makes the subagents' cache writes dearer, and their calls rarely pause for five minutes. On **No** write no cache key here; 3.8 records the answer.
 
@@ -246,5 +246,5 @@ Read back every generated file: no `{{…}}` may remain (`<N>`, `<KEY>`, `<HEAD>
 3. Start a new session: Soliton's general rules reach a session at its start
 4. Run /soliton:constitute to generate your project's constitution (the conductor will not start without it)
 5. [Existing projects only] Run /soliton:onboard to generate comprehensive codebase documentation
-6. Start working: Conductor mode: name your first task or ticket in a new session; Manual mode: /soliton:research "your first feature"
+6. Start working: name your first task or ticket in a new session (it runs /soliton:light)
 ```

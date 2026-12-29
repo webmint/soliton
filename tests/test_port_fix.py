@@ -42,9 +42,9 @@ FIX = [
               "launch the **`soliton:qa-engineer`** agent, with `Layer: testing` as the first line of its prompt when the "
               "project has that layer, as"),
     Departure("FX11", "Follow the **Commit Convention** section in CLAUDE.md (format and attribution rules).",
-              'Follow `_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution".'),
+              'Follow `_session-state.md` → "Commit Convention" and `CLAUDE.md` → "Attribution".'),
     Departure("FX11", "following the **Commit Convention** in CLAUDE.md:",
-              'following `_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution":'),
+              'following `_session-state.md` → "Commit Convention" and `CLAUDE.md` → "Attribution":'),
 ]
 
 TEMPLATES = ".claude/templates/agents"
@@ -79,6 +79,9 @@ NO_GATE = {
     "explorer.md": "only searches",
     "independent-reviewer.md": _REVIEWER,
     "independent-reviewer-opus.md": _REVIEWER,
+    "scout.md": "runs no build and no test",
+    "spec-reviewer.md": _REVIEWER,
+    "spec-reviewer-opus.md": _REVIEWER,
 }
 
 

@@ -1,6 +1,6 @@
 """The scripts and hooks that are new in Forge 1.85.0 (the light path, the delivery of the project's rules) and their tests
 are Forge's after the rules of the port (plans/003-first-skills.md, section 5): the departures of each file stand here
-(plans/018-forge-1.85.md, section 8). The hooks are not registered yet: row 018-2 does it.
+(plans/018-forge-1.85.md, section 8). `HooksJsonTest` holds their registration.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -331,7 +331,7 @@ TEST_RULES_INJECT = hook_place("rules-inject.py") + [
               '        write(os.path.join(self.proj, ".claude", "soliton", "agents", "frontend.local.md"), "x\\n")\n'),
     Departure("P4", '"FORGE_', '"SOLITON_', 6),
     Departure("P4", 'f"forge-rules-{os.getuid()}"', 'f"soliton-rules-{os.getuid()}"'),
-    # The registration comes with 018-2 (`HooksJsonTest`); which of Soliton's own agents: `PluginFormTest` of the port.
+    # `HooksJsonTest` holds the registration; which of Soliton's own agents: `PluginFormTest` of the port.
     without(*INJECT_TEST, "test_a_missing_hook_file_blocks_nothing"),
     without(*INJECT_TEST, "test_of_forges_own_agents_the_reviewer_gets_rules_and_the_runner_none"),
     cut(*INJECT_TEST, "    def test_registered_on_the_four_events(", "\nif __name__ =="),
@@ -637,8 +637,8 @@ class PluginFormTest(ProjectCase):
         for name in os.listdir(folder):
             self.write(f".claude/agents/{name}", read(os.path.join(folder, name)))
         names = {name[:-len(".md")] for name in os.listdir(folder)}
-        # The first four are not judged by their tools; an independent reviewer judges by the request alone (V8).
-        never = {"tech-writer-opus", "phase-runner", "phase-runner-opus", "phase-runner-haiku", "independent-reviewer",
+        # The first five are not judged by their tools; an independent reviewer judges by the request alone (V8).
+        never = {"tech-writer-opus", "phase-runner", "phase-runner-opus", "phase-runner-haiku", "scout", "independent-reviewer",
                  "independent-reviewer-opus"}
         self.assertEqual({name for name in names - never if hook.takes_rules(self.project, name)}, names & set(hook.SOLITONS))
         self.assertEqual({name for name in hook.SOLITONS if name not in names and f"agents/{name}.md" not in THIS_PLAN}, set())

@@ -22,7 +22,7 @@ STEP_FILES = {
         Departure("L1", "with only facts in its prompt, never",
                   "with only facts in its prompt (for an agent with a layer, the layer line first), never"),
         Departure("004, References", "the **Commit Convention** in CLAUDE.md",
-                  '`_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution"'),
+                  '`_session-state.md` → "Commit Convention" and `CLAUDE.md` → "Attribution"'),
     ],
     "_code-review": [
         Departure("L3", "Launch the **code-reviewer** agent on all",
