@@ -103,6 +103,11 @@ CODE_STATE = [
     Departure("P4", "what Forge itself writes", "what Soliton itself writes"),
     Departure("P4", "that are Forge's records there", "that are Soliton's records there"),
     Departure("P4", "everything but Forge's records", "everything but Soliton's records"),
+    # The plugin's scripts are not in the project.
+    Departure("V12", "without documents (`docs/`,\n      `*.md`), Forge's scripts and the ratchets' baseline.",
+              "without documents (`docs/`,\n      `*.md`) and the ratchets' baseline."),
+    Departure("V12", "without documents, Forge's scripts and the ratchets' baseline", "without documents and the ratchets' baseline"),
+    Departure("V12", '*(["docs", "scripts/forge"] if', '*(["docs"] if'),
 ]
 
 

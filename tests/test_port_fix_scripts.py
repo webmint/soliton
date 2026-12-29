@@ -20,12 +20,20 @@ PROJECT_DOCS = [
               'argparse.ArgumentParser(description=__doc__.replace("<PLUGIN>", os.path.dirname(project_root.SCRIPTS)),\n'
               "                                     formatter_class=argparse.RawDescriptionHelpFormatter)"),
     Departure("PD3", "(default: this script's project)", "(default: the one the command runs in)"),
+    Departure("PD1", """"are edited, not which files are read. The form: `<PLUGIN>/lib/_project-docs.md`, \\"The Report\\".")""",
+              """f"are edited, not which files are read. The form: `{STRUCTURE}`, \\"The Report\\".")"""),
+    Departure("P4", "Markdown and Forge's own folders are", "Markdown and Soliton's own folders are"),
+    Departure("P4", "binary, Markdown or Forge's own", "binary, Markdown or Soliton's own"),
+    # The plugin's scripts are not in the project (plan 018, section 8).
+    Departure("V12", 'parts[0] in NOT_SOURCE or parts[:2] == ["scripts", "forge"] or BUILT', "parts[0] in NOT_SOURCE or BUILT"),
 ]
 
 SPEC_REFS = [Departure("SR1", 'prefix=".forge-"', 'prefix=".soliton-"')]
 
 TEST_PROJECT_DOCS = [
     PLACE[0], script("project-docs.py"),
+    Departure("V12", '".claude/x.py", "<PLUGIN>/scripts/x.py"):', '".claude/x.py"):'),
+    Departure("V12", "0 changed source files, 7 left out", "0 changed source files, 6 left out"),
     # 005-2 brings the step file; the two items may be merged in either order.
     Departure("P11", "    def test_the_command_part_shows_the_structure_the_script_checks(",
               '    @unittest.skipIf(not os.path.isfile(pd.STRUCTURE), "not ported yet")\n'

@@ -139,6 +139,8 @@ GATE = [
     Departure("P6", 'project_root="$(cd "$(dirname "$0")/../.." && pwd)"',
               'project_root="$(python3 "$(dirname "$0")/project_root.py")" || exit 2'),
     Departure("P5", 'echo "usage: "<PLUGIN>/scripts/gate.sh" <name>', 'echo "usage: \\"$(cd "$(dirname "$0")" && pwd)/gate.sh\\" <name>'),
+    Departure("P6", 'python3 "$project_root/scripts/forge/code-state.py" snapshot',
+              'python3 "$(dirname "$0")/code-state.py" --project "$project_root" snapshot'),
 ]
 
 # ratchet.py runs commands of the project's binding, which name a script of the plugin through this variable.
@@ -216,6 +218,7 @@ FINDER = ('\nsys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.
 TASK_REVIEW_GUARD = [
     Departure("P4", "matcher Bash, Forge-owned", "matcher Bash, Soliton-owned"),
     Departure("P4", "FORGE_REVIEW_GUARD", "SOLITON_REVIEW_GUARD", 3),
+    Departure("P4", "FORGE_RUNNER_GUARD", "SOLITON_RUNNER_GUARD", 2),
     Departure("section 7", "The marker is looked up in the git top level of the command's working directory, then in "
               "CLAUDE_PROJECT_DIR. When neither holds",
               "The marker is looked up in the project of the command's working directory (`project_root.py`), then in that of "
@@ -223,8 +226,19 @@ TASK_REVIEW_GUARD = [
               "allows. When none holds"),
     Departure("section 7", "import re\nimport subprocess\nimport sys\n",
               "import re\nimport shutil\nimport subprocess\nimport sys\n" + FINDER),
-    Departure("section 7", "\n\ndef decide(raw, env):", '\nSCRIPT = os.path.join(project_root.SCRIPTS, "task-review.py")\n\n\n'
-              "def decide(raw, env):"),
+    Departure("section 7", """\
+from forge_config import project_config  # noqa: E402  (sibling modules; path set above)
+""", """\
+from soliton_config import project_config, project_folder  # noqa: E402  (sibling modules; path set above)
+"""),
+    Departure("section 7", "\nVALUE = r", '\nSCRIPT = os.path.join(project_root.SCRIPTS, "task-review.py")\nVALUE = r'),
+    Departure("section 7", """\
+    project = os.path.realpath(env.get("CLAUDE_PROJECT_DIR") or cwd)
+    lacks = missing_yes(project)
+""", """\
+    project = project_folder(env, cwd)
+    lacks = missing_yes(project) if project else ""
+"""),
     Departure("section 7", """\
     top = subprocess.run(["git", "-C", cwd, "rev-parse", "--show-toplevel"], capture_output=True, text=True, timeout=5)
     roots = [top.stdout.strip()] if top.returncode == 0 and top.stdout.strip() else []
@@ -389,7 +403,10 @@ TEST_QUALITY_PROFILE = PLACE + [
 TEST_GATE = [
     Departure("P2", "bash tests/scripts/test_gate.sh", "bash tests/test_gate.sh"),
     Departure("P2", 'REPO="$(cd "$(dirname "$0")/../.." && pwd)"', 'REPO="$(cd "$(dirname "$0")/.." && pwd)"'),
-    Departure("P4", "FORGE_", "SOLITON_", 39),
+    Departure("P4", "FORGE_", "SOLITON_", 40),
+    # The script that reads the code is always there; the repository of this test has no commit.
+    Departure("P6", "without the script that reads it, the code is unknown, with the reason", "in a repository without a commit the code is unknown, with the reason"),
+    Departure("P6", 'grep -q "^9-.*code-state.py"', 'grep -q "^9-.*HEAD"'),
     Departure("P4", "forge-gate-slots", "soliton-gate-slots", 2),
     # The finder gives the real path; on macOS the temporary folder stands behind a link. Without the exit a failed
     # mktemp would leave the caller's folder in WORK, and the trap removes WORK.

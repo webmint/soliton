@@ -27,6 +27,7 @@ out="$("$GATE" quiet -- bash -c 'echo a; echo b; exit 1')"
 check "failure without error lines prints the tail" 'echo "$out" | grep -q "^b$"'
 
 check "timing line per gate" '[ "$(wc -l < "$SOLITON_LOG_DIR/gate-timing.tsv" | tr -d " ")" = 3 ]'
+check "in a repository without a commit the code is unknown, with the reason" 'awk -F"\t" "\$3==\"ok\"{print NF \$8 \$9}" "$SOLITON_LOG_DIR/gate-timing.tsv" | grep -q "^9-.*HEAD"'
 check "light command not heavy" '[ "$(awk -F"\t" "\$3==\"ok\"{print \$4}" "$SOLITON_LOG_DIR/gate-timing.tsv")" = 0 ]'
 
 SOLITON_GATE_QOS=none "$GATE" hv -- bash -c 'true # npm run build' >/dev/null
