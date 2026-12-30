@@ -35,7 +35,7 @@ F at tag `v1.85.0` (commit `ae5851c641fac0521ed0a5987d90a8fecf3c13f1`), as `refe
 |---|---|---|---|---|---|
 | 018-1 | The snapshot, the tests on the new version, the scripts and hooks that no present text contradicts | mechanical | — | claude-opus-5-6 / medium | merged |
 | 018-2 | The light path as the normal way, with all it shares with building, fixing, reviewing and closing, and the division of what is too large; the project's rules reach the agents; the general rules | behaviour | 018-1 | claude-opus-5-6 / high | merged |
-| 018-3 | The project's ground: constitution and `applies-to`, documents, setup with `AGENTS.md` and safer settings; `evaluate`, `audit`, `security` | behaviour | 018-2 | claude-opus-5-6 / high | ready |
+| 018-3 | The project's ground: constitution and `applies-to`, documents, setup with `AGENTS.md` and safer settings; `evaluate`, `audit`, `security` | behaviour | 018-2 | claude-opus-5-6 / high | merged |
 | 018-4 | The full path: `research`, `specify`, `plan`, `breakdown`, `conduct`, their gates and scripts | behaviour | 018-3 | claude-opus-5-6 / high | draft |
 | 018-5 | Forge 1.86.0: the close of a fix asks for its review and its checks; no stop for the context where Claude Code compacts by itself; a push guard that fails refuses; the hand-back guard watches commands only | behaviour | 018-4 | claude-opus-5-6 / high | draft |
 
