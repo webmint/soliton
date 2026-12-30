@@ -93,7 +93,7 @@ FINAL_REVIEW = [
 
 SECURITY_DEPARTURES = [
     Departure("H", "## PHASE 1: Load Context\n", f"{head('security')}## PHASE 1: Load Context\n"),
-    Departure("REF", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
+    Departure("V1", 'the "Key Rules" of `.claude/rules/forge.md` on secrets', 'the "Key Rules" of `_session-rules.md` on secrets'),
     Departure("P4", "Forge's records are not there", "Soliton's records are not there"),
     Departure("SC1", "4. `.claude/agents/security-reviewer.md` must exist; otherwise stop: \"No security-reviewer agent "
                      "installed: run `/soliton:setup`.\"\n", ""),

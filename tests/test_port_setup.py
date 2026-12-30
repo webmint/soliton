@@ -14,7 +14,9 @@ list for all four) are plans/016-last-agents.md's. ST1 to ST8 are
 plans/013-checked-claims.md's, section 4: the skill counts before it claims, and the type check reaches every package.
 What came with Forge 1.81 are the question on the prompt cache, with U3 and U4 of
 plans/017-forge-1.81.md, section 7 (a further run asks it too, and a No is recorded), and the key REVIEW_BEFORE_PUSH, which a
-further run offers with the answer that the project has already (U9).
+further run offers with the answer that the project has already (U9). plans/018-forge-1.85.md, sections 6 to 8, brought Forge
+1.85.0: no question on the context window, `AGENTS.md` (SW26), the permission rules, the servers by name and in fixed
+versions, one key for the independent review, and what a further run names as older (V14, an invention).
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -103,18 +105,15 @@ def forges_pr_keys():
 def forges_delivery_keys():
     """The keys of Question 9: those in Forge's example of project-config.json, and the three that it only lists, with the
     defaults of the question."""
-    keys = re.findall(r'^  "(?:DELIVERY_[A-Z]+|MERGE_MODE|REVIEW_PR_AFTER_OPEN|REVIEW_BEFORE_PUSH)": ".*",\n', read(forge_file(SOURCE)), re.M)
-    if len(keys) != 5:
-        raise AssertionError(f"Forge's example has {len(keys)} delivery keys, not 5")
+    keys = re.findall(r'^  "(?:DELIVERY_[A-Z]+|MERGE_MODE|REVIEW_BEFORE_PUSH)": ".*",\n', read(forge_file(SOURCE)), re.M)
+    if len(keys) != 4:
+        raise AssertionError(f"Forge's example has {len(keys)} delivery keys, not 4")
     return "".join(keys) + ('  "ROADMAP_FILE": "",\n  "PUSH_REMOTE": "origin",\n'
                             '  "PUSH_BRANCH_PREFIXES": "spec/ fix/ refactor/ chore/",\n')
 
 
-# What MT7 and MT8 of plan 011 replaced, as plan 009 has it; a bridge of plan 018 stands in their place.
+# The question on the context window, as plan 009 has it: MT1 took its place.
 WINDOW_OF_009 = block("009-setup.md", "### Section by section", "\nSW7, for").splitlines(True)[-1]
-WINDOW_IN_SETTINGS_OF_009 = block("009-setup.md", "### Section by section", "\nThe window in SW18:\n").rstrip("\n")
-CONTEXT_LIMIT = ("**Context limit**: not asked. A `SOLITON_CONTEXT_*` value already there sta"
-                 "ys. Only a 200k model needs one: `SOLITON_CONTEXT_WINDOW` `200000`.")
 # What ST4 and ST6 of plan 013 replace, as plan 009 has it.
 FIRST_POINTS_OF_009 = "".join(line for line in block("009-setup.md", "### Section by section", "\nS30:").splitlines(True)
                               if line.startswith(("- the values, ", "- each layer: ")))
@@ -126,10 +125,32 @@ NO_TO_THE_CACHE = (
     "only on No, in a first run too, also when it is only the default taken. With it no run asks again. It is a record and "
     "switches nothing: Claude Code does not read it. On Yes, and when a cache name was found, leave the key out, not even as "
     "`\"\"`. Never record a No as `\"promptCacheTtl\": \"5m\"`: that shortens the hour of a subscription.\n\n")
-# U9 of plan 017, section 7: what a further run offers; `conduct` takes a missing key as `on`, as in Forge.
+# U9 of plan 017, section 7, with the table of plan 018, section 7: what a further run offers for the key that setup no
+# longer writes. The user's No stays a No, also where Forge's rule for the two keys would bring the review back.
 REVIEW_ALREADY_ANSWERED = (
-    "When `REVIEW_BEFORE_PUSH` is missing and `REVIEW_PR_AFTER_OPEN` is there, offer it with the value of that key, not with "
-    "`on`: the user has said already whether an independent review of each feature is worth its price;")
+    "- `REVIEW_PR_AFTER_OPEN` in `.claude/project-config.json`: one key, `REVIEW_BEFORE_PUSH`, now says whether each finished "
+    "feature gets an independent review. The user has answered that already, so settle the new key by the old one first, and "
+    "then take the old one out. `REVIEW_BEFORE_PUSH` is missing: it gets the value of the old key, not `on`. It is `on` and the "
+    "old one `off`: it becomes `off` in a standalone project with `MERGE_MODE` `pr`, where that `off` alone means no review, "
+    "and stays `on` everywhere else. One pair stays and is not named: `off` with the old key `on`, in a standalone project with "
+    "`MERGE_MODE` `pr`. It asks for the review after the pull request is open;\n")
+# V14 of plan 018, an invention, for the plugin form: it takes the place of what Forge's `update.sh` prints at its end.
+WHAT_IS_OLDER = (
+    "Then what is there and older than what STEP 3 writes now. Name each point that applies, with the old text, the new one and "
+    "what changes, and ask about each by itself. A no changes nothing and is not recorded: the next further run names it "
+    "again.\n\n"
+    "- `.mcp.json`: the package of `context7` or `chrome-devtools` ends in `@latest` or in an older version than "
+    "step 3.10 or Question 8 names. That version takes its place; nothing else of the entry changes;\n"
+    "- `.claude/settings.json`: `\"enableAllProjectMcpServers\": true`. `enabledMcpjsonServers` takes its place, with the "
+    "template's servers and all that `.mcp.json` names, so that one added later is asked about. On a no do not add the new key beside it;\n"
+    "- `.claude/settings.json`, `env`: a `SOLITON_CONTEXT_WINDOW` above `250000`, `SOLITON_CONTEXT_WARN` or "
+    "`SOLITON_CONTEXT_STOP`, which an earlier setup wrote. Without them the context guard has its own limits, 187k and 212k, "
+    "and `autoCompactWindow` is added (3.3). `SOLITON_CONTEXT_WINDOW` `200000`, for a 200k model, is not older;\n"
+    + REVIEW_ALREADY_ANSWERED +
+    "- an `AGENTS.md` that no session reads (3.1.2);\n"
+    "- a line of the project's own in `CLAUDE.md`, `.claude/rules/` or a layer that sends work the old way: every task to the "
+    "full path (`/soliton:research`, `/soliton:conduct`), or a small change to `/soliton:fix`. A named task now goes to "
+    "`/soliton:light`, and `/soliton:fix` takes bugs only. In a layer only name it.\n\n")
 PIECES = [
     Kept(1, 4,
          Departure("SW1", "for AIDevTeamForge.", "for Soliton."),
@@ -137,12 +158,19 @@ PIECES = [
          Departure("P8", "generated text this file names", "generated text this skill names")),
     New("SW2", "\nSW2, after", text=f"{SKILL_LINE}\n\n", departures=[
         Departure("ST11", "(in it, set `auditGate` to `{}` and remove every command", "(in it, remove every command"),
-        Departure("MT6; V10, until 018-3", " (no `SOLITON_CONTEXT_WINDOW` there: 200k)", ""),
+        # The rules file of 1.82.0 and later reaches every session as `CLAUDE.md` does.
+        Departure("SW2", "and its general rules in `CLAUDE.md`, and keep", "and its general rules in `CLAUDE.md` or "
+                  "`.claude/rules/forge.md`, and keep"),
+        Departure("MT6", " (no `SOLITON_CONTEXT_WINDOW` there: 200k)", ""),
         Departure("U3", "that STEP 3 writes and that is missing;\n",
                   "that STEP 3 writes and that is missing, but never `promptCacheTtl` or `PROMPT_CACHE_1H`: the next point "
                   "decides on them;\n"),
-        # An invention, approved by the maintainer.
-        Departure("U9", "the next point decides on them;\n", f"the next point decides on them. {REVIEW_ALREADY_ANSWERED}\n"),
+        # By the review of 018-3: the key of the review is no missing key while the older one holds its answer.
+        Departure("U9", "the next point decides on them;\n",
+                  "the next point decides on them. Nor `REVIEW_BEFORE_PUSH` beside a `REVIEW_PR_AFTER_OPEN`: its point in the "
+                  "second list decides on it;\n"),
+        # Inventions, approved by the maintainer.
+        Departure("U9, V14", "A layer is never compared with its preset", f"{WHAT_IS_OLDER}A layer is never compared with its preset"),
         Departure("U3", "- a question of STEP 2 that no earlier run asked;\n",
                   "- a question of STEP 2 that no earlier run asked. The one on the prompt cache (Question 7) is asked when "
                   "its commands find no cache name and `.claude/project-config.json` has no key `PROMPT_CACHE_1H`; otherwise "
@@ -158,62 +186,69 @@ PIECES = [
          Departure("ST2", "- `Cargo.toml` → Rust project\n", "- `Cargo.toml` → Rust project\n\n" + checked("ST2"))),
     Gone(201, 214, "the question on the tiers comes back in SW7 with MT1, for the agents that Soliton has and with the effort"),
     New("SW7", "\nSW7, for", departures=[
-        Departure("MT1; V10, until 018-3", WINDOW_OF_009, later("\nMT1, with")),
+        Departure("MT1", WINDOW_OF_009, later("\nMT1, with")),
         Departure("MT11", "| architect, security reviewer |", "| architect, security reviewer, API designer |"),
         Departure("MT11", "| engineer, runtime debugger, performance analyst |",
                   "| engineer, runtime debugger, performance analyst, design auditor |"),
         Departure("ST3", "| `backend` |\n", "| `backend` |\n| Code with neither user interface nor server: a library, or packages of "
                   "a monorepo for domain, use cases, state, utilities | `core` |\n"),
         Departure("ST3", " A library, or a core without a backend framework, has no preset: say so here.", "")]),
-    # A bridge of plans/018-forge-1.85.md, section 4, until 018-3: Forge's 1.85.0 asks for no window any more.
     Kept(215, 215,
-         Departure("V10, until 018-3", "Then ask both in one call (", "Then ask ("),
          Departure("U3", "(recorded in `settings.json`, step 3.3):",
                    "(recorded in `settings.json`, step 3.3; a No in `project-config.json`, step 3.8):")),
-    Gone(216, 216, "V10: the context window is not asked"),
-    Kept(217, 223,
+    Kept(216, 222,
          Departure("U3", "- \"Keep the main session's prompt cache",
                    "- Unless `.claude/project-config.json` has the key `PROMPT_CACHE_1H`, an earlier No: \"Keep the main "
                    "session's prompt cache"),
          Departure("U3", "do not ask, change nothing.", "do not ask, change nothing, record nothing.")),
-    Kept(224, 257,
+    Kept(223, 256,
          Departure("H1", "Add the chrome-devtools MCP server to `.mcp.json`:", "Step 3.10 (in `write.md`) adds this server to "
                    "`.mcp.json`:"),
          Departure("H1", '  "command": "./scripts/chrome-devtools-mcp.sh",\n  "args": []\n',
-                   '  "command": "npx",\n  "args": ["-y", "chrome-devtools-mcp@latest", "--browserUrl", '
+                   '  "command": "npx",\n  "args": ["-y", "chrome-devtools-mcp@1.17.0", "--browserUrl", '
                    '"http://127.0.0.1:${CHROME_DEBUG_PORT:-9222}"]\n'),
          Departure("H1", "it would be useless for these projects.\n",
                    "it would be useless for these projects. When you add it, say: the server finds a Chrome that was started "
                    "with `--remote-debugging-port=9222` and a `--user-data-dir` of its own; another port goes into the "
                    "environment variable `CHROME_DEBUG_PORT`.\n")),
-    Kept(258, 271,
-         Departure("V10, until 018-3", "name a task or a ticket and the session runs the whole spec cycle (`/soliton:conduct`, one "
-                                       "subagent per phase), research first.",
-                   "the full path (on request, and for a roadmap) runs by itself (`/soliton:conduct`, one subagent per phase)."),
-         Departure("V10, until 018-3", "you run each command by hand; every command stops at",
-                   "you run each command of the full path by hand; each stops at")),
-    Kept(272, 292),
+    Kept(257, 270,
+         Departure("U9", ", and take out an older `REVIEW_PR_AFTER_OPEN`.",
+                   "; asked now, this answer holds, and an older `REVIEW_PR_AFTER_OPEN` is taken out with it (the overview "
+                   "says so). A further run that finds the older key does not ask: \"A Further Run\".")),
+    Kept(271, 291),
     Cut("Read `${CLAUDE_PLUGIN_ROOT}/skills/setup/write.md` whole now, before you write anything, and on a further run "
         "before you say that there is nothing to offer, and follow it: STEP 3 writes the project's part, STEP 4 the mark of a "
         "finished setup and the summary.\n"),
-    Kept(293, 294, Departure("SW11", "Generate Configuration Files", "Write the Project's Part")),
-    Gone(295, 296, "what is written, and what happens to a file that is there, says S30"),
+    Kept(292, 293, Departure("SW11", "Generate Configuration Files", "Write the Project's Part")),
+    Gone(294, 295, "what is written, and what happens to a file that is there, says S30"),
     New("S30", "\nS30:", departures=[
         Departure("ST4", FIRST_POINTS_OF_009, checked("ST4")),
         # Two corrections of its wording by the review of 013-2.
         Departure("ST4", "what of the preset you left out (3.2)", "what of the preset you left out or changed (3.2)"),
         Departure("ST4", "that no layer covers:", "that no layer and no agent of the project's own covers:"),
         Departure("H10", "and for one that is there name it;\n",
-                  "and for one that is there name it;\n- each agent of the project's own named `architect`, "
+                  "and for one that is there name it;\n- each `AGENTS.md` of the project, and what loads it from now on (3.1.2): "
+                  "one at the top, above it or at the top of the inner repository by a line in `CLAUDE.md`, one in a folder by a "
+                  "new file of one line, `CLAUDE.md` beside it, or for the inner repository a rule in `.claude/rules/`;\n"
+                  "- each agent of the project's own named `architect`, "
                   "`performance-analyst`, `api-designer` or `design-auditor`: it keeps its work, and Soliton's agent of that "
                   "name is not written into `CLAUDE.md` (3.1); when `CLAUDE.md` names Soliton's already, say that the tasks "
                   "go to that one until the user removes the line;\n"),
+        # Forge's sentence on a link, from the paragraph that says what happens to a file that is there.
+        Departure("SW26", "This holds for a further run as well. ", "This holds for a further run as well. `CLAUDE.md` and "
+                  "`AGENTS.md` are one file through a link: ask too, then leave the team's text in `AGENTS.md` as a plain file and "
+                  "write `CLAUDE.md` as another. "),
+        Departure("1.85.0 C1", "gets: the permissions, that", "gets: the permissions, with what is not read (`.env` files) and what "
+                  "asks first (a force push); the size at which Claude Code compacts a session by itself; that"),
         Departure("U4", "start without a question: [their names].\n",
                   "start without a question: [their names]; and the answer on the prompt cache, when it was asked: on Yes "
                   "`\"promptCacheTtl\": \"1h\"` in `.claude/settings.json`, on No, also a No that is only the default taken, "
                   "`\"PROMPT_CACHE_1H\": \"off\"` in `.claude/project-config.json`.\n")]),
-    Kept(297, 336,
+    Kept(296, 335,
          Departure("SW12", ".claude/templates/CLAUDE.template.md", f"{ROOT}/templates/CLAUDE.project.md"),
+         Departure("SW12", "Forge's rules are in `.claude/rules/forge.md` (installed, not generated; missing: stop, `update.sh` "
+                           "restores it); copy none of them here.",
+                   "Soliton's general rules come from a hook of the plugin; copy none of them here."),
          Departure("SW13", "- `{{AGENT_LIST}}` — list of agents generated for this project\n",
                    "- `{{AGENT_LIST}}` — who works on this project's code, one line each: every layer of Question 7 "
                    "(`` `soliton:engineer` (`Layer: frontend`) — pages, components and their styles ``), and every agent "
@@ -244,40 +279,55 @@ PIECES = [
                    "Wrapper mode: the same prefix"),
          Departure("SW14", "- `{{WRAPPER_MODE_SECTION}}` — for wrapper projects, include the Wrapper Mode section (see "
                            "below). For standalone projects, replace with empty string.\n", "")),
-    Gone(337, 352, "the template has no such placeholders; `_source-repo.md` and the general rules hold the wrapper's rules"),
-    Kept(353, 356,
+    Gone(336, 351, "the template has no such placeholders; `_source-repo.md` and the general rules hold the wrapper's rules"),
+    Kept(352, 353,
          Departure("SW15", "(in `project-config.json` and wherever they are substituted: `CLAUDE.md`, the agents' Project "
                            "Paths)", "(`CLAUDE.md`, the layers' Project Paths)")),
     New("S31", "\nS31, after"),
-    Gone(357, 365, "no baseline: an update of the plugin merges nothing"),
-    Gone(366, 405, "agents become layers; the conditions stand in SW7"),
+    Gone(354, 357, "no baseline: an update of the plugin merges nothing"),
+    Kept(358, 361,
+         # In a wrapper the script knows the inner repository by the config, which Forge writes later: the line would be missed.
+         Departure("SW26", "Run `python3", "When `CLAUDE.md` and the project config (3.8) are written, run `python3"),
+         # Before `.claude/soliton/` exists the script would take the top of the git repository for the project.
+         Departure("SW26", "agents-md.py\"`", "agents-md.py\" --root .`"),
+         Departure("SW26", "(not into the baseline; into a kept `CLAUDE.md` after a yes)", "(into a kept `CLAUDE.md` after a yes)"),
+         Departure("SW26", "against `CLAUDE.md` and `.claude/rules/forge.md`;",
+                   f"against `CLAUDE.md` and Soliton's general rules (`{ROOT}/lib/_session-rules.md`, `_session-flow.md` and "
+                   "`_session-state.md` beside it);")),
+    Gone(362, 401, "agents become layers; the conditions stand in SW7"),
     New("S32", "\nS32, up to", end="", departures=[Departure("ST6", PRESERVE_OF_009, checked("ST6"))]),
-    Kept(406, 407, Departure("SW17", "never replace template content", "never replace preset content"),
+    Kept(402, 403, Departure("SW17", "never replace template content", "never replace preset content"),
          Departure("ST7", "patterns you discovered during detection", "patterns you discovered and counted during detection"),
          Departure("ST7", "never replace preset content", "never replace preset content but for the two exceptions above")),
     New("S32b", "\nS32, up to", n=2),
-    Gone(408, 418, "models (P14), baselines"),
-    Kept(419, 420),
-    Gone(421, 424, "SW18: the template's path and the merge say S33; no per-edit check is anywhere to be missed"),
-    New("S33", "\nS33 and S33b"),
-    Kept(425, 434,
-         Departure("SW18", "if the answer is **1M**, add `\"env\": { \"FORGE_CONTEXT_WINDOW\": \"1000000\" }` to "
-                           "`settings.json` (merge into an existing `env` object).",
-                   "write `\"env\": { \"SOLITON_CONTEXT_WINDOW\": \"400000\" }` for **1M** (Claude Code compacts such a "
-                   "session by itself near 400K tokens) and `\"1000000\"` for **1M with `/autocompact 1M`** (merge into an "
-                   "existing `env` object)."),
-         # Forge's words, without `autoCompactWindow`, which the template gets with 018-3.
-         Departure("MT8; V10, until 018-3", WINDOW_IN_SETTINGS_OF_009, CONTEXT_LIMIT),
+    Gone(404, 409, "models (P14), baselines"),
+    Kept(410, 411),
+    Gone(412, 413, "SW18: the template's path and the merge say S33"),
+    New("S33", "\nS33 and S33b", departures=[
+        Departure("1.85.0 C1", "and each missing rule goes to the end of `permissions.allow`. Ask",
+                  "and each missing rule goes to the end of its list in `permissions`. Of `deny` and `ask` the rules on `.env` are "
+                  "added only when none of the project's own names `.env` there, and those on a force push only when none names "
+                  "`git push`: the user has decided. A rule in `.claude/settings.local.json` counts too; read that file, do "
+                  "not write it. Beside `\"enableAllProjectMcpServers\": true` the key `enabledMcpjsonServers` has no effect: do "
+                  "not add it, offer the exchange that \"A Further Run\" describes, on a first run too. Ask")]),
+    Kept(414, 423,
+         Departure("P4", "FORGE_", "SOLITON_", 2),
+         # Forge's `update.sh` looks into both files too, before it offers the key.
+         Departure("S33", "On a re-run a value already there stays; beside a `SOLITON_CONTEXT_*` value the key",
+                   "A value already there stays; beside one in `.claude/settings.local.json`, or a `SOLITON_CONTEXT_*` value in "
+                   "either file, the key"),
          Departure("U3", "their calls rarely pause for five minutes.\n",
                    "their calls rarely pause for five minutes. On **No** write no cache key here; 3.8 records the answer.\n")),
     New("S33b", "\nS33 and S33b", n=2),
-    Gone(435, 436, "the plugin registers its hooks itself"),
-    Kept(437, 481,
+    Gone(424, 425, "the plugin registers its hooks itself"),
+    Kept(426, 464,
          Departure("SW19", ".claude/templates/memory.template.md", f"{ROOT}/templates/MEMORY.project.md"),
          Departure("SW20", ".claude/templates/constitution.template.md", f"{ROOT}/templates/constitution.project.md")),
-    Kept(482, 483),
-    Gone(484, 533, "each key but seven repeated a value for the update that merged baselines"),
+    Kept(465, 466),
+    Gone(467, 515, "each key but seven repeated a value for the update that merged baselines"),
     New("S38", "\nS38:", departures=[
+        Departure("U9", "The other keys of an existing file stay.",
+                  "The other keys of an existing file stay, but for a `REVIEW_PR_AFTER_OPEN` when Question 9 was asked."),
         Departure("MT2", '  "PROJECT_MODE": "existing",\n',
                   '  "PROJECT_MODE": "existing",\n  "MODEL_THINK": "", "MODEL_DO": "", "MODEL_VERIFY": "",\n'
                   '  "EFFORT_THINK": "", "EFFORT_DO": "", "EFFORT_VERIFY": "",\n'),
@@ -294,14 +344,14 @@ PIECES = [
                         "code (`_review-pr-config.md`). Placeholders `<N>` and `<KEY>` stay literal: commands replace them at "
                         "run time. The other keys"),
         Departure("H4", '  "JIRA_SITE": ""\n', '  "JIRA_SITE": "",\n  "RELATED_WORKSPACES": ""\n')]),
-    Kept(534, 540),
-    Gone(541, 542, "the same: the keys"),
-    Kept(543, 544),
-    Gone(545, 546, "the same: the keys, and those of H3"),
-    Kept(547, 548),
+    Kept(516, 520),
+    Gone(521, 522, "the same: the keys"),
+    Kept(523, 524),
+    Gone(525, 526, "the same: the keys, and those of H3"),
+    Kept(527, 528),
     New("U3", text=NO_TO_THE_CACHE, end=""),
-    Gone(549, 550, "the same: the values of the keys"),
-    Kept(551, 554,
+    Gone(529, 530, "the same: the values of the keys"),
+    Kept(531, 534,
          Departure("SW21", 'quality_profile.py" init --integration-ref origin/<DEFAULT_BRANCH>`',
                    f'quality_profile.py" init --integration-ref <ref>{PROFILE}`'),
          Departure("SW21", 'quality_profile.py" validate`', f'quality_profile.py" validate{PROFILE}`'),
@@ -315,15 +365,15 @@ PIECES = [
          Departure("SW23", " When `<scripts>` is not installed, write the same file by hand: a JSON object with every key "
                            "of the validator set to `[]`, `{}` or `\"\"`.".replace("<scripts>", f"{ROOT}/scripts/"), "")),
     New("S310", "\nS310:", departures=[
-        Departure("H1", "\"@upstash/context7-mcp@latest\"] }\n  ```\n",
-                  "\"@upstash/context7-mcp@latest\"] }\n  ```\n"
+        Departure("1.84.1 C1, H1", "\"@upstash/context7-mcp@latest\"] }\n  ```\n",
+                  "\"@upstash/context7-mcp@4.9.20\"] }\n  ```\n"
                   "  When `AC_VERIFICATION` is `auto` or `browser-only`, also `chrome-devtools`, as it stands in Question 8.\n")]),
-    Kept(555, 556,
+    Kept(535, 536,
          Departure("ST8", "and the greenfield token are intended).\n",
                    "and the greenfield token are intended). Existing project: run the Type Check Command once to its end. When the "
                    "command is wrong or misses a package, correct it and say so in the summary, but ask before you change a line "
                    "that was there before this run; errors in the code go into the summary with their first lines.\n")),
-    Gone(557, 602, "the summary is written anew"),
+    Gone(537, 586, "the summary is written anew"),
     # SW25, a sentence for skills that a version does not have yet, went with `conduct`: every skill that a step names is there.
     New("S4", "\nS4:", end="", departures=[
         Departure("ST10", "adjust if needed, and commit them [", "adjust if needed, and commit them (the audit counts code "
@@ -333,7 +383,13 @@ PIECES = [
         Departure("H2", '6. Start working: /soliton:specify "your first feature"\n',
                   "6. Start working: Conductor mode: name your first task or ticket in a new session; Manual mode: "
                   '/soliton:specify "your first feature"\n'),
-        Departure("1.77.0 C10; V10, until 018-3", "Conductor mode: name your first task or ticket in a new session; Manual mode: "
+        Departure("1.84.1 A1", "### Next Steps:\n", """### AGENTS.md (when there is one):
+- Loaded through: [the lines and files of 3.1.2]
+- Contradicts Soliton's rules: [both texts with their files; Claude may follow either until you decide which holds | none]
+
+### Next Steps:
+"""),
+        Departure("1.77.0 C10, 1.82.0 A2", "Conductor mode: name your first task or ticket in a new session; Manual mode: "
                   '/soliton:specify "your first feature"', "name your first task or ticket in a new session (it runs "
                   "/soliton:light)")]),
 ]
@@ -372,7 +428,7 @@ NOT_WRITTEN = {
 # The keys that a held-back question brings into 3.8 with it.
 KEYS = {
     "H1": ["AC_VERIFICATION", "AC_VERIFICATION_URL", "AC_VERIFICATION_API_BASE"],
-    "H2": ["DELIVERY_MODE", "DELIVERY_GATES", "MERGE_MODE", "REVIEW_PR_AFTER_OPEN", "REVIEW_BEFORE_PUSH", "ROADMAP_FILE",
+    "H2": ["DELIVERY_MODE", "DELIVERY_GATES", "MERGE_MODE", "REVIEW_BEFORE_PUSH", "ROADMAP_FILE",
            "PUSH_REMOTE", "PUSH_BRANCH_PREFIXES"],
     "H3": ["PR_VIEW_COMMAND", "PR_DIFF_COMMAND", "PR_SEARCH_COMMAND", "PR_HEAD_REF", "PR_REMOTE"],
     "H4": ["RELATED_WORKSPACES"],
@@ -496,8 +552,9 @@ class FilesTest(unittest.TestCase):
 
     def test_the_limits_of_the_context_guard_are_the_same_everywhere(self):
         """Setup, the general rules and the README; that the guard speaks at them: test_context_guard.py."""
-        self.assertIn(CONTEXT_LIMIT, self.text)
-        self.assertNotIn("SOLITON_CONTEXT_WARN", self.text)
+        self.assertIn("backs up the context guard's stop at 212k.", self.text)
+        self.assertIn("the context guard has its own limits, 187k and 212k,", self.text)
+        self.assertEqual(json.loads(read(os.path.join(PLUGIN, "templates", "settings.project.json")))["autoCompactWindow"], 285000)
         self.assertNotIn("Which context window", self.text)
         self.assertIn("At 187k tokens it asks you to wind down", read(os.path.join(PLUGIN, "lib", "_session-state.md")))
         readme = read(os.path.join(PLUGIN, "README.md"))
@@ -627,13 +684,71 @@ class PromptCacheTest(unittest.TestCase):
             self.assertIn(line, readme)
 
 
-class ReviewBeforePushTest(unittest.TestCase):
-    """U9 of plans/017-forge-1.81.md, section 7."""
+class OlderTest(unittest.TestCase):
+    """What a further run names as older than setup now writes (V14 and U9)."""
 
-    def test_a_further_run_offers_the_missing_key_with_the_answer_that_is_there(self):
-        self.assertIn(REVIEW_ALREADY_ANSWERED, section(whole(), "## A Further Run\n", "\n## "))
-        self.assertIn("a further run of `/soliton:setup` offers the missing key with the value that `REVIEW_PR_AFTER_OPEN` has",
+    def setUp(self):
+        self.further = section(whole(), "## A Further Run\n", "\n## ")
+
+    def test_the_key_of_the_review_keeps_the_answer_that_is_there(self):
+        self.assertIn(REVIEW_ALREADY_ANSWERED, self.further)
+        self.assertIn("A further run of `/soliton:setup` offers to take it out, and `REVIEW_BEFORE_PUSH` keeps your answer",
                       read(os.path.join(PLUGIN, "README.md")))
+
+    def test_the_two_servers_have_the_versions_of_forge(self):
+        """1.84.1 C1. Forge starts the browser server through a script of its own, Soliton names it in `.mcp.json`."""
+        text = whole()
+        forge = json.loads(read(forge_file(".mcp.json")))["mcpServers"]["context7"]["args"][-1]
+        [browser] = re.findall(r"^exec npx .* (chrome-devtools-mcp@[\d.]+) ", read(forge_file("scripts/chrome-devtools-mcp.sh")), re.M)
+        self.assertRegex(forge, r"^@upstash/context7-mcp@\d+\.\d+\.\d+$")
+        self.assertEqual(re.findall(r'"args": \["-y", "([^"]+)"', text), [browser, forge])
+        self.assertEqual(text.count("@latest"), 1)  # what a further run looks for
+
+    def test_the_servers_it_names_are_those_that_setup_adds(self):
+        settings = json.loads(read(os.path.join(PLUGIN, "templates", "settings.project.json")))
+        self.assertNotIn("enableAllProjectMcpServers", settings)
+        added = re.findall(r'^ *"([a-z0-9-]+)": \{(?: |\n) *"command": "npx"', whole(), re.M)
+        self.assertEqual(sorted(added), sorted(settings["enabledMcpjsonServers"]))
+        for name in added:
+            self.assertIn(f"`{name}`", self.further)
+
+
+class AgentsMdTest(unittest.TestCase):
+    """SW26: the script runs when it can know the inner repository of a wrapper."""
+
+    def test_the_line_for_the_inner_repository_is_named_only_with_the_project_config(self):
+        self.assertIn("When `CLAUDE.md` and the project config (3.8) are written, run `python3", whole())
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "inner"))
+            os.mkdir(os.path.join(root, ".claude"))
+            for folder in (root, os.path.join(root, "inner")):
+                subprocess.run(["git", "init", "-q", folder], check=True)
+            for name, text in ((".gitignore", "inner/\n"), ("inner/AGENTS.md", "a rule\n"), ("CLAUDE.md", "# x\n")):
+                with open(os.path.join(root, name), "w", encoding="utf-8") as handle:
+                    handle.write(text)
+
+            def printed():
+                return subprocess.run(["python3", os.path.join(PLUGIN, "scripts", "agents-md.py")], cwd=root, capture_output=True,
+                                      text=True, check=True).stdout
+
+            self.assertNotIn("@inner", printed())
+            with open(os.path.join(root, ".claude", "project-config.json"), "w", encoding="utf-8") as handle:
+                handle.write('{"SOURCE_ROOT": "inner"}')
+            self.assertEqual(printed(), "inner/AGENTS.md -> CLAUDE.md: @inner/AGENTS.md\n")
+
+    def test_a_project_below_the_top_of_its_repository_is_read_before_the_mark_is_there(self):
+        """On a first run there is no `.claude/soliton/` yet, and without `--root` the top of the repository is taken."""
+        [command] = re.findall(r'`python3 "[^"`]*/scripts/agents-md\.py"([^`]*)`', whole())
+        with tempfile.TemporaryDirectory() as top:
+            subprocess.run(["git", "init", "-q", top], check=True)
+            app = os.path.join(top, "app")
+            os.mkdir(app)
+            for name in ("CLAUDE.md", "AGENTS.md"):
+                with open(os.path.join(app, name), "w", encoding="utf-8") as handle:
+                    handle.write("# x\n")
+            printed = subprocess.run(["python3", os.path.join(PLUGIN, "scripts", "agents-md.py"), *command.split()], cwd=app,
+                                     capture_output=True, text=True, check=True).stdout
+        self.assertEqual(printed, "AGENTS.md -> CLAUDE.md: @AGENTS.md\n")
 
 
 class NameTest(unittest.TestCase):

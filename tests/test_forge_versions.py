@@ -18,6 +18,9 @@ from tests.port_rules import FORGE, FORGE_BEFORE, REPO, STILL_BEFORE, forge_file
 IN_PIECES = {
     ".claude/commands/frg/setup-wizard.md": "test_port_setup.py",
     ".claude/templates/CLAUDE.template.md": "test_general_rules.py",
+    ".claude/templates/settings.template.json": "test_port_setup_templates.py",
+    ".mcp.json": "test_port_setup.py",
+    "scripts/chrome-devtools-mcp.sh": "test_port_setup.py",
     ".claude/templates/agents/frontend-engineer.template.md": "test_engineer_text.py",
     ".claude/commands/_test-rules.md": "test_test_rules.py",
     ".claude/rules/forge.md": "test_general_rules.py",

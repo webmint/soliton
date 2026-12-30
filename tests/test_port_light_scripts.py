@@ -478,40 +478,18 @@ TEST_RULE_FORM = [
     PLACE[0], run_file("test_rule_form.py"),
     Departure("P2", 'sys.path.insert(0, os.path.join(REPO, "scripts", "forge"))', 'sys.path.insert(0, os.path.join(REPO, "plugin", "scripts"))'),
     Departure("P4", '"FORGE_RULES_TOKENS"', '"SOLITON_RULES_TOKENS"', 2),
-    # The template and `constitute` have the form of a rule from 018-3 on. Until then the cases read Forge's, and the script
-    # runs in a copy of the plugin that has this template.
-    Departure("018-3", """\
-import rule_text  # noqa: E402
-
-with open(os.path.join(REPO, ".claude", "templates", "constitution.template.md"), encoding="utf-8") as handle:
-    TEMPLATE = handle.read()
-""", """\
-import rule_text  # noqa: E402
-
-from tests.port_rules import FORGE, port, read  # noqa: E402
-
-TEMPLATE = port(read(os.path.join(FORGE, ".claude", "templates", "constitution.template.md")), "templates/constitution.project.md")
-"""),
-    Departure("018-3", """\
+    # The check reads the template in the plugin, so the project of a case gets no copy.
+    Departure("V12", """\
         os.makedirs(os.path.join(self.root, ".claude", "templates"))
         shutil.copy(os.path.join(REPO, ".claude", "templates", "constitution.template.md"), os.path.join(self.root, ".claude", "templates"))
-
-    def write(self, name, text):
 """, """\
         os.makedirs(os.path.join(self.root, ".claude"))
-        plugin = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, plugin)
-        self.scripts = os.path.join(plugin, "scripts")
-        shutil.copytree(os.path.join(REPO, "plugin", "scripts"), self.scripts, ignore=shutil.ignore_patterns("__pycache__"))
-        os.makedirs(os.path.join(plugin, "templates"))
-        with open(os.path.join(plugin, "templates", "constitution.project.md"), "w", encoding="utf-8") as handle:
-            handle.write(TEMPLATE)
-
-    def write(self, name, text):
 """),
-    Departure("018-3", 'os.path.join(REPO, "scripts", "forge", "rules-for.py")', 'os.path.join(self.scripts, "rules-for.py")', 2),
-    Departure("018-3", 'with open(os.path.join(REPO, ".claude", "commands", "frg", "constitute.md"), encoding="utf-8")',
-              'with open(os.path.join(FORGE, ".claude", "commands", "frg", "constitute.md"), encoding="utf-8")'),
+    Departure("P2", 'os.path.join(REPO, ".claude", "templates", "constitution.template.md")',
+              'os.path.join(REPO, "plugin", "templates", "constitution.project.md")'),
+    Departure("P2", 'os.path.join(REPO, "scripts", "forge", "rules-for.py")', 'os.path.join(REPO, "plugin", "scripts", "rules-for.py")', 2),
+    Departure("P2", 'os.path.join(REPO, ".claude", "commands", "frg", "constitute.md")',
+              'os.path.join(REPO, "plugin", "skills", "constitute", "SKILL.md")'),
 ]
 
 TEST_RULES_FOR = [

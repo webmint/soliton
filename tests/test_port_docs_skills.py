@@ -1,5 +1,5 @@
 """The skills onboard and refresh-docs and their step file _docs-run are Forge's, ported by the rules of
-plans/003-first-skills.md, section 5, with the departures of plans/009-setup.md, section 6 (ON1 to ON4, RD1 to RD5), and of
+plans/003-first-skills.md, section 5, with the departures of plans/009-setup.md, section 6 (ON1 to ON3, RD1 to RD5; ON4 is V1 of plans/018-forge-1.85.md), and of
 plans/017-forge-1.81.md, section 7 (U2, U8), listed here; the agent tech-writer-opus is the writer of plans/005-fix.md on
 another model. The shell commands of a run with several agents are tried here on what the skill's own file holds.
 
@@ -36,14 +36,11 @@ ONBOARD_DEPARTURES = [
                      "`opus`): the documents",
               "Then launch the **`soliton:tech-writer-opus`** agents, the tech-writer on Opus, or on `MODEL_THINK` of "
               "`.claude/project-config.json` when that is set: the documents"),
-    Departure("ON4", '(`CLAUDE.md` → "Prompts for Agents")', '(`_session-rules.md` → "Prompts for Agents")'),
-    Departure("V10, until 018-3", 'name your first task (Conductor mode) or run `/soliton:research "your first feature"`',
-              "name your first task in a new session (`/soliton:light`)"),
 ]
 REFRESH_DEPARTURES = [
     head("RD1", "refresh-docs"),
-    Departure("RD2", "Launch the **tech-writer** agent, with only facts in the prompt (`CLAUDE.md` → \"Prompts for Agents\"). "
-                     "Not installed: a `general-purpose` agent with the same prompt.",
+    Departure("RD2", "Launch the **tech-writer** agent, with only facts in the prompt (`_session-rules.md` → \"Prompts for "
+                     "Agents\"). Not installed: a `general-purpose` agent with the same prompt.",
               "Launch the **`soliton:tech-writer`** agent, with only facts in the prompt (`_session-rules.md` → \"Prompts for "
               "Agents\")."),
     Departure("RD3", "has a tech-writer agent of its own", "has a `soliton:tech-writer` agent of its own"),

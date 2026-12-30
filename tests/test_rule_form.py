@@ -15,9 +15,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "plugin", "scripts"))
 import rule_text  # noqa: E402
 
-from tests.port_rules import FORGE, port, read  # noqa: E402
-
-TEMPLATE = port(read(os.path.join(FORGE, ".claude", "templates", "constitution.template.md")), "templates/constitution.project.md")
+with open(os.path.join(REPO, "plugin", "templates", "constitution.project.md"), encoding="utf-8") as handle:
+    TEMPLATE = handle.read()
 RULES = """- **R-1.** [convention] One rule. A second sentence.
   - An exception of it.
 
@@ -60,13 +59,6 @@ class Fixture(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root)
         subprocess.run(["git", "init", "-q", self.root], check=True)
         os.makedirs(os.path.join(self.root, ".claude"))
-        plugin = tempfile.mkdtemp()
-        self.addCleanup(shutil.rmtree, plugin)
-        self.scripts = os.path.join(plugin, "scripts")
-        shutil.copytree(os.path.join(REPO, "plugin", "scripts"), self.scripts, ignore=shutil.ignore_patterns("__pycache__"))
-        os.makedirs(os.path.join(plugin, "templates"))
-        with open(os.path.join(plugin, "templates", "constitution.project.md"), "w", encoding="utf-8") as handle:
-            handle.write(TEMPLATE)
 
     def write(self, name, text):
         with open(os.path.join(self.root, name), "w", encoding="utf-8") as handle:
@@ -74,7 +66,7 @@ class Fixture(unittest.TestCase):
 
     def run_it(self, text, mode="check", *more):
         self.write("constitution.md", text)
-        done = subprocess.run([sys.executable, os.path.join(self.scripts, "rules-for.py"), mode, *more, "--root", self.root],
+        done = subprocess.run([sys.executable, os.path.join(REPO, "plugin", "scripts", "rules-for.py"), mode, *more, "--root", self.root],
                               capture_output=True, text=True)
         self.assertEqual(done.stderr, "")
         return done.returncode, done.stdout
@@ -122,7 +114,7 @@ class TheCheck(Fixture):
         profile["enforcementMap"]["rulePattern"] = r"^- \*\*([A-Z]{1,4}-\d+)\.\*\*"
         self.write(".claude/quality-profile.json", json.dumps(profile))
         self.assertEqual(self.run_it(text.replace("R-7", "R-2"))[0], 0)
-        with open(os.path.join(FORGE, ".claude", "commands", "frg", "constitute.md"), encoding="utf-8") as handle:
+        with open(os.path.join(REPO, "plugin", "skills", "constitute", "SKILL.md"), encoding="utf-8") as handle:
             self.assertIn(profile["enforcementMap"]["rulePattern"], handle.read())
 
     def test_a_date_and_a_pattern_without_a_file_are_only_named(self):
@@ -180,7 +172,7 @@ class TheLines(Fixture):
             return handle.read()
 
     def block(self, *files):
-        done = subprocess.run([sys.executable, os.path.join(self.scripts, "rules-for.py"), "select", "--root", self.root, "--files", *files],
+        done = subprocess.run([sys.executable, os.path.join(REPO, "plugin", "scripts", "rules-for.py"), "select", "--root", self.root, "--files", *files],
                               capture_output=True, text=True, check=True)
         return done.stdout
 

@@ -1,5 +1,6 @@
 {
-  "enableAllProjectMcpServers": true,
+  "autoCompactWindow": 285000,
+  "enabledMcpjsonServers": ["context7", "chrome-devtools"],
   "extraKnownMarketplaces": {
     "soliton": {
       "source": {
@@ -12,6 +13,23 @@
     "soliton@soliton": true
   },
   "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env*.example)",
+      "Read(!.env*.sample)",
+      "Read(!.env*.template)"
+    ],
+    "ask": [
+      "Bash(git push* --force*)",
+      "Bash(git push* -f*)",
+      "Bash(git push* -uf*)",
+      "Bash(git push* +*)",
+      "Bash(git -C * push* --force*)",
+      "Bash(git -C * push* -f*)",
+      "Bash(git -C * push* -uf*)",
+      "Bash(git -C * push* +*)"
+    ],
     "allow": [
       "Edit",
       "Write",

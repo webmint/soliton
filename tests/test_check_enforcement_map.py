@@ -97,6 +97,18 @@ class MapCase(unittest.TestCase):
 
 
 class EnforcementMapTests(MapCase):
+    def test_a_named_skill_counts_with_the_step_files_it_reads(self) -> None:
+        """Soliton moves steps from a skill into a step file; the project's map names the skill."""
+        self.addCleanup(setattr, quality_profile, "HARNESS", quality_profile.HARNESS)
+        quality_profile.HARNESS = os.path.join(self.repo, "a [plugin]")
+        self.write("a [plugin]/skills/look/SKILL.md", "Read _part.md")
+        self.write("a [plugin]/lib/_part.md", "PHASE 4: Moved Check")
+        self.set_doc("| R-1 | `gate:PHASE 4: Moved Check` | |\n| R-2 | review-only | |")
+        section = {"doc": "rules.md", "heading": HEADING, "rulePattern": r"^\*\*(R-\d+)\.", "lintConfigs": ["lint.config"]}
+        for gate_files, found in ((["$CLAUDE_PLUGIN_ROOT/skills/look/SKILL.md"], False), (["gates/*.md"], True)):
+            self.write_profile(enforcementMap={**section, "gateFiles": gate_files})
+            self.assertEqual("gate text `PHASE 4: Moved Check`" in self.run_check()[1], found, gate_files)
+
     def test_an_invalid_section_exits_2_without_a_traceback(self) -> None:
         # rulePattern without a capture group used to raise IndexError, a missing lintConfigs KeyError.
         section = {"doc": "rules.md", "heading": HEADING, "rulePattern": r"^\*\*R-\d+"}

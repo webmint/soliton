@@ -4,7 +4,7 @@ Never load all agents' findings at once: stream them, and validate each before a
 
 ### 4.1 — Stream agent outputs
 
-For each agent in `[code-reviewer, architect, qa-engineer, security-reviewer, structural]` (`structural` is the Phase 3.5 pass, or `structural-1` … `structural-3` when it was split; its `## Measurements` and `## Concepts` sections are kept aside for the report before the findings are parsed):
+For each agent in `[code-reviewer, architect, qa-engineer, security-reviewer, structural]` (`structural` is the Phase 3.5 pass, or `structural-1` … `structural-3` when it was split; its `## Measurements` and `## Concepts` sections, and every agent's `# Left out:` lines, are kept aside for the report before the findings are parsed):
 
 1. Check if `audits/.tmp-{agent}.md` exists; after a module fan-out, one `audits/.tmp-{agent}-<module>.md` per module, each read as its own agent.
    - **`# No tests found`**: the report gets the High finding "No tests found: the whole codebase is a logic blind spot" (no file, not validated).
@@ -181,6 +181,7 @@ Layer-direction, cohesion, coupling, information-expert and indirection findings
 | T1 <name> | F-n, … | fix / touch-rule / class-guard / seam-before:<item> | yes / no | yes / no | <lint rule / ratchet / catalog test that fails on a new copy; non-blocking only: none: <reason>> | blocking rows: (to file); other rows: - |
 
 ## Not Audited
+- Left out by a limit (not validated, never registered): per agent its `# Left out:` count and lines; clusters not reviewed; concepts not examined; or "none"
 - Runtime behavior (no dynamic analysis)
 - Dependency CVEs (run `npm audit` / `pip audit` separately)
 - Performance (out of scope — use /soliton:review)

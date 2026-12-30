@@ -54,7 +54,6 @@ SKILL_DEPARTURES = [
     Departure("AD4", "8. Instruct the agent to write its findings to `audits/.tmp-{agent-name}.md` (a module",
               "8. Instruct the agent to write its findings to `audits/.tmp-{agent-name}.md` (its name without `soliton:`; a "
               "module"),
-    Departure("REF", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
     Departure("AG", "**code-reviewer** (primary", f"**`soliton:code-reviewer`**{layer('code-review')} (primary"),
     Departure("AG", "**architect** (cross-module", "**`soliton:architect`** (cross-module"),
     Departure("AG", "**qa-engineer** (logic", f"**`soliton:qa-engineer`**{layer('testing')} (logic"),
@@ -80,7 +79,7 @@ REPORT_DEPARTURES = [
     Departure("AD5", "the same checklists `/soliton:finalize`'s learning step writes):",
               "the same files `/soliton:finalize`'s learning step writes). When the file is missing, make it from "
               "`<PLUGIN>/templates/checklist.local.md`, with the headings that the template asks for. The item is:"),
-    Departure("AD5", "with the next free id and", "with the next free id from 501 on and"),
+    Departure("AD5", "with the next free id below 900 and", "with the next free id from 501 on and"),
     Departure("AD5", "deduplicated: when an existing item covers it, add the origin to that item instead.",
               "deduplicated, against the general checklist (`<PLUGIN>/checklists/<gate>.md`) too: when an existing item covers "
               "it, add the origin to that item instead; for a general item that is the line `- **<ID>** — <origin>` in the "
