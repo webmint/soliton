@@ -9,7 +9,14 @@ import unittest
 
 from tests.port_rules import PLUGIN, Departure, check, forge_file, read
 
-# A file of the project holds no path of the plugin.
+# A file of the project holds no path of the plugin, and says whose file it names (P5).
+CONSTITUTION = [
+    Departure("P5", "`<PLUGIN>/lib/storage-rules.md` → \"Constitution and CLAUDE.md\"",
+              "Soliton's `storage-rules.md` → \"Constitution and CLAUDE.md\""),
+    Departure("P5", "`<PLUGIN>/lib/storage-rules.md` → \"Where a Rule Goes\"", "Soliton's `storage-rules.md` → \"Where a Rule Goes\""),
+    Departure("P5", '`_session-rules.md` → "Key Rules"', 'Soliton\'s `_session-rules.md` → "Key Rules"', 3),
+    Departure("P5", '`python3 "<PLUGIN>/scripts/rules-for.py" check`', "Soliton's `rules-for.py check`"),
+]
 MEMORY = [Departure("ME1", '`<PLUGIN>/lib/storage-rules.md`, "Memory Entry Rules"',
                     '"Memory Entry Rules" in Soliton\'s `storage-rules.md`')]
 
@@ -18,13 +25,16 @@ class TextTest(unittest.TestCase):
     maxDiff = None
 
     def test_constitution(self):
-        check(".claude/templates/constitution.template.md", "templates/constitution.project.md")
+        check(".claude/templates/constitution.template.md", "templates/constitution.project.md", CONSTITUTION)
 
     def test_memory(self):
         check(".claude/templates/memory.template.md", "templates/MEMORY.project.md", MEMORY)
 
-    def test_the_section_that_the_memory_names_is_there(self):
-        self.assertIn("\n## Memory Entry Rules\n", read(os.path.join(PLUGIN, "lib", "storage-rules.md")))
+    def test_the_sections_that_the_two_texts_name_are_there(self):
+        rules = read(os.path.join(PLUGIN, "lib", "storage-rules.md"))
+        for heading in ("## Memory Entry Rules", "## Constitution and CLAUDE.md", "### Where a Rule Goes"):
+            self.assertIn(f"\n{heading}\n", rules)
+        self.assertIn('"Constitution and CLAUDE.md" there', read(os.path.join(PLUGIN, "templates", "MEMORY.project.md")))
 
     def test_no_path_of_the_plugin_gets_into_a_file_of_the_project(self):
         for name in ("constitution.project.md", "MEMORY.project.md", "settings.project.json"):

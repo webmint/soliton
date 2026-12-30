@@ -5,7 +5,8 @@ The map is a markdown table under a heading of the rules document (`enforcementM
 `| Rule | Enforcement | Notes |`. The Enforcement cell holds one or more tags, each in backticks:
   `lint:<rule id>`      the id appears in one of the lint configuration files (`lintConfigs`)
   `test:<path>`         the file exists (a glob is allowed)
-  `gate:<text>`         the text appears in one of the gate files (`gateFiles`): a checklist item, a harness rule
+  `gate:<text>`         the text appears in one of the gate files (`gateFiles`): a checklist item, a harness rule;
+                        a skill of the plugin counts with the plugin's step files
   `ratchet:<name>`      the name is one of the profile's `ratchets` (a rule with legacy violations, counted down by
                         `<PLUGIN>/scripts/ratchet.py`)
   `review-only`         no machine check; must stand alone. An audit proposes a check for a review-only rule that is
@@ -20,7 +21,7 @@ rules document is `rulesDoc` when the map lives in a document of its own, else t
 
 Example binding (the values are the project's own):
   "enforcementMap": {"doc": "docs/enforcement-map.md", "heading": "## Enforcement Map", "rulesDoc": "constitution.md",
-                     "rulePattern": "^\\*\\*(R-\\d+)\\.", "lintConfigs": ["<the lint configuration files>"],
+                     "rulePattern": "^- \\*\\*([A-Z]{1,4}-\\d+)\\.\\*\\*", "lintConfigs": ["<the lint configuration files>"],
                      "gateFiles": ["$CLAUDE_PLUGIN_ROOT/checklists/*.md"]}
 When `enforcementMap` is unset (absent or `{}`) there is no map: the check prints one line saying so and exits 0.
 
@@ -200,8 +201,11 @@ def run(profile_path: str) -> int:
         print(f"enforcement-map: rulePattern {section['rulePattern']!r} matches no line of "
               f"{section.get('rulesDoc') or section['doc']}, so no missing rule can be found")
         return 1
+    gates = section["gateFiles"]
+    if any(entry.startswith(quality_profile.PLUGIN_ENTRY + "skills/") for entry in gates):
+        gates = gates + [quality_profile.PLUGIN_ENTRY + "lib/_*.md"]
     problems = check(
-        rows, declared, repo, read_all(repo, section["lintConfigs"]), read_gates(repo, section["gateFiles"]),
+        rows, declared, repo, read_all(repo, section["lintConfigs"]), read_gates(repo, gates),
         {r.get("name") for r in profile.get("ratchets") or [] if isinstance(r, dict)},
     )
     for problem in problems:

@@ -11,7 +11,7 @@ You are running the initial setup wizard for Soliton. Your job is to analyze the
 Check first, in this order, and STOP at the first that fails. Before that, ask and write nothing:
 
 1. `python3 --version` prints 3.9 or newer, and this session has the Bash tool. Otherwise: "Soliton's checks and hooks run on `python3` 3.9 or newer, on Windows also on Git Bash. Install it, then run `/soliton:setup` again."
-2. There is no `.claude/template-version`. Otherwise: "This project runs AIDevTeamForge [version]. Soliton does not convert such a project, and both at once would give every session two sets of rules and hooks. Nothing was changed. To move it by hand, remove what Forge installed, `.claude/template-version` included, its hooks in `.claude/settings.json` and its general rules in `CLAUDE.md`, and keep what is yours: `specs/`, `bugs/`, `docs/`, `constitution.md`, `.claude/memory/`, `.claude/project-config.json`, `.claude/quality-profile.json` (in it, remove every command that runs a script of Forge) and agents of your own. Then run `/soliton:setup` again."
+2. There is no `.claude/template-version`. Otherwise: "This project runs AIDevTeamForge [version]. Soliton does not convert such a project, and both at once would give every session two sets of rules and hooks. Nothing was changed. To move it by hand, remove what Forge installed, `.claude/template-version` included, its hooks in `.claude/settings.json` and its general rules in `CLAUDE.md` or `.claude/rules/forge.md`, and keep what is yours: `specs/`, `bugs/`, `docs/`, `constitution.md`, `.claude/memory/`, `.claude/project-config.json`, `.claude/quality-profile.json` (in it, remove every command that runs a script of Forge) and agents of your own. Then run `/soliton:setup` again."
 3. The session was started in the project's folder. When this folder lies below the top of its git repository, ask which of the two is the project (the top is recommended). When it is the other one: "Start a session in [folder] and run `/soliton:setup` there."
 
 ## A Further Run
@@ -19,9 +19,18 @@ Check first, in this order, and STOP at the first that fails. Before that, ask a
 When `.claude/soliton/` exists, setup ran before, was cut off, or the folder was made by hand. What the project has is then the answer to its question: read the values from `CLAUDE.md`, the layers, `.claude/project-config.json` and `.claude/settings.json`, and ask nothing they answer. Go through the steps below and offer only:
 
 - a layer for a kind of code that STEP 1 finds and that has neither a layer nor an agent of the project's own (Question 7);
-- a file, section, field, key or line that STEP 3 writes and that is missing, but never `promptCacheTtl` or `PROMPT_CACHE_1H`: the next point decides on them. When `REVIEW_BEFORE_PUSH` is missing and `REVIEW_PR_AFTER_OPEN` is there, offer it with the value of that key, not with `on`: the user has said already whether an independent review of each feature is worth its price;
+- a file, section, field, key or line that STEP 3 writes and that is missing, but never `promptCacheTtl` or `PROMPT_CACHE_1H`: the next point decides on them. Nor `REVIEW_BEFORE_PUSH` beside a `REVIEW_PR_AFTER_OPEN`: its point in the second list decides on it;
 - a question of STEP 2 that no earlier run asked. The one on the prompt cache (Question 7) is asked when its commands find no cache name and `.claude/project-config.json` has no key `PROMPT_CACHE_1H`; otherwise it is answered;
 - a value that the code now contradicts (a command that is gone, another framework): show what the file says and what you found. In a layer only name it: the user changes it.
+
+Then what is there and older than what STEP 3 writes now. Name each point that applies, with the old text, the new one and what changes, and ask about each by itself. A no changes nothing and is not recorded: the next further run names it again.
+
+- `.mcp.json`: the package of `context7` or `chrome-devtools` ends in `@latest` or in an older version than step 3.10 or Question 8 names. That version takes its place; nothing else of the entry changes;
+- `.claude/settings.json`: `"enableAllProjectMcpServers": true`. `enabledMcpjsonServers` takes its place, with the template's servers and all that `.mcp.json` names, so that one added later is asked about. On a no do not add the new key beside it;
+- `.claude/settings.json`, `env`: a `SOLITON_CONTEXT_WINDOW` above `250000`, `SOLITON_CONTEXT_WARN` or `SOLITON_CONTEXT_STOP`, which an earlier setup wrote. Without them the context guard has its own limits, 187k and 212k, and `autoCompactWindow` is added (3.3). `SOLITON_CONTEXT_WINDOW` `200000`, for a 200k model, is not older;
+- `REVIEW_PR_AFTER_OPEN` in `.claude/project-config.json`: one key, `REVIEW_BEFORE_PUSH`, now says whether each finished feature gets an independent review. The user has answered that already, so settle the new key by the old one first, and then take the old one out. `REVIEW_BEFORE_PUSH` is missing: it gets the value of the old key, not `on`. It is `on` and the old one `off`: it becomes `off` in a standalone project with `MERGE_MODE` `pr`, where that `off` alone means no review, and stays `on` everywhere else. One pair stays and is not named: `off` with the old key `on`, in a standalone project with `MERGE_MODE` `pr`. It asks for the review after the pull request is open;
+- an `AGENTS.md` that no session reads (3.1.2);
+- a line of the project's own in `CLAUDE.md`, `.claude/rules/` or a layer that sends work the old way: every task to the full path (`/soliton:research`, `/soliton:conduct`), or a small change to `/soliton:fix`. A named task now goes to `/soliton:light`, and `/soliton:fix` takes bugs only. In a layer only name it.
 
 A layer is never compared with its preset and never brought up to date: it belongs to the project. When there is nothing to offer, say so and change nothing.
 
@@ -296,7 +305,7 @@ Step 3.10 (in `write.md`) adds this server to `.mcp.json`:
 ```json
 "chrome-devtools": {
   "command": "npx",
-  "args": ["-y", "chrome-devtools-mcp@latest", "--browserUrl", "http://127.0.0.1:${CHROME_DEBUG_PORT:-9222}"]
+  "args": ["-y", "chrome-devtools-mcp@1.17.0", "--browserUrl", "http://127.0.0.1:${CHROME_DEBUG_PORT:-9222}"]
 }
 ```
 If AC_VERIFICATION is "off" or "api-only", do NOT add chrome-devtools to `.mcp.json` — it would be useless for these projects. When you add it, say: the server finds a Chrome that was started with `--remote-debugging-port=9222` and a `--user-data-dir` of its own; another port goes into the environment variable `CHROME_DEBUG_PORT`.
@@ -308,15 +317,15 @@ If AC_VERIFICATION is "off" or "api-only", do NOT add chrome-devtools to `.mcp.j
 
 **Conditional follow-ups (if Conductor):**
 - "Which points stay interactive?" (multi-select, default none; offer **All** first): `breakdown`, `fix`, the other point ids of `_autonomous-mode.md` → "Interactive Points". Store as `DELIVERY_GATES`, space-separated `<point>=interactive` pairs (empty string for none), or `all` when the user picks **All** (every point except `context`).
-- "How does a finished feature reach the default branch?" — **Pull request** (the branch is pushed and a PR opened after your yes, or unasked when clean: `PR_APPROVAL` `auto`; you merge; needs an authenticated `gh`) or **Local** (the feature is squashed on its branch; you merge). Default: **Pull request** when `git remote get-url origin` is a `github.com` URL and `gh auth status` succeeds, else **Local** (pull requests are GitHub-only). Store as `MERGE_MODE` (`pr` | `local`).
-- "Run an independent /soliton:review-pr on each finished feature?" — **Yes** (default; extra cost) or **No**. Store as `REVIEW_PR_AFTER_OPEN` and `REVIEW_BEFORE_PUSH` (`on` | `off`).
+- "How does a finished feature reach the default branch?" — **Pull request** (the branch is pushed and a PR opened after your yes, or, on the full path, unasked when clean: `PR_APPROVAL` `auto`; you merge; needs a signed-in `gh`) or **Local** (squashed on its branch; you merge). Default: **Pull request** when `git remote get-url origin` is a `github.com` URL and `gh auth status` succeeds, else **Local** (pull requests are GitHub-only). Store as `MERGE_MODE` (`pr` | `local`).
+- "Run an independent /soliton:review-pr on each finished feature?" — **Yes** (default; extra cost) or **No**. Store as `REVIEW_BEFORE_PUSH` (`on` | `off`); asked now, this answer holds, and an older `REVIEW_PR_AFTER_OPEN` is taken out with it (the overview says so). A further run that finds the older key does not ask: "A Further Run".
 - "Is there a roadmap file listing the features in order?" (optional): a markdown table with `ID`, `Title`, `Depends on` columns. Store its path as `ROADMAP_FILE`, or an empty string.
 - `PUSH_REMOTE` (default `origin`) and `PUSH_BRANCH_PREFIXES` (default `spec/ fix/ refactor/ chore/`) are written with their defaults; mention that they can be edited.
 
 (Default to "Conductor" if the user skips. Manual writes `DELIVERY_MODE: "interactive"` and leaves the other delivery keys out.)
 
 ### Question 10: Pull Requests and Issue Tracker
-Used by `/soliton:review-pr` (review of a PR with no spec), `/soliton:research` (reads an issue the topic names) and `/soliton:decompose`. In wrapper mode, run its git commands inside the Source Root. Detect the host from `git remote get-url origin` and propose the matching preset from `${CLAUDE_PLUGIN_ROOT}/lib/_review-pr-config.md`:
+Used by `/soliton:review-pr`, `/soliton:research` (reads an issue the topic names) and `/soliton:decompose`. In wrapper mode, run its git commands inside the Source Root. Detect the host from `git remote get-url origin` and propose the matching preset from `${CLAUDE_PLUGIN_ROOT}/lib/_review-pr-config.md`:
 - `github.com` in the URL → the GitHub (`gh`) preset; `gitlab` in the URL → the GitLab (`glab`) preset.
 - Any other host, or no remote → ask for the commands (`<N>` = PR number, `<KEY>` = issue key), or skip them (`/soliton:review-pr` then stops with the keys to set). A host without PR refs uses `refs/heads/<HEAD>` as `PR_HEAD_REF` (`<HEAD>`: the head branch in the view output). Credentials (an API token) stay in the environment, referenced as `$VAR`, never in `project-config.json`.
 
@@ -326,8 +335,8 @@ Used by `/soliton:review-pr` (review of a PR with no spec), `/soliton:research` 
 
 "Which issue tracker does the team use?"
 - **None** (default) — `ISSUE_TRACKER: "none"`.
-- **Jira** — an MCP server with tools that read one issue by key, its reporter and its comments (the Atlassian server's `getJiraIssue`, `listJiraIssueComments`) and, for `/soliton:decompose`, tools that create an issue, list a project's issue types, search issues (an epic's children), create an issue link and list link types. Ask for the server name as it appears in its tool names `mcp__<server>__…` (default `atlassian`; propose a connected server with the read tool) → `JIRA_MCP_SERVER`, and for the site when the account has several (`acme.atlassian.net`) → `JIRA_SITE`. Key pattern default `[A-Z][A-Z0-9]+-[0-9]+`.
-- **GitHub Issues** — read with `gh issue view`. Key pattern default `#[0-9]+`; with the GitHub preset, propose `in:title,body` in `PR_SEARCH_COMMAND` (PRs name issues in the description: `Closes #123`).
+- **Jira** — an MCP server with tools that read one issue by key, its reporter and its comments (Atlassian: `getJiraIssue`, `listJiraIssueComments`) and, for `/soliton:decompose`, tools that create an issue, list a project's issue types, search issues (an epic's children), create an issue link and list link types. Ask for the server name as it appears in its tool names `mcp__<server>__…` (default `atlassian`; propose a connected server with the read tool) → `JIRA_MCP_SERVER`, and for the site when the account has several (`acme.atlassian.net`) → `JIRA_SITE`. Key pattern default `[A-Z][A-Z0-9]+-[0-9]+`.
+- **GitHub Issues** — read and, by `/soliton:decompose`, created with `gh`. Key pattern default `#[0-9]+`; with the GitHub preset, propose `in:title,body` in `PR_SEARCH_COMMAND` (PRs name issues in the description: `Closes #123`).
 
 Show the key pattern default and let the user replace it → `ISSUE_KEY_PATTERN`.
 
