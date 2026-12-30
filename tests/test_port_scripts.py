@@ -36,11 +36,7 @@ QUALITY_PROFILE = [
     Departure("P6", "os.path.relpath(os.path.dirname(os.path.abspath(__file__)), REPO)",
               "os.path.relpath(project_root.SCRIPTS, HARNESS)"),
     Departure("P6", "the same paths on every project)", "paths in the plugin's folder)"),
-    Departure("P6", '        "<PLUGIN>/', '        "', 77),
-    # The phases of `review` that read these keys stand in `_final-review.md` since 018-2; Forge's own list comes with 018-3.
-    Departure("V10, until 018-3", '"skills/review/SKILL.md"', '"lib/_final-review.md"', 8),
-    Departure("V10, until 018-3", '        "skills/research/SKILL.md",\n        "lib/_final-review.md",\n        "skills/specify/SKILL.md",\n    ],\n',
-              '        "skills/research/SKILL.md",\n        "skills/review/SKILL.md",\n        "skills/specify/SKILL.md",\n    ],\n', 2),
+    Departure("P6", '        "<PLUGIN>/', '        "', 84),
     Departure("P6", "def check_consumers(profile: dict, repo: str = REPO,",
               "def check_consumers(profile: dict, repo: str = HARNESS,"),
     Departure("P6", "check_consumers(profile, repo=repo)", "check_consumers(profile)"),
@@ -131,7 +127,17 @@ def read_gates(repo: str, entries: list[str]) -> str:
         joined = re.sub(rf"(?<![\\w-])(?:{'|'.join(sorted(off))})(?!\\w)", "", joined)
     return "\\n".join([*chunks, joined])
 """),
-    Departure("EM1", 'read_all(repo, section["gateFiles"]),', 'read_gates(repo, section["gateFiles"]),'),
+    # V11 of plan 018: the shared parts are the plugin's step files, and the map names a skill as a file of the plugin.
+    Departure("V11", "a command of `.claude/commands/frg/` counts with the shared parts beside it",
+              "a skill of the plugin counts with the plugin's step files"),
+    Departure("V11", """\
+    if any(entry.startswith(".claude/commands/frg/") for entry in gates):
+        gates = gates + ["<PLUGIN>/lib/_*.md"]
+""", """\
+    if any(entry.startswith(quality_profile.PLUGIN_ENTRY + "skills/") for entry in gates):
+        gates = gates + [quality_profile.PLUGIN_ENTRY + "lib/_*.md"]
+"""),
+    Departure("EM1", 'read_all(repo, gates),', 'read_gates(repo, gates),'),
 ]
 
 GATE = [
@@ -401,6 +407,20 @@ TEST_NEW_EXPORTS = PLACE + [RUN, MISSING]
 TEST_ENFORCEMENT_MAP = PLACE + [
     RUN, MISSING,
     Departure("009-3", "import shutil\nimport sys\n", "import shutil\nimport subprocess\nimport sys\n"),
+    # V11 of plan 018: the skill and its step file are the plugin's.
+    Departure("V11", "test_a_named_forge_command_counts_with_the_parts_it_reads", "test_a_named_skill_counts_with_the_step_files_it_reads"),
+    Departure("V11", """\
+        \"\"\"Forge moves steps from a command into a part; the project's map names the command.\"\"\"
+        self.write("<PLUGIN>/skills/look/SKILL.md", "Read _part.md")
+        self.write("<PLUGIN>/lib/_part.md", "PHASE 4: Moved Check")
+""", """\
+        \"\"\"Soliton moves steps from a skill into a step file; the project's map names the skill.\"\"\"
+        self.addCleanup(setattr, quality_profile, "HARNESS", quality_profile.HARNESS)
+        quality_profile.HARNESS = os.path.join(self.repo, "a [plugin]")
+        self.write("a [plugin]/skills/look/SKILL.md", "Read _part.md")
+        self.write("a [plugin]/lib/_part.md", "PHASE 4: Moved Check")
+"""),
+    Departure("V11", '(["<PLUGIN>/skills/look/SKILL.md"], False)', '(["$CLAUDE_PLUGIN_ROOT/skills/look/SKILL.md"], False)'),
 ]
 
 TEST_TASK_REVIEW = [

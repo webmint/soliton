@@ -1,5 +1,6 @@
 """The skill constitute is Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the departures of
-plans/009-setup.md, section 6 (CO1 to CO5), and of plans/013-checked-claims.md, section 4 (CT1 to CT7), listed here.
+plans/009-setup.md, section 6 (CO1 to CO5), and of plans/013-checked-claims.md, section 4 (CT1 to CT7), listed here. CT4 went
+with the tag `[enforced]`, which Forge 1.85.0 has no more; CT2, CT3 and CT6 are fitted to its text (plans/018-forge-1.85.md, section 8).
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -30,35 +31,54 @@ def corrected(text, old, new):
 
 CONSTITUTE = [
     Departure("CO1", "## Prerequisites\n", f"{NOT_SET_UP}\n\n{SKILL_LINE}\n\n## Prerequisites\n"),
-    Departure("CO2", "- `.claude/agents/` must contain at least one agent\n", ""),
+    Departure("CO2", "- `.claude/agents/` must contain at least one agent that is not marked `# Forge-owned`\n", ""),
     Departure("CO3", "`.claude/templates/constitution.template.md`", "`${CLAUDE_PLUGIN_ROOT}/" + TEMPLATE + "`", 2),
     Departure("CO4", "with each `{{…}}` filled from `.claude/project-config.json` (`{{DATE}}`: today)",
               "with each `{{…}}` filled from `CLAUDE.md` (`{{TESTING}}`: from the layer `testing`, else from the code; "
               "`{{DATE}}`: today)"),
-    Departure("CO5", "`lintConfigs`, `gateFiles`)",
+    Departure("CO5", "`lintConfigs`, `gateFiles`; with",
               "`lintConfigs`, `gateFiles`, for Soliton's checklists in the form that the example in "
-              "`check-enforcement-map.py` shows)"),
-    Departure("CT1", "across different parts of the codebase and extract:",
-              "across different parts of the codebase and extract what to look for; how far it holds, you count (E-PHASE 2):"),
-    Departure("CT2", "- Existing `CONTRIBUTING.md` or `CODE_OF_CONDUCT.md`\n",
-              "- Existing `CONTRIBUTING.md` or `CODE_OF_CONDUCT.md`\n\n" + checked("\nCT2:\n")),
-    Departure("CT3", "gets a concrete code example from it. Tag rules with their source:",
-              "gets a concrete code example from it.\n\n" + checked("\nCT3:\n") + "\nTag rules with their source:"),
-    Departure("CT4", "rules already in place\n",
-              "rules already in place, and only what they refuse: the rest is a rule of its own with its own tag\n"),
-    Departure("CT5", "the **Pattern** and **Framework** lines of 3.2 and 3.4 stay.",
-              "the values that setup filled in (section 1, the **Pattern** and **Framework** lines of 3.2 and 3.4) stay, unless "
-              "the code contradicts them: then correct them, on a re-run after asking."),
-    Departure("CT6", "**HARD GATE**", corrected(
+              "`check-enforcement-map.py` shows; with"),
+    Departure("V1", 'to the "Key Rules" of `.claude/rules/forge.md`:', 'to the "Key Rules" of `_session-rules.md`:'),
+    Departure("CT1", "until a further one shows no new pattern, and extract:",
+              "until a further one shows no new pattern, and extract what to look for; how far it holds, you count (E-PHASE 2):"),
+    # Business rules of an area no longer stand in the constitution, so there is no 5.2 for the answer.
+    Departure("CT2", "one that the code or another rule contradicts is a question to the user\n",
+              "one that the code or another rule contradicts is a question to the user\n\n" + corrected(
+                  checked("\nCT2:\n"), "(6.6; business rules: 5.2).",
+                  "(6.6), also where the business rules stand; a business rule itself goes where "
+                  "`${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → \"Where a Rule Goes\" says.")),
+    # The places are a list of today, which the file does not hold: the approval names them.
+    Departure("CT3", "an example comes from it too. Tag rules with their source:",
+              "an example comes from it too.\n\n" + corrected(
+                  checked("\nCT3:\n"), "write the rule without an exception for them, name them beside it, and ask with the "
+                  "approval whether they are old code or intended",
+                  "write the rule without an exception for them, and ask with the approval, which names them, whether they are old "
+                  "code or intended; what is intended becomes a part of the rule by what admits it, not by its name") +
+              "\nTag rules with their source:"),
+    Departure("CT5", "the **Pattern** and **Framework** lines of 3.2 and 3.4 stay as their opening.",
+              "the values that setup filled in (section 1, and the **Pattern** and **Framework** lines, the opening of 3.2 and "
+              "3.4) stay, unless the code contradicts them: then correct them, on a re-run after asking."),
+    # By the review of 018-3: Forge's setup replaces a stub that is not filled in, Soliton's touches no constitution. Without
+    # this the stub of an earlier setup would keep its old form for good.
+    Departure("CO4", "Only when it is missing: from", "Only when it is missing, or still an older stub (a `to populate_` line, "
+              "and no `**Format**: 2`): from"),
+    Departure("CO4", "`{{DATE}}`: today).", "`{{DATE}}`: today); from an older stub take the values and what the user added: in a "
+              "`[project-specific]` section, each line that is neither a `to populate_` line, a comment nor a value, its words "
+              "unchanged, in the form below. Its `[universal]` sections and \"Rule Tags\" are an earlier template's text and stay "
+              "behind. A line there that speaks of this project, and a business rule of one area, are shown with the approval: ask "
+              "where each goes."),
+    Departure("CT6", "**HARD GATE**: Present", corrected(
         checked("\nCT6, the paragraph"), "line, old → new.",
         "line, old → new, both whole, word for word; only what is contradicted changes, the rest stays.") +
-        "\n**HARD GATE**"),
+        "\n**HARD GATE**: Present"),
     Departure("CT6", "- **Section 4.2.1**: the project's own NEVER DO list\n",
               "- **Section 4.2.1**: the project's own NEVER DO list\n" + corrected(
                   checked("\nCT6, the paragraph", 2),
                   "each line of `CLAUDE.md`, the memory and the layers that says something else, old → new;",
                   "each listed line and its file, old → new, both whole;") +
-              "- **[When places break a rule]**: each place: old code or intended?\n"),  # CT3's question, by the review of 013-2
+              "- **[When places break a rule]**: each place: old code or intended?\n"  # CT3's question, by the review of 013-2
+              "- **[From an older stub]**: each line that has no place yet: where does it go?\n"),  # CO4's question
     Departure("CT6", "Should I make any changes?\"",
               "Should I make any changes? [When lines are listed: And may I change those lines?]\""),
     Departure("CT7", "references the constitution\n",
@@ -66,9 +86,6 @@ CONSTITUTE = [
               "and nothing else there\n"),  # "as listed": with the correction of CT6
     Departure("CT7", "`.claude/quality-profile.json` and the memory entry;",
               "`.claude/quality-profile.json`, the memory entry and the other files you changed;"),
-    # A bridge of plans/018-forge-1.85.md, section 4: a named task goes through the door.
-    Departure("V10, until 018-3", "in a greenfield one the first `/soliton:research`",
-              "in a greenfield one the first task, named in a new session"),
 ]
 
 

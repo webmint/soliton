@@ -4,7 +4,7 @@ Based on detection + user answers, write the project's own part of Soliton. The 
 
 **Only what this step names.** No agent file, and no copy of a skill, a step file, a checklist, a script or a hook: they stay in the plugin, and an update replaces them there. No file of the project names a path of the plugin.
 
-**What is there stays.** Every file below belongs to the project. One that exists is never replaced, and no line of it is changed or removed without the user's yes to that very line; what is missing is added. This holds for a further run as well. An existing `.claude/project-config.json` and `CLAUDE.md` give the defaults of the questions; `.claude/settings.local.json`, the agents in `.claude/agents/` and an existing `constitution.md`, `.claude/memory/MEMORY.md`, `docs/` or `.claude/quality-profile.json` are not touched, not even to add something.
+**What is there stays.** Every file below belongs to the project. One that exists is never replaced, and no line of it is changed or removed without the user's yes to that very line; what is missing is added. This holds for a further run as well. `CLAUDE.md` and `AGENTS.md` are one file through a link: ask too, then leave the team's text in `AGENTS.md` as a plain file and write `CLAUDE.md` as another. An existing `.claude/project-config.json` and `CLAUDE.md` give the defaults of the questions; `.claude/settings.local.json`, the agents in `.claude/agents/` and an existing `constitution.md`, `.claude/memory/MEMORY.md`, `docs/` or `.claude/quality-profile.json` are not touched, not even to add something.
 
 ### 3.0: Overview
 
@@ -13,15 +13,16 @@ Settle the branches of 3.8 and 3.9 first, and ask now what those steps ask; in w
 - the Type Check Command, the packages it does not reach, and that you run it once after the yes;
 - each layer: its folders, its own values, what you wrote for it: the type-safety rules and the patterns you found, and what of the preset you left out or changed (3.2);
 - each folder with source code that no layer and no agent of the project's own covers: in a project with layers no engineer of Soliton starts there; offer to add it to a layer you write now, and for one that is there name it;
+- each `AGENTS.md` of the project, and what loads it from now on (3.1.2): one at the top, above it or at the top of the inner repository by a line in `CLAUDE.md`, one in a folder by a new file of one line, `CLAUDE.md` beside it, or for the inner repository a rule in `.claude/rules/`;
 - each agent of the project's own named `architect`, `performance-analyst`, `api-designer` or `design-auditor`: it keeps its work, and Soliton's agent of that name is not written into `CLAUDE.md` (3.1); when `CLAUDE.md` names Soliton's already, say that the tasks go to that one until the user removes the line;
 - each file: new, or what is added to it, or "stays as it is";
-- by name, what `.claude/settings.json` gets: the permissions, that the plugin `soliton` from the GitHub repository `webmint/soliton` is switched on for everyone who works in this repository, and that these servers of `.mcp.json` start without a question: [their names]; and the answer on the prompt cache, when it was asked: on Yes `"promptCacheTtl": "1h"` in `.claude/settings.json`, on No, also a No that is only the default taken, `"PROMPT_CACHE_1H": "off"` in `.claude/project-config.json`.
+- by name, what `.claude/settings.json` gets: the permissions, with what is not read (`.env` files) and what asks first (a force push); the size at which Claude Code compacts a session by itself; that the plugin `soliton` from the GitHub repository `webmint/soliton` is switched on for everyone who works in this repository, and that these servers of `.mcp.json` start without a question: [their names]; and the answer on the prompt cache, when it was asked: on Yes `"promptCacheTtl": "1h"` in `.claude/settings.json`, on No, also a No that is only the default taken, `"PROMPT_CACHE_1H": "off"` in `.claude/project-config.json`.
 
 Ask: "Write this?" — **Yes** / **Change something** (then show the overview again). The yes covers what was shown and nothing else.
 
 ### 3.1: Generate CLAUDE.md
 
-Read `<PLUGIN>/templates/CLAUDE.project.md` and generate `CLAUDE.md` at project root.
+Read `<PLUGIN>/templates/CLAUDE.project.md` and generate `CLAUDE.md` at project root: only the project's facts. Soliton's general rules come from a hook of the plugin; copy none of them here.
 
 Replace ALL placeholders:
 - `{{PROJECT_NAME}}` — project name from package.json or user input
@@ -40,7 +41,7 @@ Replace ALL placeholders:
 - `{{MONOREPO_TOOL}}` — monorepo tool (or "N/A")
 - `{{SOURCE_ROOT}}` — `.` for standalone projects, or the inner folder name for wrapper mode (e.g., `client-project`)
 - `{{PROJECT_STRUCTURE}}` — generate a tree of the actual project structure (scanning SOURCE_ROOT)
-- `{{DEV_COMMANDS}}` — actual dev/build/test/lint commands from package.json scripts (from SOURCE_ROOT)
+- `{{DEV_COMMANDS}}` — actual dev/build/test/lint commands from `package.json` scripts, `Makefile`, `pyproject.toml` (from SOURCE_ROOT), no placeholders
 - `{{AGENT_LIST}}` — who works on this project's code, one line each: every layer of Question 7 (`` `soliton:engineer` (`Layer: frontend`) — pages, components and their styles ``; for `core` its folders), and every agent of the project's own in `.claude/agents/` with what it is for. The other agents of Soliton are not listed: Claude Code names them to every session by itself. Except `soliton:architect` in a library, a core without a backend framework, and a project with both frontend and backend, `soliton:performance-analyst` in a frontend or API project, `soliton:api-designer` in an API project (REST or GraphQL), and `soliton:design-auditor` in a frontend project with a styling framework, each only when `.claude/agents/` has no agent of that name: tasks reach them only when they are named here. When only one agent may touch certain folders, add the file-layer table below the list: a table `| Files in... | Agent |` with one row `| <dir> (isolated) | <agent> only |` for each. With no layer and no agent of the project's own: one line, `` `soliton:engineer` — all code ``, and below it those of these four agents where they are named
 - `{{COMMIT_ATTRIBUTION}}` — commit attribution rule based on Question 6 answer:
   - **If No (default)**: replace with:
@@ -58,11 +59,13 @@ Replace ALL placeholders:
     `Co-Authored-By: Claude <noreply@anthropic.com>`
     ```
 
-Fill the commands section with REAL commands from the project's `package.json` scripts (or `Makefile`, `pyproject.toml`, etc.). Do NOT use placeholder commands.
-
 **Greenfield note**: If no scripts exist yet (empty `package.json`), generate sensible defaults based on the chosen framework and build tool (e.g., `vite dev`, `vitest`, `eslint .`). Mark them with a comment: `<!-- default, update after scaffolding -->`. Use this same token on **every** text that describes something the scaffolding feature has not created yet: planned paths and structure in `PROJECT_PATHS` and `PROJECT_STRUCTURE` (`CLAUDE.md`, the layers' Project Paths), and planned commands in `DEV_COMMANDS`. One token everywhere lets `/soliton:finalize` find and replace all of them once the scaffolding has landed (Phase 2.5).
 
 **An existing `CLAUDE.md`**: compare it with the template by content, not by headings. Add at its end each section that is missing, and each missing field of "Project Overview" and "Architecture": skills and agents read them by name. A new layer brings its line under "Available Agents"; with the first one, offer to remove the line `` `soliton:engineer` — all code ``. What the file says in its own words stays beside it. Do not add general rules: Soliton gives them to every session itself.
+
+### 3.1.2: The Team's AGENTS.md
+
+Claude Code reads no `AGENTS.md` beside a `CLAUDE.md`. When `CLAUDE.md` and the project config (3.8) are written, run `python3 "<PLUGIN>/scripts/agents-md.py" --root .` and write what it prints: a line for `CLAUDE.md` at its end, under `## Project Instructions` (into a kept `CLAUDE.md` after a yes), the new files as printed. Read each `AGENTS.md` against `CLAUDE.md` and Soliton's general rules (`<PLUGIN>/lib/_session-rules.md`, `_session-flow.md` and `_session-state.md` beside it); the summary lists every contradiction, and you change neither side.
 
 ### 3.2: Write the Layers
 
@@ -71,16 +74,16 @@ One file for each layer of Question 7, plus `code-review` and `testing` when the
 **From a preset**: copy `<PLUGIN>/layers/<name>.md` to `.claude/soliton/agents/<name>.local.md` as it is, then edit the copy:
 - **Preserve the preset's words** — do NOT condense, simplify or reword them; choose each value so that the sentence holds with them (`{{FRAMEWORK}}` without a framework: what the code is really built with, such as "Plain HTML"). Two exceptions, shown in the overview: a section or bullet goes when the code of this layer has nothing it speaks of (Docker without a Dockerfile, an app store without an app, components in packages without one), and a statement about tools or steps says what this project does (a pipeline without a test step). Advice on safety or quality that the code breaks is no exception: it stays
 - Replace each placeholder with the value for the code this layer is for: in a project with a TypeScript front end and a Python back end, `backend` gets the Python framework, tests and folders. `code-review` and `testing` get the values of the whole project. `{{PROJECT_PATHS}}`: the project's actual source directories for this layer (greenfield: planned paths, marked as the Greenfield note says). `{{TESTING}}`: the test framework. `{{DEFAULT_BRANCH}}`: the branch that 3.8 finds, in wrapper mode the source's. A value the project does not have: `N/A` where it stands alone after a label, and inside a sentence words that say what the project does instead
-- Replace `{{TYPE_SAFETY_RULES}}` with 3-5 bullet points for `{{LANGUAGE}}`: escape-hatch types to avoid, null/optional safety patterns, unsafe cast/assertion patterns, and language-specific type concerns. TypeScript, for example: "No `any` types without justification, use optional chaining for nullable access, no unsafe type assertions." An unfamiliar language gets generic rules: "Avoid escape-hatch types, handle nullable values explicitly, no unsafe type casts."
+- Replace `{{TYPE_SAFETY_RULES}}` with bullet points for `{{LANGUAGE}}`: escape-hatch types to avoid, null/optional safety patterns, unsafe cast/assertion patterns, and language-specific type concerns. TypeScript, for example: "No `any` types without justification, use optional chaining for nullable access, no unsafe type assertions." An unfamiliar language gets generic rules: "Avoid escape-hatch types, handle nullable values explicitly, no unsafe type casts."
 - Add project-specific patterns you discovered and counted during detection (existing projects) or framework best-practice patterns (greenfield) — add these as NEW sections or append to existing sections, never replace preset content but for the two exceptions above
 
 **The user's own text**: word for word, under a heading with the layer's name. An empty layer is refused at every launch: without a text write no file, and name the layer in the summary.
 
 ### 3.3: Generate settings.json
 
-Read `<PLUGIN>/templates/settings.project.json` and write `.claude/settings.json`. An existing file is merged, object by object: inside `permissions`, `env`, `enabledPlugins` and `extraKnownMarketplaces` too, only the missing keys are added, and each missing rule goes to the end of `permissions.allow`. Ask the user only where the same key already has another value.
+Read `<PLUGIN>/templates/settings.project.json` and write `.claude/settings.json`. An existing file is merged, object by object: inside `permissions`, `env`, `enabledPlugins` and `extraKnownMarketplaces` too, only the missing keys are added, and each missing rule goes to the end of its list in `permissions`. Of `deny` and `ask` the rules on `.env` are added only when none of the project's own names `.env` there, and those on a force push only when none names `git push`: the user has decided. A rule in `.claude/settings.local.json` counts too; read that file, do not write it. Beside `"enableAllProjectMcpServers": true` the key `enabledMcpjsonServers` has no effect: do not add it, offer the exchange that "A Further Run" describes, on a first run too. Ask the user only where the same key already has another value.
 
-**Context limit**: not asked. A `SOLITON_CONTEXT_*` value already there stays. Only a 200k model needs one: `SOLITON_CONTEXT_WINDOW` `200000`.
+**Context limit**: not asked. The template's `autoCompactWindow` backs up the context guard's stop at 212k. A value already there stays; beside one in `.claude/settings.local.json`, or a `SOLITON_CONTEXT_*` value in either file, the key is not added. Only a 200k model needs one: `SOLITON_CONTEXT_WINDOW` `200000`.
 
 **Prompt cache** (Question 7): on **Yes** add the key `"promptCacheTtl": "1h"` (Claude Code 2.1.242 or later; the main session only). Not `ENABLE_PROMPT_CACHING_1H`: it also makes the subagents' cache writes dearer, and their calls rarely pause for five minutes. On **No** write no cache key here; 3.8 records the answer.
 
@@ -127,15 +130,9 @@ For **greenfield projects**: Create the stubs. The tech-writer agent will popula
 
 ### 3.7: Wrapper Mode Setup (wrapper only)
 
-If wrapper mode is active, perform these additional steps:
+1. **Add inner folder to .gitignore**: append the line `[SOURCE_ROOT]/` to the wrapper's `.gitignore` (create it when missing), so that the wrapper repo does not track it.
 
-1. **Add inner folder to .gitignore**: Append `[SOURCE_ROOT]/` to the wrapper's `.gitignore` file (create `.gitignore` if it doesn't exist). This prevents the wrapper repo from tracking the inner project's files.
-   ```
-   # Inner project (separate git repo)
-   [SOURCE_ROOT]/
-   ```
-
-2. **Check for inner project's .claude/**: If the inner project already has a `.claude/` directory, warn the user: "The inner project at `[SOURCE_ROOT]/` already has its own `.claude/` directory. This wrapper's `.claude/` will take precedence for Claude Code running in the wrapper root."
+2. **Check for inner project's .claude/**: when it has one, tell the user that in a session started in the wrapper root this wrapper's `.claude/` takes precedence.
 
 ### 3.8: Write Project Config
 
@@ -154,7 +151,6 @@ Write `.claude/project-config.json` with the values that Soliton's skills and sc
   "DELIVERY_MODE": "autonomous",
   "DELIVERY_GATES": "",
   "MERGE_MODE": "pr",
-  "REVIEW_PR_AFTER_OPEN": "on",
   "REVIEW_BEFORE_PUSH": "on",
   "ROADMAP_FILE": "",
   "PUSH_REMOTE": "origin",
@@ -172,16 +168,14 @@ Write `.claude/project-config.json` with the values that Soliton's skills and sc
 }
 ```
 
-`PROJECT_MODE` is `greenfield` or `existing` (STEP 0.5). `AC_VERIFICATION` is always `auto`, `browser-only`, `api-only` or `off` (Question 8 skipped: the value it suggests for this project, else `off`). Every value is a JSON string; a key of Question 7 or 10, or an address of Question 8, that is skipped or does not apply is `""`. `PR_CHECK_COMMAND` is never proposed: it runs the PR author's code (`_review-pr-config.md`). Placeholders `<N>` and `<KEY>` stay literal: commands replace them at run time. The other keys of an existing file stay.
+`PROJECT_MODE` is `greenfield` or `existing` (STEP 0.5). `AC_VERIFICATION` is always `auto`, `browser-only`, `api-only` or `off` (Question 8 skipped: the value it suggests for this project, else `off`). Every value is a JSON string; a key of Question 7 or 10, or an address of Question 8, that is skipped or does not apply is `""`. `PR_CHECK_COMMAND` is never proposed: it runs the PR author's code (`_review-pr-config.md`). Placeholders `<N>` and `<KEY>` stay literal: commands replace them at run time. The other keys of an existing file stay, but for a `REVIEW_PR_AFTER_OPEN` when Question 9 was asked.
 
 **Detecting DEFAULT_BRANCH**: Use this cascade during Step 1:
 1. `git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null` → parse branch name
-2. Check if `main` exists: `git show-ref --verify --quiet refs/heads/main`
-3. Check if `master` exists: `git show-ref --verify --quiet refs/heads/master`
-4. Check if `develop` exists: `git show-ref --verify --quiet refs/heads/develop`
-5. If none found, default to `main`
+2. The first of `main`, `master`, `develop` that `git show-ref --verify --quiet refs/heads/<name>` finds
+3. None: `main`
 
-**Optional delivery keys** (Question 9; a missing key means its default, so older configs need no migration): `DELIVERY_MODE` (`interactive` | `autonomous`; missing = `interactive`), and in autonomous mode `DELIVERY_GATES`, `MERGE_MODE`, `PR_APPROVAL`, `REVIEW_PR_AFTER_OPEN`, `REVIEW_BEFORE_PUSH`, `ROADMAP_FILE`, `PUSH_REMOTE`, `PUSH_BRANCH_PREFIXES`. Every value is a JSON string.
+**Optional delivery keys** (Question 9; a missing key means its default, so older configs need no migration): `DELIVERY_MODE` (`interactive` | `autonomous`; missing = `interactive`), and in autonomous mode `DELIVERY_GATES`, `MERGE_MODE`, `PR_APPROVAL`, `REVIEW_BEFORE_PUSH`, `REVIEW_PR_AFTER_OPEN`, `ROADMAP_FILE`, `PUSH_REMOTE`, `PUSH_BRANCH_PREFIXES`. Every value is a JSON string.
 
 **Optional parts key** (Question 11): `RELATED_WORKSPACES`, written as one string on **Yes** and as `""` on **No**, like the skipped Question 10 keys. `""` and `"N/A"` mean off.
 
@@ -196,7 +190,7 @@ Create `.claude/quality-profile.json`, the per-project binding of the generic qu
 - `.gitignore`: add each of these lines that it lacks (create the file if it doesn't exist): `.claude/session-state.md`, `.claude/wip.md`, `.claude/.gate-logs/`.
 - `.mcp.json`: add this server beside the project's own, unless one of that name is there:
   ```json
-  "context7": { "command": "npx", "args": ["-y", "@upstash/context7-mcp@latest"] }
+  "context7": { "command": "npx", "args": ["-y", "@upstash/context7-mcp@4.9.20"] }
   ```
   When `AC_VERIFICATION` is `auto` or `browser-only`, also `chrome-devtools`, as it stands in Question 8.
 
@@ -239,6 +233,10 @@ Read back every generated file: no `{{…}}` may remain (`<N>`, `<KEY>`, `<HEAD>
 - Inner project added to .gitignore
 - Both repositories get commits: the workflow's in the wrapper, WIP commits in the inner one, squashed into `[TICKET-ID] - Description` at the end
 - You push both
+
+### AGENTS.md (when there is one):
+- Loaded through: [the lines and files of 3.1.2]
+- Contradicts Soliton's rules: [both texts with their files; Claude may follow either until you decide which holds | none]
 
 ### Next Steps:
 1. Review the files, adjust if needed, and commit them (the audit counts code older than that commit as old) [no git repository yet: after `git init -b [DEFAULT_BRANCH]`]

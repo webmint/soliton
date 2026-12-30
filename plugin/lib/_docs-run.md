@@ -4,7 +4,7 @@ Read by the session that runs `/soliton:onboard` or `/soliton:refresh-docs`, onc
 
 ## The Run File
 
-Before the first launch: `mkdir -p .docs-run && echo '*' > .docs-run/.gitignore` (the folder ignores itself, so nothing in it is ever committed). Then write `.docs-run/plan.md`. It is the only place where the plan is written out in full; no prompt repeats it.
+Before the first launch: `mkdir -p .docs-run && echo '*' > .docs-run/.gitignore` (the folder ignores itself, so nothing in it is ever committed); `/soliton:onboard` first deletes a `.docs-run/` without a `plan.md`: a report left in it would pass for one of this run. Then write `.docs-run/plan.md`. It is the only place where the plan is written out in full; no prompt repeats it.
 
 ```
 # Run of [the command with its arguments]
@@ -78,9 +78,12 @@ Before either, the user makes sure that none of its agents still runs, in anothe
 - Where `_project-docs.md` speaks of your prompt (what the user agreed to, prior notes), it means your section of this file.
 - The sections of the other agents list all other documents of the run and what they cover. Link to a neighbour instead of describing it, also when its document is not written yet: it will be, at this path. Each area that yours uses, and each that uses yours, is linked where your document names it.
 - `docs/overview.md` and `docs/architecture.md` are the last agent's. Every other agent names in its report what belongs in them.
-- The report is your last action, when your documents are stamped: written once and whole, at most 40 lines, because the file says that you have finished. It has these five sections, with `None.` in an empty one:
+- The report is your last action, when your documents are stamped: written once and whole, at most 40 lines beside those of `Files`, because the file says that you have finished. It has these six sections, with `None.` in an empty one:
 
 ```
+## Files
+[When your section names changed files: a line for each, as `_project-docs.md` → "The Report" says]
+
 ## Read
 [The files and directories you read, and what there concerns other areas. Which areas this one uses and which use it, each with the symbol]
 
@@ -97,4 +100,4 @@ Before either, the user makes sure that none of its agents still runs, in anothe
 [Only what your documents do not already say: tight or circular coupling, complex or risky places, departures from `constitution.md`, each with its file]
 ```
 
-- Then return two or three lines and nothing more: the documents done, what could not be done, the path of the report. Only when the write is refused, return the whole report instead.
+- Then return only this: the documents done, what could not be done, the path of the report. Only when the write is refused, return the whole report instead.

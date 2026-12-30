@@ -4,7 +4,7 @@ description: Adversarial Codebase Audit
 
 # /soliton:audit — Adversarial Codebase Audit
 
-Standalone, on-demand whole-codebase audit for periodic "second opinion" quality reviews. Invokes review agents in ADVERSARIAL MODE to hunt for mislogic, contradictions, and lying code, and runs a **structural lens** (Phase 3.5) that measures duplication, single sources, variation points and responsibility placement across modules. Read-only for source code: it writes only its report, its temp files, `audits/.gitignore` and the findings register (`audits/register/`, with its `audits/.gitattributes`) under `audits/`, and the learning step's checklist items (Phase 5). Writes a dated report to `audits/YYYY-MM-DD-audit.md` (with its Structure section, the theme status against the previous audit and a drafted theme triage) and prints inline. **NOT part of any workflow chain — invoke manually after several specs ship, or on the audit cadence of the project's audit gate (`--since-last`).**
+On-demand whole-codebase audit for periodic "second opinion" quality reviews. Invokes review agents in ADVERSARIAL MODE to hunt for mislogic, contradictions, and lying code, and runs a **structural lens** (Phase 3.5) that measures duplication, single sources, variation points and responsibility placement across modules. Read-only for source code: it writes only its report, its temp files, `audits/.gitignore` and the findings register (`audits/register/`, with its `audits/.gitattributes`) under `audits/`, and the learning step's checklist items (Phase 5). **NOT part of any workflow chain — invoke manually after several specs ship, or on the audit cadence of the project's audit gate (`--since-last`).**
 
 ## Usage
 ```
@@ -28,8 +28,6 @@ The general rules of Soliton hold for the whole run. A hook puts them into your 
 
 ## PHASE 1 — Load Context & Guard
 
-**Step order matters**: cheapest guards first, mode determination before mode-conditional I/O.
-
 1. **Determine mode from `$ARGUMENTS` (no I/O)**:
    - Empty or `--full` → **broad mode**
    - `--since-last` → **broad mode** over the cadence file set (Phase 2); falls back to `--full` when there is no previous audit
@@ -50,7 +48,7 @@ The general rules of Soliton hold for the whole run. A hook puts them into your 
 
 5a. **Project binding** (`.claude/quality-profile.json`, when present; an unset key falls back as noted):
    - `searchScopes` and `generatedDirs`: every glob, grep and file count of this audit, and of every agent it launches, stays inside the search scopes and skips the generated directories (`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/quality_profile.py" scopes` prints the resolved scopes). Unset: the Source Root, nothing skipped.
-   - `enforcementMap`: run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check-enforcement-map.py"` (each problem it prints is a finding of the structural lens; in narrow mode, or when the lens is skipped, list the problems in the report's Summary instead), then read the enforcement map (the table under that heading). A rule tagged `review-only` with a violation in this audit and in the previous audit gets a proposed machine check (lint rule, catalog test or ratchet) in the report's Summary. Unset: skip.
+   - `enforcementMap`: run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check-enforcement-map.py"`, and also without a map `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/rules-for.py" check` (each problem they print is a finding of the structural lens; in narrow mode, or without the lens, it goes into the Summary), then read the map. A rule tagged `review-only` with a violation in this audit and in the previous audit gets a proposed machine check (lint rule, catalog test or ratchet) in the report's Summary. Unset: skip.
    - `ratchets` and `baselineFile`: the measurements of the structural lens (Phase 3.5, S1): each ratchet's count, its baseline and the locations behind it (`locationsCommand`). Unset: S1 records "no ratchets bound" and the lens relies on its own searches.
    - `semanticClones`: the optional semantic-clone step of the structural lens (S1a). Unset or `enabled` false: the step is skipped.
    - `canonicalSources`: the canonical sources registry (the table under that heading): the concepts with a single definition, checked by the structural lens (S2, S3). Unset or an empty table: the lens builds its concept list from its other sources (S2) and proposes the first rows.
@@ -66,8 +64,6 @@ The general rules of Soliton hold for the whole run. A hook puts them into your 
    No previous report: skip, and say so in the report ("first audit under the loop").
 
 ## PHASE 2 — Determine Scope
-
-There are two pipeline shapes: **broad** (`--full`) and **narrow** (file / directory / `--uncommitted`). Narrow scopes simplify the pipeline.
 
 ### Broad mode (`--full` / empty) — full pipeline
 
@@ -94,7 +90,7 @@ Count and fan out this set as in broad mode. The structural lens (Phase 3.5) sti
 ### Narrow mode (`--uncommitted` / file / directory) — simplified pipeline
 
 - **`--uncommitted`**: collect the changed files with `git diff --name-only`, `git diff --cached --name-only` and the new ones with `git ls-files --others --exclude-standard`, under the search scopes, never `audits/`. If no uncommitted changes, stop with: `No uncommitted changes. Use --full or specify a path.`
-- **File path**: read the file (full content even if `:start-end` line range given). If line range specified, mark it as the focus area but include the full file for context. Read up to 3 import-related files for cross-file logic flow.
+- **File path**: read the file (full content even if `:start-end` line range given). If line range specified, mark it as the focus area but include the full file for context. Read the files it imports, or that import it, whose code its logic depends on.
 - **Directory path**: glob source files in the directory, exclude tests/config/assets. If more than 20, prioritize by criticality heuristic (auth, API, data access).
 
 **Pipeline simplifications for narrow mode**:
@@ -118,7 +114,7 @@ First `mkdir -p audits` (Phase 1 step 4); when `audits/.gitignore` does not exis
 7. **Append the closing mode reminder as the very last instruction** (see 3.3).
 8. Instruct the agent to write its findings to `audits/.tmp-{agent-name}.md` (its name without `soliton:`; a module fan-out: `.tmp-{agent-name}-<module>.md`) instead of returning them inline; Phase 4 reads these files.
 
-Every agent prompt of this command (the structural lens's too) carries only facts (`_session-rules.md` → "Prompts for Agents").
+Every agent prompt (the structural lens's too) carries only facts (`_session-rules.md` → "Prompts for Agents").
 
 ### 3.1 — Agent-specific focus blocks
 
@@ -146,6 +142,7 @@ Each agent writes its findings to the file its prompt names using this **fixed p
 # Agent: {agent-name}
 # Status: complete
 # Finding count: N
+# Left out: N
 
 ## Finding 1
 Severity: Critical | High | Medium | Info
@@ -178,8 +175,8 @@ Also at:                                         (structural findings only: ever
 ````
 
 **Hard rules for the agent**:
-- **Cap at 30 findings.** Self-triage. If you have more, drop the lowest-confidence ones.
-- **The Evidence block must be a literal copy from the file.** Do not paraphrase, do not abbreviate, do not insert `...`. If the relevant code is more than 20 lines, cite the most important 5–10 lines.
+- **At most 30 findings**, by severity, then confidence. `# Left out:` counts the rest (0 when none), one line below it for each Critical or High: file:line and pattern.
+- **The Evidence block must be a literal copy from the file.** Do not paraphrase, do not abbreviate, do not insert `...`. From a long passage, cite the lines that show the defect.
 - **The Line field must point to the first line of the Evidence block in the actual file.**
 - **Every `Also at` entry carries its own verbatim line** from the cited file; Phase 4.2 validates each entry like the Evidence block and drops an entry that fails (the finding stays if its main Evidence holds).
 - If the agent fails partway, it must still write a temp file with `# Status: failed` and a `# Reason: <message>` line, so Phase 4 can detect failure.
@@ -188,7 +185,7 @@ Also at:                                         (structural findings only: ever
 ### 3.3 — Closing mode reminder (verbatim, appended as the last instruction in every agent prompt)
 
 ```
-REMEMBER: ADVERSARIAL AUDIT MODE is in effect. Bias toward false positives ONLY when grounded in verbatim quotes from the actual code. Fabrications are forbidden. Cap your findings at 30 — self-triage to the most important. Every finding needs a verbatim Evidence quote and a Confidence tier. Do not soften. Critical of code, not people.
+REMEMBER: ADVERSARIAL AUDIT MODE is in effect. Bias toward false positives ONLY when grounded in verbatim quotes from the actual code. Fabrications are forbidden. At most 30 findings, by severity, then confidence; the rest is counted under `# Left out:`. Every finding needs a verbatim Evidence quote and a Confidence tier. Do not soften. Critical of code, not people.
 ```
 
 ### 3.4 — Batched parallel launch
@@ -247,14 +244,14 @@ S1a Semantic candidates (optional). Runs only when `semanticClones` in
      implemented twice) becomes a concept for S2 and, with S3's evidence rules, a
      finding. Noise (getters, mappers, CRUD boilerplate, exhaustiveness switches,
      generated or declarative code) is dismissed with a one-line reason. Record the
-     counts: pairs reported, clusters, confirmed, dismissed, already tracked.
+     counts: pairs reported, clusters, confirmed, dismissed, already tracked, not reviewed.
 
 S2 Concept inventory. List the concepts that must have exactly one definition:
    a. every row of the canonical sources registry (<canonical sources>; may be empty);
    b. the concepts behind the S1 duplicate clusters;
    c. derived figures and business rules: values computed from other data (totals,
       remaining or open quantities, balances, states derived from other records) and
-      rules the constitution, the architecture doc or the planning sources state;
+      rules the constitution, a document's Rules or the planning sources state;
    d. closed sets: every field or parameter that holds a kind, type, status, mode or
       role, found by its declaration (enum, union type, check constraint, literal list);
    e. cross-cutting technical concerns every feature module needs: reading and
@@ -269,6 +266,7 @@ S2 Concept inventory. List the concepts that must have exactly one definition:
    Keep the concepts with two or more consumers, at most about 40, most consumers first.
    Write them as a table: concept, kind (derived figure | business rule | closed set |
    shared helper | cross-cutting seam), owner if one exists, the files that use it.
+   Below it name the other concepts with two or more consumers: not examined.
 
 S3 Derivations. For each concept, search the scope three ways: by name, by signature,
    and by meaning (the same expression shape: the same join, filter or aggregate, the

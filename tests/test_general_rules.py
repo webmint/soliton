@@ -15,7 +15,7 @@ import sys
 import tempfile
 import unittest
 
-from tests.port_rules import PLUGIN, REPO, THIS_PLAN, Departure, forge_file, port, read
+from tests.port_rules import PLUGIN, REPO, Departure, forge_file, port, read
 from tests.test_mix_layer import snapshot
 
 PARTS = {"1": "_session-rules.md", "2": "_session-flow.md", "3": "_session-state.md"}
@@ -30,11 +30,12 @@ STATE_SECTIONS = ["Artifact Storage", "Session Continuity"]
 FORGES_HEAD = "# Forge Rules\n\nHow work runs in this project, "
 
 # The project's template: the lines of Forge's, first and last (plan 004, section 4). Of those that are not here, the
-# commit convention (without its attribution, which is the project's) is general and stands in part 3.
-PROJECT_LINES = [(1, 15), (19, 34), (40, 40), (42, 42), (107, 107), (119, 120), (153, 157)]
-COMMIT_LINES = [(107, 117), (122, 126)]
-WRAPPER_LINE = 17  # stands for the Wrapper Mode text of the setup wizard, which goes into part 3 (G1)
-WRAPPER_TEXT = (342, 350)  # its lines in the setup wizard
+# commit convention (without its attribution, which is the project's) is general and stands in part 3. The paragraph that
+# names Forge's rules file has no counterpart: a hook brings the rules (plan 018, section 5).
+PROJECT_LINES = [(1, 3), (7, 17), (21, 36), (38, 38), (40, 40), (44, 44), (56, 57), (65, 69)]
+COMMIT_LINES = [(44, 54), (59, 63)]
+WRAPPER_LINE = 19  # stands for the Wrapper Mode text of the setup wizard, which goes into part 3 (G1)
+WRAPPER_TEXT = (341, 349)  # its lines in the setup wizard
 
 RULES_TITLE = "# General rules, part 1: how to work"
 RULES = [
@@ -169,19 +170,17 @@ class TextsTest(unittest.TestCase):
             self.assertNotIn("{{", read(os.path.join(PLUGIN, "lib", name)), name)
 
     def test_every_skill_that_the_flow_names_is_there(self):
-        """G2 named those still to come; `evaluate` comes with 018-3."""
         flow = port(sections(["Workflow Commands"]), f"lib/{PARTS['2']}")
         named = set(re.findall(r"/soliton:([a-z-]+)", flow))
         self.assertEqual(len(named), 21)
-        self.assertEqual([name for name in sorted(named) if not os.path.exists(os.path.join(PLUGIN, "skills", name))
-                          and f"skills/{name}/SKILL.md" not in THIS_PLAN], [])
+        self.assertEqual([name for name in sorted(named) if not os.path.exists(os.path.join(PLUGIN, "skills", name))], [])
 
     def test_the_skills_that_the_skill_tool_does_not_load_are_named(self):
         """The case that plan 004 left to the ones that bring them. The session starts `decompose` itself since 018-2."""
         skills = os.path.join(PLUGIN, "skills")
         closed = {name for name in os.listdir(skills) if os.path.isfile(os.path.join(skills, name, "SKILL.md"))
                   and "\ndisable-model-invocation: true\n" in read(os.path.join(skills, name, "SKILL.md")).split("\n---\n", 1)[0] + "\n"}
-        self.assertEqual(closed | {name for name in ("evaluate",) if f"skills/{name}/SKILL.md" in THIS_PLAN}, {"conduct", "evaluate"})
+        self.assertEqual(closed, {"conduct", "evaluate"})
         state = read(os.path.join(PLUGIN, "lib", PARTS["3"])).split("### After a Compaction\n", 1)[1].split("\n### ", 1)[0]
         self.assertIn("`conduct` and `evaluate` are not loaded by the Skill tool: read `<PLUGIN>/skills/<name>/SKILL.md`", state)
 

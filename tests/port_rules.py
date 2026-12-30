@@ -69,33 +69,12 @@ GATE = '`"${CLAUDE_PLUGIN_ROOT}/scripts/gate.sh" <name> -- <command>`'
 # Sections of the general rules and of the project's CLAUDE.md: `general_sections` in tests/test_repo.py.
 NOT_PORTED = {}
 
-# P11: the targets that the plan in work brings itself -> the item. 003-7 and 017-5 emptied it.
-THIS_PLAN = {
-    "skills/evaluate/SKILL.md": "018-3",
-}
+# P11: the targets that the plan in work brings itself -> the item. 003-7, 017-5 and 018-3 emptied it.
+THIS_PLAN = {}
 
 # Plan 018: Forge's files whose text in the plugin is still that of 1.81.2, and those new in 1.85.0 that the plugin does
 # not have yet -> the row that brings them to 1.85.0. A row removes its lines; 018-4 empties the list and takes it out.
 STILL_BEFORE = {
-    **dict.fromkeys((
-        ".claude/commands/_docs-run.md",
-        ".claude/commands/frg/audit.md",
-        ".claude/commands/frg/constitute.md",
-        ".claude/commands/frg/evaluate.md",
-        ".claude/commands/frg/onboard.md",
-        ".claude/commands/frg/refresh-docs.md",
-        ".claude/commands/frg/security.md",
-        ".claude/commands/frg/setup-wizard.md",
-        ".claude/templates/CLAUDE.template.md",
-        ".claude/templates/constitution.template.md",
-        ".claude/templates/memory.template.md",
-        ".claude/templates/settings.template.json",
-        ".mcp.json",
-        "scripts/chrome-devtools-mcp.sh",
-        "scripts/forge/check-enforcement-map.py",
-        "scripts/forge/quality_profile.py",
-        "tests/scripts/forge/test_check_enforcement_map.py",
-    ), "018-3"),
     **dict.fromkeys((
         ".claude/checklists/breakdown-gate.md",
         ".claude/checklists/plan-gate.md",

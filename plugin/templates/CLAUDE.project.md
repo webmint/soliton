@@ -44,4 +44,4 @@ This file provides guidance to Claude Code when working with code in this reposi
 
 - [Constitution](constitution.md) — Project rules and patterns
 - [Specs](specs/) — Feature specifications, plans, and tasks
-- [Memory](/.claude/memory/MEMORY.md) — Persistent learnings
+- [Memory](.claude/memory/MEMORY.md) — Persistent learnings
