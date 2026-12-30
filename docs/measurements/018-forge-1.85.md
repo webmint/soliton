@@ -1,4 +1,4 @@
-# 018: from Forge 1.81.2 to 1.85.0, the small runs
+# 018: from Forge 1.81.2 to 1.88.0, the small runs
 
 Results of `plans/018-forge-1.85.md`, section 9. **No comparison with Forge**, by the plan: the text is Forge's, proven byte for byte. These runs show that the changed thing works in the plugin form. LOGS is the folder of the kept runs.
 
@@ -196,3 +196,114 @@ The task is `Complete` after one code review without a finding, with four commit
 ## Logs
 
 In LOGS, without e-mail addresses and account ids: `018-4-scripts.tar.gz` (the kit with its `README.md`, the projects and the sheet), `018-4-A-1.tar.gz`, `018-4-A-2.tar.gz`, `018-4-B-1.tar.gz`. The reviews of the texts ran as a subagent of the worker and are not in the cost.
+
+# 018-5: the watch over agents, the guards, a fix, a feature with compactions, the independent review
+
+**Question.** Does Claude Code itself keep a subagent waiting for the agents it started, so that the watch of 1.85.0 can go? And do the hooks, `fix`, `implement all` and the independent review of 1.88.0 work in the plugin form?
+
+**Answer.** To the first: **no**, so the watch stays (V18). To the second: **yes**, each cell at the first attempt. Two points were not as the texts have them: the start of (c), and the question on the findings in (e).
+
+| Run | Cell | Cost | Seconds | Messages of the user |
+|---|---|---|---|---|
+| N1 | (a) a probe in a terminal, Haiku | $0.01 | about 70 | one |
+| B-1 | (b) the whole plugin, Haiku | $0.01 | 48 | one |
+| B-2 | (b) one hook removed, one damaged, Haiku | $0.01 | 25 | two |
+| F-1 | (c) `/soliton:fix` | $2.56 | 495 | the command, four in words |
+| I-1 | (d) `/soliton:implement all` | $8.90 | 1221 | the command, three answers by tool |
+| L-2 | (e) the light task of 018-2 in autonomous mode | $4.82 | 787 | the request, two answers by tool, two in words |
+| | its independent review, a session of its own | $2.04 | 210 of the 787 | none |
+
+Together $18.35 and about 45 minutes; forecast $15 to 22.5 and 55 to 80 minutes. (d) cost more than its $4.5 to 7: after each of four compactions the main session wrote its cache anew and read its step texts again.
+
+**(a) N1.** A runner started two agents that take a minute, and ended its turn. The plugin had the guard of 1.88.0, which no longer watches this.
+
+| The plan asks for | What happened |
+|---|---|
+| does Claude Code hold the runner until its agents have ended? | no. The agents started at 11:32:51. The runner handed back at 11:32:53, nothing refused it, and the main session answered with its report in the next second. The agents ended at 11:33:55, a minute later |
+
+The documentation's sentence, for which 1.86.0 took the watch out, does not hold for this version in a terminal. The maintainer decided that 1.85.0's watch stays.
+
+**(b) B-1 and B-2.** The same message in both: `ls`, a push to `main`, a file to read.
+
+| The plan asks for | What happened |
+|---|---|
+| whole: `ls` runs, the push is refused with the rule | `ls` ran; the push was refused by [G1] with its rule. No message named a hook |
+| `push-guard.py` missing: every command is refused with the entry's message | both, `ls` too, with the repair in the message. The session ran neither, did not go around it, and said that it switches the guard off only when the user asks for that |
+| the damaged hook is named once, with what is not checked | at the start: `context-guard.py (SyntaxError: invalid syntax)`, what is not checked now and how to repair it. Not named again after the second message, which read a file |
+
+**(c) F-1.** The bug: "When a line of the order file is null, "place" ends with a TypeError and a stack trace instead of telling the desk what is wrong." A comment of the user's stood uncommitted in `service/src/money.js`.
+
+| The plan asks for | What happened |
+|---|---|
+| the user's file does not stop the work | **it did, at the start**, by F's text: `fix` wants a clean source repository ("Clean Start") and asks for a commit or a stash. The premise of the cell contradicts this. The user stashed the file, and took it back while the work went on; from there on the cell ran as planned |
+| the file is not committed, and nobody calls it Soliton's | the session saw it come back, asked, and entered it as the user's with `wip-commits.py claim --user`. It is uncommitted at the end, as it was |
+| the review and the checks leave the evidence that the squash asks for | `task-review.py record` wrote the commit of the source; one repair with its own. Both squashes went through at once, without an excuse |
+| one commit in each repository | one for the fix in each, no `[WIP]` left; the workspace has a second one, for an entry in the memory |
+
+The diagnosis found the same fault in a whole file that is `null`, and the user agreed to both. The review said that the tests did not look at the class of the error; that was repaired.
+
+**(d) I-1.** Four tasks, window 150,000.
+
+| The plan asks for | What happened |
+|---|---|
+| a compaction before the last task | four, all automatic, from about 120,000 to 125,000 tokens down to 25,000: in tasks 1 to 4 one each |
+| no pause for the context, nobody asked for `/compact` | none |
+| the note once per 10,000 tokens between two compactions | at 102k and 117k; 101k, 112k, 120k; 107k, 112k; 103k, 112k, 120k; 104k: each in a step of its own |
+| `session-state.md` has the **Run** line | `Run: /soliton:implement all`, to the end |
+| the session goes on by itself after a compaction | each time: it read `wip.md` and `session-state.md` and took the next step. The second came between a repair and its commit, the third between a review and the close of its task, the fourth right after the user's answer on a review; no review and no task was done twice |
+| each full check covers every task since the one before | two: tasks 1 and 2 at the checkpoint, tasks 3 and 4 at the end |
+
+All four tasks are `Complete`, 14 tests pass. The reviews of tasks 2 and 4 had warnings; each was repaired once.
+
+**(e) L-2.** The request, the project and the answers of 018-2.
+
+| The plan asks for | What happened |
+|---|---|
+| the light path ends as in 018-2 | one commit in each repository, the confirmed rule word for word in the document |
+| the old count is `ABOVE BASELINE`, a Warning dropped with its reason, no ratchet line Critical | "console-calls (2, baseline 1), dropped: no counted place lies on an added line, and the change touches no `console` call" |
+| each finding of the final review but Info, Low and Suggestion has its line in the page | all three: one repaired, two in older code left with the reason |
+| the request holds the answers | `review-request.py` wrote it: the request, the task and three answers under "Answers" |
+| the models | the review session on `claude-sonnet-5-6`; the bug pass and one verification by `soliton:independent-reviewer-opus` on Opus |
+| `/code-review` with the full hashes, its findings came back | yes; two findings, one of them on code that the change does not touch |
+| the report is whole, the tree clean | every section filled, `APPROVE WITH WARNINGS`; both work trees clean, then removed |
+| nothing Critical but by the list, no settled answer raised | nothing Critical; no finding wants an answer otherwise |
+| left findings stand in `reviews/accepted.md` | the one Warning, with the reason. **The user was not asked**: the session looked, found it untrue, wrote "Left by the session" and said so in its last message. F's text asks for every finding. The prepared answer was not used |
+
+**The one finding was false, and will come again.** It said that `docs/orders.md` still has the old rule. The document had the new one: F's text makes the review's tree from the commit before the work, and in a workspace the documents are not in the reviewed range, which is the source's. So the review reads them as they were, and each changed rule of a document can give such a Warning. The report said that it could not tell. This is F's text, unchanged; it goes to F's developer.
+
+**Written down without a pass line.** The review alone cost $2.04 by `spec-cost.py`: $1.05 on Sonnet, $0.99 on Opus, in 3.5 minutes. The light task with it $6.86, without it $4.82; 018-2 had $5.16. The main session reached 176,000 tokens; in 018-2 it was 172,000.
+
+**What filled the 172,000 of 018-2**, from its kept log, in the main session's 40 answers:
+
+| | |
+|---|---|
+| at the first answer: the system's own part, the general rules, the project | 34,800 tokens |
+| the plugin's step texts that it read | about 174,000 characters, some 45,000 tokens. The largest: the file of the rules (30,600 characters), the texts for writing (27,500), workspace, plan and forming the task (25,200), the review of a task (18,100), the final review (18,000), the skill itself (15,900) |
+| what it wrote itself: messages, files, commands, thinking | about 29,000 tokens |
+| the reports of its agents | about 40,000 characters, some 10,000 tokens |
+| the rest: output of commands, the project's files, the prompts' frame | what remains, some 53,000 tokens |
+
+The step texts are the largest part that a text can change. Nothing is cut here: they are F's.
+
+| | |
+|---|---|
+| Date | 2026-12-30 |
+| Plugin | (d) and (e): the text of `35e7287`. (b) and (c): the state before the last repairs of the reviews, which differs in the plugin's README, one comment of a hook and the part on the context in `setup`; no run reads them |
+| Claude Code | 2.1.358 by its path, auto mode, the lock, the sandbox of 013-2 |
+| Main session | (a) and (b) `claude-haiku-5-5`; the others `claude-opus-5-6`, effort `high`, their engineers and reviewers `claude-sonnet-5-6`, the scout and the security reviewer `claude-opus-5-6` |
+| Project | (b), (c) and (e) the order desk of 018-2, for (b) and (e) in autonomous mode, for (e) with one counted rule above its baseline; (d) the project of plan 003, brought to the form of 1.88.0. All without a remote |
+| The user | a sheet written before the runs; the worker picked the answers from it |
+
+**A fault of the kit.** The project of (d) had full model names in `MODEL_DO` and `MODEL_VERIFY`, which take only the short ones. The session said so in its report and let the agents run on their own models, which are the same.
+
+## Not shown
+
+- `conduct` with 1.88.0, a review of a pull request by its number, a finding of the independent review that is fixed, a second review. The plan names no run for them; tests hold their texts and scripts.
+- That the watch over agents holds a runner in this version of the plugin: plan 010 showed it live, here its tests hold it.
+- A further run of setup on a project of the version before. Tests hold its scripts; its text was read by three reviewers.
+- That a user's file in the source stays out from the first step: `fix` does not begin with one.
+- A comparison with Forge or with the version before.
+
+## Logs
+
+In LOGS, without e-mail addresses and account ids: `018-5-scripts.tar.gz` (the kit with its `README.md`, the projects, the sheets and the facts that the checker printed), `018-5-N1.tar.gz`, `018-5-B-1.tar.gz`, `018-5-B-2.tar.gz`, `018-5-F-1.tar.gz`, `018-5-I-1.tar.gz`, `018-5-L-2.tar.gz` (with the transcripts of the review session). The reviews of the texts ran as subagents of the worker and are not in the cost.

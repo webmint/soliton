@@ -16,7 +16,8 @@ Usage:
   python3 "<PLUGIN>/scripts/wip-commits.py" claim --user|--run [<path> ...]
       The user's answer about the `files` of `check`: all of them, or these. `--user`: the marker lists them under `## Changed
       Before the Run`, so the run leaves them alone, and later tasks and `wave-preflight.py` know them until they are
-      committed (without a marker: name the paths). `--run`: the marker lists them under `## Files Being Modified`.
+      committed (without a marker: name the paths). In a `/soliton:fix` named
+      paths may also be files of the run that the user changed meanwhile. `--run`: the marker lists them under `## Files Being Modified`.
   python3 "<PLUGIN>/scripts/wip-commits.py" clean
       Is the source repository clean for a new run? Prints the files that `claim --user` recorded, for the marker's `## Changed
       Before the Run`, or `none`. Any other uncommitted file: exit 1.
@@ -40,8 +41,14 @@ Usage:
       branch that was squashed and then got `/soliton:fix` commits; one commit alone stays as it is. It stops at a commit
       that Soliton did not make for this feature and names the choices: `--base` / `--source-base` with the newest such
       commit rewrites nothing up to it and makes one commit of what is after it; `--all`, after the user's yes, takes it along.
-      A task of `/soliton:light` is squashed only when its final review and its checks cover the code as it stands, or its
-      summary says why not (`unproven` in `light-step.py`); `status` shows what is still missing.
+      What a merge of the integration branch brought in is not the feature's: the one commit comes on top of it. When it
+      is not certain which commits are whose, it stops. Every reason to stop is named at once.
+      A task of `/soliton:light` is squashed only when its final review and its checks cover the code as it stands and each finding
+      of the review above Info has its line in the plan, or its summary says why not (`unproven` in `light-step.py`); `status` shows what is still missing.
+      A run of `/soliton:fix` (`--wip`) that changed code is squashed only when its last code review (`task-review.py record`) covers
+      that code and does not block, no product file but the user's is left uncommitted, and its checks passed on it, or the marker's `## Checks not run` says why not, in the
+      lines `- Code review: ...`, `- After the review: <files>: ...`, `- Checks: <names of failed ones>: ...`, each with its
+      reason. The squash prints them for the report.
 
 A squash writes its commit down in `soliton/squashed` in the git directory: for whom (the feature, or a fix on this workspace
 branch), the author time and the subject, which an amend and a rebase keep. By that Soliton knows its own commits again. A
@@ -79,6 +86,7 @@ from typing import Callable, Dict, Iterator, List, NamedTuple, Optional, Set, Tu
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import git_read  # noqa: E402  (sibling module; path set above)
+import project_root  # noqa: E402
 import quality_profile  # noqa: E402
 
 preflight = importlib.import_module("wave-preflight")
@@ -94,11 +102,24 @@ SECTIONS = {"workspace": "## Rollback Point", "source": "## Source Repo Checkpoi
 
 
 class Stop(Exception):
-    """Something is not as it should be; nothing was changed. `lines` say what and what to do."""
+    """Something is not as it should be; nothing was changed. `lines` say what and what to do. `first`: until that is done,
+    nothing else can be told."""
 
-    def __init__(self, lines: List[str], code: int = 1):
+    def __init__(self, lines: List[str], code: int = 1, first: bool = False):
         super().__init__("\n".join(lines))
-        self.lines, self.code = lines, code
+        self.lines, self.code, self.first = lines, code, first
+
+
+def together(*steps: Callable[[], None]) -> None:
+    """Do every step; the reasons of all that stopped, in one Stop."""
+    lines: List[str] = []
+    for step in steps:
+        try:
+            step()
+        except Stop as stop:
+            lines += stop.lines
+    if lines:
+        raise Stop(lines)
 
 
 class BadInput(Exception):
@@ -365,13 +386,14 @@ def claim(project: str, path: str, users: bool, names: List[str]) -> Iterator[st
             if any(line.startswith(("branch: ", "moved: ")) for line in stop.lines):
                 raise
     repos, found = repositories(project), {}
+    own = marker is not None and marker.fix and users and bool(names)  # the close of a fix asks about every file that is not committed
     for repo in repos:
         states = uncommitted(repo)
-        for name in foreign_files(project, repo, marker) if marker else states:
+        for name in foreign_files(project, repo, marker) if marker and not own else states:
             found[repo.inside + name] = (repo, name, states[name])
     unknown = [name for name in names if name not in found]
     if unknown:
-        raise BadInput(f"not in the list of `check`: {', '.join(unknown)}")
+        raise BadInput(f"{'not uncommitted' if own else 'not in the list of `check`'}: {', '.join(unknown)}")
     chosen = {name: found[name] for name in names or found}
     if not chosen:
         yield "nothing to claim"
@@ -635,8 +657,54 @@ def squashed_before(project: str, repo: Repo, feature: str, base: str, tip: str)
     return len(made | {sha for sha, subject in repo.log(span) if WORK.match(subject)}) > 1
 
 
-def not_ours(project: str, repo: Repo, feature: str, base: str, tip: str, option: str) -> None:
-    """Stop at a commit after the base that Soliton did not make for this feature."""
+def integrated(project: str, repo: Repo, tip: str) -> List[str]:
+    """The newest commits of the integration branches that the branch holds, none of them in the history of another."""
+    tips = {repo.ask("merge-base", tip, ref) or "" for ref in base_branches(project, repo)} - {""}
+    return sorted(one for one in tips if not any(one != other and repo.holds(one, other) for other in tips))
+
+
+def past_merges(project: str, repo: Repo, feature: str, base: str, tip: str) -> str:
+    """`base`, moved up to what a merge of the integration branch brought in: that is not the feature's, and stays as it is. It
+    stays put when the integration branch holds work of the feature itself: then it says nothing about whose the rest is."""
+    tips = integrated(project, repo, tip)
+    if len(tips) != 1 or not repo.holds(base, tips[0]):
+        return base
+    span = f"{base}..{tips[0]}"
+    ours = any(WORK.match(subject) for _, subject in repo.log(span)) or written_down(repo, {feature, fixes_of(project)}, span)
+    return base if ours else tips[0]
+
+
+def swallowed(project: str, repo: Repo, feature: str, base: str, tip: str, option: str) -> Tuple[Set[str], List[str]]:
+    """(the commits of the integration branches that one commit from `base` would take along, what to say about them)."""
+    tips, caught = integrated(project, repo, tip), []
+    for one in tips:
+        inside = repo.log(f"{base}..{one}")
+        ours = {sha for sha, _ in written_down(repo, {feature, fixes_of(project)}, f"{base}..{one}")}
+        if inside and (not repo.holds(base, one) or any(sha not in ours and not WORK.match(subject) for sha, subject in inside)):
+            caught.append(one)
+    if not caught:
+        return set(), []
+    taken = {sha for one in caught for sha, _ in repo.log(f"{base}..{one}")}
+    choice = f"Ask the user: run again with `{option} {tips[0][:10]}`, and the one commit comes on top of them, with everything on this branch that is not on " \
+             f"the integration branch, the commits up to {base[:10]} too; or leave the commits as they are." if len(tips) == 1 else \
+        "They are of several integration branches, and no base leaves them all out: leave the commits as they are."
+    return taken, [f"problem: {repo.name}: {base[:10]} is the base, and a merge after it brought in {len(taken)} commit(s) of the integration branch; one "
+                   f"commit from there would hold them as the feature's own. {choice}"]
+
+
+def bringing(repo: Repo, base: str, tip: str) -> Set[str]:
+    """The merges after `base` that brought in commits which are not in its history."""
+    rows = [line.split() for line in repo.text("log", "--merges", "--format=%H %P", f"{base}..{tip}").splitlines()]
+    return {sha for sha, *parents in rows if sum(not repo.holds(parent, base) for parent in parents) > 1}
+
+
+def refuse(lines: List[str]) -> None:
+    if lines:
+        raise Stop(lines)
+
+
+def not_ours(project: str, repo: Repo, feature: str, base: str, tip: str, option: str) -> Tuple[Set[str], List[str]]:
+    """(the commits after the base that Soliton did not make for this feature, what to say about them)."""
     commits = repo.log(f"{base}..{tip}")
     ours = {sha for sha, _ in written_down(repo, {feature, fixes_of(project)}, f"{base}..{tip}")}
     prefix = git_read.text(project, "rev-parse", "--show-prefix").strip()
@@ -647,10 +715,12 @@ def not_ours(project: str, repo: Repo, feature: str, base: str, tip: str, option
         names = git_read.paths(repo.path, "diff-tree", "-r", "--no-commit-id", "--name-only", sha)
         return bool(names) and all(name.startswith(records) for name in names)
 
+    brought = bringing(repo, base, tip)
+    harmless = {sha for sha, _ in repo.log("--merges", f"{base}..{tip}")} - brought  # of what stands before the base
     foreign = [(sha, subject) for sha, subject in commits if sha not in ours and not WORK.match(subject)
-               and (repo.inside or not is_record(sha))]
+               and (repo.inside or not is_record(sha)) and sha not in harmless]
+    theirs = {sha for sha, _ in foreign}
     if foreign:
-        theirs = {sha for sha, _ in foreign}
         keep = next((sha for sha, _ in repo.log("--first-parent", f"{base}..{tip}") if sha in theirs), tip)
         after = repo.count(f"{keep}..{tip}")
         work = sum(1 for _, subject in repo.log(f"{base}..{keep}") if WORK.match(subject))
@@ -660,12 +730,13 @@ def not_ours(project: str, repo: Repo, feature: str, base: str, tip: str, option
                 f"are too, fixes included{f', {work} of them `[WIP]` or `[checkpoint]`' if work else ''}. {rest}")
         if repo.on_remote(f"{base}..{tip}"):
             fold = "  - Taking them into the feature's commit is no choice: commits here are on a remote."
-        elif repo.count("--merges", f"{base}..{tip}"):
+        elif brought:
             fold = "  - Taking them into the feature's commit is no choice: it would swallow what a merge brought in."
         else:
             fold = "  - They go into the feature's one commit and are gone as commits of their own: run again with `--all`."
-        raise Stop([f"problem: {repo.name}: commits after {base[:10]} that Soliton did not make for this feature:", *listed(foreign),
-                    "  Nothing was changed. Ask the user what happens to them:", stay, fold])
+        return theirs, [f"problem: {repo.name}: commits after {base[:10]} that Soliton did not make for this feature:", *listed(foreign),
+                        "  Nothing was changed. Ask the user what happens to them:", stay, fold]
+    return theirs, []
 
 
 def feature_start(project: str, repo: Repo, feature: str, tip: str, given: Optional[str], again: bool,
@@ -676,13 +747,21 @@ def feature_start(project: str, repo: Repo, feature: str, tip: str, given: Optio
         base = repo.ask("merge-base", tip, given) if repo.commit(given) else None
         if not base:
             raise Stop([f"problem: {repo.name}: {option} {given} is no commit or branch with a common history here."])
+        base = past_merges(project, repo, feature, base, tip)
         commits = repo.log(f"{base}..{tip}")
         again = again or squashed_before(project, repo, feature, base, tip)
         if (again or everything) and len(commits) > 1:
             if not everything:
-                not_ours(project, repo, feature, base, tip, option)
-                doubts(repo, records(project), feature, base, tip, option)
+                foreign, lines = not_ours(project, repo, feature, base, tip, option)
+                fold = not lines or any("`--all`" in line for line in lines)
+                taken, more = swallowed(project, repo, feature, base, tip, option)
+                together(lambda: refuse(lines), lambda: refuse(more),
+                         lambda: doubts(repo, records(project), feature, base, tip, option, foreign | taken, fold))
+            else:
+                refuse(swallowed(project, repo, feature, base, tip, option)[1])
             return base, commits
+        if any(WORK.match(subject) for _, subject in commits):
+            refuse(swallowed(project, repo, feature, base, tip, option)[1])
         return base, [entry for entry in commits if WORK.match(entry[1])]
     refs = base_branches(project, repo)
     base = repo.ask("merge-base", tip, *refs) if refs else None
@@ -716,48 +795,68 @@ def feature_start(project: str, repo: Repo, feature: str, tip: str, given: Optio
         on_its_branch = repo.name == "workspace" and repo.branch() == f"spec/{feature}"
         start = base if on_its_branch else repo.commit(f"{oldest}^") or base
         return feature_start(project, repo, feature, tip, start, True, everything)
+    before: List[str] = []
     work = [entry for entry in repo.log(f"{base}..{tip}") if WORK.match(entry[1])]
     if work and not (repo.name == "workspace" and repo.branch() == f"spec/{feature}"):
         for start in (repo.commit(f"{work[-1][0]}^"), first):
             if start and repo.holds(base, start):
                 base = start
+        earlier = repo.log(f"{base}..{work[-1][0]}^") if repo.commit(f"{work[-1][0]}^") else []
+        if earlier:  # a merge came after them, so no base has them before it and the merged commits too
+            leave = "leave the commits as they are" + (", with `--source-base HEAD`." if repo.name == "source" else ".")
+            ask = f"Ask whether they belong to the feature. Yes: run again with `{option} {base[:10]} --all`. No: {leave}" if not bringing(repo, base, tip) else \
+                f"It would hold what the merge brought in too: {leave}"
+            before = [f"problem: {repo.name}: commits before the feature's first one, and a merge of the integration branch after them:", *listed(earlier),
+                      f"  One commit would take them along. {ask}"]
         work = [entry for entry in repo.log(f"{base}..{tip}") if WORK.match(entry[1])]
     if work:
-        doubts(repo, known, feature, base, tip, option)
+        taken, more = swallowed(project, repo, feature, base, tip, option)
+        together(lambda: refuse(before), lambda: refuse(more), lambda: doubts(repo, known, feature, base, tip, option, taken))
     return base, work
 
 
-def doubts(repo: Repo, known: Dict[str, List[Tuple[str, str]]], feature: str, base: str, tip: str, option: str) -> None:
-    """Stop when the range holds commits that belong to other work as well."""
+def doubts(repo: Repo, known: Dict[str, List[Tuple[str, str]]], feature: str, base: str, tip: str, option: str,
+           foreign: Optional[Set[str]] = None, fold: bool = True) -> None:
+    """Stop when the range holds commits that belong to other work as well. `foreign`: those already asked about; `fold`: whether
+    taking all of them along is a choice."""
     span = f"{base}..{tip}"
-    settle = f"Ask which commit the feature starts after, and run again with `{option} <that>`, or with `--all` when all are its own."
-    commits = repo.log(span)
+    fold = fold and not bringing(repo, base, tip)
+    settle = f"Ask which commit the feature starts after, and run again with `{option} <that>`" + (", or with `--all` when all are its own." if fold else ".")
+    commits, lines = repo.log(span), []
     for branch in (repo.ask("for-each-ref", "--format=%(refname)", "refs/heads") or "").splitlines():
         alone = repo.log(span, "--not", branch)
         if branch != f"refs/heads/{repo.branch()}" and len(alone) < len(commits):
             shared = [entry for entry in commits if entry not in alone]
-            raise Stop([f"problem: {repo.name}: {len(shared)} of the {len(commits)} commits to squash are on "
-                        f"`{branch[len('refs/heads/'):]}` too:", *listed(shared), f"  {settle}"])
+            if all(sha in (foreign or ()) for sha, _ in shared):
+                continue
+            lines += [f"problem: {repo.name}: {len(shared)} of the {len(commits)} commits to squash are on "
+                      f"`{branch[len('refs/heads/'):]}` too:", *listed(shared), f"  {settle}"]
     for other, points in known.items():
         inside = [one for one, _ in points if repo.commit(one) and repo.holds(one, tip) and not repo.holds(one, base)]
         if other != feature and inside:
             leave = f" {UNSQUASHED.format('To leave the commits of both as they are')}" if repo.name == "source" else ""
-            raise Stop([f"problem: {repo.name}: `{repo.branch()}` also holds tasks of specs/{other} after {base[:10]}; one commit "
-                        f"would mix both features. {settle} The squash takes every commit after it.{leave}"])
+            lines.append(f"problem: {repo.name}: `{repo.branch()}` also holds tasks of specs/{other} after {base[:10]}; one commit "
+                         f"would mix both features. {settle} The squash takes every commit after it.{leave}")
+    if lines:
+        raise Stop(lines)
 
 
 def feature_span(project: str, repo: Repo, feature: str, given: Optional[str], again: bool, everything: bool) -> Span:
     if busy(repo):
-        raise Stop(busy(repo))
+        raise Stop(busy(repo), first=True)
     if not repo.branch():
-        raise Stop([f"problem: {repo.name}: no branch is checked out. Check out the feature's branch, then run again."])
+        raise Stop([f"problem: {repo.name}: no branch is checked out. Check out the feature's branch, then run again."], first=True)
     saved = saved_head(repo)
     tip = saved or repo.text("rev-parse", "HEAD")
-    staged(repo, saved)
+    if saved:
+        staged(repo, saved)
     if saved and not os.path.exists(os.path.join(project, *MARKER.split("/"))):  # else a fix's squash died
         base = repo.text("rev-parse", "HEAD")  # the one that squash had, whatever was asked for then
         return Span("interrupted", base, tip, repo.log(f"{base}..{tip}"))
-    base, work = feature_start(project, repo, feature, tip, given, again, everything)
+    found: List[Tuple[str, List[Tuple[str, str]]]] = []
+    together(lambda: None if saved else staged(repo, saved),
+             lambda: found.append(feature_start(project, repo, feature, tip, given, again, everything)))
+    base, work = found[0]
     if not work:
         summary = git_read.changed_paths(repo.path, base, tip, "--", f":(glob)**/specs/{feature}/summary.md")
         if repo.name == "workspace":
@@ -777,7 +876,7 @@ def built_here(repo: Repo, points: List[Tuple[str, str]]) -> None:
     if branch != now:
         said = f"its last task was built on `{branch}`" if branch else "no record says on which branch it was built"
         raise Stop([f"problem: source: no work commits of this feature on `{now}`; {said}. Check out the feature's source branch "
-                    f"and run again. {UNSQUASHED.format('When the feature changed no source file')}"])
+                    f"and run again. {UNSQUASHED.format('When the feature changed no source file')}"], first=True)
 
 
 def run_span(project: str, repo: Repo, path: str, everything: bool) -> Span:
@@ -867,6 +966,66 @@ def light_close(project: str, feature: str) -> Tuple[List[str], List[str]]:
         raise BadInput(str(exc)) from exc
 
 
+def fix_close(project: str, path: str) -> List[str]:
+    """What the close of a `/soliton:fix` run still lacks; only uncommitted code when its commits change nothing but Soliton's records."""
+    light_step, code_state, task_review = (importlib.import_module(name) for name in ("light-step", "code-state", "task-review"))
+    marker, repo = read_marker(path), repositories(project)[-1]
+    base, code = base_of(repo, marker.points[repo.name]), quality_profile.source_root(project)
+    users, inside = users_files(repo, marker.before), git_read.text(code, "rev-parse", "--show-prefix").strip()
+
+    def theirs(names: List[str]) -> Set[str]:
+        return {name for name in names if inside + name in users}
+
+    lacks = light_step.not_committed(project, theirs, f'`python3 "{project_root.SCRIPTS}/wip-commits.py" claim --user <the files>`', repo.inside + inside)
+    records = [f":(exclude){name}" for name in code_state.RECORDS] if os.path.samefile(code, project) else []
+    if not git_read.changed_paths(code, base, "HEAD", "--", ".", *records):
+        return lacks
+    root = os.path.relpath(code, project).replace(os.sep, "/")
+    said = light_step.kinds_of(fix_words(path))
+    place = f'under "## Checks not run" of {MARKER}'
+    found = task_review.blocks(path)
+    last = found[-1] if found else None
+    review = f'the code review (`_implement-pipeline.md`, "Code Review"), which ends with `python3 "{project_root.SCRIPTS}/task-review.py" record --verdict <verdict>`'
+    if "code review" not in said:
+        if last is None:
+            lacks.append(f"no code review of this code is recorded. Run {review}. Only when it cannot run, or the user said that it is not wanted: "
+                         f"`- Code review: <not run, and why>` {place}")
+        elif last["verdict"] not in ("APPROVE", "WARNINGS"):
+            lacks.append("the last code review blocks. Repair what it found and run its one re-review, which records again. What blocked was taken back, "
+                         f"or repaired after the re-review: `- Code review: <what blocked, and what became of it>` {place}")
+        elif repo.commit(last["commit"]) is None:
+            lacks.append(f"the commit that the last code review saw is not in this repository: {last['commit'] or 'none named'}. Run {review}")
+        else:
+            names = git_read.changed_paths(code, last["commit"], "HEAD", "--", *code_state.product_paths(project, code))
+            names = light_step.unnamed(names, said.get("after the review", []), root)
+            if names:
+                lacks.append(f"changed after the last code review: {', '.join(names)}. Run it over them, and it records again. A repair that needs no "
+                             f'second review (`_code-review.md`, "Warning"), once the checks have passed: `python3 "{project_root.SCRIPTS}/task-review.py" repair`. '
+                             f"Otherwise: `- After the review: <these files>: <what changed, and why nobody else has read it>` {place}")
+    top = repositories(project)[0]
+    began = top.ask("log", "-1", "--format=%at", marker.points["workspace"].commit)
+    start = datetime.datetime.fromtimestamp(int(began), datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if began else ""
+    return lacks + light_step.checks_lack(project, base, start, theirs, said, place, '`_implement-pipeline.md`, "Verify",')[0]
+
+
+def users_versions(project: str, path: str) -> str:
+    """The line about files that the fix committed and that the user changed since."""
+    code_state = importlib.import_module("code-state")
+    marker, repo = read_marker(path), repositories(project)[-1]
+    base, code = base_of(repo, marker.points[repo.name]), quality_profile.source_root(project)
+    users, inside = users_files(repo, marker.before), git_read.text(code, "rev-parse", "--show-prefix").strip()
+    committed = git_read.changed_paths(code, base, "HEAD")
+    names = [repo.inside + inside + name for name in code_state.uncommitted(project) if name in committed and inside + name in users]
+    return f"- {', '.join(names)}: changed by the user meanwhile and left uncommitted. The commit holds the version of the fix; the checks may " \
+           "have seen the user's." if names else ""
+
+
+def fix_words(path: str) -> str:
+    """The lines of the marker about checks that did not run."""
+    with open(path, encoding="utf-8") as handle:
+        return importlib.import_module("light-step").section(handle.read(), "Checks not run").strip()
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     verbs = parser.add_subparsers(dest="verb", required=True)
@@ -918,7 +1077,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                         open_work = open_work or span.state in ("squash", "pushed")
                     except Stop as stop:
                         print("\n".join(stop.lines))
-                        stopped = True
+                        stopped, open_work = True, open_work or not stop.first
                 if open_work:
                     lacks, notes = light_close(project, feature)
                     print(*notes, *(f"before the squash: {line}" for line in lacks), sep="\n", end="\n" if lacks or notes else "")
@@ -927,13 +1086,25 @@ def main(argv: Optional[List[str]] = None) -> int:
             if repo is None:
                 raise BadInput("no source repository: SOURCE_ROOT is the project itself")
             owner = fixes_of(project) if args.wip else feature_name(project, args.feature)
-            span = run_span(project, repo, path, args.all) if args.wip else \
-                feature_span(project, repo, owner, given[repo.name], args.again, args.all)
-            lacks = light_close(project, owner)[0] if not args.wip and span.state in ("squash", "pushed") else []
+            refused = None
+            try:
+                span = run_span(project, repo, path, args.all) if args.wip else \
+                    feature_span(project, repo, owner, given[repo.name], args.again, args.all)
+            except Stop as stop:
+                if args.wip or stop.first:
+                    raise
+                refused = stop.lines
+            asked = refused is not None or span.state in ("squash", "pushed")
+            lacks = [] if not asked else fix_close(project, path) if args.wip else light_close(project, owner)[0]
+            if refused and not lacks:
+                raise Stop(refused)
             if lacks:
-                raise Stop([f"problem: the light task specs/{owner} cannot be closed yet. Nothing was changed.", *(f"  - {line}" for line in lacks),
-                            "  Commit what you add, then run the command again. Such a line stands in the report to the user too."])
+                raise Stop([*(refused or []), f"problem: {'the fix' if args.wip else f'the light task specs/{owner}'} cannot be closed yet. Nothing was changed.", *(f"  - {line}" for line in lacks),
+                            f"  {'Then' if args.wip else 'Commit what you add, then'} run the command again. Such a line stands in the report to the user too."])
             print(squash(repo, span, args.message, owner))
+            words = "\n".join(filter(None, (fix_words(path), users_versions(project, path)))) if args.wip else ""
+            if words:
+                print(f"say in the report to the user, under Not checked:\n{words}")
         return 0
     except Stop as stop:
         print("\n".join(stop.lines))

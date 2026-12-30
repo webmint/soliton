@@ -283,6 +283,60 @@ class LightClose(Fixture):
         self.review()
         self.closes()
 
+    def test_the_folder_that_was_read_is_named(self):
+        self.review()
+        out = self.refused("no check has passed", "Read: .claude/.gate-logs/gate-timing.tsv, which does not exist; SOLITON_LOG_DIR is not set",
+                           "wrote their logs somewhere else: run this again with SOLITON_LOG_DIR set to that folder")
+        self.assertNotIn(self.root, out)
+        ENV["SOLITON_LOG_DIR"] = os.path.join(self.tmp, "logs")
+        self.addCleanup(ENV.pop, "SOLITON_LOG_DIR", None)
+        self.refused(f"Read: {self.tmp}/logs/gate-timing.tsv, which does not exist; SOLITON_LOG_DIR names this folder")
+        self.gate("test")
+        self.closes()
+
+    def test_every_finding_above_info_has_its_line(self):
+        self.gate("test")
+        self.review()
+        with open(os.path.join(self.root, WORK, "review.md"), encoding="utf-8") as handle:
+            head = handle.read()
+        self.write(f"{WORK}/review.md", head + """**Fix now**: REV-1, REV-20
+
+## Security Review
+- Critical: 1 | High: 1
+- **REV-1 Critical** \u2014 src/a.ts: x
+- **REV-2 [High]** \u2014 src/a.ts: x
+- **REV-3 Info** \u2014 src/a.ts: x
+- **REV-4** (Medium) \u2014 src/a.ts: x
+## Adoption Check
+- Better alternatives: **REV-5 Warning** \u2014 src/a.ts:1: x; **REV-6 Suggestion** \u2014 y
+- REV-7 Warning \u2014 known, left by the user (Q-2)
+### Code Review
+| REV-8 | Warning | src/a.ts |
+- **REV-9 Low** \u2014 x
+- **REV-12 Warning** \u2014 x
+- **REV-13 High** \u2014 x
+- **REV-14 follow-up** \u2014 x
+- REV-20: a form nobody can read
+- **REV-21** \u2014 High contrast is missing
+- **REV-22** High-contrast mode is missing
+- **REV-23 Warning** \u2014 src/a.ts: x
+  known, left by the user (Q-3)
+## In older code
+- REV-10 Critical \u2014 src/a.ts:3: x
+## Follow-ups
+- REV-15 Warning \u2014 x
+## Fixed since an earlier review
+- REV-11 Critical \u2014 src/a.ts: x
+""", self.root)
+        self.page("Complete", "\n## Ticket\n> REV-2\n\n## Findings\n- plan check: x \u2014 fixed\n- REV-1: x \u2014 fixed: y\n- REV-4, 5: x \u2014 fixed\n- rev-12\u2013REV-13: x \u2014 left: y\n- REV-1 \u2014 3 files, REV-1-9 lines\n")
+        self.commit("[WIP] Light: 001-a \u2014 page")
+        out = self.refused("no line under \"## Findings\"", "REV-2 (High), REV-8 (Warning).", "`- REV-2: <what> \u2014 <fixed: how | not true: file:line | left: reason>`")
+        self.assertNotRegex(out, r"REV-(1|3|4|5|6|7|9|1\d|2\d)\b")
+        self.assertIn("before the squash: findings of the final review", self.run_it("status")[1])
+        self.page("Complete", "\n## Findings\n- REV-1 to rev-8: x \u2014 fixed\n- REV-12: a\n- REV-13: b\n")
+        self.commit("[WIP] Light: 001-a \u2014 page")
+        self.closes()
+
     def test_a_task_without_the_line_and_the_code_of_its_runs(self):
         """Its review may lack the line, and its runs hold no code: both are done again, or named."""
         self.write(f"{WORK}/review.md", "# Review Report\n", self.root)
@@ -321,6 +375,59 @@ class LightClose(Fixture):
         self.gate("test")
         self.assertNotIn("before the squash", self.run_it("status")[1])
 
+    def test_a_change_of_the_default_branch_and_of_the_task_after_the_review(self):
+        """What the merge brings in is not named, the task's own new file is, also when the task was merged since."""
+        self.review()
+        self.git("switch", "-q", "main")
+        self.write("src/other.ts", "merged\n")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "other work")
+        self.git("switch", "-q", "spec/001-a")
+        self.git("merge", "-q", "--no-edit", "main")
+        self.write("src/unread.ts", "new\n")
+        self.commit("[WIP] Light: 001-a \u2014 more")
+        self.gate("test")
+        self.refused("changed after the final review: src/unread.ts.")
+
+    def later(self):
+        self.gate("test")
+        self.review()
+        self.write("src/unread.ts", "new\n")
+        self.commit("[WIP] Light: 001-a \u2014 more")
+        self.gate("test")
+
+    def test_a_file_after_the_review_is_named_on_the_default_branch(self):
+        for repo in dict.fromkeys((self.root, self.code)):
+            self.git("branch", "-M", "main", repo=repo)
+        self.later()
+        self.assertIn("changed after the final review: src/unread.ts.", self.run_it("status", "--base", self.git("rev-list", "--max-parents=0", "HEAD", repo=self.root))[1])
+
+    def test_a_file_after_the_review_is_named_when_the_default_branch_holds_it(self):
+        self.later()
+        self.git("branch", "-f", "main", "HEAD")
+        base = self.git("rev-list", "--max-parents=0", "HEAD", repo=self.root)
+        self.assertIn("changed after the final review: src/unread.ts.", self.run_it("status", "--base", base, "--source-base", self.base)[1])
+
+    def test_a_file_that_is_not_committed_is_committed_the_users_or_taken_back(self):
+        self.write("src/needed.ts", "new\n")
+        self.write("src/a.ts", "three\n")
+        self.write("src/theirs.ts", "theirs\n")
+        self.write("docs/a.md", "new\n", self.root)
+        self.gate("test")
+        self.git("stash", "-q", "-u")
+        self.review()
+        self.git("stash", "pop", "-q")
+        out = self.refused("changed, but not committed: src/a.ts, src/needed.ts.", "**Not mine**")
+        self.assertNotIn("theirs.ts", out)
+        self.git("checkout", "-q", "src/a.ts")
+        inside = "" if self.code == self.root else f"{self.source}/"
+        page = os.path.join(self.root, WORK, "light-plan.md")
+        with open(page, encoding="utf-8") as handle:
+            text = handle.read()
+        self.write(f"{WORK}/light-plan.md", text.replace("`src/theirs.ts`", f"`src/theirs.ts`, `{inside}src/needed.ts`"), self.root)
+        self.gate("test")
+        self.closes()
+
     def test_only_a_light_task_is_asked(self):
         for status, more in (("Full path (2026-01-01)", ""), ("Declined (2026-01-01): no", ""), ("Open", "**Scope**: divided\n")):
             self.page(status, more)
@@ -347,9 +454,16 @@ class LightCloseInAWrapper(Fixture):
     test_reviewed = LightClose.test_reviewed_and_checked_it_closes_and_documents_after_that_need_nothing
     test_changed_after = LightClose.test_code_changed_after_the_review_is_reviewed_again_or_named
     test_which_code = LightClose.test_a_check_counts_for_the_code_it_saw
+    test_folder = LightClose.test_the_folder_that_was_read_is_named
+    test_findings = LightClose.test_every_finding_above_info_has_its_line
     test_unread = LightClose.test_a_run_on_code_that_could_not_be_read_keeps_its_result
     test_other_branch = LightClose.test_a_failure_on_another_branch_is_not_asked
     test_uncommitted = LightClose.test_a_failure_on_the_uncommitted_code_of_the_task_counts
+    test_on_the_default_branch = LightClose.test_a_file_after_the_review_is_named_on_the_default_branch
+    test_held_by_the_default_branch = LightClose.test_a_file_after_the_review_is_named_when_the_default_branch_holds_it
+    test_merged_and_own = LightClose.test_a_change_of_the_default_branch_and_of_the_task_after_the_review
+    test_not_committed = LightClose.test_a_file_that_is_not_committed_is_committed_the_users_or_taken_back
+    later = LightClose.later
     test_merged = LightClose.test_what_a_merge_brings_in_is_no_change_of_the_task
 
     def test_the_squash_of_the_source_is_asked_too(self):

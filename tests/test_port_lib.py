@@ -57,11 +57,10 @@ STEP_FILES = {
     "_verify-issues": [],
     "_source-repo": [
         Departure("P4", "Forge ids", "Soliton ids"),
-        # A light task has neither the variable nor the marker; the plan has the commit of the source as **Base**.
+        # A light task has no marker. That the variable is its **Base** says the head of its rules file (Forge 1.88.0).
         Departure("V6", "`task-review.py` already run git in the source root.\n",
                   "`task-review.py` already run git in the source root. A light task has no marker `.claude/wip.md`: there "
-                  "`$SOURCE_CHECKPOINT` is the commit at **Base** of its `light-plan.md`, the files of \"Clean Start\" go "
-                  "under **Not mine**, and nothing else is written down.\n"),
+                  "the files of \"Clean Start\" go under **Not mine**, and nothing else is written down.\n"),
     ],
     "_recovery": [
         Departure("P4", "in 1.64.0)", "in Forge 1.64.0)"),

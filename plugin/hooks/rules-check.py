@@ -6,7 +6,8 @@ way is told to read its page, and the project's rules for it, again. Otherwise i
 
 The project is the one that `<PLUGIN>/scripts/project_root.py` finds from $CLAUDE_PROJECT_DIR, or when that is unset from
 the current directory; without `.claude/soliton/` in it the hook is silent. So it is in a subagent that has compacted
-itself (an `agent_id` in the input): the light task is the main session's. Always exits 0: a session is never blocked by this hook.
+itself (an `agent_id` in the input): the light task is the main session's. An error ends it with the
+traceback: run-hook.sh starts the session all the same and says so.
 """
 import json
 import os
@@ -36,17 +37,14 @@ def after_compaction(project, payload):
 
 
 def main():
+    project = project_folder(os.environ, os.getcwd())
     try:
-        project = project_folder(os.environ, os.getcwd())
-        try:
-            payload = json.loads(sys.stdin.read() or "{}")
-        except ValueError:
-            payload = {}
-        told = after_compaction(project, payload) if project else ""
-        if told:
-            print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": told}}))
-    except Exception:  # noqa: BLE001 - a start hook must never fail a session
-        pass
+        payload = json.loads(sys.stdin.read() or "{}")
+    except ValueError:
+        payload = {}
+    told = after_compaction(project, payload) if project else ""
+    if told:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": told}}))
     return 0
 
 

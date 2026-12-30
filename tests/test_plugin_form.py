@@ -4,6 +4,7 @@ hooks that are silent without `.claude/soliton/`. The rest of their behaviour is
 
 Run: python3 -m unittest discover -s tests -t .
 """
+import ast
 import json
 import os
 import subprocess
@@ -56,6 +57,15 @@ class ScriptsTest(ProjectCase):
         self.ratchets('test "$CLAUDE_PLUGIN_ROOT" != /elsewhere && echo 1')
         done = self.run_file("scripts/ratchet.py", "report", CLAUDE_PLUGIN_ROOT="/elsewhere")
         self.assertIn("| todo | 1 |", done.stdout, done.stderr)
+
+    def test_every_script_and_hook_can_be_read_by_the_oldest_python(self):
+        """A path in quotes, put where Forge has one without, ends a string of a script."""
+        for folder in ("scripts", "hooks"):
+            for name in sorted(os.listdir(os.path.join(PLUGIN, folder))):
+                if name.endswith(".py"):
+                    with self.subTest(name):
+                        with open(os.path.join(PLUGIN, folder, name), encoding="utf-8") as handle:
+                            ast.parse(handle.read(), name, feature_version=(3, 9))
 
     def test_a_printed_command_has_the_real_path(self):
         self.ratchets("echo 5")

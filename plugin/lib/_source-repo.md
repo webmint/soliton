@@ -4,7 +4,7 @@ Read by `/soliton:fix`, `/soliton:implement` and `/soliton:light` at their start
 
 ## Source Root
 
-Git on product files runs in the source repository: `git -C "$SOURCE_ROOT"`, always quoted (the folder's name may hold a space), with paths relative to it. `SOURCE_ROOT` is normalised first (`./inner`, `inner/` and `inner` are all `inner`), and `<SCOPE>` entries lose that prefix. In `_implement-pipeline.md`, `<checkpoint>` means `$SOURCE_CHECKPOINT` for product files; `new-exports.py`, `ratchet.py`, `comment_lint.py` and `task-review.py` already run git in the source root. A light task has no marker `.claude/wip.md`: there `$SOURCE_CHECKPOINT` is the commit at **Base** of its `light-plan.md`, the files of "Clean Start" go under **Not mine**, and nothing else is written down.
+Git on product files runs in the source repository: `git -C "$SOURCE_ROOT"`, always quoted (the folder's name may hold a space), with paths relative to it. `SOURCE_ROOT` is normalised first (`./inner`, `inner/` and `inner` are all `inner`), and `<SCOPE>` entries lose that prefix. In `_implement-pipeline.md`, `<checkpoint>` means `$SOURCE_CHECKPOINT` for product files; `new-exports.py`, `ratchet.py`, `comment_lint.py` and `task-review.py` already run git in the source root. A light task has no marker `.claude/wip.md`: there the files of "Clean Start" go under **Not mine**, and nothing else is written down.
 
 ## Clean Start
 
@@ -32,7 +32,7 @@ Verify the run created no Claude artifacts inside the Source Root. Among the fil
 
 Run by `/soliton:fix` (8.1.1), `/soliton:finalize` (Phase 3) and `/soliton:light` (as finalize). `/soliton:implement` leaves the source `[WIP]` commits for `/soliton:finalize`. The caller gives `<range>` (`/soliton:fix`: `--wip`; `/soliton:finalize`: `--feature specs/<directory>`, with the options of its Phase 1 (`--source-base`, `--again`), if any) and where the description comes from.
 1. `python3 "<PLUGIN>/scripts/wip-commits.py" squash source <range>` without a message, when no source file changed: it drops empty commits and is done. It answers `nothing to squash`: done. `pushed` (some of the commits are on a remote branch, as last fetched): they stay as they are; warn the user. It asks for `-m`: go on.
-2. Exit 1 at any step: nothing was changed. Show its lines and stop; what they ask for (a base, whether a commit belongs to the work) is the user's to say. Exit 2 (git failed): the same, with its message; run again, it goes on where it stopped. Autonomous mode: STOP 5.
+2. Exit 1 at any step: nothing was changed. `cannot be closed yet`: do what its lines say, then run it again. Other `problem:` lines, alone or beside these: show them and stop; what they ask for (a base, whether a commit belongs to the work) is the user's to say. Exit 2 (git failed): the same, with its message; run again, it goes on where it stopped. Autonomous mode: STOP 5.
 3. Ticket ID: the first `[A-Z][A-Z0-9]+-[0-9]+` in the source branch name, else in the name of the feature's `specs/` directory (`/soliton:fix`: of the bug's **Feature**, when it has one). A `GH-<n>` is written `#<n>`. None: ask for it; autonomous mode, or the user has none: the message is the description alone, without brackets.
 4. The description, without spec paths or Soliton ids (`AC-3`, `spec 007`): the source repo cannot resolve them.
 5. Present: `Proposed source commit: [AAA-123] - Description. Confirm or edit:`

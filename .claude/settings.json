@@ -1,5 +1,5 @@
 {
-  "claudeMdExcludes": ["**/reference/forge-1.85.0/.claude/rules/forge.md"],
+  "claudeMdExcludes": ["**/reference/forge-1.88.0/.claude/rules/forge.md"],
   "permissions": {
     "allow": [
       "Read",

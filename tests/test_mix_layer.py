@@ -713,6 +713,7 @@ class HooksJsonTest(HookCase):
     # (event, matcher, script with its arguments) -> timeout
     REGISTERED = {
         **{("SessionStart", None, f"general-rules.py {part}"): 10 for part in (1, 2, 3)},
+        ("SessionStart", None, "context-guard.py"): 10,
         ("SessionStart", None, "conductor-start.py"): 10,
         ("SessionStart", None, "rules-check.py"): 10,
         **{("SubagentStart", None, f"general-rules.py {part}"): 10 for part in (1, 2, 3)},
@@ -725,8 +726,8 @@ class HooksJsonTest(HookCase):
         ("PreToolUse", "Agent|SubagentHandback", "nested-wait-guard.py"): 10,
         ("PreToolUse", "Read", "allow-plugin-read.py"): 10,
         ("PostToolUse", "Agent", "rules-inject.py done"): 15,
-        ("PostToolUse", "*", "context-guard.py"): 10,
         ("PostToolBatch", None, "rules-inject.py done"): 15,
+        ("PostToolBatch", None, "context-guard.py"): 10,
     }
 
     def setUp(self):
@@ -737,7 +738,7 @@ class HooksJsonTest(HookCase):
         for event, entries in json.loads(self.text)["hooks"].items():
             for entry in entries:
                 for handler in entry["hooks"]:
-                    script, arguments = re.search(r'\|\| python3 (?:-S )?"\$\{CLAUDE_PLUGIN_ROOT\}/hooks/([\w-]+\.py)"(.*)$',
+                    script, arguments = re.search(r'(?:\|\| python3 |sh "\$f" %s |; then f=)"\$\{CLAUDE_PLUGIN_ROOT\}/hooks/([\w-]+\.py)"((?: \w+)*)' % event,
                                                   handler["command"]).groups()
                     key = event, entry.get("matcher"), script + arguments
                     self.assertNotIn(key, self.handlers)
@@ -762,10 +763,15 @@ class HooksJsonTest(HookCase):
 
     def test_the_hooks_that_are_registered(self):
         self.assertEqual({key: handler["timeout"] for key, handler in self.handlers.items()}, self.REGISTERED)
-        # The rules reach an agent in the parts that the script counts, and an edit waits for no site packages.
+        # The rules reach an agent in the parts that the script counts.
         with open(os.path.join(PLUGIN, "hooks", "rules-inject.py"), encoding="utf-8") as handle:
             self.assertIn("\nPARTS = 15\n", handle.read())
-        self.assertEqual([key[2] for key, handler in self.handlers.items() if " -S " in handler["command"]], ["runner-guard.py"])
+        # V17: which hooks go through run-hook.sh. V15: the push guard gives up before Claude Code stops it and lets the call through.
+        self.assertEqual(sorted(key[2] for key, handler in self.handlers.items() if "run-hook.sh" in handler["command"]), [
+            "conductor-start.py", "context-guard.py", "context-guard.py", "nested-wait-guard.py", "rules-check.py",
+            "rules-inject.py record", "runner-guard.py", "task-review-guard.py"])
+        with open(os.path.join(PLUGIN, "hooks", "push-guard.py"), encoding="utf-8") as handle:
+            self.assertLess(int(re.search(r"^DEADLINE = (\d+)", handle.read(), re.M).group(1)), self.REGISTERED["PreToolUse", "Bash|Monitor", "push-guard.py"])
 
     def test_every_hook_that_forge_registers_is_registered_the_same_way(self):
         with open(forge_file(".claude/hooks/forge/settings-hooks.json"), encoding="utf-8") as handle:
@@ -776,7 +782,7 @@ class HooksJsonTest(HookCase):
                 for handler in entry["hooks"]:
                     script, arguments = re.search(r'/hooks/forge/([\w-]+\.py)"(?:; .* "\$f")?((?: \w+\b(?!>))*)', handler["command"]).groups()
                     forges[event, entry.get("matcher"), script + arguments] = handler["timeout"]
-        self.assertEqual(len(forges), 25)
+        self.assertEqual(len(forges), 26)
         self.assertEqual({key: self.REGISTERED.get(key) for key in forges}, forges)
         # The others: what Forge keeps in the project's files, and the hooks of the plugin form.
         self.assertEqual({what.split()[0] for _event, _matcher, what in set(self.REGISTERED) - set(forges)},
@@ -784,7 +790,7 @@ class HooksJsonTest(HookCase):
 
     def test_every_script_it_names_exists(self):
         scripts = re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\"\\\s]+)", self.text)
-        self.assertEqual(set(scripts), {f"hooks/{what.split()[0]}" for _event, _matcher, what in self.REGISTERED})
+        self.assertEqual(set(scripts), {f"hooks/{what.split()[0]}" for _event, _matcher, what in self.REGISTERED} | {"hooks/run-hook.sh"})
         for script in scripts:
             self.assertTrue(os.path.isfile(os.path.join(PLUGIN, script)), script)
 
@@ -798,7 +804,10 @@ class HooksJsonTest(HookCase):
         data = self.launch_call()
         for key in self.handlers:
             with self.subTest(key):
-                self.assertEqual(self.run_command(key, data), (0, b"", b""))
+                code, out, err = self.run_command(key, data)
+                self.assertEqual((code, err), (0, b""))
+                # Without the plugin's files one entry, at the start, says so for all (V17).
+                self.assertEqual(b"hooks/run-hook.sh is missing" in out if out else None, True if key[::2] == ("SessionStart", "context-guard.py") else None)
 
     def test_each_part_of_the_general_rules_is_given_through_its_command(self):
         self.copy_plugin()
@@ -874,7 +883,7 @@ class HooksJsonTest(HookCase):
         with open(transcript, "w", encoding="utf-8") as handle:
             handle.write(json.dumps({"type": "assistant", "message": {"usage": {"input_tokens": 4200}}}) + "\n")
         data = {"tool_name": "Bash", "cwd": self.project, "transcript_path": transcript}
-        code, out, err = self.run_command(("PostToolUse", "*", "context-guard.py"), data, SOLITON_CONTEXT_WARN="4000")
+        code, out, err = self.run_command(("PostToolBatch", None, "context-guard.py"), data, SOLITON_CONTEXT_WARN="4000", CLAUDE_CONFIG_DIR=self.root)
         self.assertEqual((code, err), (0, b""))
         self.assertIn("Wind down", json.loads(out)["hookSpecificOutput"]["additionalContext"])
 

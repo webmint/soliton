@@ -14,10 +14,10 @@ case), and the environment does not set SOLITON_CONDUCTOR=0 (a launcher that wan
 session, such as the review session /soliton:conduct starts on a finished feature). The
 project is the one that `<PLUGIN>/scripts/project_root.py` finds from $CLAUDE_PROJECT_DIR, or
 when that is unset from the current directory; one without `.claude/soliton/` has no config.
-Anything else, or any error: print nothing. Input that cannot be read counts as the main
-session's, so the note is still printed.
+Anything else, also a config that cannot be read: print nothing. Input that cannot be read
+counts as the main session's, so the note is still printed.
 
-Always exits 0: a session is never blocked by this hook.
+An error ends it with the traceback: run-hook.sh starts the session all the same and says so.
 """
 import json
 import os
@@ -52,10 +52,7 @@ def in_subagent(stream):
 
 
 def main():
-    try:
-        text = "" if in_subagent(sys.stdin) else note(os.environ, os.getcwd())
-    except Exception:  # noqa: BLE001 - a start hook must never fail a session
-        text = ""
+    text = "" if in_subagent(sys.stdin) else note(os.environ, os.getcwd())
     if text:
         sys.stdout.write(text + "\n")
     return 0

@@ -45,8 +45,9 @@ DELIVERED_SIZES = [
 
 LIGHT_STEP = [
     OWNED,
-    Departure("P4", "FORGE_", "SOLITON_", 4),
-    Departure("V12", "Not counted: Forge's records\n      and scripts, `docs/`,", "Not counted: Soliton's records,\n      `docs/`,"),
+    Departure("P4", "FORGE_", "SOLITON_", 8),
+    Departure("V12", "Not counted: Forge's records\n      and scripts, and the files", "Not counted: Soliton's records\n      and the files"),
+    Departure("V12", '(*code_state.NOT_CODE, "scripts/forge", os.path.relpath', '(*code_state.NOT_CODE, os.path.relpath'),
     Departure("V12", '[":(exclude)docs", ":(exclude)scripts/forge"]', '[":(exclude)docs"]'),
     # The step files and the scripts are the plugin's. The file of rules is read as it is, so `<PLUGIN>` is filled in.
     Departure("V12", "import git_read  # noqa: E402  (sibling modules; path set above)\n",
@@ -55,10 +56,11 @@ LIGHT_STEP = [
               'PLUGIN = os.path.dirname(project_root.SCRIPTS)\nCOMMANDS = os.path.join(PLUGIN, "lib")\n'),
     Departure("V12", 'os.path.join(project, "scripts", "forge", "rules-for.py")', 'os.path.join(project_root.SCRIPTS, "rules-for.py")'),
     Departure("V12", "text = read(os.path.join(project, COMMANDS, name))\n", 'text = read(os.path.join(COMMANDS, name)).replace("<PLUGIN>", PLUGIN)\n'),
-    Departure("V12", 'parts.append(read(os.path.join(project, COMMANDS, "_source-repo.md")))',
-              'parts.append(read(os.path.join(COMMANDS, "_source-repo.md")).replace("<PLUGIN>", PLUGIN))'),
-    Departure("V12", """lacks.append("no check has passed on the code as it stands. Run those of `/soliton:light` Step 4 through `<PLUGIN>/scripts/gate.sh`. The project has \"""",
-              """lacks.append(f"no check has passed on the code as it stands. Run those of `/soliton:light` Step 4 through `{project_root.SCRIPTS}/gate.sh`. The project has \""""),
+    Departure("V12", 'text = read(os.path.join(project, COMMANDS, "_source-repo.md"))\n',
+              'text = read(os.path.join(COMMANDS, "_source-repo.md")).replace("<PLUGIN>", PLUGIN)\n'),
+    Departure("V12", '\nSOURCE_HEAD = "', '\nSOURCE_HEAD = f"'),
+    Departure("V12", "The other steps stand in `<PLUGIN>/lib/_source-repo.md`.", "The other steps stand in `{COMMANDS}/_source-repo.md`."),
+    Departure("V12", "Run those of {step} through `<PLUGIN>/scripts/gate.sh`.", "Run those of {step} through `{project_root.SCRIPTS}/gate.sh`."),
 ]
 
 RULES_ARRIVED = [
@@ -167,10 +169,10 @@ session runs without them and nothing else says so. This hook then warns the use
 restores the file, and tells Claude (`additionalContext`).
 
 """, ""),
-    Departure("V9", "The project is $CLAUDE_PROJECT_DIR, else the current directory. Always exits 0", """\
+    Departure("V9", "The project is $CLAUDE_PROJECT_DIR, else the current directory. An error ends it", """\
 The project is the one that `<PLUGIN>/scripts/project_root.py` finds from $CLAUDE_PROJECT_DIR, or when that is unset from
 the current directory; without `.claude/soliton/` in it the hook is silent. So it is in a subagent that has compacted
-itself (an `agent_id` in the input): the light task is the main session's. Always exits 0"""),
+itself (an `agent_id` in the input): the light task is the main session's. An error ends it"""),
     Departure("V9", "import re\nimport shlex\nimport subprocess\nimport sys\n", "import re\nimport sys\n"),
     Departure("V9", "import light_task  # noqa: E402  (sibling module; path set above)\n",
               "import light_task  # noqa: E402  (sibling modules; path set above)\n"
@@ -180,25 +182,25 @@ itself (an `agent_id` in the input): the light task is the main session's. Alway
     Departure("P5", """steps.append(f"run `python3 "<PLUGIN>/scripts/light-step.py" rules specs/{name} <the""",
               """steps.append(f"run `python3 \\"{project_root.SCRIPTS}/light-step.py\\" rules specs/{name} <the"""),
     Departure("V9", """\
-        project = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+    project = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
 """, """\
-        project = project_folder(os.environ, os.getcwd())
+    project = project_folder(os.environ, os.getcwd())
 """),
     Departure("V9", """\
-        told, out = [after_compaction(project, payload)], {}
-        if lacks_rules(project):
-            command = restore_command(project)
-            out["systemMessage"] = (f"Forge's rules are not loaded: {RULES} is missing or empty. Restore it, then start a new "
-                                    f"session:\\n{command}")
-            told.append(f"Forge's rules file {RULES} is missing or empty, so this session has no Forge rules. Before you start "
-                        f"any work, tell the user so and give this command: {command}")
-        if any(told):
-            out["hookSpecificOutput"] = {"hookEventName": "SessionStart", "additionalContext": "\\n".join(filter(None, told))}
-            print(json.dumps(out))
+    told, out = [after_compaction(project, payload)], {}
+    if lacks_rules(project):
+        command = restore_command(project)
+        out["systemMessage"] = (f"Forge's rules are not loaded: {RULES} is missing or empty. Restore it, then start a new "
+                                f"session:\\n{command}")
+        told.append(f"Forge's rules file {RULES} is missing or empty, so this session has no Forge rules. Before you start "
+                    f"any work, tell the user so and give this command: {command}")
+    if any(told):
+        out["hookSpecificOutput"] = {"hookEventName": "SessionStart", "additionalContext": "\\n".join(filter(None, told))}
+        print(json.dumps(out))
 """, """\
-        told = after_compaction(project, payload) if project else ""
-        if told:
-            print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": told}}))
+    told = after_compaction(project, payload) if project else ""
+    if told:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": told}}))
 """),
 ]
 
@@ -221,7 +223,7 @@ tech-writer or a built-in type. The project is the nearest folder above the work
 """),
     Departure("V3", 'NEVER = ("tech-writer",)\n', """\
 # Soliton's own agents that get the rules, by their name without `soliton:` -> whether they review. The others get none:
-# the runners' specialists change the code, `independent-reviewer` judges by the request alone, the rest judges no code.
+# the runners' specialists change the code, the independent reviewers judge without the rules, the rest judges no code.
 SOLITONS = {
     "engineer": False,
     "architect": True,
@@ -396,7 +398,7 @@ def run_file(name):
 TEST_LIGHT_CLOSE = [
     PLACE[0], run_file("test_light_close.py"),
     Departure("P2", 'WORK = "specs/001-a"\n', 'SCRIPTS = os.path.join(REPO, "plugin", "scripts")\nWORK = "specs/001-a"\n'),
-    Departure("P4", '"FORGE_LOG_DIR"', '"SOLITON_LOG_DIR"', 2),
+    Departure("P4", "FORGE_LOG_DIR", "SOLITON_LOG_DIR", 7),
     # The scripts are not in the project.
     Departure("P6", '        shutil.copytree(os.path.join(REPO, "scripts", "forge"), os.path.join(self.root, "scripts", "forge"), '
               'ignore=shutil.ignore_patterns("__pycache__"))\n',
@@ -407,10 +409,27 @@ TEST_LIGHT_CLOSE = [
     Departure("V13", "test_a_task_begun_with_an_older_forge", "test_a_task_without_the_line_and_the_code_of_its_runs"),
 ]
 
+FIX_CLOSE_TEST = ("tests/scripts/forge/test_fix_close.py", "../tests/test_fix_close.py")
+TEST_FIX_CLOSE = [
+    run_file("test_fix_close.py"),
+    Departure("P2", "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\n"
+              "from test_light_close import ENV, Fixture  # noqa: E402  (sibling module; path set above)\n",
+              "from tests.test_light_close import ENV, SCRIPTS, Fixture\n"),
+    Departure("P4", "FORGE_LOG_DIR", "SOLITON_LOG_DIR"),
+    Departure("P6", '"<PLUGIN>/scripts/task-review.py"', 'f"{SCRIPTS}/task-review.py"'),
+    Departure("P6", '"<PLUGIN>/scripts/wip-commits.py"', 'f"{SCRIPTS}/wip-commits.py"', 3),
+    Departure("P6", '"<PLUGIN>/scripts/gate.sh"', 'f"{SCRIPTS}/gate.sh"', 2),
+    # What is printed has the real path, in quotes (P5).
+    Departure("P5", '"task-review.py record --verdict"', """f'python3 "{SCRIPTS}/task-review.py" record --verdict'"""),
+    Departure("P5", '"task-review.py repair")', """f'python3 "{SCRIPTS}/task-review.py" repair')"""),
+    Departure("P5", 'self.refused("claim --user"))', """self.refused(f'python3 "{SCRIPTS}/wip-commits.py" claim --user <the files>'))"""),
+    Departure("V13", "test_a_fix_begun_with_an_older_forge", "test_a_fix_without_the_record_and_the_code_of_its_runs"),
+]
+
 LIGHT_STEP_TEST = ("tests/scripts/forge/test_light_step.py", "../tests/test_light_step.py")
 TEST_LIGHT_STEP = [
     PLACE[0], run_file("test_light_step.py"),
-    Departure("P2", 'os.path.join(REPO, "scripts", "forge", "light-step.py"), *args,', 'os.path.join(self.plugin, "scripts", "light-step.py"), *args,'),
+    Departure("P2", 'os.path.join(REPO, "scripts", "forge", "light-step.py"), *args,', 'os.path.join(self.plugin, "scripts", "light-step.py"), *args,', 2),
     Departure("P2", 'os.path.join(REPO, "scripts", "forge", "light-step.py")', 'os.path.join(REPO, "plugin", "scripts", "light-step.py")', 2),
     Departure("V12", '"docs/a.md", ".claude/x.md", "<PLUGIN>/scripts/x.py"):', '"docs/a.md", ".claude/x.md"):'),
     Departure("P4", '"FORGE_RULES_TOKENS"', '"SOLITON_RULES_TOKENS"', 2),
@@ -433,6 +452,12 @@ TEST_LIGHT_STEP = [
         for name in ("_test-rules.md", "_implement-pipeline.md", "_plan-checks.md"):
             self.write(f".claude/commands/{name}", "x\\n")
 """, ""),
+    Departure("V12", """\
+        for name in ("_test-rules.md", "_implement-pipeline.md", "_plan-checks.md"):
+            self.write(f".claude/commands/{name}", f"FROM {name}\\n")
+        self.write("<PLUGIN>/scripts/rules-for.py", "import sys""", """\
+        self.copy_plugin()
+        self.rules_script("import sys"""),
     Departure("V12", """\
         folder = os.path.join(self.root, "scripts", "forge")
         os.makedirs(folder)
@@ -566,6 +591,9 @@ class TestsTest(unittest.TestCase):
 
     def test_delivered_sizes(self):
         check("tests/scripts/forge/test_delivered_sizes.py", "../tests/test_delivered_sizes.py", TEST_DELIVERED_SIZES)
+
+    def test_fix_close(self):
+        check(*FIX_CLOSE_TEST, TEST_FIX_CLOSE)
 
     def test_light_close(self):
         check("tests/scripts/forge/test_light_close.py", "../tests/test_light_close.py", TEST_LIGHT_CLOSE)
@@ -703,8 +731,9 @@ class PluginFormTest(ProjectCase):
         self.assertIn("RULE-LINE", rules)
         self.assertIn(f"{PLUGIN}/scripts/", rules)
         self.assertNotIn("<PLUGIN>", rules)
-        for title in ("## Implementer Rules", "## Existing types", re.search(r"^# .+$", read(os.path.join(PLUGIN, "lib", "_source-repo.md")), re.M).group()):
+        for title in ("## Implementer Rules", "## Existing types", "# In the source repository", "## Isolation"):
             self.assertIn(title, rules)
+        self.assertIn(f"The other steps stand in `{PLUGIN}/lib/_source-repo.md`.", rules)
 
     def test_the_scripts_take_the_project_the_command_runs_in(self):
         self.mark()

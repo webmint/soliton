@@ -79,6 +79,8 @@ FINAL_REVIEW = [
                      "of `<PLUGIN>/checklists/task-review.md`, both pasted whole:",
               "and the project's own items of the task-review checklist (those with an id from 501 in "
               "`.claude/soliton/checklists/task-review.local.md`, unless its `**Gate**:` line says `off`), both pasted whole:"),
+    # The folder without the slash that P2 looks for.
+    Departure("P2", "Of `scripts/forge` run only what this prompt gives you", "Of Soliton's scripts run only what this prompt gives you"),
     Departure("RV6", "Launch the **code-reviewer** agent separately from PHASE 4.5 (or, when it does not exist, do it "
                      "yourself and note in the report: _Covered by the main session; no code-reviewer agent configured._), "
                      "with only the list",

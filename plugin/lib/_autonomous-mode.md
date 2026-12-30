@@ -20,7 +20,7 @@ Stop, report, and wait for the user:
 4. A system-level install (a package manager, a runtime, a global tool), or an environment problem the agent cannot fix. Project-local installs justified in `plan.md` or by a boundary done condition are routine.
 5. A destructive or irreversible operation outside the spec branch (rewriting the default branch's history, deleting user files).
 6. The same blocker after 3 attempts (failing tests, flaky infrastructure, a review BLOCK after repair, a breakdown-gate Critical after its loop; at the spec-gate and plan-gate an open Critical is an approval item); or a blocker confined to the spec that the runner cannot clear (a contract violation, a spec changed after its plan, an answer that changes the spec, started tasks under a new breakdown, a breakdown not approved, a plan gap or a plan without a Build Order at the breakdown, a REJECTED verify).
-7. The context guard's stop message in the conductor session, or its `phase boundary` number between phases (`/soliton:conduct` → "Context Limit").
+7. The context guard tells the conductor session to stop, or names a `phase boundary` it has reached (`/soliton:conduct` → "Context Limit").
 8. The audit gate is closed (an audit is due, or its blocking themes are unfixed): an audit and its triage need the user.
 
 Every STOP report gives what is blocked, the options with a recommendation, and the exact resume command.
@@ -140,4 +140,4 @@ Launched by the conductor when its own rebase of the spec branch hit conflicts a
   3. The checks, as above.
   4. `git push -u <PUSH_REMOTE> <branch>-r<n>`; `gh pr create` as above with `--head <branch>-r<n>`; `gh pr close <old> --comment "Superseded by #<new>"`.
 - Branch names start with a prefix of `PUSH_BRANCH_PREFIXES` (default `spec/ fix/ refactor/ chore/`).
-- The push guard (`<PLUGIN>/hooks/push-guard.py`) denies other pushes, `gh pr merge` and other writes to the remote. When it fails it blocks nothing: the rules bind anyway. A denial is final: no alias, other shell, interpreter, script or config edit around it; report the blocked action.
+- The push guard (`<PLUGIN>/hooks/push-guard.py`) denies other pushes, `gh pr merge` and other writes to the remote. When it fails, it blocks every command: report that. A denial is final: no alias, other shell, interpreter, script or config edit around it; report the blocked action.

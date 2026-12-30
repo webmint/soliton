@@ -199,6 +199,19 @@ WIP_COMMITS = [
     Departure("P4", "that Forge did not make for this feature", "that Soliton did not make for this feature", 3),
     Departure("P4", "and more that Forge made for it", "and more that Soliton made for it"),
     Departure("P4", "only what Forge writes itself", "only what Soliton writes itself"),
+    Departure("P4", "change nothing but Forge's records", "change nothing but Soliton's records"),
+    # What the close of a fix lacks is printed with the real path, as `light-step.py` does.
+    Departure("P5", "import git_read  # noqa: E402  (sibling module; path set above)\n",
+              "import git_read  # noqa: E402  (sibling module; path set above)\nimport project_root  # noqa: E402\n"),
+    Departure("P5", '"`python3 "<PLUGIN>/scripts/wip-commits.py" claim --user <the files>`"',
+              "f'`python3 \"{project_root.SCRIPTS}/wip-commits.py\" claim --user <the files>`'"),
+    Departure("P5", """review = 'the code review (`_implement-pipeline.md`, "Code Review"), which ends with `python3 "<PLUGIN>/scripts/task-review.py" """,
+              """review = f'the code review (`_implement-pipeline.md`, "Code Review"), which ends with `python3 "{project_root.SCRIPTS}/task-review.py" """),
+    Departure("P5", """\
+"second review (`_code-review.md`, \\"Warning\\"), once the checks have passed: `python3 "<PLUGIN>/scripts/task-review.py" repair`. "
+""", """\
+f'second review (`_code-review.md`, "Warning"), once the checks have passed: `python3 "{project_root.SCRIPTS}/task-review.py" repair`. '
+"""),
 ]
 
 # `--help` prints the description.
@@ -219,7 +232,30 @@ COMMENT_LINT = [
     Departure("P4", "forge_doc_citation(", "soliton_doc_citation(", 3),
 ]
 
-WAVE_PREFLIGHT = [Departure("P4", '"forge/user-files"', '"soliton/user-files"')]
+WAVE_PREFLIGHT = [
+    Departure("P4", '"forge/user-files"', '"soliton/user-files"'),
+    # V18: `nested-pending.py` names agents that are still at work too, as in 1.85.0, and so do these words.
+    Departure("V18", """\
+Tree state cannot show a background shell that is still running but has not touched the tree yet. For that, pass the
+runner that just returned with `--runner <agent-id|transcript>` (repeatable): its transcript is replayed by
+`<PLUGIN>/scripts/nested-pending.py` (the background shells it launched, and, recursively, those of the agents it had in the
+background), and each one with no final completion notification becomes a problem line
+`runner <id>: nested work still pending: <item>`. Only ids, tool names and timestamps are printed.
+""", """\
+Tree state cannot show a nested agent that is still running but has not touched the tree yet. For that, pass the runner
+that just returned with `--runner <agent-id|transcript>` (repeatable): its transcript is replayed by
+`<PLUGIN>/scripts/nested-pending.py` (the agents and background shells it launched, and, recursively, those of the agents
+it launched), and each launch with no final completion notification becomes a problem line
+`runner <id>: nested work still pending: <item>`. Only ids, kinds, types and timestamps are printed.
+"""),
+    Departure("V18", """\
+its unfinished background "
+                             "shells, and those of its nested agents, are problems (repeatable)")
+""", """\
+its unfinished nested agents and "
+                             "background shells are problems (repeatable)")
+"""),
+]
 
 # What a hook needs to find the project and Soliton's mark in it, and the plugin's scripts.
 FINDER = ('\nsys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))\n'
@@ -276,8 +312,10 @@ from soliton_config import project_config, project_folder  # noqa: E402  (siblin
 ]
 
 CONTEXT_GUARD = [
-    Departure("P4", "PostToolUse hook, Forge-owned", "PostToolUse hook, Soliton-owned"),
+    Departure("P4", "PostToolBatch hook, Forge-owned", "PostToolBatch hook, Soliton-owned"),
     Departure("P4", "FORGE_", "SOLITON_", 8),
+    Departure("P4", "near Forge's window", "near Soliton's window"),
+    Departure("P4", "Forge finds no compaction window", "Soliton finds no compaction window", 2),
     Departure("section 7", "and Claude Code compacts a subagent by itself.\n",
               "and Claude Code compacts a subagent by itself.\n\nSilent in a project without `.claude/soliton/`. The project is the\n"
               "one of CLAUDE_PROJECT_DIR, else that of the call's working directory.\n"),
@@ -291,6 +329,10 @@ CONTEXT_GUARD = [
 """, """\
     project_dir = os.environ.get("CLAUDE_PROJECT_DIR") or project_root.find_project()
 """),
+    # `--report` runs through Bash, which has no CLAUDE_PROJECT_DIR: the settings are those of the project whose transcript it reads.
+    Departure("section 7", 'project = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()\n',
+              'project = os.environ.get("CLAUDE_PROJECT_DIR") or project_root.find_project()\n'),
+    Departure("P4", "in an /soliton:implement ", "in a /soliton:implement "),
     Departure("P5", """\
             "step c, \\"Context health\\" in <PLUGIN>/lib/_multi-task-continuation.md."
             % (k, stop // 1000))
@@ -299,16 +341,16 @@ CONTEXT_GUARD = [
             % (k, stop // 1000, os.path.dirname(project_root.SCRIPTS)))
 """),
     Departure("section 7", """\
-    if payload.get("agent_id"):
+    if payload.get("agent_id") or payload.get("hook_event_name") == "SessionStart":
         return
 """, """\
-    if payload.get("agent_id"):
+    if payload.get("agent_id") or payload.get("hook_event_name") == "SessionStart":
         return
     project = project_root.find_project(os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd"))
     if not os.path.isdir(os.path.join(project, ".claude", "soliton")):
         return
 """),
-    Departure("section 7", 'open_page(os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or os.getcwd(), (', "open_page(project, ("),
+    Departure("section 7", '    project = os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or os.getcwd()\n', ""),
 ]
 
 # In Forge a test stands in tests/scripts/forge/, four levels below the top, and the scripts in scripts/forge/.
@@ -364,7 +406,7 @@ TEST_QUALITY_PROFILE = PLACE + [
 TEST_GATE = [
     Departure("P2", "bash tests/scripts/test_gate.sh", "bash tests/test_gate.sh"),
     Departure("P2", 'REPO="$(cd "$(dirname "$0")/../.." && pwd)"', 'REPO="$(cd "$(dirname "$0")/.." && pwd)"'),
-    Departure("P4", "FORGE_", "SOLITON_", 40),
+    Departure("P4", "FORGE_", "SOLITON_", 42),
     # The script that reads the code is always there; the repository of this test has no commit.
     Departure("P6", "without the script that reads it, the code is unknown, with the reason", "in a repository without a commit the code is unknown, with the reason"),
     Departure("P6", 'grep -q "^9-.*code-state.py"', 'grep -q "^9-.*HEAD"'),
@@ -445,6 +487,7 @@ TEST_WIP_COMMITS = [
     PLACE[0], RUN, script("wip-commits.py"),
     Departure("P4", "refs/forge", "refs/soliton", 12),
     Departure("P4", "forge rollback ", "soliton rollback "),
+    Departure("P2", 'os.path.join(REPO, "scripts", "forge", "task-review.py")', 'os.path.join(REPO, "plugin", "scripts", "task-review.py")'),
 ]
 
 TEST_COMMENT_LINT = [
@@ -464,7 +507,8 @@ TEST_CONTEXT_GUARD = [
               "REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))"),
     Departure("P2", 'os.path.join(REPO, ".claude", "hooks", "forge", "context-guard.py")',
               'os.path.join(REPO, "plugin", "hooks", "context-guard.py")'),
-    Departure("P4", "FORGE_", "SOLITON_", 21),
+    Departure("P4", "FORGE_", "SOLITON_", 28),
+    Departure("P4", "Forge finds no compaction window", "Soliton finds no compaction window"),
     # The hook acts in a project with Soliton's mark.
     Departure("section 7", "class ContextGuardTest(unittest.TestCase):\n",
               "class ContextGuardTest(unittest.TestCase):\n"
@@ -472,13 +516,20 @@ TEST_CONTEXT_GUARD = [
               "        self.project = tempfile.mkdtemp()\n"
               "        self.addCleanup(shutil.rmtree, self.project)\n"
               '        os.makedirs(os.path.join(self.project, ".claude", "soliton"))\n\n'),
-    Departure("section 7", "        full = dict(os.environ)\n", "        full = dict(os.environ, CLAUDE_PROJECT_DIR=self.project)\n"),
+    Departure("P2", 'os.path.join(os.path.dirname(HOOK), "settings-hooks.json")', 'os.path.join(os.path.dirname(HOOK), "hooks.json")'),
+    Departure("section 7", '        os.makedirs(os.path.join(empty, ".claude"))\n', '        os.makedirs(os.path.join(empty, ".claude", "soliton"))\n'),
     Departure("section 7", "        proc = subprocess.run([sys.executable, HOOK], input=payload, capture_output=True, text=True)\n",
               "        proc = subprocess.run([sys.executable, HOOK], input=payload, capture_output=True, text=True,\n"
-              "                              env=dict(os.environ, CLAUDE_PROJECT_DIR=self.project))\n"),
+              "                              env=dict(os.environ, CLAUDE_PROJECT_DIR=self.project))\n", 2),
     Departure("section 7", "        self.addCleanup(shutil.rmtree, root)\n",
               "        self.addCleanup(shutil.rmtree, root)\n"
               '        os.makedirs(os.path.join(root, ".claude", "soliton"))\n'),
+    Departure("section 7", """\
+        self.assertIn("for this project only", told(450_000))
+        os.makedirs(os.path.join(root, ".claude"))
+""", """\
+        self.assertIn("for this project only", told(450_000))
+"""),
     Departure("section 7", "        self.addCleanup(shutil.rmtree, home)\n        os.makedirs(os.path.join(root, \".claude\"))\n",
               "        self.addCleanup(shutil.rmtree, home)\n"),
     Departure("003-8", """\

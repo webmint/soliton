@@ -4,7 +4,8 @@
 Usage:
   python3 "<PLUGIN>/scripts/light-step.py" rules specs/<directory> [<step>]
       Writes `.claude/.gate-logs/<directory>-rules.md`: the project's rules for the files of the whole plan (`rules-for.py`), the test
-      rules, the implementer rules and "Existing types", in a wrapper project the rules for the source repository too.
+      rules, the implementer rules and "Existing types", in a wrapper project what building needs of the source repository's steps.
+      Before the page has its `## Files`: the rules for every file, and a line that says so.
       With a step: the same file, when it holds every rule for the files of that step (always, unless the rules are
       over the limit of `rules-for.py`); otherwise `<directory>-rules-<step>.md`. Prints the path, the size, whether it has
       to be read again, and the line ranges that one call of the Read tool takes. Made anew at every call. The first time it
@@ -16,16 +17,21 @@ Usage:
       that of the page's present path: after a renaming of the folder the first commit there counts, not the older approval. A later entry under Files is
       an addition; a line under "## Departures" that names it (whole paths, a folder or a pattern) gives its reason. Prints
       `planned: <n> files, changed: <m> files (<p> product files), <k> added lines`, what it compared with, a line for the
-      additions of each reason, a line per file outside and per line of Files it cannot read. Not counted: Soliton's records,
-      `docs/`, and the files under **Not mine**. The squash takes the approved page out of the history: run
+      additions of each reason, a line per file outside and per line of Files it cannot read. Not counted: Soliton's records
+      and the files under **Not mine**. A document under `docs/` counts when the plan names it; the others, which the
+      close writes, have a line of their own. In a wrapper project the documents of the workspace are read too. Before the page has
+      its `## Files`: one line, exit 0. The squash takes the approved page out of the history: run
       it before.
 
-`unproven` is what the close still lacks; `wip-commits.py` asks for it before the squash (`status` shows it). `review.md` has to
-cover the product code of HEAD. Of the checks that ran through `gate.sh` one has to have passed on the code as it stands, and the
+`unproven` is what the close still lacks; `wip-commits.py` asks for it before the squash (`status` shows it). No product file may
+be left uncommitted, except the files under **Not mine**: the squash would leave it out. Each finding of `review.md` above Info, Low and
+Suggestion needs a line under the page's "## Findings", those apart that the report lists as older code, follow-ups, fixed since or left by the user; one
+in a form that cannot be read asks for nothing. `review.md` has to cover the product code of HEAD. Of the checks that ran through `gate.sh` one has to have passed on the code as it stands, and the
 last run of each name and folder since the task began has to have passed; a run named `red` or `red-...` is a new test that has to
 fail first and does not count. What cannot be so, or the user does not want, is said in the committed `summary.md` under
 "### Checks not run", in one of three lines, each with its reason: `- Final review: ...`, `- After the review: <files>: ...`,
 `- Checks: <names of failed ones>: ...`. It cannot see which checks the project needs, nor whether a reason is true.
+`wip-commits.py` asks the same of the checks of a `/soliton:fix` (`checks_lack`), whose words stand in its marker.
 
 The plan's files stand under `## Files`, in a plan of several steps below headings `### Step <n>: ...`: `- `, one or more
 whole paths with commas between them, `(new | changed)`, ` - ` and what changes. A path may be a folder (`src/x/`), a
@@ -43,7 +49,7 @@ import re
 import subprocess
 import sys
 import time
-from typing import Dict, Iterable, List, NamedTuple, Optional, Tuple
+from typing import Callable, Dict, Iterable, List, NamedTuple, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import git_read  # noqa: E402  (sibling modules; path set above)
@@ -56,14 +62,24 @@ rules_for = importlib.import_module("rules-for")
 PLUGIN = os.path.dirname(project_root.SCRIPTS)
 COMMANDS = os.path.join(PLUGIN, "lib")
 SHARED = (("_test-rules.md", None), ("_implement-pipeline.md", "Implementer Rules"), ("_plan-checks.md", "Existing types"))
+# What building needs of `_source-repo.md`; its other sections are read at their steps.
+SOURCE_SHARED = ("Source Root", "WIP Commit", "Isolation")
+SOURCE_HEAD = f"# In the source repository\n\n`$SOURCE_CHECKPOINT` is the page's **Base**. The other steps stand in `{COMMANDS}/_source-repo.md`."
+DOCUMENT = (".md", ".mdx", ".rst", ".adoc", ".txt")
 BESIDES = re.compile(r"(^|/)(migrations?|scripts)/", re.IGNORECASE)  # no product files on the scale of `_door.md`
 MARK = re.compile(r"\s\((?:new|changed|deleted|removed|moved|renamed|generated)\b[^)]*\)")
 SECOND = re.compile(r"(?:\w\.\w+|/|\*)`?" + MARK.pattern)  # a path with its mark, where only words are expected
 PIECE = re.compile(r"`([^`]+)`|((?:\{[^{}]*\}|[^\s,;`{}])+)")
+FINDING = re.compile(r"\bREV-(\d+)\W{0,6}(Critical|High|Medium|Warning)(?=\s*(?:[\])*|:]|$)|\s+[-\u2013\u2014]\s)", re.IGNORECASE | re.MULTILINE)
+ENTRY = re.compile(r"(?m)^\s*(?:[-*+] |#|\|)")  # where the next entry of a report begins
+SETTLED = re.compile(r"(?ims)^## (?:In older code|Follow-ups|Fixed since an earlier review)\b.*?(?=^## |\Z)")
+ID_RANGE = re.compile(r"(?i)\bREV-(\d+)(?:[-\u2013\u2014]|\s*(?:\.\.+|\u2026)\s*|\s+to\s+)REV-(\d+)\b")
+ID_LIST = re.compile(r"(?i)\bREV-\d+(?:(?:\s*[,/&+]\s*|\s+and\s+)(?:REV-)?\d+)+(?=\s*(?:[:;.)\]*]|\s[-\u2013\u2014]\s|$))", re.MULTILINE)
 PART_CHARS = 50000  # one call of Read takes 25,000 tokens
-WORD = re.compile(r"(?i)^(?:\*\*)?(final review|after the review|checks)(?:\*\*)?[ \t]*:(?:\*\*)?(.*)$", re.S)
+SHOWN = 20  # names of uncommitted files in a message
+WORD = re.compile(r"(?i)^(?:\*\*)?(final review|code review|after the review|checks)(?:\*\*)?[ \t]*:(?:\*\*)?(.*)$", re.S)
 NO_CHECKS = ("ratchet", "pr-ci", "pr-check")  # names that `gate.sh` gets for something else than a check of this code
-FAILS_FIRST = re.compile(r"red(?:[-_.]|$)")  # a new test that has to fail before its code is written
+FAILS_FIRST = re.compile(r"(?:fix-)?red(?:[-_.]|$)")  # a new test that has to fail before its code is written
 TOKEN_CHARS = 2.5  # measured on such a file: 130,000 characters were 51,000 tokens
 
 
@@ -162,6 +178,11 @@ def approved(project: str, directory: str) -> "Tuple[str, str]":
     return found
 
 
+def not_planned(project: str, directory: str, page: str) -> bool:
+    """Whether the page is one from before Step 3: no Files yet, and nobody has approved it."""
+    return not (re.search(r"(?m)^## Files(?!\w)", page) or field(page, "Status").startswith(("Approved", "Complete")) or approved(project, directory)[1])
+
+
 def in_source(path: str, root: str) -> str:
     """A path of the page, relative to the repository of the code."""
     path = path.removeprefix("./")
@@ -176,7 +197,7 @@ def is_named(text: str, name: str, root: str) -> bool:
 
 def selected(project: str, files: List[str]) -> str:
     """The rules of the constitution and of the area documents for these files."""
-    done = subprocess.run([sys.executable, os.path.join(project_root.SCRIPTS, "rules-for.py"), "select", "--files", *files],
+    done = subprocess.run([sys.executable, os.path.join(project_root.SCRIPTS, "rules-for.py"), "select", *(["--files", *files] if files else [])],
                           cwd=project, capture_output=True, text=True)
     if done.returncode:
         raise Problem(f"rules-for.py: {done.stderr.strip()}")
@@ -190,7 +211,9 @@ def rule_lines(block: str) -> "set[str]":
 
 
 def write_rules(project: str, directory: str, page: str, step: str) -> str:
-    whole = selected(project, planned(page))
+    early = not_planned(project, directory, page)
+    step = "" if early else step
+    whole = selected(project, [] if early else planned(page))
     chosen = selected(project, planned(page, step)) if step else whole
     beyond = rule_lines(chosen) - rule_lines(whole)
     parts = [chosen if beyond else whole]
@@ -198,7 +221,8 @@ def write_rules(project: str, directory: str, page: str, step: str) -> str:
         text = read(os.path.join(COMMANDS, name)).replace("<PLUGIN>", PLUGIN)
         parts.append(f"## {title}\n{section(text, title)}" if title else text)
     if quality_profile.source_root(project) != project:
-        parts.append(read(os.path.join(COMMANDS, "_source-repo.md")).replace("<PLUGIN>", PLUGIN))
+        text = read(os.path.join(COMMANDS, "_source-repo.md")).replace("<PLUGIN>", PLUGIN)
+        parts += [SOURCE_HEAD, *(f"## {title}\n{section(text, title)}" for title in SOURCE_SHARED)]
     folder = os.path.join(".claude", ".gate-logs")
     os.makedirs(os.path.join(project, folder), exist_ok=True)
     target = os.path.join(folder, f"{os.path.basename(directory)}-rules{'-' + step if beyond else ''}.md")
@@ -215,6 +239,7 @@ def write_rules(project: str, directory: str, page: str, step: str) -> str:
     said = f"{target}: {text.count(chr(10))} lines, about {round(len(text) / TOKEN_CHARS / 1000)}k tokens; {end}"
     ranges = in_parts(text)
     said += "" if len(ranges) == 1 else f"\nin parts, by line: {', '.join(ranges)}"
+    said += "\nthe page has no ## Files yet: these are the rules that hold for every file; run it again once the files are written" if early else ""
     constitution = os.path.join(project, "constitution.md")
     hint = first and "SOLITON_RULES_TOKENS" not in os.environ and os.path.isfile(constitution) and rules_for.unscoped(
         rules_for.parse(read(constitution), project), rules_for.token_limit(os.environ))
@@ -232,7 +257,21 @@ def in_parts(text: str) -> List[str]:
     return [*ranges, f"{start}-{number}"]
 
 
+def documents(project: str, repo: str, base: str, directory: str) -> "Tuple[str, set[str]]":
+    """(the commit of the workspace to compare with, the documents there that changed since): in a wrapper project all of
+    them, otherwise those of `docs/`, which are left out of the product code."""
+    if repo == project:
+        return base, {*git_read.changed_paths(project, base, "--", "docs"), *git_read.untracked(project, "docs")}
+    since = quality_profile.workspace_base(project, base, directory) or "HEAD"
+    paths = [".", *(f":(exclude){name}" for name in (*code_state.NOT_CODE, os.path.relpath(repo, project)))]
+    names = {*git_read.changed_paths(project, since, "--", *paths), *git_read.untracked(project, *paths)}
+    return since, {name for name in names if name.startswith("docs/") or name.lower().endswith(DOCUMENT)}
+
+
 def check(project: str, directory: str, page: str) -> int:
+    if not_planned(project, directory, page):
+        print("the page has no ## Files yet, so there are no borders to compare with: run it again once the plan is written")
+        return 0
     repo = quality_profile.source_root(project)
     root = os.path.relpath(repo, project).replace(os.sep, "/")
     base = field(page, "Base").strip("`").split(" ")[0]
@@ -248,6 +287,12 @@ def check(project: str, directory: str, page: str) -> int:
     commit, agreed = approved(project, directory)
     plan = [in_source(path, root) for path in planned(agreed or page)]
     more = sorted(name for name in changed if not rules_for.matches(plan, [name]))
+    since, texts = documents(project, repo, base, directory)
+    texts -= not_mine(project, page, ".", texts)
+    named = {name for name in texts if rules_for.matches([path.removeprefix("./") for path in planned(agreed or page)], [name])}
+    unasked = sorted(name for name in texts - named if name.startswith("docs/"))
+    texts -= set(unasked)
+    more += sorted(texts - named)
     reasons = [(line, [in_source(path, root) for path in paths]) for line, paths, _ in entries(section(page, "Departures"))]
     added: "dict[str, List[str]]" = {}
     for name in more:
@@ -257,12 +302,15 @@ def check(project: str, directory: str, page: str) -> int:
     binding = os.path.join(project, ".claude", quality_profile.BINDING_NAME)
     generated = (quality_profile.load(binding) if os.path.isfile(binding) else {}).get("generatedDirs") or []
     product = sum(delivered.is_product(name, generated) and not BESIDES.search(name) for name in changed)
-    print(f"planned: {len(plan)} files, changed: {len(changed)} files ({product} product files), {added_lines(repo, base, changed, root)} added lines")
+    print(f"planned: {len(plan)} files, changed: {len(changed) + len(texts)} files ({product} product files), "
+          f"{added_lines(repo, base, changed, root) + added_lines(project, since, texts, '.')} added lines")
     print(f"compared with the plan approved in {commit}" if agreed else "no approved plan is committed: compared with the page as it stands")
     for reason, names in added.items():
         print(f"added since the approval: {reason if len(names) == 1 and reason.startswith(names[0]) else ', '.join(names) + ' <- ' + reason}")
     for name in outside:
         print(f"outside the plan: {name}")
+    if unasked:
+        print(f"documents changed beside the plan, not counted: {', '.join(unasked[:SHOWN])}" + (f" and {len(unasked) - SHOWN} more" if len(unasked) > SHOWN else ""))
     lines = unread(page)
     print(*lines, sep="\n", end="\n" if lines else "")
     return 1 if outside or lines else 0
@@ -291,10 +339,12 @@ def is_light(project: str, directory: str) -> bool:
 
 def words(project: str, directory: str) -> "Dict[str, List[str]]":
     """What the committed summary says about checks that did not run: the kind of line -> what follows its colon."""
-    path = f"{directory}/summary.md"
-    text = git_read.try_text(project, "show", f"HEAD:./{path}") or ""
+    return kinds_of(section(git_read.try_text(project, "show", f"HEAD:./{directory}/summary.md") or "", "Checks not run", "###"))
+
+
+def kinds_of(text: str) -> "Dict[str, List[str]]":
     found: "Dict[str, List[str]]" = {}
-    for item in re.split(r"(?m)^[-*+] +", section(text, "Checks not run", "###"))[1:]:
+    for item in re.split(r"(?m)^[-*+] +", text)[1:]:
         said = WORD.match(item.strip())
         if said and re.search(r"[^\W\d_]{2}", said.group(2)):
             found.setdefault(said.group(1).lower(), []).append(" ".join(said.group(2).split()))
@@ -332,12 +382,16 @@ def of_this_work(repo: str, base: str, commit: str) -> bool:
         or not (git_read.try_text(repo, "for-each-ref", "--contains", commit, "refs/heads") or "").strip()
 
 
+def run_log(project: str) -> str:
+    """The file in which `gate.sh` writes down each run."""
+    return os.path.join(os.environ.get("SOLITON_LOG_DIR") or os.path.join(project, ".claude", ".gate-logs"), "gate-timing.tsv")
+
+
 def last_runs(project: str, base: str, start: str) -> "Dict[str, Run]":
     """check, with its folder -> its last run, of the runs in this checkout that belong to the task."""
     repo, seen, runs = quality_profile.source_root(project), {}, {}
     try:
-        with open(os.path.join(os.environ.get("SOLITON_LOG_DIR") or os.path.join(project, ".claude", ".gate-logs"), "gate-timing.tsv"),
-                  encoding="utf-8", errors="replace") as handle:
+        with open(run_log(project), encoding="utf-8", errors="replace") as handle:
             rows = [line.rstrip("\n").split("\t") for line in handle]
     except OSError:
         return {}
@@ -379,6 +433,42 @@ def unread_code(project: str) -> str:
     return ""
 
 
+def unnamed(names: List[str], texts: List[str], root: str) -> List[str]:
+    """Those of these files that no line `After the review:` names."""
+    for text in texts:
+        some = [in_source(path, root) for _, paths, _ in entries("- " + text) for path in paths]
+        names = [name for name in names if not is_named(text, name, root) and not (some and rules_for.matches(some, [name]))]
+    return names
+
+
+def not_committed(project: str, theirs: "Callable[[List[str]], set[str]]", claim: str, folder: str = "") -> List[str]:
+    """What the close lacks when product files are not committed: the checks ran with them, the commit would not hold them. `theirs`:
+    which of these files are the user's; `claim`: how a file is said to be; `folder`: what stands before a name there."""
+    names = code_state.uncommitted(project)
+    names = sorted(set(names) - theirs(names))
+    shown = ", ".join(folder + name for name in names[:SHOWN]) + (f" and {len(names) - SHOWN} more" if len(names) > SHOWN else "")
+    return [f"changed, but not committed: {shown}. The squash leaves them out, while the checks run with them. Part of the work: commit them. "
+            f"Made by a check or a tool: take them back, or have .gitignore cover them. The user's, or you do not know: ask; theirs: {claim}"] if names else []
+
+
+def without_outcome(report: str, page: str) -> List[str]:
+    """The findings of a review report above Info, Low and Suggestion that have no line under the page's Findings."""
+    found: "Dict[str, str]" = {}
+    report = SETTLED.sub("", report)
+    for finding in FINDING.finditer(report):
+        end = ENTRY.search(report, finding.end())
+        entry = report[report.rfind("\n", 0, finding.start()) + 1:end.start() if end else len(report)]
+        if "known, left by the user" not in entry.lower():
+            found.setdefault(finding.group(1), finding.group(2).capitalize())
+    lines = section(page, "Findings")
+    known = set(re.findall(r"(?i)\bREV-(\d+)", lines))
+    for some in ID_LIST.findall(lines):
+        known.update(re.findall(r"\d+", some))
+    ranges = [(int(first), int(last)) for first, last in ID_RANGE.findall(lines)]
+    return [f"REV-{number} ({severity})" for number, severity in sorted(found.items(), key=lambda item: int(item[0]))
+            if number not in known and not any(first <= int(number) <= last for first, last in ranges)]
+
+
 def unproven(project: str, directory: str) -> "Tuple[List[str], List[str]]":
     """(what the close still lacks, what to know about the checks) of a light task."""
     page = read(os.path.join(project, directory, "light-plan.md"))
@@ -386,14 +476,17 @@ def unproven(project: str, directory: str) -> "Tuple[List[str], List[str]]":
     root = os.path.relpath(repo, project).replace(os.sep, "/")
     base = field(page, "Base").strip("`").split(" ")[0]
     base = base if base and git_read.try_text(repo, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}") is not None else ""
-    said, lacks, notes = words(project, directory), [], []
+    said = words(project, directory)
+
+    def theirs(names: List[str]) -> "set[str]":
+        return not_mine(project, page, root, names)
+
+    lacks = not_committed(project, theirs, f"add them to **Not mine** of {directory}/light-plan.md")
     place = f'under "### Checks not run" of {directory}/summary.md'
     review = os.path.join(project, directory, "review.md")
     if "final review" not in said:
         why, names = code_state.changed_after_review(project, review, base) if os.path.isfile(review) else ("there is no review.md", [])
-        for text in said.get("after the review", []):
-            some = [in_source(path, root) for _, paths, _ in entries("- " + text) for path in paths]
-            names = [name for name in names if not is_named(text, name, root) and not (some and rules_for.matches(some, [name]))]
+        names = unnamed(names, said.get("after the review", []), root)
         blind = unread_code(project) if why and os.path.isfile(review) else ""
         if blind:
             lacks.append(f"which code the final review saw cannot be read: {blind}. Remove the reason and run it again, or, when it did run on the code as "
@@ -404,8 +497,22 @@ def unproven(project: str, directory: str) -> "Tuple[List[str], List[str]]":
         elif names:
             lacks.append(f"changed after the final review: {', '.join(names)}. `/soliton:light` Step 5 says when the review runs once more. No review is "
                          f"due any more: `- After the review: <these files>: <what changed; nobody else has read it>` {place}")
-    runs = last_runs(project, base, began(project, directory))
-    fresh = {name for name, run in runs.items() if run.changed is not None and not set(run.changed) - not_mine(project, page, root, run.changed)}
+    left = without_outcome(read(review), page) if os.path.isfile(review) else []
+    if left:
+        lacks.append(f"findings of the final review with no line under \"## Findings\" of {directory}/light-plan.md: {', '.join(left)}. Open the code of each, "
+                     "repair it or say why not, and write there: `- REV-" + left[0].split(" ")[0][4:] + ": <what> \u2014 <fixed: how | not true: file:line | left: reason>`")
+    more, notes = checks_lack(project, base, began(project, directory), theirs, said, place, "`/soliton:light` Step 4")
+    return lacks + more, notes
+
+
+def checks_lack(project: str, base: str, start: str, theirs: "Callable[[List[str]], set[str]]", said: "Dict[str, List[str]]", place: str,
+                step: str) -> "Tuple[List[str], List[str]]":
+    """(what the close lacks in checks, what to know about them) of the work that began at `start` on the commit `base` of the product
+    code. `theirs`: which of these files are the user's; `said`: the words about checks that did not run, which stand at `place`;
+    `step`: where the checks are described."""
+    repo, lacks, notes = quality_profile.source_root(project), [], []
+    runs = last_runs(project, base, start)
+    fresh = {name for name, run in runs.items() if run.changed is not None and not set(run.changed) - theirs(run.changed)}
     checks = " ".join(said.get("checks", []))
     several = {name for name in runs if sum(other.split(" in ")[0] == name.split(" in ")[0] for other in runs) > 1}
 
@@ -432,7 +539,12 @@ def unproven(project: str, directory: str) -> "Tuple[List[str], List[str]]":
             lacks.append(f"the code that these checks saw cannot be read ({'; '.join(dict.fromkeys(blind_runs.values()))}): {names}. Remove the reason and run them "
                          f"again, or, when they ran on the code as it stands: `- Checks: {names}: passed; the code it saw cannot be read: <why>` {place}")
         else:
-            lacks.append(f"no check has passed on the code as it stands. Run those of `/soliton:light` Step 4 through `{project_root.SCRIPTS}/gate.sh`. The project has "
+            log = run_log(project)
+            shown = os.path.relpath(log, project) if os.path.abspath(log).startswith(project + os.sep) else log
+            where = f"Read: {shown}{'' if os.path.isfile(log) else ', which does not exist'}; SOLITON_LOG_DIR " \
+                    f"{'names this folder' if os.environ.get('SOLITON_LOG_DIR') else 'is not set'}"
+            lacks.append(f"no check has passed on the code as it stands. {where}. Run those of {step} through `{project_root.SCRIPTS}/gate.sh`. They ran, but a script of the "
+                         f"project's own or another SOLITON_LOG_DIR wrote their logs somewhere else: run this again with SOLITON_LOG_DIR set to that folder. The project has "
                          f"none, or they cannot run here: `- Checks: <why none ran>` {place}")
     stale = [f"{name} ({'passed' if run.passed else 'failed'})" for name, run in runs.items() if name not in fresh]
     if passed or stale:

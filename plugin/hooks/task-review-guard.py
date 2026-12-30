@@ -9,11 +9,12 @@ passes its reason on. It stops a skipped or stale review, not a hostile agent.
 
 A command is guarded when it runs `git ... commit` and its text holds `[WIP] Task <N>:` followed on the same
 line by `— complete` (a dash of its own right before `complete`: not `auto-complete`, nor the earlier `— agent execution
-complete` commit). The marker is looked up in the project of the command's working directory (`project_root.py`), then in that of CLAUDE_PROJECT_DIR. A project without `.claude/soliton/` does not count; without one that counts, the hook allows. When none holds `.claude/wip.md`, it refuses (the review cannot be checked: `/soliton:implement` 4.2 commits before it deletes the marker). With SOLITON_REVIEW_GUARD=0 in the hook's environment, or without `<PLUGIN>/scripts/task-review.py`, the hook allows; when `git` cannot run, it allows (as for any internal error).
+complete` commit). The marker is looked up in the project of the command's working directory (`project_root.py`), then in that of CLAUDE_PROJECT_DIR. A project without `.claude/soliton/` does not count; without one that counts, the hook allows. When none holds `.claude/wip.md`, it refuses (the review cannot be checked: `/soliton:implement` 4.2 commits before it deletes the marker). With SOLITON_REVIEW_GUARD=0 in the hook's environment, or without `<PLUGIN>/scripts/task-review.py`, the hook allows; when `git` cannot run, it allows (as for any internal error, below).
 A second case, light tasks: while the page of the task lacks the user's yes (light_task.py), a `git commit` is refused when
 source files differ from the last commit that the page does not list under **Not mine**: they were written by a shell command,
 which runner-guard.py does not see. SOLITON_RUNNER_GUARD=0 switches this case off.
-Exit 0 allows; exit 2 refuses with one line on stderr. Any internal error of this hook allows.
+Exit 0 allows; exit 2 refuses with one line on stderr. An internal error ends it with the traceback, after
+the other case was judged: run-hook.sh allows the call and says once that commits are not checked.
 """
 import importlib
 import json
@@ -103,9 +104,15 @@ def decide(raw, env):
         folders = committed_in(command, cwd)
         refusal = code_without_a_yes(folders, env, cwd) if folders else ""
     except Exception:  # noqa: BLE001 - the other case is still judged
-        refusal = ""
-    if refusal:
-        return 2, refusal
+        code, line = without_review(raw, env)
+        if code:
+            return code, line
+        raise
+    return (2, refusal) if refusal else without_review(raw, env)
+
+
+def without_review(raw, env):
+    """decide() for the complete commit of a task whose review does not cover its code."""
     if env.get("SOLITON_REVIEW_GUARD") == "0":
         return 0, ""
     try:
@@ -142,10 +149,7 @@ def decide(raw, env):
 
 
 def main():
-    try:
-        code, line = decide(sys.stdin.read(), os.environ)
-    except Exception:  # a bug in the guard must never block the tool call
-        return 0
+    code, line = decide(sys.stdin.read(), os.environ)
     if code:
         sys.stderr.write(line + "\n")
     return code

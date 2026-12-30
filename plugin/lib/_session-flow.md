@@ -30,4 +30,4 @@ The full path: `/soliton:setup` → `/soliton:constitute` (once each) → `/soli
 - **Hooks** (`<PLUGIN>/hooks/`): the push guard and the hand-back guard (autonomous mode), the task-review guard (a finished task's commit needs a review record of the same code), the runner guard (a runner edits no source file; in a light task nobody does before the user's yes), the rules delivery (an agent that writes or reviews code starts with the rules of the constitution and of the area documents for its files) and the context guard.
 
 ### Structural Checks
-- The project binding `.claude/quality-profile.json` (search scopes, ratchets, hubs, audit gate; empty keys run in their manual form) feeds `/soliton:review`'s Structural Check: a grown ratchet or a copy the plan did not decide is Critical.
+- The project binding `.claude/quality-profile.json` (search scopes, ratchets, hubs, audit gate; empty keys run in their manual form) feeds `/soliton:review`'s Structural Check: a ratchet that grew on the change's own lines, or a copy the plan did not decide, is Critical.

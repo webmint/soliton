@@ -34,7 +34,7 @@ First of all: when the project has no folder `.claude/soliton/`, STOP: "This pro
 
 The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a session, as "General rules, part 1", "part 2" and "part 3". If they are not there, the plugin's hooks did not run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md`, `${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` and `${CLAUDE_PLUGIN_ROOT}/lib/_session-state.md` now. If you may not read them, stop.
 
-Read `${CLAUDE_PLUGIN_ROOT}/lib/_implement-pipeline.md` now: its "Rules for the Whole Run" hold from here on, and each phase names the section it runs. Its values: `<LABEL>` `Fix: [short description]`; `<GATE>` `fix`; `<CHECKPOINT>` `Pre-fix: [short description]`; `<SCOPE>` the diagnosis's File(s) and the test files of its **Test** line; `<ASKED>` the bug, its root cause, the approved approach and the test decision (2.4), or for a change its Now and After; `<AGENT>` the agent 2.3 selected, launched as 4.1 says, with its layer line; `<OPEN>` the report's **Open findings** line (8.3), and for a fix that belongs to a spec what its review accepted (comment-lint false positives, copies and suppressions the user keeps) also in `specs/<dir>/reviews/accepted.md`; `<RERUN>` `/soliton:fix`; `<RECORD>` no. Every agent prompt carries only facts (`_session-rules.md` → "Prompts for Agents").
+Read `${CLAUDE_PLUGIN_ROOT}/lib/_implement-pipeline.md` now: its "Rules for the Whole Run" hold from here on, and each phase names the section it runs. Its values: `<LABEL>` `Fix: [short description]`; `<GATE>` `fix`; `<CHECKPOINT>` `Pre-fix: [short description]`; `<SCOPE>` the diagnosis's File(s) and the test files of its **Test** line; `<ASKED>` the bug, its root cause, the approved approach and the test decision (2.4), or for a change its Now and After; `<AGENT>` the agent 2.3 selected, launched as 4.1 says, with its layer line; `<OPEN>` the report's **Open findings** line (8.3), and for a fix that belongs to a spec what its review accepted (comment-lint false positives, copies and suppressions the user keeps) also in `specs/<dir>/reviews/accepted.md`; `<RERUN>` `/soliton:fix`; `<RECORD>` yes (without a marker: no). Every agent prompt carries only facts (`_session-rules.md` → "Prompts for Agents").
 
 Wrapper mode: read `${CLAUDE_PLUGIN_ROOT}/lib/_source-repo.md` now as well; 8.1.1 squashes the source repository with its "Squash". After a compaction, read again before the next step: `_implement-pipeline.md`, `_code-review.md`, `_source-repo.md` (wrapper mode), `_fix-findings.md` (several findings), `_fix-change.md` (a change).
 
@@ -236,7 +236,7 @@ The agent checks that the regression test would fail without the fix (read again
 
 If it added or changed a test: write `Re-review pending: since <HEAD>` into the marker unless the line is there, add the files to `<SCOPE>`, run `_implement-pipeline.md` → "WIP Commit" (`tests`) and the "Verify" checks.
 
-With that line there, the one re-review (`_code-review.md`) runs now. Phase 6 repaired no Critical: over these tests alone, inputs 1, 2, 3 and 5; a finding is repaired once and confirmed by the checks. Then take the line out.
+With that line there, the one re-review (`_code-review.md`) runs now. Phase 6 repaired no Critical: over these tests alone, inputs 1, 2, 3, 5 and 10; a finding is repaired once and confirmed by the checks, then `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/task-review.py" repair`; after a BLOCK in its place the line `- Code review: <what blocked, how it was repaired>` under `## Checks not run` in the marker. Then take the line out.
 
 **Change:** it also checks that the tests asserting Now were updated and that After's test names the After behaviour.
 
@@ -256,7 +256,7 @@ A ratchet grew by a copy or suppression the user keeps: write the new count into
 ```
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wip-commits.py" squash workspace --wip -m "fix([area]): [concise description of what was fixed]"
 ```
-It leaves commits that are on a remote as they are: say so in the report. Exit 1: nothing was changed; show its lines and stop, with the marker in place. Exit 2 (git failed): the same, with its message. A commit it names that the user says belongs to the fix: again with `--all`. Autonomous mode: STOP 5.
+`cannot be closed yet`: the last review does not cover the code, a check failed or did not run on it, or code is not committed. Do what its lines say, then run it again. Only what cannot run, or what the user said is not wanted, gets the line it names instead, with the true reason, under `## Checks not run` in the marker. It leaves commits that are on a remote as they are: say so in the report. Any other exit 1: nothing was changed; show its lines and stop, with the marker in place. Exit 2 (git failed): the same, with its message. A commit it names that the user says belongs to the fix: again with `--all`. Autonomous mode: STOP 5.
 
 Follow `_session-state.md` → "Commit Convention" and `CLAUDE.md` → "Attribution".
 
@@ -292,6 +292,8 @@ If the input was a bug file (1.0) that is not `Fixed` yet:
 [`_implement-pipeline.md` → "Report Block": Changes and Verification]
 
 **Open findings**: [a value still to be given, with its setting; Warnings continued or reverted, comment-lint false positives, defects in other code (`/soliton:report-bug "<what is wrong>" --file <path>`), or "none"]
+
+**Not checked**: [each line that the squash printed for it, in words, or omit the line]
 
 **Tests**: [the fix's test in [file] / none — [reason]; qa: no gap / added [file]]
 

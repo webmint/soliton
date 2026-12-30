@@ -7,7 +7,7 @@ import os
 import subprocess
 import unittest
 
-from tests.port_rules import Departure, check
+from tests.port_rules import PLUGIN, Departure, check, forge_file
 from tests.test_plugin_form import ProjectCase
 from tests.test_port_scripts import PLACE, RUN, own_cases, script
 
@@ -119,6 +119,21 @@ CODE_STATE = [
 ]
 
 
+# V16: a plugin has neither installer nor `update.sh`, so setup calls it.
+CLAUDE_VERSION = [
+    Departure("P4", "older than Forge supports", "older than Soliton supports"),
+    Departure("V16", "Called by install.sh and update.sh.", "Called by /soliton:setup."),
+    Departure("V16", 'README.md, "Requirements", states the same number', "the plugin's README.md states the same number"),
+    # V18: Soliton's guard watches the agents itself, whatever Claude Code does.
+    Departure("V18", "the oldest version Forge supports: in autonomous mode a runner may then hand back while an agent it started still works. Update it",
+              "the oldest version Soliton supports. Update it"),
+]
+REVIEW_REQUEST = [
+    Departure("P4", "(Forge-owned)", "(Soliton-owned)"),
+    Departure("P4", "to which Forge writes each of them", "to which Soliton writes each of them"),
+]
+
+
 class ScriptsTest(unittest.TestCase):
     maxDiff = None
 
@@ -127,6 +142,18 @@ class ScriptsTest(unittest.TestCase):
 
     def test_code_state(self):
         check("scripts/forge/code-state.py", "scripts/code-state.py", CODE_STATE)
+
+
+    def test_claude_version(self):
+        check("tools/claude-version.sh", "scripts/claude-version.sh", CLAUDE_VERSION)
+
+    def test_review_request(self):
+        check("scripts/forge/review-request.py", "scripts/review-request.py", REVIEW_REQUEST)
+
+    def test_the_two_of_1_88_0_are_executable_as_in_forge(self):
+        for source, ported in (("tools/claude-version.sh", "claude-version.sh"), ("scripts/forge/review-request.py", "review-request.py")):
+            with self.subTest(ported):
+                self.assertEqual(os.access(os.path.join(PLUGIN, "scripts", ported), os.X_OK), os.access(forge_file(source), os.X_OK))
 
 
 class TestsTest(unittest.TestCase):
@@ -149,6 +176,27 @@ class TestsTest(unittest.TestCase):
     def test_code_state(self):
         check("tests/scripts/forge/test_code_state.py", "../tests/test_code_state.py", [
             PLACE[0], RUN, script("code-state.py")._replace(times=2)])
+
+
+    def test_claude_version(self):
+        check("tests/tools/test_claude_version.py", "../tests/test_claude_version.py", [
+            Departure("V16", "tools/claude-version.sh with", "plugin/scripts/claude-version.sh with"),
+            Departure("P2", 'os.path.join(os.path.dirname(__file__), "..", "..")', 'os.path.join(os.path.dirname(__file__), "..")'),
+            Departure("P2", 'os.path.join(REPO, "tools", "claude-version.sh")', 'os.path.join(REPO, "plugin", "scripts", "claude-version.sh")'),
+            Departure("P2", 'read("tools", "claude-version.sh")', 'read("plugin", "scripts", "claude-version.sh")'),
+            Departure("V16", """\
+        self.assertIn("Claude Code %s or newer" % minimum, read("README.md"))
+        self.assertIn("Claude Code %s or newer" % minimum, read("docs", "install-update-files.md"))
+""", """\
+        self.assertIn("Claude Code %s or newer" % minimum, read("plugin", "README.md"))
+""")])
+
+    def test_review_request(self):
+        check("tests/scripts/forge/test_review_request.py", "../tests/test_review_request.py", [
+            Departure("P2", "<PLUGIN>/scripts/review-request.py: the", "plugin/scripts/review-request.py: the"),
+            Departure("P2", "python3 tests/scripts/forge/test_review_request.py", "python3 tests/test_review_request.py"),
+            PLACE[0], script("review-request.py"),
+            Departure("P2", 'os.path.join(REPO, ".claude", "commands", "_light-plan.md")', 'os.path.join(REPO, "plugin", "lib", "_light-plan.md")')])
 
 
 class PluginFormTest(ProjectCase):

@@ -23,13 +23,19 @@
           },
           {
             "type": "command",
-            "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/conductor-start.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/conductor-start.py\"",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.sh\"; sh -n \"$f\" 2>/dev/null && sh \"$f\" SessionStart \"${CLAUDE_PLUGIN_ROOT}/hooks/context-guard.py\" || { p=$(cd \"$CLAUDE_PROJECT_DIR\" 2>/dev/null && pwd -P); while [ -n \"$p\" ] && [ ! -d \"$p/.claude/soliton\" ]; do p=${p%/*}; done; [ -z \"$p\" ] || echo '{\"systemMessage\": \"The hooks of the Soliton plugin do not work: hooks/run-hook.sh is missing or damaged. Nothing says when this session grows too large, and no commit or edit is checked. Start a new session: an update of the plugin can take the files away from a running one. If that does not help, update the Soliton plugin or install it again.\", \"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": \"The hooks of the Soliton plugin do not work: hooks/run-hook.sh is missing or damaged. Nothing says when this session grows too large, and no commit or edit is checked. The user sees this message too.\"}}'; }",
             "timeout": 10,
             "onFailure": "continue"
           },
           {
             "type": "command",
-            "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/rules-check.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/rules-check.py\"",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.sh\"; [ ! -f \"$f\" ] || sh \"$f\" SessionStart \"${CLAUDE_PLUGIN_ROOT}/hooks/conductor-start.py\"; [ $? -ne 22 ] || exit 2",
+            "timeout": 10,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.sh\"; [ ! -f \"$f\" ] || sh \"$f\" SessionStart \"${CLAUDE_PLUGIN_ROOT}/hooks/rules-check.py\"; [ $? -ne 22 ] || exit 2",
             "timeout": 10,
             "onFailure": "continue"
           }
@@ -162,7 +168,7 @@
           },
           {
             "type": "command",
-            "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/rules-inject.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/rules-inject.py\" record",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.sh\"; [ ! -f \"$f\" ] || sh \"$f\" PreToolUse \"${CLAUDE_PLUGIN_ROOT}/hooks/rules-inject.py\" record; [ $? -ne 22 ] || exit 2",
             "timeout": 15,
             "onFailure": "continue"
           }
@@ -173,7 +179,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/task-review-guard.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/task-review-guard.py\"",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.sh\"; [ ! -f \"$f\" ] || sh \"$f\" PreToolUse \"${CLAUDE_PLUGIN_ROOT}/hooks/task-review-guard.py\"; [ $? -ne 22 ] || exit 2",
             "timeout": 30,
             "onFailure": "continue"
           }
@@ -184,7 +190,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/push-guard.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/push-guard.py\"",
+            "command": "p=$(cd \"$CLAUDE_PROJECT_DIR\" 2>/dev/null && pwd -P); while [ -n \"$p\" ] && [ ! -d \"$p/.claude/soliton\" ]; do p=${p%/*}; done; if [ \"$SOLITON_PUSH_GUARD\" = 1 ] || { [ \"$SOLITON_PUSH_GUARD\" != 0 ] && [ -n \"$p\" ] && LC_ALL=C tr -d \"[:space:]\" 2>/dev/null < \"$p/.claude/project-config.json\" | LC_ALL=C grep -qi '\"DELIVERY_MODE\":\"autonomous\"'; }; then f=\"${CLAUDE_PLUGIN_ROOT}/hooks/push-guard.py\"; SOLITON_PUSH_GUARD_PROJECT=\"$p\" python3 \"$f\"; code=$?; [ $code -ne 0 ] || exit 0; { [ $code -eq 2 ] && [ -r \"$f\" ]; } || echo \"push guard: it could not check this command (the error is above), so in autonomous mode nothing is run. Stop and tell the user: it needs python3, the files of the Soliton plugin (after an update a new session finds them) and a valid .claude/project-config.json.\" >&2; exit 2; fi",
             "timeout": 10,
             "onFailure": "continue"
           }
@@ -195,7 +201,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/runner-guard.py\" || python3 -S \"${CLAUDE_PLUGIN_ROOT}/hooks/runner-guard.py\"",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.sh\"; [ ! -f \"$f\" ] || sh \"$f\" PreToolUse \"${CLAUDE_PLUGIN_ROOT}/hooks/runner-guard.py\"; [ $? -ne 22 ] || exit 2",
             "timeout": 15,
             "onFailure": "continue"
           }
@@ -206,7 +212,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/nested-wait-guard.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/nested-wait-guard.py\"",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.sh\"; [ ! -f \"$f\" ] || sh \"$f\" PreToolUse \"${CLAUDE_PLUGIN_ROOT}/hooks/nested-wait-guard.py\"; [ $? -ne 22 ] || exit 2",
             "timeout": 10,
             "onFailure": "continue"
           }
@@ -235,17 +241,6 @@
             "onFailure": "continue"
           }
         ]
-      },
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/context-guard.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/context-guard.py\"",
-            "timeout": 10,
-            "onFailure": "continue"
-          }
-        ]
       }
     ],
     "PostToolBatch": [
@@ -255,6 +250,12 @@
             "type": "command",
             "command": "test ! -f \"${CLAUDE_PLUGIN_ROOT}/hooks/rules-inject.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/rules-inject.py\" done",
             "timeout": 15,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.sh\"; [ ! -f \"$f\" ] || sh \"$f\" PostToolBatch \"${CLAUDE_PLUGIN_ROOT}/hooks/context-guard.py\"; [ $? -ne 22 ] || exit 2",
+            "timeout": 10,
             "onFailure": "continue"
           }
         ]
