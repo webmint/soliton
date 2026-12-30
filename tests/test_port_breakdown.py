@@ -25,9 +25,6 @@ NOT_SET_UP = ("When the project has no folder `.claude/soliton/`, stop and tell 
               "same arguments again.\"")
 FRONTEND, DB, INFRA, MOBILE = (f"soliton:engineer (Layer: {name})" for name in ("frontend", "db", "infra", "mobile"))
 BREAKDOWN = [
-    # A bridge of plans/018-forge-1.85.md, section 4.
-    Departure("V10, until 018-4", 'STOP: "Run `/soliton:fix specs/<directory>` once the change spec is approved."',
-              'STOP: "Run `/soliton:light specs/<directory>`."'),
     Departure("BR1", "\n## Prerequisites\n", f"\n{NOT_SET_UP}\n\n{SKILL_LINE}\n\n{RULES_LINE}\n\n## Prerequisites\n"),
     Departure("P4", "written before 1.70.9", "written before Forge 1.70.9"),
     Departure("BR7", "or autonomous mode: Phase 4 deletes them before writing.\n",
@@ -58,7 +55,6 @@ BREAKDOWN = [
     Departure("BR6", "No agent in `.claude/agents/` fits task [N] ([the table row]): add one, then",
               "No agent fits task [N] ([the table row]): add a layer for it in `.claude/soliton/agents/` or an agent in "
               "`.claude/agents/`, then"),
-    Departure("BR8", '(`CLAUDE.md` → "Talking to the User")', '(`_session-rules.md` → "Talking to the User")'),
 ]
 
 AGENT = "agents/architect.md"

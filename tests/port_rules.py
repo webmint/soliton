@@ -13,9 +13,8 @@ may differ, and `check` holds the port to that, byte for byte.
         def test_the_skill_is_forges_command(self):
             check(".claude/commands/frg/implement.md", "skills/implement/SKILL.md", IMPLEMENT)
 
-- The first path is relative to the Forge snapshot, the second to `plugin/` (a ported test: `../tests/<file>`). The
-  snapshot is that of 1.85.0, or of 1.81.2 for a file in `STILL_BEFORE`: a test that reads a file of Forge itself asks
-  `forge_file` for its path.
+- The first path is relative to the Forge snapshot, the second to `plugin/` (a ported test: `../tests/<file>`). A test
+  that reads a file of Forge itself asks `forge_file` for its path.
 - The path of the ported file decides its form. In `skills/<name>/SKILL.md` and `agents/<name>.md` the plugin's folder
   is `${CLAUDE_PLUGIN_ROOT}`, in every other file `<PLUGIN>`. A skill gets the frontmatter of P3 when Forge's command
   has none; every other Markdown file but an agent loses the one it has.
@@ -40,8 +39,8 @@ from typing import NamedTuple
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FORGE = os.path.join(REPO, "reference", "forge-1.85.0")
-# The version that plan 018 leaves.
-FORGE_BEFORE = os.path.join(REPO, "reference", "forge-1.81.2")
+# The first version that was ported, and the control of the measurements.
+FORGE_BEFORE = os.path.join(REPO, "reference", "forge-1.73.1")
 PLUGIN = os.path.join(REPO, "plugin")
 
 # P14: tier -> the one id of it that may stand under plugin/. A new version: change it here, run the tests, change every
@@ -71,32 +70,6 @@ NOT_PORTED = {}
 
 # P11: the targets that the plan in work brings itself -> the item. 003-7, 017-5 and 018-3 emptied it.
 THIS_PLAN = {}
-
-# Plan 018: Forge's files whose text in the plugin is still that of 1.81.2, and those new in 1.85.0 that the plugin does
-# not have yet -> the row that brings them to 1.85.0. A row removes its lines; 018-4 empties the list and takes it out.
-STILL_BEFORE = {
-    **dict.fromkeys((
-        ".claude/checklists/breakdown-gate.md",
-        ".claude/checklists/plan-gate.md",
-        ".claude/checklists/spec-gate.md",
-        ".claude/commands/_approval.md",
-        ".claude/commands/_autonomous-mode.md",
-        ".claude/commands/_independent-gate.md",
-        ".claude/commands/_intent-check.md",
-        ".claude/commands/_plan-checks.md",
-        ".claude/commands/_plan-templates.md",
-        ".claude/commands/_specify-checks.md",
-        ".claude/commands/frg/breakdown.md",
-        ".claude/commands/frg/conduct.md",
-        ".claude/commands/frg/plan.md",
-        ".claude/commands/frg/research.md",
-        ".claude/commands/frg/specify.md",
-        "scripts/forge/check-breakdown.py",
-        "scripts/forge/spec_lint.py",
-        "tests/scripts/forge/test_check_breakdown.py",
-        "tests/scripts/forge/test_spec_lint.py",
-    ), "018-4"),
-}
 
 # P2 to P5 and V1 in their order. "\0" is the plugin's folder until the form of the file is known.
 _NOT_IN_A_PATH = r"(?<![\w>/$.-])"
@@ -132,8 +105,8 @@ def read(path):
 
 
 def forge_file(source):
-    """The path of the Forge file `source` in the version that its port stands on."""
-    return os.path.join(FORGE_BEFORE if source in STILL_BEFORE else FORGE, source)
+    """The path of the Forge file `source` in the snapshot that the plugin is ported from."""
+    return os.path.join(FORGE, source)
 
 
 def port(text, ported, departures=()):

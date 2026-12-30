@@ -5,9 +5,9 @@ Referenced by `/soliton:conduct` and by every command that has an interactive po
 ## When It Applies
 
 All of these hold:
-1. `.claude/project-config.json` sets `DELIVERY_MODE` to `autonomous` (a missing key means `interactive`).
+1. `.claude/project-config.json` sets `DELIVERY_MODE` to `autonomous`.
 2. The command runs as a conductor runner: its prompt starts with `Soliton conductor mode,` (see `/soliton:conduct` → "Reference Prompts").
-3. The point is not kept interactive. `DELIVERY_GATES` in the same file is a space-separated list of `<point>=interactive` pairs (for example `"breakdown=interactive fix=interactive"`; empty or missing = none; `specify`, `plan` and `pr` pairs are ignored), or `all`: every point except `context` stays interactive (a subagent cannot compact itself, so `context` keeps its autonomous rule), so `/soliton:conduct` still runs one runner per phase and each point comes back to the user as `blocked (user gate <point>)`; `all` also covers points added to the table later. The points are the ids in the "Interactive Points" table.
+3. The point is not kept interactive. `DELIVERY_GATES` there is a space-separated list of `<point>=interactive` pairs (for example `"breakdown=interactive fix=interactive"`; empty or missing = none; `specify`, `plan` and `pr` pairs are ignored), or `all`: every point except `context` stays interactive (a subagent cannot compact itself, so `context` keeps its autonomous rule), so `/soliton:conduct` still runs one runner per phase and each point comes back to the user as `blocked (user gate <point>)`; `all` also covers points added to the table later. The points are the ids in the "Interactive Points" table.
 
 When rule 1 or 2 fails, the command keeps its interactive form, even when the user runs it by hand in an autonomous project. At a point kept interactive (rule 3), the runner stops there: it writes its run report and returns `status: blocked (user gate <point>)` with the summary it would have shown the user.
 
@@ -46,16 +46,16 @@ A point is autonomous only when "When It Applies" holds; then its behaviour is t
 
 | Point | Where | Gist |
 |-------|-------|------|
-| `branch` | `/soliton:research` Phase 5 "If yes" item 2 | A new spec branch starts from `DEFAULT_BRANCH` |
+| `branch` | `/soliton:research` Phase 5 item 2 | A new spec branch starts from `DEFAULT_BRANCH` |
 | `default-branch` | `/soliton:specify` 0.2 | Use `DEFAULT_BRANCH`; never ask |
 | `audit-gate` | `/soliton:specify` 0.4; `/soliton:research` Phase 1 step 10 | Audit due: STOP 8 |
 | `spec-type` | `/soliton:specify` Phase 1.6 | An unsure spec type: choose, record |
 | `ticket` | `<PLUGIN>/lib/storage-rules.md` → "Feature Directories"; `/soliton:research` Phase 1 step 6 | Several ticket keys: `blocked (user gate ticket)` |
-| `scope` | `<PLUGIN>/lib/storage-rules.md` → "Feature Size" (`/soliton:specify` Phase 4) | Too large: `blocked (user gate scope)` |
-| `small-change` | `_specify-checks.md` → "Small Change" | Signal holds: `blocked (user gate small-change)` |
+| `task` | `_task-forming.md` section 6 (`/soliton:research` Phase 5; `clarify`) | A point that is asked is open: `blocked (user gate task)` |
+| `scope` | `_task-forming.md` section 6; `<PLUGIN>/lib/storage-rules.md` → "Feature Size" (`/soliton:specify` Phase 4) | Too large: `blocked (user gate scope)` |
 | `existing-spec` | `/soliton:research` Phase 1 step 7 | Return `blocked (existing spec …)` |
 | `jira-site` | `/soliton:research` Phase 1 step 8 | Several Jira sites, no `JIRA_SITE`: proceed without the issue |
-| `clarify` | `_specify-checks.md` → "Decision Points"; `_plan-checks.md` → "Open Decisions" | Sources of truth first, else the recommended option |
+| `clarify` | `_specify-checks.md` → "Decision Points"; `_plan-checks.md` → "Open Decisions" | Sources of truth first; else `task`, or `assumed, not asked` |
 | `specify` | `_approval.md` → "Conductor Mode" (`/soliton:specify` Phase 5) | Never self-approved: the user answers the items |
 | `plan` | `_approval.md` → "Conductor Mode" (`/soliton:plan` Phase 3) | Never self-approved: the user answers the items. A name or boundary test that `/soliton:breakdown` adds is no new plan; its run report lists it |
 | `pr` | "Pull Requests" below; the closing prompt (`/soliton:conduct` → "Reference Prompts") | Always `blocked (user gate pr)`; the conductor asks or, with `PR_APPROVAL` `auto`, opens |
@@ -70,7 +70,7 @@ A point is autonomous only when "When It Applies" holds; then its behaviour is t
 | `fix-scope` | `/soliton:fix` 1.3 | A far-reaching repair: the user is asked; larger: STOP 1 |
 | `fix` | `/soliton:fix` 2.4; `_fix-change.md` | Self-confirm on evidence (no rule); else STOP 6 |
 | `commit` | `_source-repo.md` → "Squash" (`/soliton:finalize`, `/soliton:fix`, wrapper mode) | Use the proposed message |
-| `research-save` | `/soliton:research` Phase 5 | Save without asking |
+| `research-save` | `/soliton:research` Phase 2 | Reuse the directory without asking |
 
 ## Self-Approval at a HARD GATE
 
@@ -82,17 +82,17 @@ The breakdown's HARD GATE self-approves only after its independent gate (`_indep
 ## What Every Runner Follows
 
 - **Run the skill**: a phase runner invokes the Soliton skill its prompt names (Skill tool) and runs it to completion, applying "When It Applies" and, at each interactive point, the text at the place the index names. It launches the command's specialist agents itself.
-- **Nested agents in the foreground**: launch every agent without `run_in_background`; parallel agents are several Agent calls in one message. With `claude -p` the report comes back as the tool result. In an interactive session (a terminal, VS Code, the desktop app) every agent runs in the background all the same, and the reports come later, as messages: wait for all of them, as for a command below, before the step that needs them. A check that may outlast the Bash timeout gets a longer `timeout`. Before you hand back, no background command of yours still runs: Claude Code stops it at the hand-back and its result is lost. Wait for one with a short foreground command (`sleep 170` with the Bash `timeout` 200000, again until its notification has come), never with a loop, a background timer or short polls. `<PLUGIN>/hooks/nested-wait-guard.py` refuses an agent launched with `run_in_background`, and a hand-back while something is pending.
+- **Nested agents in the foreground**: launch every agent without `run_in_background`; parallel agents are several Agent calls in one message. With `claude -p` the report comes back as the tool result. In an interactive session (a terminal, VS Code, the desktop app) every agent runs in the background all the same, and the reports come later, as messages: wait for all of them, as for a command below, before the step that needs them. A check that may outlast the Bash timeout gets a longer `timeout`. Before you hand back, no background command of yours still runs: nobody reads its result, and it may go on writing in the tree. Wait for one with a short foreground command (`sleep 170` with the Bash `timeout` 200000, again until its notification has come), never with a loop, a background timer or short polls. `<PLUGIN>/hooks/nested-wait-guard.py` refuses an agent launched with `run_in_background`, and a hand-back while something is pending.
 - **Check output stays out of context**: run every check (type check, lint, tests, build) through `"<PLUGIN>/scripts/gate.sh" <name> -- <command>`; read the log only with a targeted search, to diagnose a failure.
-- **Searches on the light model**: launch read-only codebase searches as `soliton:explorer`, which runs on the light model. A long file you only need to locate something in: the same. What the command tells you to read, and what you review or change, you read yourself.
+- **Searches on the light model**: launch read-only codebase searches as `soliton:explorer`, which runs on the light model. What the command tells you to read, and what you review or change, you read yourself.
 - **Reading budget**: read each file once per run, and only the part you need (`offset`/`limit`, a heading, `grep`) unless you need all of it; re-read it only when it changed since. A Bash command whose output may run past ~50 lines (other than the checks, which go through `gate.sh`) writes to a file that you read with `tail` or `grep`.
-- **Permission denied** (by the user, a hook or the permission mode): stop that action. No way around it (undo what you did only for that); return `status: blocked (permission denied: <the exact action>)`. Two exceptions: `_recovery.md` → "No Marker"; and an agent launch refused because "another call in this response was changed after auto mode reviewed it" is made once more, the same launch, alone in its response; refused again: `blocked`. By `runner-guard`: launch the specialist.
+- **Permission denied** (by the user, a hook or the permission mode): stop that action. No way around it (undo what you did for that); return `status: blocked (permission denied: <the exact action>)`. Two exceptions: `_recovery.md` → "No Marker"; and an agent launch refused because "another call in this response was changed after auto mode reviewed it" is made once more, the same launch, alone in its response; refused again: `blocked`. By `runner-guard`: launch the specialist.
 - **Claims**: a file and line, a count, "unused", "no test covers it" or how a tool behaves, from an agent or your own memory, goes into a report, a verdict or `MEMORY.md` only after you checked it with one search or run.
 - **Repeated repairs**: a repair of the same failed item relaunches the specialist one `effort` level above its own (`_code-review.md` → "Repair effort").
-- **Session state**: a runner skips the commands' steps that write or reset `.claude/session-state.md` (reading it is fine): parallel runners would overwrite each other's snapshot. The conductor's ledger is the resume source.
-- **Commits**: where you stage yourself, stage by explicit path, never `git add -A` or `.` (`_source-repo.md`'s `stage` excepted): another runner may be writing in the same tree. Commit your run report before you return (with the phase's own commit, or alone as `[WIP] Docs: <feature> — <phase> run report`), so the tree is clean. The closing runner, when HEAD is `/soliton:finalize`'s squash and `git branch -r --contains HEAD` is empty, folds it into the squash commit instead (`git commit --amend --no-edit`; wrapper mode: the wrapper repo's commit, the one holding `specs/`), so the branch stays one commit, and puts the sha after the amend in `artifacts:`. Otherwise it commits the report as `[WIP]`, says so in the run report, and gives finalize's intended squash subject as the title. Commit every `specs/<KEY|NNN>-*/gates/*` file you wrote (the `<PLUGIN>/scripts/` checks write them too), and `specs/<KEY|NNN>-*/history.md` when you wrote to it, with your phase's commit. A research runner commits only its `research-report.md`, alone, on the spec branch it created.
+- **Session state**: a runner skips the commands' steps that write or reset `.claude/session-state.md`: parallel runners would overwrite each other's snapshot.
+- **Commits**: where you stage yourself, stage by explicit path, never `git add -A` or `.` (`_source-repo.md`'s `stage` excepted): another runner may be writing in the same tree. Commit your run report before you return (with the phase's own commit, or alone as `[WIP] Docs: <feature> — <phase> run report`), so the tree is clean. The closing runner, when HEAD is `/soliton:finalize`'s squash and `git branch -r --contains HEAD` is empty, folds it into the squash commit instead (`git commit --amend --no-edit`; wrapper mode: the wrapper repo's commit, the one holding `specs/`) and puts the sha after the amend in `artifacts:`. Otherwise it commits the report as `[WIP]`, says so in the run report, and gives finalize's intended squash subject as the title. Commit every `specs/<KEY|NNN>-*/gates/*` file you wrote (the `<PLUGIN>/scripts/` checks write them too), and `specs/<KEY|NNN>-*/history.md` when you wrote to it, with your phase's commit. A research runner commits only its `research-report.md`, alone, on the spec branch it created.
 - **Write refused**: when the harness refuses a runner's Write of `summary.md` (or another report), return its full content with `status: blocked (write refused: <path>)`; the conductor saves it verbatim, commits it, and resumes the runner.
-- **Open items**: a finding the unit does not fix (deferred Warning or one whose fix was reverted, a defect in older code, recorded-only finding, follow-up) goes under `## For the register` in the run report, one line each with its severity. `/soliton:finalize` checks them all at the end.
+- **Open items**: a finding the unit does not fix (deferred Warning or one whose fix was reverted, a defect in older code, recorded-only finding, follow-up) and each rule left in no document (the rule, its document) goes under `## For the register` in the run report, one line each with its severity. `/soliton:finalize` checks them all at the end.
 
 **Run report**: `specs/<KEY|NNN>-*/runs/<phase>[-task-NNN | -W<n> | -<n>].md` (`-<n>`: a `fix`, the next free number) (a research runner: the research report itself). It covers what was done, the gate details, the review findings with their dispositions, and the self-approval notes.
 
@@ -108,10 +108,9 @@ nested: all completed (<n>) | none | pending <ids> (a STOP only)
 next: <exact next command>
 follow-ups: "<request>"; … (older defects) | none
 ```
-- `nested` says how many agents it launched and that all of them completed and no background command of its own still runs. A block without it is unverified: the conductor runs the pre-wave check before it starts anything in that tree. Only a STOP returns while nested work is pending: `status: blocked`, the STOP number on `blockers:` and `nested: pending <every pending id>`; every other return (`done`, `blocked (user gate …)`, `blocked (write refused …)`) comes after that work has ended.
-- The breakdown-gate runs inside `/soliton:breakdown`; the spec-gate and the plan-gate run in their own phase runner (`_independent-gate.md` → "When It Runs"). Their reviewers return the gate's own lines, and the runner that ran the gate puts each `**Gate**:` line in its run report and `<gate> C<n> W<n> N<n>` in `gates:`.
-- `follow-ups` holds defects in older code (`_review-report.md`), each as the user will start it; open items go under `## For the register`.
-- What reaches the user (a gate summary, a `blockers:` line) is in words: `_session-rules.md` → "Talking to the User".
+- `nested` says how many agents it launched and that all of them completed and no background command of its own still runs. A block without it is unverified. Only a STOP returns while nested work is pending: `status: blocked`, the STOP number on `blockers:` and `nested: pending <every pending id>`; every other return comes after that work has ended.
+- The runner that ran a gate (`_independent-gate.md` → "When It Runs") puts each `**Gate**:` line in its run report and `<gate> C<n> W<n> N<n>` in `gates:`.
+- `follow-ups` holds defects in older code (`_review-report.md`), each as the user will start it.
 
 ## Rebase Runner
 
@@ -124,13 +123,21 @@ Launched by the conductor when its own rebase of the spec branch hit conflicts a
 
 `MERGE_MODE` in `.claude/project-config.json` (missing = `local`):
 - `local`: the closing runner ends after `/soliton:finalize`; the user merges.
-- `pr`: the closing runner stops after `/soliton:finalize` and returns `blocked (user gate pr)` with a `## Pull request` section in its run report: the branch, the squash commit's subject (the title), the body path `specs/<KEY|NNN>-*/summary.md`, the review and verify outcome in one line each, its **Clean** line and the open items (both `/soliton:finalize` Phase 4). After the user's yes, or unasked (`PR_APPROVAL`), a **pr-open** runner pushes the spec branch by name, without force (`git push -u <PUSH_REMOTE> <branch>`, remote default `origin`), and opens a pull request into `DEFAULT_BRANCH` (`gh pr create --base <DEFAULT_BRANCH> --head <branch> --title "<the squash commit's subject, or the user's title>" --body-file specs/<KEY|NNN>-*/summary.md`). Before the push it runs `gh pr list --head <branch> --state all`: when one exists it opens none and returns its URL and state. It writes no run report and commits nothing; the PR URL goes into `artifacts:`. Wrapper mode: this is the wrapper repository's pull request only; the user pushes the source branch (`_source-repo.md` → "Push").
+- `pr`: the closing runner stops after `/soliton:finalize` and returns `blocked (user gate pr)` with a `## Pull request` section in its run report: the branch, the title (the squash commit's subject), the body path `specs/<KEY|NNN>-*/summary.md`, the review and verify outcome in one line each, its **Clean** line and the open items (both `/soliton:finalize` Phase 4). After the user's yes, or unasked (`PR_APPROVAL`), a **pr-open** runner pushes the spec branch by name, without force (`git push -u <PUSH_REMOTE> <branch>`, remote default `origin`), and opens a pull request into `DEFAULT_BRANCH` (`gh pr create --base <DEFAULT_BRANCH> --head <branch> --title "<the title, or the user's>" --body-file <the body path>`). Before the push it runs `gh pr list --head <branch> --state all`: when one exists it opens none and returns its URL and state. No run report, no commit; the PR URL goes into `artifacts:`. Wrapper mode: of the wrapper repository only (`_source-repo.md` → "Push").
 - **`PR_APPROVAL`** (`ask` | `auto`; anything else = `ask`; no effect with `MERGE_MODE` `local`): with `auto` the conductor opens a clean feature's pull request without asking (`/soliton:finalize` Phase 4, "Clean"); `DELIVERY_GATES` `all` wins over it.
-- Only the user merges. An open pull request is never force-pushed and gets no new commit.
-- **Update** (a rebase because the default branch moved, a fix after red CI, or fixes chosen after the pull request's review), run by a PR update runner after the `/soliton:fix` runners landed its commits on the spec branch:
-  1. `git fetch <PUSH_REMOTE>`; `git switch -c <branch>-r<n>` (the next free `n`); `git rebase -q <PUSH_REMOTE>/<DEFAULT_BRANCH>` when it moved (a conflict that is not mechanical: `blocked`).
-  2. Squash to one commit with the original message: `git reset --soft $(git merge-base HEAD <PUSH_REMOTE>/<DEFAULT_BRANCH>)`, then `git commit -q -C <the old pull request's squashed commit>`.
+- Only the user merges. An open pull request is never force-pushed.
+- **Update** (the default branch moved, red CI, or fixes chosen on the open pull request), by a PR update runner after the `/soliton:fix` runners committed on its branch; no run report. First `git fetch <PUSH_REMOTE>`.
+  **In the same pull request** when `gh repo view --json squashMergeAllowed -q .squashMergeAllowed` prints `true`:
+  1. `git log --format=%s <PUSH_REMOTE>/<branch>..HEAD` prints a `[WIP]`: `python3 "<PLUGIN>/scripts/wip-commits.py" squash workspace --feature specs/<directory> --base <PUSH_REMOTE>/<branch> --again -m "<what the fixes corrected>"`. It stops at a commit that is not Soliton's: again with the `--base` it names.
+  2. `git merge -q --no-edit <PUSH_REMOTE>/<DEFAULT_BRANCH>`. A conflict: `git merge --abort`, then "In a new one".
   3. The checks `/soliton:verify` ran, through `gate.sh`; a failure is `blocked`.
+  4. This update changed the body file: compare `gh pr view <n> --json body -q .body` with `git show <PUSH_REMOTE>/<branch>:<the body path>`, line endings aside.
+  5. `git push <PUSH_REMOTE> <branch>`. Step 4 found both equal: `gh pr edit <n> --body-file <the body path>`. Different: the user edited the description: leave it and give them the changed lines. Tell them to merge with "Squash and merge".
+
+  **In a new one** otherwise:
+  1. `git switch -c <branch>-r<n>` (the next free `n`); `git rebase -q <PUSH_REMOTE>/<DEFAULT_BRANCH>` (a conflict that is not mechanical: `blocked`).
+  2. One commit with the original message: `git reset --soft $(git merge-base HEAD <PUSH_REMOTE>/<DEFAULT_BRANCH>)`, then `git commit -q -C <the old pull request's squashed commit>`.
+  3. The checks, as above.
   4. `git push -u <PUSH_REMOTE> <branch>-r<n>`; `gh pr create` as above with `--head <branch>-r<n>`; `gh pr close <old> --comment "Superseded by #<new>"`.
-- Branch names start with a prefix of `PUSH_BRANCH_PREFIXES` (space-separated; default `spec/ fix/ refactor/ chore/`).
-- The push guard (`<PLUGIN>/hooks/push-guard.py`) denies other pushes, force pushes, tags, remote deletions, `gh pr merge`, `gh api` writes, settings and secret writes, and workflow dispatches. It stops accidents, is no security boundary and passes a command when it fails: the rules above bind whether or not it fires. A denial is final: no alias, other shell, interpreter, script or config edit around it; report the blocked action instead.
+- Branch names start with a prefix of `PUSH_BRANCH_PREFIXES` (default `spec/ fix/ refactor/ chore/`).
+- The push guard (`<PLUGIN>/hooks/push-guard.py`) denies other pushes, `gh pr merge` and other writes to the remote. When it fails it blocks nothing: the rules bind anyway. A denial is final: no alias, other shell, interpreter, script or config edit around it; report the blocked action.

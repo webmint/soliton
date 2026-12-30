@@ -54,9 +54,9 @@ SPEC_LINT = [
     Departure("P5", 'is not a label of `<PLUGIN>/lib/storage-rules.md` \\"Labels\\"; use ',
               'is not a label of `storage-rules.md` \\"Labels\\"; use '),
     Departure("A2", "def reader_check(", OPENING + "def reader_check("),
-    Departure("A2", "[1:]\n    statements = 0\n",
+    Departure("A2", "[1:]\n    for block in blocks:\n        title =",
               "[1:]\n    if blocks:\n        problems.extend(_opening_problems(blocks[0], len(blocks), feature, artifact))\n"
-              "    statements = 0\n"),
+              "    for block in blocks:\n        title ="),
     Departure("A2", '        options = re.findall(r"(?m)^- (.+)$", block)\n',
               '        fields["context"] = _context(block)\n        options = re.findall(r"(?m)^- (.+)$", block)\n'),
 ]
@@ -82,12 +82,13 @@ TEST_SPEC_LINT = [
     Departure("A2", "Context: A failed post saves nothing.\n",
               "Context: No review ran: the gate is off.\nspecs/900-widget/gates/plan-reader.md, 3 items\n\n"
               "A failed post saves nothing.\n"),
-    # Two cases of 1.81.0 without that opening, or with another number of items.
+    # Two cases without that opening, or with another number of items.
     Departure("A2", """\
-        for items in (READER_ITEMS.split("## Q1")[1].join(("## Q1", "")), "No items.\\n"):
+        for items in ("## Q1" + READER_ITEMS.split("## Q1")[1], READER_ITEMS.split("## S2")[0]):
 """, """\
         opening = "Context: No review ran: the gate is off.\\nspecs/900-widget/gates/plan-reader.md, 1 item\\n\\n"
-        for items in ("## Q1" + READER_ITEMS.split("## Q1")[1].replace("Context: ", opening), "No items.\\n"):
+        for items in ("## Q1" + READER_ITEMS.split("## Q1")[1].replace("Context: ", opening),
+                      READER_ITEMS.split("## S2")[0].replace("3 items", "1 item")):
 """),
     Departure("A2", """\
         self.write("gates/plan-items.md", READER_ITEMS + item.format(""))
@@ -242,7 +243,7 @@ class OpeningTest(ProjectCase):
                      f"{self.REVIEWED}{self.PATH.format('spec')}, 2 items\nAsk: A total? Correct?\nKind: statement\n")
 
     def test_no_items_at_all(self):
-        self.refuses("R5 items: 0 statement(s)", "", items=0)
+        self.refuses("R5 items: no item found (`## Item N`); the first round asks the user something", "", items=0)
 
     def test_a_later_line_of_the_context_is_checked_too(self):
         self.refuses("R4 items `Item 1`: code `AC-3` outside brackets in Context",
