@@ -90,5 +90,5 @@ Bug reported: bugs/NNN-short-description.md
   File(s): [file path or "not specified"]
 
 Not committed. To fix this bug, run: /soliton:fix bugs/NNN-short-description.md
-To escalate to a full spec: /soliton:research "[title], as described in bugs/NNN-short-description.md"
+Too large for a fix: /soliton:light "[title], as described in bugs/NNN-short-description.md"
 ```

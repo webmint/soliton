@@ -37,6 +37,8 @@ ONBOARD_DEPARTURES = [
               "Then launch the **`soliton:tech-writer-opus`** agents, the tech-writer on Opus, or on `MODEL_THINK` of "
               "`.claude/project-config.json` when that is set: the documents"),
     Departure("ON4", '(`CLAUDE.md` → "Prompts for Agents")', '(`_session-rules.md` → "Prompts for Agents")'),
+    Departure("V10, until 018-3", 'name your first task (Conductor mode) or run `/soliton:research "your first feature"`',
+              "name your first task in a new session (`/soliton:light`)"),
 ]
 REFRESH_DEPARTURES = [
     head("RD1", "refresh-docs"),
@@ -46,7 +48,7 @@ REFRESH_DEPARTURES = [
               "Agents\")."),
     Departure("RD3", "has a tech-writer agent of its own", "has a `soliton:tech-writer` agent of its own"),
     Departure("RD4", "Follow the **Commit Convention** section in CLAUDE.md (format and attribution rules).",
-              'Follow `_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution".'),
+              'Follow `_session-state.md` → "Commit Convention" and `CLAUDE.md` → "Attribution".'),
     Departure("RD5", "formed as `_source-repo.md` →", "formed as `${CLAUDE_PLUGIN_ROOT}/lib/_source-repo.md` →"),
     Departure("U2", "`model:` in `.claude/agents/tech-writer.md`", "`model:` in `${CLAUDE_PLUGIN_ROOT}/agents/tech-writer.md`"),
 ]

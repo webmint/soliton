@@ -1,6 +1,6 @@
 # Pull Request and Issue Settings
 
-Read by `/soliton:review-pr` at its start, and by `/soliton:decompose`, `/soliton:research` and `/soliton:setup` for the keys they use.
+Read by `/soliton:review-pr` at its start, and by `/soliton:decompose`, `/soliton:evaluate`, `/soliton:research` and `/soliton:setup` for the keys they use.
 
 All keys live in `.claude/project-config.json` and are set by `/soliton:setup` (Question 10) or by hand. A missing key, `""` and `"N/A"` all mean the default.
 
@@ -23,6 +23,10 @@ Presets the wizard offers (any host works with its own commands):
 |------|-------------------|-------------------|---------------------|---------------|
 | GitHub (`gh`) | `gh pr view <N> --json number,title,body,author,headRefName,headRefOid,baseRefName,url,closingIssuesReferences` | `gh pr diff <N>` | `gh pr list --search "<KEY> in:title" --state all --json number,title,url` (with GitHub Issues: `in:title,body`) | `pull/<N>/head` |
 | GitLab (`glab`) | `glab mr view <N> --output json` | `glab mr diff <N>` | `glab mr list --search "<KEY>" --all` | `merge-requests/<N>/head` |
+
+## Confirmed Rules
+
+A line marked `[confirmed]` in a document under `docs/` that the PR adds, changes or removes: judge the code by the PR's words, not by the old ones, and list the line with both wordings under "Open questions": did the user agree? A confirmed line that the PR leaves as it is binds like the constitution.
 
 ## The Head Branch Name
 

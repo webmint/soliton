@@ -75,10 +75,10 @@ LINES = {
                      "[each .claude/soliton/checklists/<gate>.local.md this step wrote]": CHECKLIST}),
     "baselines": Line(FINALIZE, 'git add [baselineFile] && git commit -m "[WIP] Ratchet baselines: [feature-name]"',
                       {"[baselineFile]": ".claude/ratchets.json", "[feature-name]": FEATURE}),
-    "docs": Line(FINALIZE, "git add [the documents that the tech-writer names, by path] [corrected source files] && "
+    "docs": Line(FINALIZE, "git add [the documents that the tech-writer names, by path] [constitution.md, when you changed it here] [corrected sources] && "
                            'git commit -m "[WIP] Feature docs: [feature-name]"',
-                 {"[the documents that the tech-writer names, by path]": "docs/cart.md", "[corrected source files]": "src/total.ts",
-                  "[feature-name]": FEATURE}),
+                 {"[the documents that the tech-writer names, by path]": "docs/cart.md", "[corrected sources]": "src/total.ts",
+                  "[constitution.md, when you changed it here]": "", "[feature-name]": FEATURE}),
     "source docs": Line(FINALIZE, 'git -C "$SOURCE_ROOT" add [corrected source files] && '
                                   'git -C "$SOURCE_ROOT" commit -q -m "<the same message>"',
                         {"[corrected source files]": "src/total.ts", "<the same message>": f"[WIP] Feature docs: {FEATURE}"}),
@@ -92,9 +92,9 @@ LINES = {
     "status": Line(FINALIZE, 'python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wip-commits.py" status --feature specs/<directory>',
                    {"<directory>": FEATURE}),
     "squash": Line(FINALIZE, 'python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wip-commits.py" squash workspace --feature '
-                             'specs/<directory> -m "feat([feature-name]): [spec title — 1-2 sentences from spec overview]"',
+                             'specs/<directory> -m "feat([feature-name]): [spec title — what it does, from the spec overview]"',
                    {"<directory>": FEATURE, "[feature-name]": FEATURE,
-                    "[spec title — 1-2 sentences from spec overview]": "Cart with a total"}),
+                    "[spec title — what it does, from the spec overview]": "Cart with a total"}),
     "commits before": Line(FINALIZE, "git log --format='%h %s' <hash of base:>..<that hash>", {}),
     "old state": Line(FINALIZE, "git branch before-<KEY|NNN> [old hash]", {"<KEY|NNN>": KEY}),
     "source probe": Line(SOURCE_REPO, 'python3 "<PLUGIN>/scripts/wip-commits.py" squash source <range>',
@@ -318,7 +318,7 @@ class Wrapper(Feature):
     def docs(self):
         """Phase 2 when the writer corrected a doc comment in the client's code."""
         self.write("docs/cart.md", "cart with a total\n", self.root)
-        self.line("docs", {"[corrected source files]": ""})
+        self.line("docs", {"[corrected sources]": ""})
         self.write("src/total.ts", "// the total\nx\n")
         self.line("source docs")
 
@@ -545,7 +545,7 @@ class OpenFiles(Feature):
         self.write("docs/cart.md", "cart\nhalf an edit\n")
         self.finish("docs")
         self.write("docs/cart.md", "cart with a total\nhalf an edit\n")
-        self.line("docs", {"[corrected source files]": ""})
+        self.line("docs", {"[corrected sources]": ""})
         self.line("squash")
         self.assertEqual(self.git("show", "HEAD:docs/cart.md"), "cart with a total\nhalf an edit")
         self.assertEqual(self.open_files(), [])

@@ -71,70 +71,12 @@ NOT_PORTED = {}
 
 # P11: the targets that the plan in work brings itself -> the item. 003-7 and 017-5 emptied it.
 THIS_PLAN = {
-    "skills/light/SKILL.md": "018-2",
-    "lib/_door.md": "018-2",
-    "agents/spec-reviewer.md": "018-2",
-    "agents/spec-reviewer-opus.md": "018-2",
     "skills/evaluate/SKILL.md": "018-3",
 }
 
 # Plan 018: Forge's files whose text in the plugin is still that of 1.81.2, and those new in 1.85.0 that the plugin does
 # not have yet -> the row that brings them to 1.85.0. A row removes its lines; 018-4 empties the list and takes it out.
 STILL_BEFORE = {
-    **dict.fromkeys((
-        ".claude/agents/runner.md",
-        ".claude/agents/scout.md",
-        ".claude/agents/spec-reviewer.md",
-        ".claude/checklists/task-review.md",
-        ".claude/checklists/test-lens.md",
-        ".claude/commands/_agent-assignment.md",
-        ".claude/commands/_code-review.md",
-        ".claude/commands/_context-maintenance.md",
-        ".claude/commands/_decompose-parts.md",
-        ".claude/commands/_decompose-tracker.md",
-        ".claude/commands/_door.md",
-        ".claude/commands/_final-review.md",
-        ".claude/commands/_fix-change.md",
-        ".claude/commands/_fix-docs.md",
-        ".claude/commands/_fix-findings.md",
-        ".claude/commands/_implement-pipeline.md",
-        ".claude/commands/_light-close.md",
-        ".claude/commands/_light-plan.md",
-        ".claude/commands/_multi-task-continuation.md",
-        ".claude/commands/_project-docs.md",
-        ".claude/commands/_recovery.md",
-        ".claude/commands/_research-report.md",
-        ".claude/commands/_review-after-pr.md",
-        ".claude/commands/_review-pr-config.md",
-        ".claude/commands/_review-report.md",
-        ".claude/commands/_scout.md",
-        ".claude/commands/_second-pass.md",
-        ".claude/commands/_serious-defect.md",
-        ".claude/commands/_source-repo.md",
-        ".claude/commands/_task-forming.md",
-        ".claude/commands/_test-rules.md",
-        ".claude/commands/_writing.md",
-        ".claude/commands/frg/decompose.md",
-        ".claude/commands/frg/finalize.md",
-        ".claude/commands/frg/fix.md",
-        ".claude/commands/frg/implement.md",
-        ".claude/commands/frg/light.md",
-        ".claude/commands/frg/report-bug.md",
-        ".claude/commands/frg/review-pr.md",
-        ".claude/commands/frg/review.md",
-        ".claude/commands/frg/verify.md",
-        ".claude/hooks/forge/conductor-start.py",
-        ".claude/hooks/forge/context-guard.py",
-        ".claude/hooks/forge/settings-hooks.json",
-        ".claude/rules/forge.md",
-        ".claude/storage-rules.md",
-        ".claude/templates/agents/code-reviewer.template.md",
-        ".claude/templates/agents/qa-engineer.template.md",
-        ".claude/templates/agents/security-reviewer.template.md",
-        ".claude/templates/agents/tech-writer.template.md",
-        "tests/hooks/test_conductor_start.py",
-        "tests/hooks/test_context_guard.py",
-    ), "018-2"),
     **dict.fromkeys((
         ".claude/commands/_docs-run.md",
         ".claude/commands/frg/audit.md",
@@ -177,7 +119,7 @@ STILL_BEFORE = {
     ), "018-4"),
 }
 
-# P2 to P5 in their order. "\0" is the plugin's folder until the form of the file is known.
+# P2 to P5 and V1 in their order. "\0" is the plugin's folder until the form of the file is known.
 _NOT_IN_A_PATH = r"(?<![\w>/$.-])"
 COMMON = [
     ("P4", r"\bfrg([:/])setup-wizard\b", r"frg\1setup"),  # the maintainer's name for it (plan 003, P4)
@@ -192,6 +134,9 @@ COMMON = [
     ("P5", r"(\0/scripts/gate\.sh)(?= [^`\n]*-- )", r'"\1"'),
     ("P4", r"(?<![\w/])frg/([a-z-]+)\.md", r"/soliton:\1"),
     ("P4", r"\bfrg:", "soliton:"),
+    # V1 (plan 018): Forge's general rules are one file, Soliton's stand in parts; a reference names the part with the section.
+    ("V1", r'`\.claude/rules/forge\.md` → "(Prompts for Agents|Talking to the User|Key Rules)"', r'`_session-rules.md` → "\1"'),
+    ("V1", r'`\.claude/rules/forge\.md` → "After a Compaction"', '`_session-state.md` → "After a Compaction"'),
 ]
 
 

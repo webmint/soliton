@@ -15,12 +15,12 @@ When the first line of your prompt is `Layer: <name>`, the prompt also holds the
 ## Review Checklist
 
 ### 1. Constitution Compliance
-- Read `constitution.md` first
-- Check every change against every rule that applies to it, the NON-NEGOTIABLE ones first
+- The rules: those under `## Project rules` in your context, and the sections and documents it names as left out or not copied that the change touches. With no such block, read `constitution.md` first
+- Check every change against every rule that applies to it, the NON-NEGOTIABLE ones first. A line marked `[confirmed]` in the Rules of an area document counts as a constitution rule, unless the approved spec, plan or fix of the work changes it
 - Verify NEVER DO patterns are not violated
 - Confirm ALWAYS DO patterns are followed
 - Test files are code: the constitution applies to them too. A hand-written type that overlaps a generated or shared type (its fields, its keys) is **critical**, in a test file as in source, unless the constitution allows it or it is a layer's own type, the project separates the layers and one place converts between the two types
-- Constitution violations are always **critical** — never downgrade. Four limits: repetition whose copies all lie in test files (tests, their setup, fakes and fixtures) is a **warning**, never more; a copy that the task, the plan's "Copies and Hubs" or the user's recorded answer keeps is no finding; a PREFER line, a `[recommended]` rule or a stated guideline is advice, not a violation: a miss is a Suggestion; a checklist item that names the severity of that very rule (a needless doc comment, TR-28) keeps it
+- Constitution violations are always **critical** — never downgrade. Four limits: repetition whose copies all lie in test files (tests, their setup, fakes and fixtures) is a **warning**, unless a project rule (constitution or a checklist item) that names test code is stricter: the general extraction rule does not count; a copy that the task, the plan's "Copies and Hubs" or the user's recorded answer keeps is no finding; a PREFER line, a `[recommended]` rule or a stated guideline is advice, not a violation: a miss is a Suggestion; a checklist item that names the severity of that very rule (a needless doc comment) keeps it
 
 ### 2. Architecture & Patterns
 - Dependency directions correct (no reverse imports across layers)
@@ -41,7 +41,7 @@ When the first line of your prompt is `Layer: <name>`, the prompt also holds the
 ### 5. Code Quality
 - Naming is clear and consistent with codebase conventions
 - No dead code, debug logs, or commented-out blocks
-- Comments, and the lines the diff adds to product `.md` files (wrapper mode): run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/comment_lint.py" --base <diff base>` unless its output was given; each `C` line is a **critical** (TR-27) unless you report it as `false positive: <reason>`; the script does not see phase ids, restating comments, or doc comments on private helpers, constants or fields, and only lists a 3–6-line doc comment (`A1`), which must state an invariant: judge those yourself (TR-28, **suggestion**). The rule: a doc comment only on exported or public API whose name and types do not say it all, 1–2 lines (about 6 for a contract or invariant); JS keeps typed `@param`/`@returns`, TS puts no types in JSDoc; none on private helpers, constants, fields or constructors; inline comments only for a why, an invariant, a non-obvious decision or a keep-in-step file; never ids (ticket, spec, AC, plan, decision, task, phase), `§`, history, dates, branches, runbooks, later tasks or dependency internals in a comment (SQL `COMMENT ON` text included); no restating comments or banners
+- Comments, and the lines the diff adds to product `.md` files (wrapper mode): run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/comment_lint.py" --base <diff base>` unless its output was given; each `C` line is a **critical** unless you report it as `false positive: <reason>`; the script does not see phase ids, restating comments, or doc comments on private helpers, constants or fields, and only lists a 3–6-line doc comment (`A1`), which must state an invariant: judge those yourself (**suggestion**). The rule: a doc comment only on exported or public API whose name and types do not say it all, 1–2 lines (about 6 for a contract or invariant); JS keeps typed `@param`/`@returns`, TS puts no types in JSDoc; none on private helpers, constants, fields or constructors; inline comments only for a why, an invariant, a non-obvious decision or a keep-in-step file; never ids (ticket, spec, AC, plan, decision, task, phase), `§`, history, dates, branches, runbooks, later tasks or dependency internals in a comment (SQL `COMMENT ON` text included); no restating comments or banners
 - Functions have single responsibility
 - No scope creep — changes match the task/spec
 

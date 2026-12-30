@@ -248,8 +248,9 @@ TEST_NESTED_WAIT_GUARD = hook_test("nested-wait-guard.py") + [
 TEST_CONDUCTOR_START = hook_test("conductor-start.py") + [
     cut(*START_TEST, "    def test_fragment_registers_the_hook_on_session_start(", "\nif __name__ =="),
     Departure("P4", "FORGE_CONDUCTOR", "SOLITON_CONDUCTOR", 3),
-    Departure("P5", 'self.assertIn("<PLUGIN>/skills/conduct/SKILL.md", out)',
-              'self.assertIn(os.path.join(REPO, "plugin", "skills", "conduct", "SKILL.md"), out)'),
+    Departure("P5", 'self.assertIn("<PLUGIN>/lib/_door.md", out)',
+              'self.assertIn(os.path.join(REPO, "plugin", "lib", "_door.md"), out)'),
+    Departure("P2", 'self.assertNotIn("/soliton:conduct", out)', 'self.assertNotIn("skills/conduct", out)'),
     Departure("section 7", '        os.makedirs(os.path.join(self.proj, ".claude"))\n',
               '        os.makedirs(os.path.join(self.proj, ".claude", "soliton"))\n'),
     # The project outside is Soliton's and the repository inside is not, or the hook would be silent without the walk.
@@ -389,7 +390,7 @@ class PluginFormTest(ProjectCase):
         self.mark()
         self.config()
         said = self.start().stdout
-        self.assertIn(f"read {PLUGIN}/skills/conduct/SKILL.md and follow it", said)
+        self.assertIn(f"read {PLUGIN}/lib/_door.md and take the way it names", said)
         self.assertNotIn("<PLUGIN>", said)
 
     def test_the_start_note_is_not_for_a_subagent_that_compacted_itself(self):

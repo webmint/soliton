@@ -1,5 +1,6 @@
-"""The general rules of plans/004-general-part.md: which line of Forge's CLAUDE.md goes where, the two parts and the
-project's template (section 4), and the hook that delivers the parts (section 5).
+"""The general rules of plans/004-general-part.md in the three parts of plans/018-forge-1.85.md (V2): which section of
+Forge's rules file goes where, what Soliton adds to them, and the hook that delivers the parts (plan 004, section 5). The
+project's template is still made of the lines of Forge's 1.81.2.
 
 The hook is started as a process, as Claude Code does: JSON on stdin, CLAUDE_PROJECT_DIR in the environment.
 
@@ -14,28 +15,29 @@ import sys
 import tempfile
 import unittest
 
-from tests.port_rules import PLUGIN, REPO, Departure, forge_file, port, read
+from tests.port_rules import PLUGIN, REPO, THIS_PLAN, Departure, forge_file, port, read
 from tests.test_mix_layer import snapshot
 
-PARTS = {"1": "_session-rules.md", "2": "_session-flow.md"}
+PARTS = {"1": "_session-rules.md", "2": "_session-flow.md", "3": "_session-state.md"}
 TEMPLATE = "templates/CLAUDE.project.md"
+FORGES, FORGES_TEMPLATE = ".claude/rules/forge.md", ".claude/templates/CLAUDE.template.md"
 
-# The table of section 4: the lines of Forge's template, first and last, in the order of each file.
-RULES_LINES = [(71, 105), (107, 117), (122, 126)]
-FLOW_LINES = [(36, 38), (40, 40), (44, 69), (128, 151)]
+# The sections of Forge's rules file, in the order in which each part has them.
+RULES_SECTIONS = ["Talking to the User", "Prompts for Agents", "Key Rules"]
+FLOW_SECTIONS = ["Workflow Commands", "Enforced Quality Gates"]
+STATE_SECTIONS = ["Artifact Storage", "Session Continuity"]
+# Forge's paragraph above its first section says whose file it is; here the hook's paragraph does.
+FORGES_HEAD = "# Forge Rules\n\nHow work runs in this project, "
+
+# The project's template: the lines of Forge's, first and last (plan 004, section 4). Of those that are not here, the
+# commit convention (without its attribution, which is the project's) is general and stands in part 3.
 PROJECT_LINES = [(1, 15), (19, 34), (40, 40), (42, 42), (107, 107), (119, 120), (153, 157)]
-IN_BOTH = {40, 107}  # a heading whose content is divided
-WRAPPER_LINE = 17  # stands for the Wrapper Mode text of the setup wizard, which goes into part 1 (G1)
+COMMIT_LINES = [(107, 117), (122, 126)]
+WRAPPER_LINE = 17  # stands for the Wrapper Mode text of the setup wizard, which goes into part 3 (G1)
 WRAPPER_TEXT = (342, 350)  # its lines in the setup wizard
 
 RULES_TITLE = "# General rules, part 1: how to work"
-# G6 is no departure any more: the script that its sentence calls came with 005-1, before this text took effect.
 RULES = [
-    Departure("G1", "## Wrapper Mode\n",
-              "## Wrapper Mode\n\nThis section holds only when the project's `CLAUDE.md` names a Source Root other than "
-              "`.`. When it is `.` or not given, skip the section, its rules included.\n"),
-    Departure("G1", "`{{SOURCE_ROOT}}/`", "the Source Root", 3),
-    Departure("G1", "`{{SOURCE_ROOT}}/src/components/Button.tsx`", "`<Source Root>/src/components/Button.tsx`"),
     Departure("G4", "This file reaches", "This text reaches"),
     Departure("P4", "Forge's machine ids", "Soliton's machine ids"),
     Departure("G5", "a Forge command gives", "a Soliton skill gives"),
@@ -57,32 +59,35 @@ FLOW = [
     Departure("X13", "`/soliton:setup` (re-run to regenerate the config files)",
               "`/soliton:setup` (run it again to add what is missing)"),
     Departure("G2", "Each command is described in its own file under `.claude/commands/`.",
-              "Each is a skill of this plugin. When one of them is needed, say so, and do not act it out."),
+              "Each is a skill of this plugin: start it, and do not act it out."),
     Departure("G3", "to `<PLUGIN>/checklists/<gate>.md`",
               "to `<PLUGIN>/checklists/<gate>.md` and the project's part of it, "
               "`.claude/soliton/checklists/<gate>.local.md`"),
     Departure("G3", "to that gate's checklist", "to the project's part of that gate's checklist"),
     Departure("G3", "the project adjusts its checklist, or switches it off on the `**Gate**:` line",
               "the project adjusts its part, or switches the gate off on the `**Gate**:` line there"),
-    Departure("G8", "NOT inside `{{SOURCE_ROOT}}`", "NOT inside the Source Root"),
+]
+
+STATE_TITLE = "# General rules, part 3: records, compaction and commits"
+STATE = [
     Departure("G9", "a Forge command is still running", "a Soliton skill is still running"),
     Departure("G9", "unless the command's full text appears after the summary, re-read it from "
                     "`.claude/commands/frg/<name>.md` at the project root",
               "unless the skill's full text appears after the summary, load it again with the Skill tool "
-              "(`soliton:<name>`, with the same arguments; `conduct` and `decompose` are not loaded by the Skill tool: read "
+              "(`soliton:<name>`, with the same arguments; `conduct` and `evaluate` are not loaded by the Skill tool: read "
               "`<PLUGIN>/skills/<name>/SKILL.md`)"),
-    Departure("P4", "FORGE_CONTEXT_", "SOLITON_CONTEXT_", 3),
-    Departure("MT9", "At 75 % of the window it asks",
-              "At `SOLITON_CONTEXT_WARN` tokens (not set: 75 % of the window) it asks"),
-    Departure("MT9", "at 85 % it asks", "at `SOLITON_CONTEXT_STOP` (not set: 85 %) it asks"),
-    Departure("MT9", "The window defaults to 200k tokens; set `SOLITON_CONTEXT_WINDOW` (or absolute `SOLITON_CONTEXT_WARN` / "
-                     "`SOLITON_CONTEXT_STOP`) in the `env` block of `.claude/settings.json` to change it.",
-              "The window is `SOLITON_CONTEXT_WINDOW`, by default 200k tokens. All three are set in the `env` block of "
-              "`.claude/settings.json`."),
+    Departure("P4", "FORGE_CONTEXT_", "SOLITON_CONTEXT_"),
+]
+WRAPPER = [
+    Departure("G1", "## Wrapper Mode\n",
+              "## Wrapper Mode\n\nThis section holds only when the project's `CLAUDE.md` names a Source Root other than "
+              "`.`. When it is `.` or not given, skip the section, its rules included.\n"),
+    Departure("G1", "`{{SOURCE_ROOT}}/`", "the Source Root", 3),
+    Departure("G1", "`{{SOURCE_ROOT}}/src/components/Button.tsx`", "`<Source Root>/src/components/Button.tsx`"),
 ]
 
 # Section 5, "The text".
-INTRO = ("This project uses Soliton: it has the folder `.claude/soliton/`. Below is part {} of 2 of the general rules "
+INTRO = ("This project uses Soliton: it has the folder `.claude/soliton/`. Below is part {} of 3 of the general rules "
          "that come with the Soliton plugin, its file `{}`. The project's own part is `CLAUDE.md` and "
          "`constitution.md`. The general rules add to it; where both speak about the same thing, the project's text "
          "holds. `<PLUGIN>`, here and in the plugin's files, is `{}`, and so is `${{CLAUDE_PLUGIN_ROOT}}` in a skill that "
@@ -95,23 +100,29 @@ SESSION, SUBAGENT = "SessionStart", "SubagentStart"
 NO_CLAUDE_MD = ("Explore", "Plan", "soliton:explorer")
 
 
-def forges_lines():
-    return read(forge_file(".claude/templates/CLAUDE.template.md")).split("\n")
+def forges_sections():
+    """Forge's rules file: what stands above its first section, and each section by its heading."""
+    first, *rest = re.split(r"^(?=## )", read(forge_file(FORGES)), flags=re.M)
+    return first, {text[len("## "):text.index("\n")]: text.rstrip("\n") for text in rest}
+
+
+def sections(names):
+    return "\n\n".join(forges_sections()[1][name] for name in names)
+
+
+def template_lines():
+    return read(forge_file(FORGES_TEMPLATE)).split("\n")
+
+
+def lines_of(ranges):
+    """Pieces of Forge's template, with an empty line between two."""
+    lines = template_lines()
+    return "\n\n".join("\n".join(lines[first - 1:last]) for first, last in ranges)
 
 
 def wrapper_text():
     wizard = read(forge_file(".claude/commands/frg/setup-wizard.md")).split("\n")
     return "\n".join(wizard[WRAPPER_TEXT[0] - 1:WRAPPER_TEXT[1]])
-
-
-def joined(ranges):
-    """The pieces of Forge's template, with an empty line between two."""
-    lines = forges_lines()
-    return "\n\n".join("\n".join(lines[first - 1:last]) for first, last in ranges) + "\n"
-
-
-def numbers(ranges):
-    return [n for first, last in ranges for n in range(first, last + 1)]
 
 
 def output_of(part, plugin=PLUGIN):
@@ -123,49 +134,56 @@ def output_of(part, plugin=PLUGIN):
 class TextsTest(unittest.TestCase):
     maxDiff = None
 
-    def test_every_line_of_forges_goes_somewhere_and_only_a_divided_heading_to_two_files(self):
-        used = numbers(RULES_LINES + FLOW_LINES + PROJECT_LINES) + [WRAPPER_LINE]
-        lines = forges_lines()
-        self.assertEqual([n for n, line in enumerate(lines, 1) if line and n not in used], [])
-        self.assertEqual({n for n in used if used.count(n) > 1 and lines[n - 1]}, IN_BOTH)
-        self.assertEqual(lines[WRAPPER_LINE - 1], "{{WRAPPER_MODE_SECTION}}")
+    def test_every_section_of_forges_goes_into_one_part(self):
+        first, found = forges_sections()
+        self.assertTrue(first.startswith(FORGES_HEAD))
+        self.assertEqual(first.count("\n\n"), 2, "one paragraph above the first section")
+        self.assertEqual(sorted(RULES_SECTIONS + FLOW_SECTIONS + STATE_SECTIONS), sorted(found))
 
     def test_part_1_is_forges(self):
-        text = wrapper_text()
-        self.assertEqual([text.split("\n")[0], text.split("\n")[-1][:3]], ["## Wrapper Mode", "4. "])
         self.assertEqual(read(os.path.join(PLUGIN, "lib", PARTS["1"])),
-                         RULES_TITLE + "\n\n" + port(text + "\n\n" + joined(RULES_LINES), f"lib/{PARTS['1']}", RULES))
+                         RULES_TITLE + "\n\n" + port(sections(RULES_SECTIONS) + "\n", f"lib/{PARTS['1']}", RULES))
 
     def test_part_2_is_forges(self):
         self.assertEqual(read(os.path.join(PLUGIN, "lib", PARTS["2"])),
-                         FLOW_TITLE + "\n\n" + port(joined(FLOW_LINES), f"lib/{PARTS['2']}", FLOW))
+                         FLOW_TITLE + "\n\n" + port(sections(FLOW_SECTIONS) + "\n", f"lib/{PARTS['2']}", FLOW))
+
+    def test_part_3_is_forges_with_the_wrapper_mode_and_the_commit_convention(self):
+        wrapper, target = wrapper_text(), f"lib/{PARTS['3']}"
+        self.assertEqual([wrapper.split("\n")[0], wrapper.split("\n")[-1][:3]], ["## Wrapper Mode", "4. "])
+        self.assertEqual(template_lines()[WRAPPER_LINE - 1], "{{WRAPPER_MODE_SECTION}}")
+        commits = lines_of(COMMIT_LINES)
+        self.assertTrue(commits.startswith("## Commit Convention\n"))
+        self.assertEqual(read(os.path.join(PLUGIN, target)), "\n\n".join([
+            STATE_TITLE, port(sections(STATE_SECTIONS), target, STATE), port(wrapper, target, WRAPPER), port(commits, target)]) + "\n")
 
     def test_the_projects_template_is_forges_word_for_word(self):
-        self.assertEqual(read(os.path.join(PLUGIN, TEMPLATE)), joined(PROJECT_LINES))
+        self.assertEqual(read(os.path.join(PLUGIN, TEMPLATE)), lines_of(PROJECT_LINES) + "\n")
 
     def test_the_template_has_forges_placeholders_and_the_general_part_none(self):
         placeholder = re.compile(r"\{\{\w+\}\}")
-        forges = set(placeholder.findall("\n".join(forges_lines()))) - {"{{WRAPPER_MODE_SECTION}}"}
+        forges = set(placeholder.findall("\n".join(template_lines()))) - {"{{WRAPPER_MODE_SECTION}}"}
         self.assertEqual(len(forges), 19)
         self.assertEqual(sorted(placeholder.findall(read(os.path.join(PLUGIN, TEMPLATE)))), sorted(forges))
         for name in PARTS.values():
             self.assertNotIn("{{", read(os.path.join(PLUGIN, "lib", name)), name)
 
     def test_every_skill_that_the_flow_names_is_there(self):
-        """G2 named those still to come; the last two, `audit` and `decompose`, came with plans 014 and 015."""
-        flow = port("\n".join(forges_lines()[35:38]), f"lib/{PARTS['2']}")
+        """G2 named those still to come; `evaluate` comes with 018-3."""
+        flow = port(sections(["Workflow Commands"]), f"lib/{PARTS['2']}")
         named = set(re.findall(r"/soliton:([a-z-]+)", flow))
-        self.assertEqual(len(named), 19)
-        self.assertEqual([name for name in sorted(named) if not os.path.exists(os.path.join(PLUGIN, "skills", name))], [])
+        self.assertEqual(len(named), 21)
+        self.assertEqual([name for name in sorted(named) if not os.path.exists(os.path.join(PLUGIN, "skills", name))
+                          and f"skills/{name}/SKILL.md" not in THIS_PLAN], [])
 
     def test_the_skills_that_the_skill_tool_does_not_load_are_named(self):
-        """The case that plan 004 left to the ones that bring them: `conduct` (010-6) and `decompose` (015-1)."""
+        """The case that plan 004 left to the ones that bring them. The session starts `decompose` itself since 018-2."""
         skills = os.path.join(PLUGIN, "skills")
-        closed = [name for name in os.listdir(skills) if os.path.isfile(os.path.join(skills, name, "SKILL.md"))
-                  and "\ndisable-model-invocation: true\n" in read(os.path.join(skills, name, "SKILL.md")).split("\n---\n", 1)[0] + "\n"]
-        self.assertEqual(sorted(closed), ["conduct", "decompose"])
-        flow = read(os.path.join(PLUGIN, "lib", PARTS["2"])).split("### After a Compaction\n", 1)[1].split("\n### ", 1)[0]
-        self.assertIn("`conduct` and `decompose` are not loaded by the Skill tool: read `<PLUGIN>/skills/<name>/SKILL.md`", flow)
+        closed = {name for name in os.listdir(skills) if os.path.isfile(os.path.join(skills, name, "SKILL.md"))
+                  and "\ndisable-model-invocation: true\n" in read(os.path.join(skills, name, "SKILL.md")).split("\n---\n", 1)[0] + "\n"}
+        self.assertEqual(closed | {name for name in ("evaluate",) if f"skills/{name}/SKILL.md" in THIS_PLAN}, {"conduct", "evaluate"})
+        state = read(os.path.join(PLUGIN, "lib", PARTS["3"])).split("### After a Compaction\n", 1)[1].split("\n### ", 1)[0]
+        self.assertIn("`conduct` and `evaluate` are not loaded by the Skill tool: read `<PLUGIN>/skills/<name>/SKILL.md`", state)
 
     def test_each_part_fits_into_one_string_of_a_hook(self):
         for part, name in PARTS.items():
@@ -295,7 +313,7 @@ class CasesTest(HookCase):
                     self.assertGiven(self.session_start(source, agent_type=kind))
 
     def test_4_a_resumed_session_that_holds_the_part_is_silent(self):
-        self.transcript(self.held(output_of("2"), output_of("1")), {"type": "user"})
+        self.transcript(self.held(output_of("2"), output_of("3"), output_of("1")), {"type": "user"})
         for source in ("resume", "fork"):
             for part in PARTS:
                 with self.subTest(source=source, part=part):
@@ -348,7 +366,7 @@ class CasesTest(HookCase):
         self.assertIsNone(self.session_start("resume"))
 
     def test_4_a_resumed_subagent_that_holds_the_part_is_silent(self):
-        rules = self.held(output_of("1"), output_of("2"))
+        rules = self.held(*map(output_of, PARTS))
         for label, rows in (("compacted before", (rules, self.BOUNDARY, rules)), ("not compacted", (rules,))):
             self.transcript(*rows, agent="a1")
             for part in PARTS:

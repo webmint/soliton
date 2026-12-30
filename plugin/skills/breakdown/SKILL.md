@@ -21,11 +21,11 @@ When the project has no folder `.claude/soliton/`, stop and tell the user: "This
 
 `<PLUGIN>` in the step files, the checklists and the further parts of this skill is `${CLAUDE_PLUGIN_ROOT}`. In a prompt for an agent, write that path instead of `<PLUGIN>`. In a file of the project, a commit message or a report, write neither, only the file's name.
 
-The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a session, as "General rules, part 1" and "part 2". If they are not there, the plugin's hooks did not run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md` and `${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` now. If you may not read them, stop.
+The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a session, as "General rules, part 1", "part 2" and "part 3". If they are not there, the plugin's hooks did not run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md`, `${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` and `${CLAUDE_PLUGIN_ROOT}/lib/_session-state.md` now. If you may not read them, stop.
 
 ## Prerequisites
 
-1. `spec.md` is Approved; otherwise STOP: "Run `/soliton:specify` first, then get it approved." A change spec (`**Type**: change`) has no plan and no breakdown: STOP: "Run `/soliton:fix specs/<directory>` once the change spec is approved."
+1. `spec.md` is Approved; otherwise STOP: "Run `/soliton:specify` first, then get it approved." A change spec (`**Type**: change`) has no plan and no breakdown: STOP: "Run `/soliton:light specs/<directory>`."
 2. `plan.md` is Approved; otherwise STOP: "Run `/soliton:plan` first, then get it approved."
 3. The spec has not changed since the plan: run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/spec_lint.py" hash specs/<directory>`; when its hash differs from the plan's `**Spec hash**:` line, STOP: "spec.md changed after the plan was written: run `/soliton:plan specs/<directory>` again." A plan without the line passes. Autonomous mode: return `blocked` with `blockers: STOP 6 (spec changed after plan)`.
 4. `plan.md` has a `## Build Order`; otherwise STOP: "plan.md has no Build Order (a plan written before Forge 1.70.9): run `/soliton:plan specs/<directory>` again." Autonomous mode: return `blocked` with `blockers: STOP 6 (plan has no Build Order)`.

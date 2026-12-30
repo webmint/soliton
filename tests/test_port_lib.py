@@ -21,9 +21,8 @@ STEP_FILES = {
     "_implement-pipeline": [
         Departure("L1", "with only facts in its prompt, never",
                   "with only facts in its prompt (for an agent with a layer, the layer line first), never"),
-        Departure("L5", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
         Departure("004, References", "the **Commit Convention** in CLAUDE.md",
-                  '`_session-rules.md` → "Commit Convention" and `CLAUDE.md` → "Attribution"'),
+                  '`_session-state.md` → "Commit Convention" and `CLAUDE.md` → "Attribution"'),
     ],
     "_code-review": [
         Departure("L3", "Launch the **code-reviewer** agent on all",
@@ -41,7 +40,6 @@ STEP_FILES = {
         Departure("MT4", "(`medium` → `high` → `xhigh`; never `max`).",
                   "(`low` → `medium` → `high` → `xhigh`; never `max`; for an agent that is at `xhigh` or `max` already, "
                   "pass no `effort`)."),
-        Departure("L5", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
         Departure("P9", "the code-reviewer once more, over", "the `soliton:code-reviewer` once more, with its layer line, over"),
         Departure("004, checklists",
                   "The checklists `<PLUGIN>/checklists/task-review.md` and `<PLUGIN>/checklists/test-lens.md`, each when "
@@ -53,26 +51,31 @@ STEP_FILES = {
                   "`**Gate**: off`, leave out both parts of that checklist. When test-lens is on, also "
                   "`<PLUGIN>/lib/_test-rules.md`."),
     ],
-    "_review-report": [
-        # Read by `fix` and `verify` too, which have not loaded the skill `review`.
-        Departure("P2", "(`<base>`: `/soliton:review` PHASE 1;", "(`<base>`: `<PLUGIN>/skills/review/SKILL.md` PHASE 1;"),
-    ],
+    "_review-report": [],
     "_second-pass": [Departure("P9", "The **qa-engineer** judges", "The **`soliton:qa-engineer`** judges")],
     "_serious-defect": [],
     "_verify-issues": [],
-    "_source-repo": [Departure("P4", "Forge ids", "Soliton ids")],
+    "_source-repo": [
+        Departure("P4", "Forge ids", "Soliton ids"),
+        # A light task has neither the variable nor the marker; the plan has the commit of the source as **Base**.
+        Departure("V6", "`task-review.py` already run git in the source root.\n",
+                  "`task-review.py` already run git in the source root. A light task has no marker `.claude/wip.md`: there "
+                  "`$SOURCE_CHECKPOINT` is the commit at **Base** of its `light-plan.md`, the files of \"Clean Start\" go "
+                  "under **Not mine**, and nothing else is written down.\n"),
+    ],
     "_recovery": [
         Departure("P4", "in 1.64.0)", "in Forge 1.64.0)"),
         Departure("P4", "in 1.62.0)", "in Forge 1.62.0)"),
         Departure("P4", "before 1.71.2)", "before Forge 1.71.2)"),
+        Departure("V13", "A marker with a `Spec:` path is a change spec from before 1.82.0: its `[WIP]` commits stay;",
+                  "A marker with a `Spec:` path is that of a change spec, which `/soliton:fix` builds no more: its `[WIP]` "
+                  "commits stay;"),
     ],
-    "_multi-task-continuation": [
-        Departure("004, References", '`CLAUDE.md` → "After a Compaction"', '`_session-flow.md` → "After a Compaction"'),
-    ],
+    "_multi-task-continuation": [],
     "_context-maintenance": [],
     "_writing": [
-        Departure("004, References", '`CLAUDE.md` → "Talking to the User"',
-                  '`_session-rules.md` → "Talking to the User"'),
+        # Until `specify` shows the business rules to the user (018-4): the close would mark words that nobody confirmed.
+        Departure("V10, until 018-4", '- **3a. Business Rules**: as "Business Rules" below says.\n', ""),
     ],
     "_plan-checks": [
         Departure("U1", "None (a spec from before 1.77.0):", "None (a spec that began without a report):"),
@@ -103,12 +106,27 @@ STORAGE_RULES = [
               "<origin>…]`. Ids are never reused. General items have ids up to 500, the project's from 501. In the "
               "project's part, `- **<ID>** off: <reason>` with the id of a general item takes that item out, and "
               "`- **<ID>** — <origin>` records that a defect has shown it to be needed again."),
+    # The project's items stand in a file of its own, from 501: no number of the two can collide.
+    Departure("C11", " New items take the next free id below 900: `update.sh` puts a Forge item whose number the project has "
+                     "given to its own item into the 900s, and `<PLUGIN>/checklists/.delivered` records which one it is.", ""),
     Departure("004, checklists", "covers adds its origin to that item.",
               "covers adds its origin to that item, for a general item as a line in the project's part."),
     Departure("004, checklists", "appends learned items to <PLUGIN>/checklists/;",
               "appends learned items to .claude/soliton/checklists/;"),
     Departure("L7", "**Agent**: [assigned agent name]",
               "**Agent**: [assigned agent name, with its layer: soliton:engineer (Layer: frontend)]"),
+    Departure("V13", "- `**Scope**: part 1 of <m>`: from before 1.82.0, also when",
+              "- `**Scope**: part 1 of <m>`: an earlier split, also when"),
+    Departure("V13", "a change spec (`**Type**: change`, from before 1.82.0) that `/soliton:fix` has built and",
+              "a change spec (`**Type**: change`) that an earlier `/soliton:fix` has built and"),
+    # The general rules are the plugin's and a hook brings them; nothing of them is in the project.
+    Departure("V2", "runs again, or `update.sh` merges a change of its template (Forge's rules are not in it: they are in "
+                    "`.claude/rules/forge.md`);",
+              "runs again (Soliton's rules are not in `CLAUDE.md`: a hook of the plugin brings them);"),
+    Departure("V2", "how Forge works (`.claude/rules/forge.md`)", "how Soliton works (the general rules)"),
+    Departure("V2", "- `forge.md` belongs to Forge: `update.sh` replaces it, nobody edits it.\n", ""),
+    Departure("V2", "`update.sh` never touches that file. It adds to Forge's rules.",
+              "no update touches that file. It adds to Soliton's rules."),
     Departure("L7a", 'as `<PLUGIN>/lib/_writing.md` → "Tasks" says', 'as `_writing.md` → "Tasks" says'),
 ]
 

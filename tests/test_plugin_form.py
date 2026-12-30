@@ -128,7 +128,7 @@ class ContextGuardTest(ProjectCase):
     def setUp(self):
         super().setUp()
         self.transcript = self.write("t.jsonl", json.dumps(
-            {"type": "assistant", "message": {"usage": {"input_tokens": 160_000}}}) + "\n")
+            {"type": "assistant", "message": {"usage": {"input_tokens": 200_000}}}) + "\n")
 
     def guard(self, cwd, **env):
         done = self.run_file("hooks/context-guard.py", cwd=os.path.dirname(self.project), **env,

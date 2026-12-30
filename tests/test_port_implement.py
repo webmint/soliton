@@ -1,5 +1,5 @@
 """The skill implement, the agent code-reviewer and the preset `code-review` are Forge's, ported by the rules of
-plans/003-first-skills.md, section 5, with the departures of its section 6 (I1 to I6, `code-reviewer`), listed here. In
+plans/003-first-skills.md, section 5, with the departures of its section 6 (I1 to I5, `code-reviewer`; I6 is V1 of plans/018-forge-1.85.md), listed here. In
 place of I2 stands the line on the general rules of plans/004-general-part.md, section 4, and the first point of I4
 stands before it, as in plans/005-fix.md (FX1): without the folder the hook that brings the rules is silent by design.
 IM1 to IM5 are that plan's, section 5 (IM5a is gone: Forge 1.81.1 names the files itself); IM6 is plans/007-plan-breakdown.md's: two agents more, and with them the message
@@ -19,9 +19,9 @@ NOT_SET_UP = ("First of all: when the project has no folder `.claude/soliton/`, 
               f"Soliton: there is no `.claude/soliton/`. Run `/soliton:setup` first, {AGAIN}\" Autonomous mode: return "
               "`blocked` with `blockers: STOP 4 (not set up for Soliton)`.")
 RULES_LINE = ("The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a "
-              "session, as \"General rules, part 1\" and \"part 2\". If they are not there, the plugin's hooks did not "
-              "run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md` and "
-              "`${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` now. If you may not read them, stop.")
+              "session, as \"General rules, part 1\", \"part 2\" and \"part 3\". If they are not there, the plugin's hooks did not "
+              "run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md`, "
+              "`${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` and `${CLAUDE_PLUGIN_ROOT}/lib/_session-state.md` now. If you may not read them, stop.")
 IMPLEMENT = [
     Departure("I4, I1, general rules", "## Shared Steps\n\n",
               f"## Shared Steps\n\n{NOT_SET_UP}\n\n{SKILL_LINE}\n\n{RULES_LINE}\n\n"),
@@ -62,7 +62,6 @@ IMPLEMENT = [
               "code.\n\nAn Agent field `<agent> (Layer: <name>)`: launch `<agent>`, and make `Layer: <name>` the first "
               "line of the prompt, before the text below. Do the same in every repair of this task. Never write, quote "
               "or sum up the layer yourself: the plugin adds it.\n"),
-    Departure("I6", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
 ]
 
 SOURCE = ".claude/templates/agents/code-reviewer.template.md"

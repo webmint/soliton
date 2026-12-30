@@ -37,6 +37,10 @@ QUALITY_PROFILE = [
               "os.path.relpath(project_root.SCRIPTS, HARNESS)"),
     Departure("P6", "the same paths on every project)", "paths in the plugin's folder)"),
     Departure("P6", '        "<PLUGIN>/', '        "', 77),
+    # The phases of `review` that read these keys stand in `_final-review.md` since 018-2; Forge's own list comes with 018-3.
+    Departure("V10, until 018-3", '"skills/review/SKILL.md"', '"lib/_final-review.md"', 8),
+    Departure("V10, until 018-3", '        "skills/research/SKILL.md",\n        "lib/_final-review.md",\n        "skills/specify/SKILL.md",\n    ],\n',
+              '        "skills/research/SKILL.md",\n        "skills/review/SKILL.md",\n        "skills/specify/SKILL.md",\n    ],\n', 2),
     Departure("P6", "def check_consumers(profile: dict, repo: str = REPO,",
               "def check_consumers(profile: dict, repo: str = HARNESS,"),
     Departure("P6", "check_consumers(profile, repo=repo)", "check_consumers(profile)"),
@@ -267,12 +271,14 @@ from soliton_config import project_config, project_folder  # noqa: E402  (siblin
 
 CONTEXT_GUARD = [
     Departure("P4", "PostToolUse hook, Forge-owned", "PostToolUse hook, Soliton-owned"),
-    Departure("P4", "FORGE_", "SOLITON_", 9),
+    Departure("P4", "FORGE_", "SOLITON_", 8),
     Departure("section 7", "and Claude Code compacts a subagent by itself.\n",
               "and Claude Code compacts a subagent by itself.\n\nSilent in a project without `.claude/soliton/`. The project is the\n"
               "one of CLAUDE_PROJECT_DIR, else that of the call's working directory.\n"),
-    Departure("section 7", "import sys\nfrom typing import Optional, Tuple\n",
-              "import sys\nfrom typing import Optional, Tuple\n" + FINDER),
+    Departure("section 7", "from light_task import open_page  # noqa: E402  (sibling module; path set above)\n",
+              "from light_task import open_page  # noqa: E402  (sibling module; path set above)\n"
+              'sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))\n'
+              "import project_root  # noqa: E402\n"),
     Departure("section 7", """\
     project_dir = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(
         os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -281,10 +287,10 @@ CONTEXT_GUARD = [
 """),
     Departure("P5", """\
             "step c, \\"Context health\\" in <PLUGIN>/lib/_multi-task-continuation.md."
-            % (k, stop // 1000) + assumed)
+            % (k, stop // 1000))
 """, """\
             "step c, \\"Context health\\" in %s/lib/_multi-task-continuation.md."
-            % (k, stop // 1000, os.path.dirname(project_root.SCRIPTS)) + assumed)
+            % (k, stop // 1000, os.path.dirname(project_root.SCRIPTS)))
 """),
     Departure("section 7", """\
     if payload.get("agent_id"):
@@ -296,58 +302,7 @@ CONTEXT_GUARD = [
     if not os.path.isdir(os.path.join(project, ".claude", "soliton")):
         return
 """),
-    # The maintainer's order of 2026-12-23 (plan 003, section 7).
-    Departure("003-8", """\
-its usage (input + cache creation + cache read + output tokens).
-""", """\
-its usage (input + cache creation + cache read + output tokens).
-
-After a compaction the size is unknown until the first answer brings a new usage: the last one in the transcript is
-from before it. Until then the guard is silent.
-"""),
-    Departure("003-8", """\
-and exits 1 when no transcript or usage entry is found.
-""", """\
-and exits 1 when no transcript or usage entry is found, or when the size is not known yet after a compaction.
-"""),
-    Departure("003-8", """\
-def context_tokens(transcript_path: str) -> int:
-    \"\"\"Return the context size of the latest main-session assistant turn, or 0.\"\"\"
-""", """\
-def context_tokens(transcript_path: str) -> Optional[int]:
-    \"\"\"Return the context size of the latest main-session assistant turn, 0 without one, None after a compaction.\"\"\"
-"""),
-    Departure("003-8", """\
-        message = entry.get("message")
-""", """\
-        if entry.get("subtype") == "compact_boundary" and not entry.get("isSidechain"):
-            return None
-        message = entry.get("message")
-"""),
-    Departure("003-8", """\
-    tokens = context_tokens(path)
-    if not tokens:
-""", """\
-    tokens = context_tokens(path)
-    if tokens is None:
-        print("context-guard: size not known yet: no answer since the last compaction in %s" % os.path.basename(path))
-        return 1
-    if not tokens:
-"""),
-    Departure("003-8", """\
-    out = message_for(context_tokens(path))
-""", """\
-    out = message_for(context_tokens(path) or 0)
-"""),
-    # plans/011-agent-models.md, section 6.
-    Departure("MT10", """\
-        " (Window assumed 200k. If this session's window is larger, this threshold is too low: tell the user"
-        " to set SOLITON_CONTEXT_WINDOW in the env block of .claude/settings.json and ask whether to continue.)")
-""", """\
-        " (Window assumed 200k. If this session's window is 1M, this threshold is too low: tell the user"
-        " to set SOLITON_CONTEXT_WARN to 200000 and SOLITON_CONTEXT_STOP to 250000 in the env block of"
-        " .claude/settings.json and ask whether to continue.)")
-"""),
+    Departure("section 7", 'open_page(os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or os.getcwd(), (', "open_page(project, ("),
 ]
 
 # In Forge a test stands in tests/scripts/forge/, four levels below the top, and the scripts in scripts/forge/.
@@ -489,9 +444,8 @@ TEST_CONTEXT_GUARD = [
               "REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))"),
     Departure("P2", 'os.path.join(REPO, ".claude", "hooks", "forge", "context-guard.py")',
               'os.path.join(REPO, "plugin", "hooks", "context-guard.py")'),
-    Departure("P4", "FORGE_", "SOLITON_", 8),
+    Departure("P4", "FORGE_", "SOLITON_", 21),
     # The hook acts in a project with Soliton's mark.
-    Departure("section 7", "import os\nimport subprocess\n", "import os\nimport shutil\nimport subprocess\n"),
     Departure("section 7", "class ContextGuardTest(unittest.TestCase):\n",
               "class ContextGuardTest(unittest.TestCase):\n"
               "    def setUp(self):\n"
@@ -502,6 +456,11 @@ TEST_CONTEXT_GUARD = [
     Departure("section 7", "        proc = subprocess.run([sys.executable, HOOK], input=payload, capture_output=True, text=True)\n",
               "        proc = subprocess.run([sys.executable, HOOK], input=payload, capture_output=True, text=True,\n"
               "                              env=dict(os.environ, CLAUDE_PROJECT_DIR=self.project))\n"),
+    Departure("section 7", "        self.addCleanup(shutil.rmtree, root)\n",
+              "        self.addCleanup(shutil.rmtree, root)\n"
+              '        os.makedirs(os.path.join(root, ".claude", "soliton"))\n'),
+    Departure("section 7", "        self.addCleanup(shutil.rmtree, home)\n        os.makedirs(os.path.join(root, \".claude\"))\n",
+              "        self.addCleanup(shutil.rmtree, home)\n"),
     Departure("003-8", """\
 CLEAN = dict(SOLITON_CONTEXT_WINDOW=None, SOLITON_CONTEXT_WARN=None, SOLITON_CONTEXT_STOP=None)
 """, """\

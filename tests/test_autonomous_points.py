@@ -20,6 +20,8 @@ AUTONOMOUS = os.path.join(PLUGIN, "lib", "_autonomous-mode.md")
 
 # `pr` has no step: its behaviour is "Pull Requests" in the same file and the closing prompt.
 NO_STEP = {"pr"}
+# plans/018-forge-1.85.md, section 4: `_task-forming.md` names it, and its row of the index comes with 018-4.
+LATER = {"task"}
 # Points whose behaviour is not an `**Autonomous mode**` line: `specify` and `plan` are
 # `_approval.md` → "Conductor Mode"; `pr` is "Pull Requests".
 NO_BEHAVIOUR_LINE = {"pr", "specify", "plan"}
@@ -77,8 +79,9 @@ class AutonomousPointsTest(unittest.TestCase):
 
     def test_every_step_mention_is_in_the_index(self):
         ids = set(index_ids())
-        unknown = {point: files for point, files in step_mentions().items() if point not in ids}
+        unknown = {point: files for point, files in step_mentions().items() if point not in ids | LATER}
         self.assertEqual(unknown, {}, f"steps name point ids the index does not have: {unknown}")
+        self.assertEqual(LATER & ids, set(), "the index has it by now: take it out of LATER")
         self.assertEqual(still_to_come() - ids, set(), "points of skills still to come that the index does not have")
 
 

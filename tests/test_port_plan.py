@@ -17,6 +17,9 @@ NOT_SET_UP = ("When the project has no folder `.claude/soliton/`, stop and tell 
               "Soliton: there is no `.claude/soliton/`. Run `/soliton:setup` first, then run `/soliton:plan` with the "
               "same arguments again.\"")
 PLAN = [
+    # A bridge of plans/018-forge-1.85.md, section 4.
+    Departure("V10, until 018-4", 'has no plan: stop and tell the user to run `/soliton:fix specs/<KEY|NNN>-*` once it is approved',
+              'has no plan: stop: `/soliton:light specs/<directory>` builds it'),
     Departure("PN1", "\n## Prerequisites\n", f"\n{NOT_SET_UP}\n\n{SKILL_LINE}\n\n{RULES_LINE}\n\n## Prerequisites\n"),
     Departure("P4", "gated before 1.37.1", "gated before Forge 1.37.1"),
     Departure("PN2", "The old approval and gate report do not carry over.\n",
@@ -72,7 +75,6 @@ SECURITY_REVIEWER = [
     Departure("GA6", "and what the prompt asks for, not the form above\n",
               "and what the prompt asks for, not the form above. A check you run (type check, lint, tests) goes through "
               f"{GATE}\n"),
-    Departure("REF", '`CLAUDE.md` → "Key Rules"', '`_session-rules.md` → "Key Rules"'),
 ]
 
 

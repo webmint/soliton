@@ -20,6 +20,8 @@ IN_PIECES = {
     ".claude/templates/CLAUDE.template.md": "test_general_rules.py",
     ".claude/templates/agents/frontend-engineer.template.md": "test_engineer_text.py",
     ".claude/commands/_test-rules.md": "test_test_rules.py",
+    ".claude/rules/forge.md": "test_general_rules.py",
+    ".claude/hooks/forge/settings-hooks.json": "test_mix_layer.py",
 }
 
 OWN_DOCS = "Soliton has its own README and changelog; each row brings them up to date for what it changes"

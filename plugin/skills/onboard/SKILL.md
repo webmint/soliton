@@ -12,7 +12,7 @@ When the project has no folder `.claude/soliton/`, stop and tell the user: "This
 
 `<PLUGIN>` in the step files, the checklists and the further parts of this skill is `${CLAUDE_PLUGIN_ROOT}`. In a prompt for an agent, write that path instead of `<PLUGIN>`. In a file of the project, a commit message or a report, write neither, only the file's name.
 
-The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a session, as "General rules, part 1" and "part 2". If they are not there, the plugin's hooks did not run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md` and `${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` now. If you may not read them, stop.
+The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a session, as "General rules, part 1", "part 2" and "part 3". If they are not there, the plugin's hooks did not run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md`, `${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` and `${CLAUDE_PLUGIN_ROOT}/lib/_session-state.md` now. If you may not read them, stop.
 
 ## Prerequisites
 
@@ -141,5 +141,5 @@ When `.docs-run/` exists, delete it (`rm -rf .docs-run`), also after a continued
 ### Next Steps:
 1. Review the documents: "Not known" lines under "Not here" are questions the code does not answer
 2. Commit `docs/`, `.claude/quality-profile.json` and `.claude/memory/MEMORY.md`: `/soliton:refresh-docs` compares against that commit
-3. Start working: name your first task (Conductor mode) or run `/soliton:research "your first feature"`
+3. Start working: name your first task in a new session (`/soliton:light`)
 ```

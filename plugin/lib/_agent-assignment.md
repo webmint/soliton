@@ -8,6 +8,8 @@ Each command reads this table and selects the agent whose row best matches the f
 
 **Mechanical tasks** (`/soliton:breakdown` only): a task that follows an existing pattern and makes no design choice goes to the agent that the mechanical table of `<PLUGIN>/skills/breakdown/SKILL.md` → "Assign Agent" names, not by the table below. A reviewer reads that table before calling such an assignment wrong.
 
+`soliton:phase-runner`, `soliton:scout` and `soliton:spec-reviewer` get no task, nor do their `-opus` and `-haiku` forms.
+
 ## Assignment Table
 
 | Files in... | Agent |

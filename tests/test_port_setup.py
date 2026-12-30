@@ -110,9 +110,11 @@ def forges_delivery_keys():
                             '  "PUSH_BRANCH_PREFIXES": "spec/ fix/ refactor/ chore/",\n')
 
 
-# What MT7 and MT8 of plan 011 replace, as plan 009 has it.
+# What MT7 and MT8 of plan 011 replaced, as plan 009 has it; a bridge of plan 018 stands in their place.
 WINDOW_OF_009 = block("009-setup.md", "### Section by section", "\nSW7, for").splitlines(True)[-1]
 WINDOW_IN_SETTINGS_OF_009 = block("009-setup.md", "### Section by section", "\nThe window in SW18:\n").rstrip("\n")
+CONTEXT_LIMIT = ("**Context limit**: not asked. A `SOLITON_CONTEXT_*` value already there sta"
+                 "ys. Only a 200k model needs one: `SOLITON_CONTEXT_WINDOW` `200000`.")
 # What ST4 and ST6 of plan 013 replace, as plan 009 has it.
 FIRST_POINTS_OF_009 = "".join(line for line in block("009-setup.md", "### Section by section", "\nS30:").splitlines(True)
                               if line.startswith(("- the values, ", "- each layer: ")))
@@ -135,7 +137,7 @@ PIECES = [
          Departure("P8", "generated text this file names", "generated text this skill names")),
     New("SW2", "\nSW2, after", text=f"{SKILL_LINE}\n\n", departures=[
         Departure("ST11", "(in it, set `auditGate` to `{}` and remove every command", "(in it, remove every command"),
-        Departure("MT6", "(no `SOLITON_CONTEXT_WINDOW` there: 200k)", "(no key there that begins with `SOLITON_CONTEXT_`: 200k)"),
+        Departure("MT6; V10, until 018-3", " (no `SOLITON_CONTEXT_WINDOW` there: 200k)", ""),
         Departure("U3", "that STEP 3 writes and that is missing;\n",
                   "that STEP 3 writes and that is missing, but never `promptCacheTtl` or `PROMPT_CACHE_1H`: the next point "
                   "decides on them;\n"),
@@ -156,20 +158,19 @@ PIECES = [
          Departure("ST2", "- `Cargo.toml` → Rust project\n", "- `Cargo.toml` → Rust project\n\n" + checked("ST2"))),
     Gone(201, 214, "the question on the tiers comes back in SW7 with MT1, for the agents that Soliton has and with the effort"),
     New("SW7", "\nSW7, for", departures=[
-        Departure("MT1, MT7", WINDOW_OF_009, later("\nMT1, with") + "\n" + later("\nMT7:\n")),
+        Departure("MT1; V10, until 018-3", WINDOW_OF_009, later("\nMT1, with")),
         Departure("MT11", "| architect, security reviewer |", "| architect, security reviewer, API designer |"),
         Departure("MT11", "| engineer, runtime debugger, performance analyst |",
                   "| engineer, runtime debugger, performance analyst, design auditor |"),
         Departure("ST3", "| `backend` |\n", "| `backend` |\n| Code with neither user interface nor server: a library, or packages of "
                   "a monorepo for domain, use cases, state, utilities | `core` |\n"),
-        Departure("ST3", " A library, or a core without a backend framework, has no preset: say so here.", ""),
-        # MT7 stands below, as one of Forge's two questions on the main session.
-        Departure("1.78.0 A1", "\n" + later("\nMT7:\n"), "")]),
-    Kept(215, 215, Departure("U3", "(recorded in `settings.json`, step 3.3):",
-                             "(recorded in `settings.json`, step 3.3; a No to the second in `project-config.json`, step 3.8):")),
-    Gone(216, 216, "the context window is asked in the words of MT7"),
-    New("MT7", text=later("\nMT7:\n"), departures=[
-        Departure("1.78.0 A1", "Then ask, unless `env`", "- Unless `env`")]),
+        Departure("ST3", " A library, or a core without a backend framework, has no preset: say so here.", "")]),
+    # A bridge of plans/018-forge-1.85.md, section 4, until 018-3: Forge's 1.85.0 asks for no window any more.
+    Kept(215, 215,
+         Departure("V10, until 018-3", "Then ask both in one call (", "Then ask ("),
+         Departure("U3", "(recorded in `settings.json`, step 3.3):",
+                   "(recorded in `settings.json`, step 3.3; a No in `project-config.json`, step 3.8):")),
+    Gone(216, 216, "V10: the context window is not asked"),
     Kept(217, 223,
          Departure("U3", "- \"Keep the main session's prompt cache",
                    "- Unless `.claude/project-config.json` has the key `PROMPT_CACHE_1H`, an earlier No: \"Keep the main "
@@ -185,7 +186,12 @@ PIECES = [
                    "it would be useless for these projects. When you add it, say: the server finds a Chrome that was started "
                    "with `--remote-debugging-port=9222` and a `--user-data-dir` of its own; another port goes into the "
                    "environment variable `CHROME_DEBUG_PORT`.\n")),
-    Kept(258, 271),
+    Kept(258, 271,
+         Departure("V10, until 018-3", "name a task or a ticket and the session runs the whole spec cycle (`/soliton:conduct`, one "
+                                       "subagent per phase), research first.",
+                   "the full path (on request, and for a roadmap) runs by itself (`/soliton:conduct`, one subagent per phase)."),
+         Departure("V10, until 018-3", "you run each command by hand; every command stops at",
+                   "you run each command of the full path by hand; each stops at")),
     Kept(272, 292),
     Cut("Read `${CLAUDE_PLUGIN_ROOT}/skills/setup/write.md` whole now, before you write anything, and on a further run "
         "before you say that there is nothing to offer, and follow it: STEP 3 writes the project's part, STEP 4 the mark of a "
@@ -260,7 +266,8 @@ PIECES = [
                    "write `\"env\": { \"SOLITON_CONTEXT_WINDOW\": \"400000\" }` for **1M** (Claude Code compacts such a "
                    "session by itself near 400K tokens) and `\"1000000\"` for **1M with `/autocompact 1M`** (merge into an "
                    "existing `env` object)."),
-         Departure("MT8", WINDOW_IN_SETTINGS_OF_009, later("\nMT8:\n").rstrip("\n")),
+         # Forge's words, without `autoCompactWindow`, which the template gets with 018-3.
+         Departure("MT8; V10, until 018-3", WINDOW_IN_SETTINGS_OF_009, CONTEXT_LIMIT),
          Departure("U3", "their calls rarely pause for five minutes.\n",
                    "their calls rarely pause for five minutes. On **No** write no cache key here; 3.8 records the answer.\n")),
     New("S33b", "\nS33 and S33b", n=2),
@@ -326,7 +333,9 @@ PIECES = [
         Departure("H2", '6. Start working: /soliton:specify "your first feature"\n',
                   "6. Start working: Conductor mode: name your first task or ticket in a new session; Manual mode: "
                   '/soliton:specify "your first feature"\n'),
-        Departure("1.77.0 C10", '/soliton:specify "your first feature"', '/soliton:research "your first feature"')]),
+        Departure("1.77.0 C10; V10, until 018-3", "Conductor mode: name your first task or ticket in a new session; Manual mode: "
+                  '/soliton:specify "your first feature"', "name your first task or ticket in a new session (it runs "
+                  "/soliton:light)")]),
 ]
 
 # "What is held back": what brings it -> what the skill then says. Both or neither: whoever ports the target puts the
@@ -486,14 +495,14 @@ class FilesTest(unittest.TestCase):
                         self.assertRegex(file, rf"\nmodel: claude-{family.lower()}-")
 
     def test_the_limits_of_the_context_guard_are_the_same_everywhere(self):
-        """MT7, MT8 and the README; that the guard speaks at them: test_context_guard.py."""
-        written = '"SOLITON_CONTEXT_WARN": "200000", "SOLITON_CONTEXT_STOP": "250000"'
-        self.assertIn(written, self.text)
-        self.assertIn("at 200K and 250K for 1M", self.text)
-        self.assertNotIn("SOLITON_CONTEXT_WINDOW", self.text)
+        """Setup, the general rules and the README; that the guard speaks at them: test_context_guard.py."""
+        self.assertIn(CONTEXT_LIMIT, self.text)
+        self.assertNotIn("SOLITON_CONTEXT_WARN", self.text)
+        self.assertNotIn("Which context window", self.text)
+        self.assertIn("At 187k tokens it asks you to wind down", read(os.path.join(PLUGIN, "lib", "_session-state.md")))
         readme = read(os.path.join(PLUGIN, "README.md"))
-        self.assertIn(written.replace(", ", "` and `"), readme)
-        self.assertIn("asks for a pause at 200K tokens and for a stop at 250K", readme)
+        self.assertIn("asks for a pause at 187K tokens and for a stop at 212K", readme)
+        self.assertIn('"SOLITON_CONTEXT_WINDOW": "200000"', readme)
 
     def test_a_question_is_there_when_and_only_when_its_skill_or_agent_is(self):
         for id, (target, texts) in HELD_BACK.items():
