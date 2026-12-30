@@ -1,0 +1,186 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" done || exit 0",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" part 1 || exit 0",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" part 2 || exit 0",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" part 3 || exit 0",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" part 4 || exit 0",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" part 5 || exit 0",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" part 6 || exit 0",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" part 7 || exit 0",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" part 8 || exit 0",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" part 9 || exit 0",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" part 10 || exit 0",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" part 11 || exit 0",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" part 12 || exit 0",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" part 13 || exit 0",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" part 14 || exit 0",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" part 15 || exit 0",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolBatch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" done || exit 0",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/run-hook.sh\"; [ ! -f \"$f\" ] || sh \"$f\" PostToolBatch \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/context-guard.py\"; [ $? -ne 22 ] || exit 2",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Monitor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ \"$FORGE_PUSH_GUARD\" = 1 ] || { [ \"$FORGE_PUSH_GUARD\" != 0 ] && LC_ALL=C tr -d \"[:space:]\" 2>/dev/null < \"$CLAUDE_PROJECT_DIR/.claude/project-config.json\" | LC_ALL=C grep -qi '\"DELIVERY_MODE\":\"autonomous\"'; }; then f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/push-guard.py\"; python3 \"$f\"; code=$?; [ $code -ne 0 ] || exit 0; { [ $code -eq 2 ] && [ -r \"$f\" ]; } || echo \"push guard: it could not check this command (the error is above), so in autonomous mode nothing is run. Stop and tell the user: it needs python3, the files of .claude/hooks/forge/ and a valid .claude/project-config.json.\" >&2; exit 2; fi",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/run-hook.sh\"; [ ! -f \"$f\" ] || sh \"$f\" PreToolUse \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/task-review-guard.py\"; [ $? -ne 22 ] || exit 2",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/run-hook.sh\"; [ ! -f \"$f\" ] || sh \"$f\" PreToolUse \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-inject.py\" record; [ $? -ne 22 ] || exit 2",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/run-hook.sh\"; [ ! -f \"$f\" ] || sh \"$f\" PreToolUse \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/runner-guard.py\"; [ $? -ne 22 ] || exit 2",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "Agent|SubagentHandback",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/run-hook.sh\"; [ ! -f \"$f\" ] || sh \"$f\" PreToolUse \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/nested-wait-guard.py\"; [ $? -ne 22 ] || exit 2",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/run-hook.sh\"; sh -n \"$f\" 2>/dev/null && sh \"$f\" SessionStart \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/context-guard.py\" || echo '{\"systemMessage\": \"The Forge hooks do not work: .claude/hooks/forge/run-hook.sh is missing or damaged. Nothing says when this session grows too large, and no commit or edit is checked. Restore .claude/hooks/forge/ from git or run the update.sh of Forge for this project.\", \"hookSpecificOutput\": {\"hookEventName\": \"SessionStart\", \"additionalContext\": \"The Forge hooks do not work: .claude/hooks/forge/run-hook.sh is missing or damaged. Nothing says when this session grows too large, and no commit or edit is checked. The user sees this message too.\"}}'",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/run-hook.sh\"; [ ! -f \"$f\" ] || sh \"$f\" SessionStart \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/conductor-start.py\"; [ $? -ne 22 ] || exit 2",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/run-hook.sh\"; [ ! -f \"$f\" ] || sh \"$f\" SessionStart \"$CLAUDE_PROJECT_DIR/.claude/hooks/forge/rules-check.py\"; [ $? -ne 22 ] || exit 2",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

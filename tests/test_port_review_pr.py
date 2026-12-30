@@ -35,8 +35,8 @@ REVIEW_PR = [
               "missing, then run `/soliton:review-pr` with the same arguments again.\"\n"),
     Departure("RP2", f"the local `CLAUDE.md`, `constitution.md`, `.claude/` and `{ROOT}/scripts/`, never the PR's own",
               "the local `CLAUDE.md`, `constitution.md` and `.claude/`, never the PR's own"),
-    Departure("RP3", """bash -c 'cd "<tree>" && <the command>'""",
-              f"""bash -c 'export CLAUDE_PLUGIN_ROOT="{ROOT}"; cd "<tree>" && <the command>'"""),
+    Departure("RP3", """bash -c 'cd "<project>" && <the command>'""",
+              f"""bash -c 'export CLAUDE_PLUGIN_ROOT="{ROOT}"; cd "<project>" && <the command>'"""),
     Departure("AG", "Launch the **code-reviewer** agent (when it does not exist, do the pass yourself: _Covered by the main "
                     "session; no code-reviewer agent configured._). Give it:",
               f"Launch the **`soliton:code-reviewer`** agent{layer('code-review')}. Give it:"),
@@ -54,6 +54,12 @@ REVIEW_PR = [
               own_part("test-lens")),
     Departure("AG", " No such agent: _Skipped — no qa-engineer agent configured._", ""),
 ]
+# V8, P14: the plugin's agent that names its model takes the place of `general-purpose` with an alias for one.
+VERDICT = [
+    Departure("V8", "Launch one `general-purpose` agent with `model: opus` and this prompt only",
+              "Launch one `soliton:independent-reviewer-opus` agent with this prompt only"),
+    Departure("V8", "one fresh `general-purpose` agent with `model: opus`. It gets", "one fresh `soliton:independent-reviewer-opus` agent. It gets"),
+]
 
 
 def phase(text, title):
@@ -64,6 +70,30 @@ def phase(text, title):
     return found[0]
 
 
+# The shell blocks of `_review-after-pr.md`, run as written.
+TEST_REVIEW_AFTER_PR = [
+    Departure("P2", "Run: python3 tests/templates/test_review_after_pr.py\n", "Run: python3 -m unittest tests.test_review_after_pr\n"),
+    Departure("P2", "REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))\n"
+              'COMMANDS = os.path.join(REPO, ".claude", "commands")\n',
+              'PLUGIN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugin")\n'
+              'COMMANDS = os.path.join(PLUGIN, "lib")\n'),
+    Departure("P5", '.replace("scripts/forge", os.path.join(REPO, "scripts", "forge"))', '.replace("<PLUGIN>", PLUGIN)'),
+    # What makes the tree a project of the plugin.
+    Departure("P6", "<PLUGIN>/skills/review-pr/SKILL.md", ".claude/project-config.json", 2),
+    Departure("P5", """for name, value in (("<dir>", folder),""", """for name, value in (("<PLUGIN>", PLUGIN), ("<dir>", folder),"""),
+    # The plugin's own `pr-tree.py` makes the tree, never one of the project.
+    Departure("P6", """\
+    def test_a_tree_that_would_show_the_records_is_told_by_its_script(self):
+        \"""`pr-tree.py` before 1.88.0 knew no project in a folder of its repository.\"""
+        sign = re.search(r"grep -q '([^']+)' \\"<project>/scripts/forge/pr-tree\\.py\\"", TEXT).group(1)
+        with open(os.path.join(REPO, "scripts", "forge", "pr-tree.py"), encoding="utf-8") as handle:
+            self.assertIn(sign, handle.read())
+
+""", ""),
+    Departure("P4", "FORGE_CONDUCTOR=0", "SOLITON_CONDUCTOR=0"),
+]
+
+
 class SkillTest(unittest.TestCase):
     maxDiff = None
 
@@ -72,6 +102,12 @@ class SkillTest(unittest.TestCase):
 
     def test_the_skill_is_forges_command(self):
         check(".claude/commands/frg/review-pr.md", SKILL, REVIEW_PR)
+
+    def test_the_bug_pass_and_the_verdict_are_forges(self):
+        check(".claude/commands/_review-pr-verdict.md", "lib/_review-pr-verdict.md", VERDICT)
+
+    def test_the_blocks_of_the_independent_review_are_run_as_forge_runs_them(self):
+        check("tests/templates/test_review_after_pr.py", "../tests/test_review_after_pr.py", TEST_REVIEW_AFTER_PR)
 
     def test_the_line_on_the_general_rules_is_the_one_of_implement(self):
         self.assertEqual([line for line in self.text.splitlines() if line.startswith("The general rules of Soliton hold")],

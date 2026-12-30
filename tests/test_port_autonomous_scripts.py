@@ -62,7 +62,10 @@ TEST_PR_TREE = [
     Departure("P4", "refs/forge/", "refs/soliton/"),
     Departure("P4", '"forge-pr-', '"soliton-pr-', 3),
     # A tool of the project stands in `.claude/soliton/`, the plugin's scripts are not in it.
-    Departure("section 7", '"<PLUGIN>/scripts/tool.py"', '".claude/soliton/tool.py"', 7),
+    # In the folder of the repository's top that has no harness at all there is nothing to look at.
+    Departure("section 7", '            self.assertEqual(self.read(tree, "<PLUGIN>/scripts/tool.py"), "base\\n")\n', ""),
+    Departure("section 7", '"<PLUGIN>/scripts/tool.py"', '".claude/soliton/tool.py"', 10),
+    Departure("section 7", '"apps/shop/scripts/forge/tool.py"', '"apps/shop/.claude/soliton/tool.py"', 2),
     Departure("section 7", 'self.git("rm", "-rq", "scripts", ".claude")\n',
               'self.git("rm", "-rq", ".claude")\n        shutil.rmtree(os.path.join(self.repo, ".claude"))\n'),
     Departure("section 7", 'os.path.join(self.repo, "scripts"))', 'os.path.join(self.repo, ".claude"))'),
@@ -72,7 +75,7 @@ TEST_PR_TREE = [
 TEST_SPEC_COST = [
     PLACE[0], RUN, script("spec-cost.py"),
     Departure("P4", "Forge conductor mode", "Soliton conductor mode", 9),
-    Departure("P4", "forge-review-pr-", "soliton-review-pr-", 5),
+    Departure("P4", "forge-review-pr-", "soliton-review-pr-", 8),
     Departure("P4", "test_shipped_rates_of_the_models_forge_runs", "test_shipped_rates_of_the_models_soliton_runs"),
 ]
 

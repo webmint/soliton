@@ -34,7 +34,12 @@ prompt holds the whole task: what to read, what to check it against, how to repo
 Change no file except the ones it tells you to write.
 
 """ + AGENT_LINE + "\n"
-OPUS_SENTENCE = " This one runs on Opus, for a session that itself runs Sonnet."
+# From 018-5 on `review-pr` launches the one on Opus too, for its bug pass and its verification.
+ON_SONNET_SAYS = ("Compares a finished change that someone else made with the user's request, and sees neither the spec nor the plan. "
+                  "Soliton's `verify` launches it with")
+ON_OPUS_SAYS = ("Judges a finished change that someone else made from outside, and sees neither the spec nor the plan: compares it with "
+                "the user's request, looks for bugs in it, or tries to refute what a review has found. Soliton's `verify` and `review-pr` launch it with")
+OPUS_SENTENCE = " This one runs on Opus: `review-pr` always takes it, `verify` when its own session runs Sonnet."
 
 
 class SkillTest(unittest.TestCase):
@@ -62,12 +67,12 @@ class SkillTest(unittest.TestCase):
 class ReviewersTest(unittest.TestCase):
     maxDiff = None
 
-    def test_the_two_reviewers_differ_only_in_name_model_and_one_sentence(self):
+    def test_the_two_reviewers_differ_only_in_name_model_and_description(self):
         sonnet, opus = (read(os.path.join(PLUGIN, path)) for path in (REVIEWER, ON_OPUS))
         expected = sonnet
         for old, new in (("name: independent-reviewer\n", "name: independent-reviewer-opus\n"),
                          (f"model: {MODELS['verify']}\n", f"model: {MODELS['think']}\n"),
-                         ('for that."\n', f'for that.{OPUS_SENTENCE}"\n')):
+                         (ON_SONNET_SAYS, ON_OPUS_SAYS), ('for that."\n', f'for that.{OPUS_SENTENCE}"\n')):
             self.assertEqual(expected.count(old), 1, old)
             expected = expected.replace(old, new)
         self.assertEqual(opus, expected)

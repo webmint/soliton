@@ -30,6 +30,7 @@ SOURCE_SQUASHED = "[PROJ-7] - Cart with a total"
 
 REVIEW, VERIFY, FINALIZE, FIX = (f"skills/{name}/SKILL.md" for name in ("review", "verify", "finalize", "fix"))
 PIPELINE, SOURCE_REPO, VERIFY_ISSUES = "lib/_implement-pipeline.md", "lib/_source-repo.md", "lib/_verify-issues.md"
+CODE_REVIEW = "lib/_code-review.md"
 
 
 class Line(NamedTuple):
@@ -49,6 +50,10 @@ LINES = {
     "checkpoint": Line(PIPELINE, 'git commit --only --allow-empty -m "[checkpoint] <CHECKPOINT>"', {}),
     "work": Line(PIPELINE, "git add -- <the files the step changed, by path; none of `## Changed Before the Run`> && "
                            '(git diff --cached --quiet || git commit -m "[WIP] <LABEL> — <step>")', {}),
+    # What the squash of a fix asks for: its review and a check that passed.
+    "fix review": Line(CODE_REVIEW, 'python3 "<PLUGIN>/scripts/task-review.py" record --verdict <verdict>', {"<verdict>": "APPROVE"}),
+    "fix check": Line(PIPELINE, '"<PLUGIN>/scripts/gate.sh" <GATE>-<check> -- <command>',
+                      {"<GATE>": "fix", "<check>": "test", "<command>": "true"}),
     "fix squash": Line(FIX, 'python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wip-commits.py" squash workspace --wip -m '
                             '"fix([area]): [concise description of what was fixed]"',
                        {"[area]": "cart", "[concise description of what was fixed]": "round the total"}),
@@ -139,7 +144,7 @@ class Feature(base.Case):
     def setUp(self):
         super().setUp()
         self.git("switch", "-q", "main", repo=self.root)
-        for path, text in {"docs/cart.md": "cart\n", "docs/other.md": "other\n", "CLAUDE.md": "default\n", MEMORY: "memory\n",
+        for path, text in {".gitignore": self.read(".gitignore") + ".claude/.gate-logs/\n", "docs/cart.md": "cart\n", "docs/other.md": "other\n", "CLAUDE.md": "default\n", MEMORY: "memory\n",
                            "src/other.ts": "other\n"}.items():
             self.write(path, text, self.root)
         self.fork = self.commit("product", self.root)
@@ -215,6 +220,8 @@ class TheWholeWay(Feature):
         """`/soliton:fix` on a finding: its own squash, then the bug file."""
         self.start("fix", scope="src/total.ts")
         self.work("Fix: round the total", "fix applied", {"src/total.ts": "rounded total\n"})
+        self.line("fix review")
+        self.line("fix check")
         self.line("fix squash")
         os.remove(os.path.join(self.root, ".claude/wip.md"))
         self.write("bugs/001-total.md", "Fixed\n", self.root)

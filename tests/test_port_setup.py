@@ -143,9 +143,31 @@ WHAT_IS_OLDER = (
     "step 3.10 or Question 8 names. That version takes its place; nothing else of the entry changes;\n"
     "- `.claude/settings.json`: `\"enableAllProjectMcpServers\": true`. `enabledMcpjsonServers` takes its place, with the "
     "template's servers and all that `.mcp.json` names, so that one added later is asked about. On a no do not add the new key beside it;\n"
-    "- `.claude/settings.json`, `env`: a `SOLITON_CONTEXT_WINDOW` above `250000`, `SOLITON_CONTEXT_WARN` or "
-    "`SOLITON_CONTEXT_STOP`, which an earlier setup wrote. Without them the context guard has its own limits, 187k and 212k, "
-    "and `autoCompactWindow` is added (3.3). `SOLITON_CONTEXT_WINDOW` `200000`, for a 200k model, is not older;\n"
+    # From 018-5 on what Forge's `update.sh` says since 1.88.0, but for the `200000`.
+    "- the context, in `.claude/settings.json`; a value in `.claude/settings.local.json` counts too, but there only name it. With a "
+    "compaction window (`autoCompactWindow`, a number from `100000` on, or `CLAUDE_CODE_AUTO_COMPACT_WINDOW` in `env`) Claude Code "
+    "compacts a session by itself, and the context guard stops nothing. A window in the user's own `~/.claude/settings.json` does "
+    "the same for this user: name it, and that the stop is gone for this user already. Never change that file. Below only a window in the "
+    "project's two files counts: without one the project is offered its own, which holds for everybody who works on it. Where compaction is switched off "
+    "(`autoCompactEnabled` `false`, or `DISABLE_COMPACT` or `DISABLE_AUTO_COMPACT` in `env`), pause and stop hold with a window "
+    "too: say so, and offer nothing of this point:\n"
+    "  - no window: offer `\"autoCompactWindow\": 285000`, also beside a `SOLITON_CONTEXT_*` value of the project's "
+    "(a `SOLITON_CONTEXT_WINDOW` of `200000`: the next point). Say what it "
+    "brings: long work goes on without a stop, and Claude Code compacts near 250k tokens, in this project only. Beside "
+    "any `SOLITON_CONTEXT_*` value say also what it takes away: the stop that this value sets, for every session but a light "
+    "task, which has none and without a window can grow far beyond it. Who wants to keep the stop says no;\n"
+    "  - `SOLITON_CONTEXT_WINDOW` `200000`, without a window or beside a larger one: it stands for a model with a window of 200k. "
+    "Offer `\"autoCompactWindow\": 200000` in the place of both: Claude Code then compacts near 167k. Without a window say also what it brings and takes away, as above. "
+    "With a larger one the note to write the state down comes too late for such a model; one in `.claude/settings.local.json` goes "
+    "before the project's, so the user has to change it there;\n"
+    "  - a `SOLITON_CONTEXT_WINDOW` above `250000`, which an earlier setup wrote for a larger session: offer to take it out. "
+    "Without a window the context guard then has its own limits, 187k and 212k; beside one the note comes from 212k on again;\n"
+    "  - `SOLITON_CONTEXT_WARN` or `SOLITON_CONTEXT_STOP` beside a window, also one that the user has just accepted: they stop nothing any more, the stop value only says from "
+    "where on Claude is told to write its state down. Offer to take them out; who wants the stop back takes the window out instead;\n"
+    "- `.claude/quality-profile.json`: `ratchets` without a `locationsCommand`. Name each. A count above its baseline is held "
+    "against a task when a counted place lies on a line that the task added, which only this command can show, or when the "
+    "baseline was measured where the work began. Otherwise it is only a warning to look. The command prints one `<file>:<line>` for each counted place, for example the tool of the "
+    "ratchet's `countCommand` with its list as the output. Write only a command that the user gives or confirms;\n"
     + REVIEW_ALREADY_ANSWERED +
     "- an `AGENTS.md` that no session reads (3.1.2);\n"
     "- a line of the project's own in `CLAUDE.md`, `.claude/rules/` or a layer that sends work the old way: every task to the "
@@ -169,6 +191,11 @@ PIECES = [
         Departure("U9", "the next point decides on them;\n",
                   "the next point decides on them. Nor `REVIEW_BEFORE_PUSH` beside a `REVIEW_PR_AFTER_OPEN`: its point in the "
                   "second list decides on it;\n"),
+        Departure("V14", "decides on it;\n- a question of STEP 2", "decides on it. Nor `autoCompactWindow`: the point on the context there "
+                  "decides on it;\n- a question of STEP 2"),
+        # V16: Forge's installer and `update.sh` call the script; a plugin has neither.
+        Departure("V16", "\n## A Further Run\n", f"\nThen, on every run, `bash \"{ROOT}/scripts/claude-version.sh\"`. It prints a line when "
+                  "Claude Code is older than Soliton supports: show it to the user and go on. No line: say nothing.\n\n## A Further Run\n"),
         # Inventions, approved by the maintainer.
         Departure("U9, V14", "A layer is never compared with its preset", f"{WHAT_IS_OLDER}A layer is never compared with its preset"),
         Departure("U3", "- a question of STEP 2 that no earlier run asked;\n",
@@ -311,11 +338,11 @@ PIECES = [
                   "not write it. Beside `\"enableAllProjectMcpServers\": true` the key `enabledMcpjsonServers` has no effect: do "
                   "not add it, offer the exchange that \"A Further Run\" describes, on a first run too. Ask")]),
     Kept(414, 423,
-         Departure("P4", "FORGE_", "SOLITON_", 2),
-         # Forge's `update.sh` looks into both files too, before it offers the key.
-         Departure("S33", "On a re-run a value already there stays; beside a `SOLITON_CONTEXT_*` value the key",
-                   "A value already there stays; beside one in `.claude/settings.local.json`, or a `SOLITON_CONTEXT_*` value in "
-                   "either file, the key"),
+         Departure("P4", "FORGE_", "SOLITON_"),
+         # Forge's `update.sh` looks into both files too, and offers the key beside a value of the project's own (V14).
+         Departure("S33, V14", "On a re-run a value already there stays; beside a `SOLITON_CONTEXT_*` value the key is not added.",
+                   "A value already there stays; beside one in `.claude/settings.local.json` the key is not added, and beside a "
+                   "`SOLITON_CONTEXT_*` value in either file not unasked: a further run offers it (\"A Further Run\")."),
          Departure("U3", "their calls rarely pause for five minutes.\n",
                    "their calls rarely pause for five minutes. On **No** write no cache key here; 3.8 records the answer.\n")),
     New("S33b", "\nS33 and S33b", n=2),
@@ -552,11 +579,12 @@ class FilesTest(unittest.TestCase):
 
     def test_the_limits_of_the_context_guard_are_the_same_everywhere(self):
         """Setup, the general rules and the README; that the guard speaks at them: test_context_guard.py."""
-        self.assertIn("backs up the context guard's stop at 212k.", self.text)
-        self.assertIn("the context guard has its own limits, 187k and 212k,", self.text)
+        self.assertIn("With the template's `autoCompactWindow` Claude Code compacts near 250k tokens and work is not stopped.", self.text)
+        self.assertIn("the context guard then has its own limits, 187k and 212k;", self.text)
         self.assertEqual(json.loads(read(os.path.join(PLUGIN, "templates", "settings.project.json")))["autoCompactWindow"], 285000)
         self.assertNotIn("Which context window", self.text)
-        self.assertIn("At 187k tokens it asks you to wind down", read(os.path.join(PLUGIN, "lib", "_session-state.md")))
+        self.assertIn("wind down (187k tokens: finish the current task, start nothing new) and stop at the nearest safe point (212k)",
+                      read(os.path.join(PLUGIN, "lib", "_session-state.md")))
         readme = read(os.path.join(PLUGIN, "README.md"))
         self.assertIn("asks for a pause at 187K tokens and for a stop at 212K", readme)
         self.assertIn('"SOLITON_CONTEXT_WINDOW": "200000"', readme)

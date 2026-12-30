@@ -38,7 +38,7 @@ import re
 from typing import NamedTuple
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FORGE = os.path.join(REPO, "reference", "forge-1.85.0")
+FORGE = os.path.join(REPO, "reference", "forge-1.88.0")
 # The first version that was ported, and the control of the measurements.
 FORGE_BEFORE = os.path.join(REPO, "reference", "forge-1.73.1")
 PLUGIN = os.path.join(REPO, "plugin")

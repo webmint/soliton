@@ -34,7 +34,7 @@ import time
 
 PARTS = 15
 # Soliton's own agents that get the rules, by their name without `soliton:` -> whether they review. The others get none:
-# the runners' specialists change the code, `independent-reviewer` judges by the request alone, the rest judges no code.
+# the runners' specialists change the code, the independent reviewers judge without the rules, the rest judges no code.
 SOLITONS = {
     "engineer": False,
     "architect": True,

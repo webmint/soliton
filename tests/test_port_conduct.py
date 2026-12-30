@@ -17,6 +17,9 @@ SKILL = "skills/conduct/SKILL.md"
 ROOT = "${CLAUDE_PLUGIN_ROOT}"
 THINK, DO, LIGHT = "`soliton:phase-runner-opus`", "`soliton:phase-runner`", "`soliton:phase-runner-haiku`"
 CONDUCT = [
+    # V18: the guard watches agents too, as in 1.85.0.
+    Departure("V18", "in step 2 checks its background commands, nested ones included.", "in step 2 checks it mechanically, nested work included."),
+    Departure("V18", "refuses a runner's hand-back while a background command of its own runs.", "refuses a runner's hand-back while work it launched is pending."),
     Departure("H", "## PHASE 0: Preconditions\n", f"{head('conduct')}## PHASE 0: Preconditions\n"),
     Departure("P4", "Forge conductor mode, phase runner.", "Soliton conductor mode, phase runner."),
     Departure("P4", "$(git rev-parse --git-common-dir)/forge/nested-wait-guard.log",

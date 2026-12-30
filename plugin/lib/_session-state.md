@@ -15,12 +15,13 @@ The commands keep it: `/soliton:implement` after each task, `/soliton:fix` at it
 This applies while a Soliton skill is still running; a command that stopped and told the user how to resume waits for that command. A compaction replaces what you read with a summary. Before the next step:
 - re-read the files that step tells you to read (its `_*.md` parts, checklists, `<PLUGIN>/lib/storage-rules.md`); a phase runner also re-reads `<PLUGIN>/lib/_autonomous-mode.md`;
 - running `/soliton:implement` or `/soliton:fix`: re-read `.claude/wip.md` if it exists; a marker that names another command is not yours, leave it (`_recovery.md`);
+- running `/soliton:implement` for several tasks: also `.claude/session-state.md`, whose **Run** line is the run's argument; running `/soliton:conduct`: its ledger, `.claude/delivery-status.md`;
 - running `/soliton:light`: its "Going on";
 - unless the skill's full text appears after the summary, load it again with the Skill tool (`soliton:<name>`, with the same arguments; `conduct` and `evaluate` are not loaded by the Skill tool: read `<PLUGIN>/skills/<name>/SKILL.md`) and continue at the step you were at, not from its start.
 
 ### Context Guard
 
-For the main session only: the `<PLUGIN>/hooks/context-guard.py` hook (PostToolUse) measures its context and stays silent in subagents. At 187k tokens it asks you to wind down (finish the current task, start nothing new); at 212k it asks you to stop at the nearest safe point and have the user run `/compact` (the conductor: `/clear`, then resume from its ledger). A light task is never stopped: its page holds the state and Claude Code compacts by itself; the hook then says to bring the page up to date. A project's own `SOLITON_CONTEXT_*` values in the `env` block of `.claude/settings.json` win. `python3 "<PLUGIN>/hooks/context-guard.py" --report` prints the current size.
+For the main session only: the `<PLUGIN>/hooks/context-guard.py` hook (PostToolBatch) measures its context and stays silent in subagents. When it is large, a `CONTEXT GUARD` message says what to do: write what stands only in the conversation into the files the work goes on from and work on, because Claude Code compacts by itself; or, in a project without a compaction window (`autoCompactWindow`) or with compaction switched off, wind down (187k tokens: finish the current task, start nothing new) and stop at the nearest safe point (212k). Without a message to stop, do not stop for the context, and do not ask the user for `/compact` or a new session. A light task is stopped only where compaction is switched off; without a window its message names a line for the user: pass it on once. A project's own `SOLITON_CONTEXT_*` values in the `env` block of `.claude/settings.json` win. `python3 "<PLUGIN>/hooks/context-guard.py" --report` prints the current size.
 
 ### Crash Recovery
 

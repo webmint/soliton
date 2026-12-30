@@ -15,6 +15,9 @@ REFUSAL = ("The server-side auto mode classifier gave no verdict for Agent: anot
            "auto mode reviewed it, or could not be confirmed unchanged, so this call's review no longer applies.")
 CHANGED_NEIGHBOUR = "another call in this response was changed after auto mode reviewed it"
 AUTONOMOUS_MODE = [
+    # V18: the guard watches agents too, as in 1.85.0.
+    Departure("V18", "refuses an agent launched in the background, and a hand-back while such a command runs.",
+              "refuses an agent launched in the background, and a hand-back while something is pending."),
     Departure("P4", "its prompt starts with `Forge conductor mode,`", "its prompt starts with `Soliton conductor mode,`"),
     Departure("P4", "invokes the Forge command its prompt names", "invokes the Soliton skill its prompt names"),
     Departure("P4", "It stops at a commit that is not Forge's:", "It stops at a commit that is not Soliton's:"),
@@ -46,10 +49,14 @@ AUTONOMOUS_MODE = [
 
 REVIEW_AFTER_PR = [
     # U7: the commands of the tree come from the plugin, so none there is too old for a local range.
-    Departure("AP1, U7", "The tree lacks `<PLUGIN>/skills/review-pr/SKILL.md` or `.claude/project-config.json`, or, before the "
+    Departure("AP1, U7", "`<project>` lacks `<PLUGIN>/skills/review-pr/SKILL.md` or `.claude/project-config.json`, or, before the "
                          "push, its `_review-pr-config.md` has no \"A Local Range\" (`<start>` is older than this Forge "
-                         "version): no review;",
-              "The tree lacks `.claude/soliton/` or `.claude/project-config.json`: no review;"),
+                         "version), or `<project>` is not `<dir>` and `grep -q 'project: <dir>' "
+                         "\"<project>/scripts/forge/pr-tree.py\"` fails (that version leaves the author's records in the "
+                         "reviewers' checkout): no review;",
+              "`<project>` lacks `.claude/soliton/` or `.claude/project-config.json`: no review;"),
+    Departure("AP1, U7", " It lacks only `_review-pr-verdict.md`: the review runs by the rules of that older version; tell the "
+                         "user so in one line, and no Bugs section is then no gap.", ""),
     Departure("V13", "because there that key switched it off before 1.83.0.", "because there that key alone used to switch it off."),
     Departure("P4", "/forge-review-pr-<repo>-<feature>`", "/soliton-review-pr-<repo>-<feature>`"),
     Departure("P4", "/forge/review-pr/<feature>.md`", "/soliton/review-pr/<feature>.md`"),
@@ -57,6 +64,16 @@ REVIEW_AFTER_PR = [
     Departure("P4", "FORGE_CONDUCTOR=0", "SOLITON_CONDUCTOR=0", 2),
     Departure("AP2", 'claude -p "/soliton:review-pr <change>" --permission-mode auto',
               'claude -p "/soliton:review-pr <change>" --plugin-dir "<PLUGIN>" --permission-mode auto'),
+    # P14; each agent of this review is the plugin's and names its model.
+    Departure("AP2", '  --model sonnet --disallowedTools', '  --model claude-sonnet-5-6 --disallowedTools'),
+    Departure("AP2", "- `--model sonnet`: this session directs the review and prints it; its agents keep their own models, and those "
+                     "that need a stronger one are started with it. An agent file without `model:`, or with `inherit`, runs on the "
+                     "session's model, and without a code-reviewer the session does that pass itself. So leave the option out when "
+                     "`<project>/.claude/agents/code-reviewer.md` is missing, or `grep -H '^model:' <project>/.claude/agents/*.md` "
+                     "shows no line, or `inherit`, for a `code-reviewer`, `security-reviewer`, `performance-analyst` or "
+                     "`qa-engineer` that exists.",
+              "- `--model claude-sonnet-5-6`: this session directs the review and prints it; each agent that it launches names its "
+              "own model."),
     Departure("AP3", "Bash(python3 <PLUGIN>/scripts/*)", 'Bash(python3 \\"<PLUGIN>/scripts/*)'),
     Departure("AP4", "In an orchestrator's worker session the same steps run inside the worker; the findings question "
                      "reaches the user the way the worker's role file relays any Forge question.",
@@ -65,8 +82,8 @@ REVIEW_AFTER_PR = [
 ]
 
 REVIEW_PR_CONFIG = [
-    Departure("PC1", '`cd .. && python3 "<PLUGIN>/scripts/ratchet.py" check` adds the ratchets)',
-              '`cd .. && python3 "$CLAUDE_PLUGIN_ROOT/scripts/ratchet.py" check` adds the ratchets; the variable is set '
+    Departure("PC1", 'cd .. && python3 "<PLUGIN>/scripts/ratchet.py" check --added-since $base` adds the ratchets)',
+              'cd .. && python3 "$CLAUDE_PLUGIN_ROOT/scripts/ratchet.py" check --added-since $base` adds the ratchets; the variable is set '
               "for this command)"),
     Departure("P4", "**Forge's records**", "**Soliton's records**"),
 ]

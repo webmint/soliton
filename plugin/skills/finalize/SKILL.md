@@ -128,7 +128,7 @@ Records where each defect of this feature came from and which gate should have s
 
 Skip when `.claude/quality-profile.json` does not set `ratchets`.
 
-**Baselines**: run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ratchet.py" check`; for each `LOWER`, `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ratchet.py" update <name>`. For each `GREW` that `review.md` lists as kept by the user's answer or as repetition in test files, write the new count into the baseline file by hand (no script raises one) and name the reason in the commit message; repetition that one shared helper would take out, as its finding says, is an open item too. Any other `GREW` keeps its baseline and is an open item. When any baseline changed, commit the baseline file (the binding's `baselineFile`) by path: `git add [baselineFile] && git commit -m "[WIP] Ratchet baselines: [feature-name]"`.
+**Baselines**: run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ratchet.py" check --added-since <base>` (Phase 1 step 4; wrapper mode: the source's); for each `LOWER`, `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ratchet.py" update <name>`. For growth that `review.md` lists as kept by the user's answer or as repetition in test files, write the new count into the baseline file by hand (no script raises one) and name the reason in the commit message; repetition that one shared helper would take out, as its finding says, is an open item too. Other growth it lists keeps its baseline and is an open item. Commit a changed baseline file (the binding's `baselineFile`) by path: `git add [baselineFile] && git commit -m "[WIP] Ratchet baselines: [feature-name]"`.
 
 ## PHASE 2: Feature Documentation
 
@@ -205,9 +205,6 @@ Last updated after /soliton:finalize of [<KEY|NNN>-feature-name] ([YYYY-MM-DD])
 ## Current Feature
 None active. Last finalized: [<KEY|NNN>-feature-name]
 
-## Session Stats
-Tasks completed this session: 0
-
 ## Progress
 - Finalized: `[short hash]` [commit message] (wrapper mode: wrapper `[short hash]` [message]; source `[short hash]` [message], or "no source changes")
 - Pushed: [no (finalize never pushes) / WIP commits were already pushed, squash skipped]; PR: not created
@@ -220,7 +217,7 @@ Tasks completed this session: 0
 - [the constraints that outlive this feature; omit the section if there are none]
 ```
 
-Write only facts read in this run (the Phase 3 commit hashes, the follow-ups from the feature's own files). Do not carry over the previous snapshot's decisions, file lists or task counters. Never stage the file: Phase 3 has already committed, and this write belongs to no commit. A later `/soliton:fix` keeps the "Open Follow-ups" section while Current Feature is "None active".
+Write only facts read in this run (the Phase 3 commit hashes, the follow-ups from the feature's own files). Do not carry over the previous snapshot's decisions or file lists. Never stage the file: Phase 3 has already committed, and this write belongs to no commit. A later `/soliton:fix` keeps the "Open Follow-ups" section while Current Feature is "None active".
 
 ## PHASE 4: Present Results
 
