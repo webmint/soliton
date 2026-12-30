@@ -179,7 +179,7 @@ The task is `Complete` after one code review without a finding, with four commit
 | | |
 |---|---|
 | Date | 2026-12-30 |
-| Plugin | the text after the second round of the review |
+| Plugin | the text of `01c41e0`. The clause R5 of `research` and the description of `independent-reviewer` came after the runs, which reach neither: no light task went on here, and `verify` did not run |
 | Claude Code | 2.1.358 by its path, auto mode, the lock, the sandbox of 013-2 |
 | Main session | `claude-opus-5-6`, effort `high`; runner, engineer and reviewers `claude-sonnet-5-6`, the scout `claude-opus-5-6` |
 | Project | the order desk as 018-3 left it, without a remote; manual mode for (a), autonomous for (b) |
