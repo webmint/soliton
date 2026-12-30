@@ -1,6 +1,6 @@
 ---
 name: independent-reviewer-opus
-description: "Reviews a spec, a task breakdown or a finished change that someone else made. Soliton's skills launch it, each with a complete prompt of its own (`specify` at its gate). Not for a task of the user's: use the general-purpose agent for that. This one runs on Opus, for a session that itself runs Sonnet."
+description: "Compares a finished change that someone else made with the user's request, and sees neither the spec nor the plan. Soliton's `verify` launches it with a complete prompt of its own. Not for a task of the user's: use the general-purpose agent for that. This one runs on Opus, for a session that itself runs Sonnet."
 model: claude-opus-5-6
 ---
 
