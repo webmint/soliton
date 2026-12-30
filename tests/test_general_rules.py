@@ -1,6 +1,5 @@
 """The general rules of plans/004-general-part.md in the three parts of plans/018-forge-1.85.md (V2): which section of
-Forge's rules file goes where, what Soliton adds to them, and the hook that delivers the parts (plan 004, section 5). The
-project's template is still made of the lines of Forge's 1.81.2.
+Forge's rules file goes where, what Soliton adds to them, and the hook that delivers the parts (plan 004, section 5).
 
 The hook is started as a process, as Claude Code does: JSON on stdin, CLAUDE_PROJECT_DIR in the environment.
 

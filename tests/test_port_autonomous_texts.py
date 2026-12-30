@@ -17,6 +17,7 @@ CHANGED_NEIGHBOUR = "another call in this response was changed after auto mode r
 AUTONOMOUS_MODE = [
     Departure("P4", "its prompt starts with `Forge conductor mode,`", "its prompt starts with `Soliton conductor mode,`"),
     Departure("P4", "invokes the Forge command its prompt names", "invokes the Soliton skill its prompt names"),
+    Departure("P4", "It stops at a commit that is not Forge's:", "It stops at a commit that is not Soliton's:"),
     Departure("P4", "No Forge command, never `/soliton:fix`.", "No Soliton skill, never `/soliton:fix`."),
     Departure("AM1", "When its checklist says `**Gate**: off` (or the file is missing), ",
               "When the project's part of its checklist says `**Gate**: off`, "),
@@ -28,7 +29,6 @@ AUTONOMOUS_MODE = [
               "line first) repairs"),
     Departure("MT5", "one `effort` level above its definition (`medium` → `high` → `xhigh`; never `max`)",
               'one `effort` level above its own (`_code-review.md` → "Repair effort")'),
-    Departure("REF", '`CLAUDE.md` → "Talking to the User"', '`_session-rules.md` → "Talking to the User"'),
     # In place of AM4: what holds with `claude -p` and in an interactive session.
     Departure("AM5", "launch every agent without `run_in_background`, so its report comes back as the tool result; parallel "
                      "agents are several Agent calls in one message.",
@@ -42,26 +42,6 @@ AUTONOMOUS_MODE = [
     Departure("AM6", 'Exception: `_recovery.md` → "No Marker".',
               f'Two exceptions: `_recovery.md` → "No Marker"; and an agent launch refused because "{CHANGED_NEIGHBOUR}" '
               "is made once more, the same launch, alone in its response; refused again: `blocked`."),
-    # Bridges of plans/018-forge-1.85.md, section 4.
-    Departure("V10, until 018-4", "the main session acts as its conductor when the user asks for work (`<PLUGIN>/hooks/conductor-start.py`), and",
-              "the main session is its conductor when work takes the full path (`_door.md`), and"),
-    Departure("V10, until 018-4", "or its phase-boundary `--report` above ~250k tokens (",
-              "or its `phase boundary` number between phases ("),
-    Departure("V10, until 018-4", "2. `constitution.md`;", "2. `constitution.md` and `[confirmed]` rules;"),
-    Departure("V10, until 018-4", '| `scope` | `<PLUGIN>/lib/storage-rules.md` → "Feature Size"; `/soliton:research` Phase 4 Size Check; `/soliton:specify` Phase 4 Size Check | A size signal fires:',
-              '| `scope` | `<PLUGIN>/lib/storage-rules.md` → "Feature Size" (`/soliton:specify` Phase 4) | Too large:'),
-    Departure("V10, until 018-4", '| STOP 1: `blocked`, recommend `/soliton:research` |',
-              '| A far-reaching repair: the user is asked; larger: STOP 1 |'),
-    Departure("V10, until 018-4", '| `/soliton:fix` 2.4 HARD GATE; `_fix-change.md` (a change spec) | Self-confirm on evidence; else STOP 6 |',
-              '| `/soliton:fix` 2.4; `_fix-change.md` | Self-confirm on evidence (no rule); else STOP 6 |'),
-    Departure("V10, until 018-4", 'alone in its response; refused again: `blocked`.\n',
-              'alone in its response; refused again: `blocked`. By `runner-guard`: launch the specialist.\n'),
-    Departure("V10, until 018-4", 'follow-ups: "<request>"; … (point `scope`; older defects) | none',
-              'follow-ups: "<request>"; … (older defects) | none'),
-    Departure("V10, until 018-4", '- `follow-ups` holds the other requests of a split and defects in older code',
-              '- `follow-ups` holds defects in older code'),
-    Departure("V10, until 018-4", '2. Resolve each conflict so that both sides',
-              '2. Resolve each conflict (in source: the specialist) so that both sides'),
 ]
 
 REVIEW_AFTER_PR = [

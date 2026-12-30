@@ -160,7 +160,7 @@ class SkillTest(unittest.TestCase):
     def test_the_chain_of_refs_is_the_one_of_the_other_texts(self):
         chain = ("the first that resolves (`git rev-parse --verify -q`): the binding's `integrationRef` (wrapper mode, in the "
                  "Source Root: its `sourceIntegrationRef` first), `origin/[DEFAULT_BRANCH]`, `[DEFAULT_BRANCH]`")
-        for where in (SKILL, "lib/_intent-check.md", "lib/_plan-checks.md", "skills/research/SKILL.md"):
+        for where in (SKILL, "lib/_intent-check.md", "lib/_plan-checks.md", "lib/_research-report.md", "skills/specify/SKILL.md"):
             with self.subTest(where):
                 self.assertIn(chain, read(os.path.join(PLUGIN, where)))
 

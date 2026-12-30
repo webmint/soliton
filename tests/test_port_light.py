@@ -153,10 +153,10 @@ class FormsTest(unittest.TestCase):
         writing = self.lib("_writing").split("\n## Business Rules\n", 1)[1]
         entries, wrong = docs.agreed(writing.split("```markdown\n", 1)[1].split("```", 1)[0])
         self.assertEqual(([entry.kind for entry in entries], wrong), (["add", "change", "drop"], []))
-        # The spec's heading, "## 3a. Business Rules", comes with 018-4.
-        for name, heading in (("_light-plan", "## Business Rules"), ("_fix-change", "### Business Rules")):
+        for name, heading in (("skills/specify/SKILL.md", "## 3a. Business Rules"), ("lib/_light-plan.md", "## Business Rules"),
+                              ("lib/_fix-change.md", "### Business Rules")):
             with self.subTest(name):
-                self.assertIn(f"\n{heading}\n", self.lib(name))
+                self.assertIn(f"\n{heading}\n", read(os.path.join(PLUGIN, name)))
                 self.assertIsNotNone(docs.agreed_text(f"{heading}\nnone\n"))
 
     def test_a_reviewer_gets_the_rules_for_the_files_of_the_plan(self):

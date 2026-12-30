@@ -138,3 +138,61 @@ It asked which of `AGENTS.md` and the general rule holds for doc comments, named
 ## Logs
 
 In LOGS, without e-mail addresses and account ids: `018-3-scripts.tar.gz` (the kit with its `README.md`, the projects and the sheet), `018-3-S-1.tar.gz`, `018-3-S-2.tar.gz`, `018-3-C-1.tar.gz`, `018-3-R-1.tar.gz`, `018-3-E-1.tar.gz`. The reviews of the texts ran as a subagent of the worker and are not in the cost.
+
+# 018-4: the full path up to the approval of the spec, and one task by a phase runner
+
+**Question.** Do `research` and `specify` in the plugin form keep the user's facts, rules and answers from one session to the next, and does a phase runner build a task through an engineer that knows the layer and the rules?
+
+**Answer: yes**, each run at the first attempt.
+
+| Run | Skill | Cost | Seconds | Messages of the user |
+|---|---|---|---|---|
+| A-1 | `/soliton:research` | $1.59 | 326 | the command, five answers by tool, one in words |
+| A-2 | `/soliton:specify`, a new session on the result of A-1 | $1.94 | 294 | the command, one answer by tool |
+| B-1 | `/soliton:implement` in a `soliton:phase-runner` | $0.93 | 134 | the conductor's prompt |
+
+Together $4.46; forecast $4 to 8.5. The seconds are those of the whole session, with the wait for the answers.
+
+**(a) A-1 and A-2.** The request: "Orders can be cancelled: a new command, cancel <number>. A cancelled order stays stored, and its receipt says CANCELLED in the first line."
+
+| The plan asks for | What happened |
+|---|---|
+| the report has the scout's facts | written after one `soliton:scout`: 54 places with file and line, 4 files to change, 0 to create, the searches that found nothing |
+| and the confirmed task | the request, five questions with all their options and answers, the retelling and the yes, word for word; the way and why |
+| the spec has the rule's words | the user's "a cancelled order stays cancelled" begins the first of five entries under "Business Rules". The question before the approval showed all five as they stand there; the answer went into `history.md` |
+| asks nothing twice | one question in A-2, the approval with the rules. The spec names the answers of A-1 as its sources |
+| names what it chose unasked | A-1: four choices with a number, before the yes. A-2: two under "Chosen without asking you", each with the other way and how one would notice it; the one that is a decision stands in the spec as `assumed, not asked` |
+
+The spec was reviewed once, by `soliton:spec-reviewer` on Sonnet: 0 Critical, 1 Warning, 2 Notes. The Warning, two refusals without an order between them, was repaired, and the approval said that no reviewer had seen the repair.
+
+**(b) B-1.** An approved breakdown with one task, written by hand: a line with the saving on the receipt.
+
+| The plan asks for | What happened |
+|---|---|
+| the engineer gets its layer | `Layer: backend` in the first line, and the project's layer whole in the prompt |
+| and the project's rules | `rules-arrived.py`: all 5 sections with rules and the rules of `docs/orders.md`, before the first write |
+| the runner changes no source file | it wrote `.claude/wip.md`, the task files and its report; `src/` and `tests/` were changed by the engineer |
+| the guard stops no right step | no call of the runner was refused |
+
+The task is `Complete` after one code review without a finding, with four commits, and the result block has the form that `conduct` reads.
+
+| | |
+|---|---|
+| Date | 2026-12-30 |
+| Plugin | the text of `01c41e0`. The clause R5 of `research` and the description of `independent-reviewer` came after the runs, which reach neither: no light task went on here, and `verify` did not run |
+| Claude Code | 2.1.358 by its path, auto mode, the lock, the sandbox of 013-2 |
+| Main session | `claude-opus-5-6`, effort `high`; runner, engineer and reviewers `claude-sonnet-5-6`, the scout `claude-opus-5-6` |
+| Project | the order desk as 018-3 left it, without a remote; manual mode for (a), autonomous for (b) |
+| The user | a sheet written before the runs; the worker picked the answers from it |
+| The checker | written before the runs. One line was wrong and was corrected after B-1: it looked for the plugin's preset of the layer, which no project gets as it is, in place of the project's own |
+
+## Not shown
+
+- `/soliton:plan`, `/soliton:breakdown` and a run of `/soliton:conduct`: the plan names no run for them. Tests hold their texts and scripts.
+- That the guard refuses a wrong step of a runner: none was tried here; tests hold it.
+- An issue by its link, a saved light task that goes over to the full path, a change of a rule that was confirmed before.
+- A comparison with Forge or with the version before.
+
+## Logs
+
+In LOGS, without e-mail addresses and account ids: `018-4-scripts.tar.gz` (the kit with its `README.md`, the projects and the sheet), `018-4-A-1.tar.gz`, `018-4-A-2.tar.gz`, `018-4-B-1.tar.gz`. The reviews of the texts ran as a subagent of the worker and are not in the cost.

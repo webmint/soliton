@@ -33,7 +33,7 @@ The general rules of Soliton hold for the whole run. A hook puts them into your 
 
 **Guard**: Read `constitution.md`. If it contains `to populate_`, stop: "⛔ constitution.md has not been populated yet. Run `/soliton:constitute` before using `/soliton:plan`."
 
-Read `${CLAUDE_PLUGIN_ROOT}/lib/_plan-checks.md` → "The /soliton:research Report" first.
+Read `${CLAUDE_PLUGIN_ROOT}/lib/_plan-checks.md` → "The /soliton:research Report" first. The report's Open Points settle nothing: one that the spec does not answer and that concerns only how the feature is built is a candidate for 1.5, and one marked `check in the plan` is answered in the plan.
 
 **Source Root**: If `CLAUDE.md` specifies a Source Root other than `.`, resolve all source file references relative to that path.
 
@@ -42,7 +42,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/lib/_plan-checks.md` → "The /soliton:research Repo
 - Read the source files the spec's Current State and Affected Areas and a fresh report's findings name, and how a similar feature already does what the spec asks (where it lives, when it runs, how it retries and is tested); the reuse search is 1.3
 - Greenfield: follow the constitution's scaffolding guide (or the document it points to) for patterns and where things go
 - Read `.claude/memory/MEMORY.md` for lessons in this area
-- Docs context comes from the spec's "Current State" and "Affected Areas"; do not re-read `docs/` (excepted: 1.3 for a spec without Prior art; the document the scaffolding guide points to). Stale or missing docs the spec notes become a Risk Assessment row
+- Docs context comes from the spec's "Current State" and "Affected Areas"; do not re-read `docs/` (excepted: the Rules of the documents of the files you will change; 1.3 for a spec without Prior art; the scaffolding guide's document). Stale or missing docs the spec notes become a Risk Assessment row
 
 ### Step 2: Signal Scan
 
@@ -67,7 +67,7 @@ For each signal, pick the research tool:
 - Context7 first (`resolve-library-id` → `query-docs`); WebSearch when it has no docs for the library
 
 **For comparing alternatives or architectural decisions:**
-- WebSearch: 2-3 alternatives with pros and cons; for a library, its maintenance, size and adoption
+- WebSearch: each alternative a reasonable team would choose here, with pros and cons; for a library, its maintenance, size and adoption
 
 **For every signal:** verify the external API contracts and limits the plan relies on.
 
@@ -78,6 +78,8 @@ Save to `specs/[feature-name]/research.md` as `${CLAUDE_PLUGIN_ROOT}/lib/_plan-t
 ## PHASE 1: Technical Design
 
 Map the feature onto the project's architecture: reference actual file paths and existing patterns, and propose no new pattern where an existing one works. Each choice of how the feature maps onto layers and patterns is a Key Design Decisions row.
+
+A fact about a library, service or platform that a decision rests on, also of one already in the stack, is never taken from memory: read the documentation of the installed version, or make a harmless try. Refuted: the approach changes. Nothing found: `unverified`. Each gets its `Docs:` line ("Outside Facts").
 
 ### 1.1: Data Model
 
@@ -110,7 +112,7 @@ Every plan, feature or structural, has a Reuse Map: no later gate asks "does thi
    - `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ratchet.py" copies --files <files> --min-copies 2`: every copy group (exact, renamed or similar clones) with a copy in a touched file;
    - `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/hub-files.py" check --files <files>`: every touched file that most feature changes edit (`hub`) or that this plan makes one (`new-hub`).
 
-   For each listed group whose logic the plan extends, changes or copies again: a group that would reach its second copy (or has more) gets a **seam task** ordered before the step that would add the copy (extract the shared definition or reuse it: the consolidation exception in `/soliton:implement` 3.1), or the row says `not a copy: <reason>` (the same tokens, different concepts). For each `hub` or `new-hub` the plan edits to register a feature (a route, a menu entry, a composition-root line, a seed block): the entry goes through a registration seam (a self-registering manifest of the module, a compile-time link), or the row records why the hub edit stays. When `ratchets` has no `groupsCommand` or `hubFiles` is unset, run the clone detector and `git log` by hand on the touched files and say so in the plan.
+   For each listed group whose logic the plan extends, changes or copies again: a group that would reach its second copy (or has more) gets a **seam task** ordered before the step that would add the copy (extract the shared definition or reuse it: the consolidation exception in `/soliton:implement` 3.1), or the row says `not a copy: <reason>` (the same tokens, different concepts), or, when keeping them is sound too, `<N> copies kept, the user decides: …` with both costs. For each `hub` or `new-hub` the plan edits to register a feature (a route, a menu entry, a composition-root line, a seed block): the entry goes through a registration seam (a self-registering manifest of the module, a compile-time link), or the row records why the hub edit stays. When `ratchets` has no `groupsCommand` or `hubFiles` is unset, run the clone detector and `git log` by hand on the touched files and say so in the plan.
 
 6. **Structural spec**: when the spec's **Type** is `structural`, the plan adds a section "Migration" after "Implementation Approach":
    - **Copies**: every derivation of the concept, found by searching the search scopes by name, by signature and by meaning, each with file:line. Cite the concept's row in the canonical sources registry (`canonicalSources`), or write the row this plan adds: concept, kind, owner, single definition, how to consume, consumers.
@@ -133,12 +135,12 @@ A plan that touches a theme's files and records neither is incomplete. A copy gr
 
 ### 1.5: Open Decisions
 
-Read `${CLAUDE_PLUGIN_ROOT}/lib/_plan-checks.md` → "Open Decisions" and ask the user each choice it calls open, before the plan is written.
+Read `${CLAUDE_PLUGIN_ROOT}/lib/_plan-checks.md` → "Open Decisions" and settle each open choice by it, before the plan is written.
 
 ### 1.6: Build Order
 
 The plan orders the work; `/soliton:breakdown` turns each step into a task. List the steps in order, numbered 1, 2, … (cited as "step 2"):
-- **A step** is one logical change that can be verified on its own, in 1–3 files (tests, manifests and lockfiles not counted; a rename across many files is one step). Every File Impact row is in a step; a file may be in several. Tests go in the step of the code they test. A step that adds or changes behaviour across an external boundary names its boundary test in its Change (the form and the dev dependency, 1.5) and in its Files, with the manifest of the package that holds the test and the lockfile when that package does not declare the dependency yet (being in the monorepo root's manifest does not count). A feature with UI gets an end-to-end test step unless the project has no end-to-end runner or the spec is structural. Documentation is no step: `/soliton:finalize` writes it.
+- **A step** is one logical change that can be verified on its own, in 1–3 files (tests, manifests and lockfiles not counted; a rename across many files is one step). Every File Impact row is in a step; a file may be in several. Tests go in the step of the code they test; `_test-rules.md` → "What gets a test" (read it now) decides which, and a rule the plan keeps in two places names its check. What stays without one gets its `Not tested:` line under the table. A step that adds or changes behaviour across an external boundary names its boundary test in its Change (the form and the dev dependency, 1.5) and in its Files, with the manifest of the package that holds the test and the lockfile when that package does not declare the dependency yet (being in the monorepo root's manifest does not count). A feature with UI gets an end-to-end test step unless the project has no end-to-end runner or the spec is structural. Documentation is no step: `/soliton:finalize` writes it.
 - **Order**: a step comes after every step that produces what it uses. Where that leaves a choice: infrastructure (directories, packages, config), then types and schema, then logic and data access, then UI, then wiring (DI, routes, registration), then end-to-end tests. A seam task of Copies and Hubs is a step before the step that would add the copy; a theme fixed in place (1.4) is in the step that touches its files, or its own. A structural spec's steps follow its Migration order (1.3 step 6).
 - **Serves**: what the step delivers; an AC carries the level of its proof in brackets, `AC-3 (unit)`, `AC-5 (end-to-end)`, `AC-7 (manual)`, at the step whose test or check proves it. `(manual)` needs a source, named in the step's Change (read `_test-rules.md` → "Cannot be tested").
 - **Produces**: every new exported name the step adds (a function, a type, a table, a file). A name that is a new concept has its Reuse Map row; a type that only types a planned row's parameter or result needs none.
@@ -160,7 +162,7 @@ Before presenting the plan, verify completeness:
 5. Every new symbol or concept in File Impact, the data model and the contracts has a Reuse Map row with its search (a type that only types a planned row's parameter or result: in its step's Produces instead); every "Prior art" candidate of the spec decided `reuse` or `extend` has its row (1.3 step 0); every theme of 1.4 whose files the plan touches has a decision in "Open Themes Touched".
 6. Every copy group and hub that 1.3 step 5 listed for a touched file has a row in "Copies and Hubs", and every group the plan would bring to a second copy has a seam task before the copy, or a copy item (`_approval.md`).
 7. Every File Impact row is in a Build Order step, every AC is served by a step, and a step's After names only earlier steps.
-8. Every Key Design Decisions row with an Alternatives Rejected entry names as its why the source that rules them out, the user's answer, or `recommended, not settled (autonomous)` (1.5).
+8. Every Key Design Decisions row with an Alternatives Rejected entry names as its why the source that rules them out, the user's answer, or `assumed, not asked` (1.5).
 9. Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/spec_lint.py" labels specs/[feature-name]/plan.md` and fix its blocking findings.
 
 ## PHASE 2.6: Independent Gate (plan-gate)

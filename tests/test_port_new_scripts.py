@@ -37,32 +37,36 @@ def check_agents(report: Report, tasks: Dict[int, Task], project: str) -> None:
         agent, layer = agent_of(task.fields.get("agent", ""))
         short = agent[len("soliton:"):] if agent.startswith("soliton:") else None
         if not agent:
-            report.fail("BG-06", f"{label(number)} names no agent")
+            report.fail("agents", f"{label(number)} names no agent")
         elif short is None and agent not in own:
-            report.fail("BG-06", f"{label(number)} names the agent `{agent}`, which has no file in .claude/agents/")
+            report.fail("agents", f"{label(number)} names the agent `{agent}`, which has no file in .claude/agents/")
         elif short is not None and short not in plugins:
-            report.fail("BG-06", f"{label(number)} names the agent `{agent}`, which Soliton does not have")
+            report.fail("agents", f"{label(number)} names the agent `{agent}`, which Soliton does not have")
+        elif short in NO_TASKS:
+            report.fail("agents", f"{label(number)} names the agent `{agent}`, which gets no task")
         elif short in ONLY_WHEN_LISTED and not listed.strip():
-            report.unsure("BG-06", f"{label(number)} names the agent `{agent}`: CLAUDE.md has no list under \\"Available Agents\\"")
+            report.unsure("agents", f"{label(number)} names the agent `{agent}`: CLAUDE.md has no list under \\"Available Agents\\"")
         elif short in ONLY_WHEN_LISTED and not re.search(rf"(?<![\\w:-]){agent}(?![\\w-])", listed):
-            report.fail("BG-06", f"{label(number)} names the agent `{agent}`, which CLAUDE.md does not name under \\"Available Agents\\"")
+            report.fail("agents", f"{label(number)} names the agent `{agent}`, which CLAUDE.md does not name under \\"Available Agents\\"")
         elif layer and agent not in takes:
-            report.fail("BG-06", f"{label(number)} gives `{agent}` the layer `{layer}`, but only {' and '.join(f'`{name}`' for name in takes)} take one")
+            report.fail("agents", f"{label(number)} gives `{agent}` the layer `{layer}`, but only {' and '.join(f'`{name}`' for name in takes)} take one")
         elif layer and layer not in takes[agent]:
-            report.fail("BG-06", f"{label(number)} gives `{agent}` the layer `{layer}`, which is no layer for it in .claude/soliton/agents/")
+            report.fail("agents", f"{label(number)} gives `{agent}` the layer `{layer}`, which is no layer for it in .claude/soliton/agents/")
         elif not layer and takes.get(agent):
-            report.fail("BG-06", f"{label(number)} gives `{agent}` no layer, and the project has {', '.join(f'`{name}`' for name in takes[agent])}")
+            report.fail("agents", f"{label(number)} gives `{agent}` no layer, and the project has {', '.join(f'`{name}`' for name in takes[agent])}")
 '''
 CHECK_BREAKDOWN = [
     THIS_PROJECT,
-    Departure("U6", "  BG-06  every task's agent has a file in `.claude/agents/`\n", """\
-  BG-06  every task's agent exists as the intro of `<PLUGIN>/lib/_agent-assignment.md` says: one of the plugin's, with its
-         prefix (some only when `CLAUDE.md` names them), or one of the project's own, with a file in `.claude/agents/`;
-         an engineer and a test engineer name a layer when the project has one for them, and only a layer that is there
+    Departure("U6", "  agents        every task's agent has a file in `.claude/agents/`\n", """\
+  agents        every task's agent exists as the intro of `<PLUGIN>/lib/_agent-assignment.md` says: one of the plugin's, with its
+                prefix (some only when `CLAUDE.md` names them), or one of the project's own, with a file in `.claude/agents/`;
+                an engineer and a test engineer name a layer when the project has one for them, and only a layer that is there
 """),
     Departure("U6", "TASK_FILES = 3  #", """\
 # Agents of the plugin that a project has only when its CLAUDE.md names them under "Available Agents".
 ONLY_WHEN_LISTED = ("architect", "performance-analyst", "api-designer", "design-auditor")
+# Those that get no task, by the same intro.
+NO_TASKS = ("phase-runner", "phase-runner-opus", "phase-runner-haiku", "scout", "spec-reviewer", "spec-reviewer-opus")
 TASK_FILES = 3  #"""),
     Departure("U6", "class Task(NamedTuple):\n", """\
 class Agent(NamedTuple):
@@ -86,14 +90,18 @@ class Task(NamedTuple):
 def check_agents(report: Report, tasks: Dict[int, Task], project: str) -> None:
     folder = os.path.join(project, ".claude", "agents")
     if not os.path.isdir(folder):
-        report.unsure("BG-06", "there is no .claude/agents/ folder")
+        report.unsure("agents", "there is no .claude/agents/ folder")
         return
     for number, task in sorted(tasks.items()):
         agent = plain(task.fields.get("agent", ""))
         if not agent:
-            report.fail("BG-06", f"{label(number)} names no agent")
+            report.fail("agents", f"{label(number)} names no agent")
         elif not os.path.isfile(os.path.join(folder, f"{agent}.md")):
-            report.fail("BG-06", f"{label(number)} names the agent `{agent}`, which has no file in .claude/agents/")
+            report.fail("agents", f"{label(number)} names the agent `{agent}`, which has no file in .claude/agents/")
+        else:
+            with open(os.path.join(folder, f"{agent}.md"), encoding="utf-8", errors="replace") as handle:
+                if handle.read().startswith("---\\n# Forge-owned"):
+                    report.fail("agents", f"{label(number)} names the agent `{agent}`, which is Forge's own and changes no code")
 ''', AGENTS),
 ]
 
@@ -127,7 +135,16 @@ class TestsTest(unittest.TestCase):
     def test_check_breakdown(self):
         ported = "../tests/test_check_breakdown.py"
         check("tests/scripts/forge/test_check_breakdown.py", ported, [
-            PLACE[0], RUN, script("check-breakdown.py"), own_cases(ported, "The agents of the plugin and their layers (U6)")])
+            PLACE[0], RUN, script("check-breakdown.py"),
+            # The plugin's agents have no file in the project that a mark could stand in: the own cases below hold it.
+            Departure("U6", """\
+    def test_an_agent_forge_owns_gets_no_task(self):
+        self.write(".claude/agents/runner.md", "---\\n# Forge-owned: x\\nname: runner\\n---\\n")
+        self.tasks({**self.sound(), 2: dict(criteria="AC-2", files=("src/b.ts",), agent="runner")})
+        self.assert_only(1, "FAIL agents task 002 names the agent `runner`, which is Forge's own and changes no code")
+
+""", ""),
+            own_cases(ported, "The agents of the plugin and their layers (U6)")])
 
     def test_code_state(self):
         check("tests/scripts/forge/test_code_state.py", "../tests/test_code_state.py", [
@@ -145,7 +162,7 @@ class PluginFormTest(ProjectCase):
                    "**Review checkpoint**: No\n\n## Files\n\n| File |\n|---|\n| src/a.py |\n")
         done = self.run_file("scripts/check-breakdown.py", "specs/001-a", cwd=os.path.join(self.project, "src"))
         self.assertEqual((done.returncode, done.stdout, done.stderr), (
-            0, "ok index BG-01 BG-03 BG-04 BG-06\nbreakdown-check: 0 failed, 0 cannot tell\n", ""))
+            0, "ok index criteria dependencies waves agents\nbreakdown-check: 0 failed, 0 cannot tell\n", ""))
 
     def test_code_state_from_a_subfolder(self):
         self.write("src/a.py", "x = 1\n")

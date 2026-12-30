@@ -63,7 +63,7 @@ class SkillTest(unittest.TestCase):
         self.assertIn("starts with `Depends on:`", research)
         self.assertIn("another label of `/soliton:decompose`'s leaf template (`Open questions:`)", research)
         self.assertEqual(LEAF.index("Open questions:"), LEAF.index("Depends on:") + 1)
-        for file in (PARTS, "skills/research/SKILL.md"):  # where an agreement leaf stops
+        for file in (PARTS, "lib/_research-report.md"):  # where an agreement leaf stops
             self.assertIn("## Proposed interface", read(os.path.join(PLUGIN, file)))
 
 

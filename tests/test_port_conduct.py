@@ -18,8 +18,6 @@ ROOT = "${CLAUDE_PLUGIN_ROOT}"
 THINK, DO, LIGHT = "`soliton:phase-runner-opus`", "`soliton:phase-runner`", "`soliton:phase-runner-haiku`"
 CONDUCT = [
     Departure("H", "## PHASE 0: Preconditions\n", f"{head('conduct')}## PHASE 0: Preconditions\n"),
-    Departure("REF", '`CLAUDE.md` → "Talking to the User"', '`_session-rules.md` → "Talking to the User"'),
-    Departure("REF", '`CLAUDE.md` → "Prompts for Agents"', '`_session-rules.md` → "Prompts for Agents"'),
     Departure("P4", "Forge conductor mode, phase runner.", "Soliton conductor mode, phase runner."),
     Departure("P4", "$(git rev-parse --git-common-dir)/forge/nested-wait-guard.log",
               "$(git rev-parse --git-common-dir)/soliton/nested-wait-guard.log"),
@@ -35,44 +33,25 @@ CONDUCT = [
               "well; otherwise STOP: \"This project has layers, but none for [the review | the tests | the review and the "
               "tests]: [each missing file with its path, `.claude/soliton/agents/<name>.local.md`] is missing. Add what is "
               "missing, then run `/soliton:conduct` with the same arguments again.\"\n"),
-    Departure("CD4", f"`.claude/settings.json` lists `{ROOT}/hooks/push-guard.py` and `{ROOT}/hooks/nested-wait-guard.py` "
-                     "under `PreToolUse`; when either is missing, say so (an older install: run `update.sh`) and continue "
-                     "only after the user confirms.",
-              "they are hooks of this plugin, as the one that brings the general rules is. When the general rules did not "
-              "reach this session by themselves, the plugin's hooks do not run: say so and continue only after the user "
-              "confirms."),
+    Departure("CD4", f"`.claude/settings.json` lists the push guard and the hand-back guard (`push-guard.py`, "
+                     f"`nested-wait-guard.py` in `{ROOT}/hooks/`) under `PreToolUse`; when either is missing, say so (run "
+                     "`update.sh`), go on only after the user confirms.",
+              "The push guard and the hand-back guard are hooks of this plugin, as the one that brings the general rules is. "
+              "When the general rules did not reach this session by themselves, the plugin's hooks do not run: say so, go on "
+              "only after the user confirms."),
     Departure("CD5", "| Phase | Command run by the runner | Model | Effort |\n",
               "| Phase | Command run by the runner | Runner | Effort |\n"),
-    Departure("CD5", "`MODEL_DO` when each finding names its root cause or for a change spec, else `MODEL_THINK` |",
+    Departure("CD5", "`MODEL_DO` when each finding names its root cause, else `MODEL_THINK` |",
               f"{DO} when each finding names its root cause, else {THINK} |"),
     Departure("CD5", "| `MODEL_THINK` |", f"| {THINK} |", 6),
     Departure("CD5", "| `MODEL_DO` |", f"| {DO} |", 6),
     Departure("CD5", "| `MODEL_LIGHT` |", f"| {LIGHT} |"),
-    Departure("CD5", "Every runner is a `general-purpose` subagent.", "Every runner is the subagent its row names."),
+    # V4: no agent of the plugin can be missing or be the project's own.
+    Departure("CD5", "Every runner is a `runner` subagent. Unknown here, or `.claude/agents/runner.md` is not Forge's (no "
+                     "`# Forge-owned`): `general-purpose`, and tell the user: restart, run `update.sh`, or rename theirs.",
+              "Every runner is the subagent its row names."),
     Departure("CD5", "(a wave: on `MODEL_DO` too)", f"(a wave: as {DO} too)"),
-    # Bridges of plans/018-forge-1.85.md, section 4; the two on a review that ran before the push stand there under "Merge".
-    Departure("V10, until 018-4", '(`_approval.md` with the items it asks, `_source-repo.md` and `_review-after-pr.md` excepted)',
-              '(`_approval.md` with the items it asks, `_task-forming.md`, `_source-repo.md`, `_review-after-pr.md` and `/soliton:decompose` excepted)'),
-    Departure("V10, until 018-4", '(committed on the spec branch, before the closing), findings the user leaves,',
-              '(committed on the spec branch, before the closing), what `/soliton:decompose` and `_task-forming.md` write, findings the user leaves,'),
-    Departure("V10, until 018-4", 'bug files, or lines in words), a CI failure in words, or `specs/<KEY|NNN>-*` (a change spec) |',
-              'bug files, or lines in words) or a CI failure in words |'),
-    Departure("V10, until 018-4", "for `research` the default branch: it creates", "for `research` the default branch (after a light "
-              "task its own): it creates"),
-    Departure("V10, until 018-4", '- A change spec runs specify, fix, review, verify, closing.\n',
-              '- A change spec: built: review, verify, closing; else the user runs `/soliton:light specs/<directory>`.\n'),
-    Departure("V10, until 018-4", '- **`follow-ups:`**: tell the user',
-              '- **`next: /soliton:decompose …`** (`scope`): run it here. Parts not accepted: go on with the phase that would have followed. Accepted, or `blocked (divided: <file>)`: `${CLAUDE_PLUGIN_ROOT}/skills/decompose/SKILL.md` → "Under the Conductor".\n- **`follow-ups:`**: tell the user'),
-    Departure("V10, until 018-4", 'the next `ROADMAP_FILE` item, in order, whose dependencies',
-              'the next `ROADMAP_FILE` item, in order (a `divided:` one: its parts), whose dependencies'),
-    Departure("V10, until 018-4", '- **The independent review** (`_review-after-pr.md`, read then). Wrapper mode or `MERGE_MODE` `local`, `REVIEW_BEFORE_PUSH` not `off`: after the closing runner, before the lines below. Standalone `pr`, `REVIEW_PR_AFTER_OPEN` not `off`: after **pr-open**.\n',
-              '- **Independent review**: after the closing runner, before the lines below (`_review-after-pr.md`, read then, also when a key is `off`).\n'),
-    Departure("V10, until 018-4", '`DELIVERY_GATES` not `all` and `Clean: yes`: do not ask,',
-              '`DELIVERY_GATES` not `all`, `Clean: yes` and each finding of that review fixed or left by the user: do not ask,'),
-    Departure("V10, until 018-4", '- A red check waits for a review that still runs and for its findings question;',
-              '- A red check waits for a review that runs after the opening and for its question;'),
-    Departure("V10, until 018-4", 'hooks/context-guard.py" --report`; above ~250k tokens, act as on the stop message.',
-              'hooks/context-guard.py" --report`; from its `phase boundary` on, act as on the stop message.'),
+    Departure("V13", "- A change spec (before 1.82.0): built:", "- A change spec (`**Type**: change`): built:"),
     Departure("P2", ".claude/commands/frg/<specify|plan>.md", f"{ROOT}/skills/<specify|plan>/SKILL.md"),
 ]
 

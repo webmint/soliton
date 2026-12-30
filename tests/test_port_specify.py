@@ -20,29 +20,11 @@ AFTER_ARGUMENTS = ("- `$ARGUMENTS` — The feature directory `/soliton:research`
 SPECIFY = [
     Departure("S1", AFTER_ARGUMENTS, f"{AFTER_ARGUMENTS}\n{NOT_SET_UP}\n\n{SKILL_LINE}\n\n{RULES_LINE}\n"),
     Departure("P4", "from before 1.39.0", "from before Forge 1.39.0"),
-    # Bridges of plans/018-forge-1.85.md, section 4.
-    Departure("V10, until 018-4", 'its Request block states it, or after a split its `**This part**:` line does;',
-              'its Request block states it, or in the report of an earlier split its `**This part**:` line does;'),
-    Departure("V10, until 018-4", '2. **The directory has a `spec.md`**:',
-              '2. **Divided** (a `**Scope**: divided` line in its spec or report; `${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Feature Size"): stop as that section says.\n3. **The directory has a `spec.md`**:'),
-    Departure("V10, until 018-4", '\n3. **It has none**:',
-              '\n4. **It has none**:'),
-    Departure("V10, until 018-4", '\n4. **No directory, or no finished report**:',
-              '\n5. **No directory, or no finished report**:'),
-    Departure("V10, until 018-4", 'Its `**This part**:` field, after a split, is the part this spec covers.',
-              'A `**This part**:` field (of an earlier split) names the part this spec covers.'),
-    Departure("V10, until 018-4", 'once approved, `/soliton:fix` builds it, then `/soliton:review`, `/soliton:verify` and `/soliton:finalize` run as for any spec.',
-              'once approved, `/soliton:light specs/<directory>` builds it.'),
-    Departure("V10, until 018-4", 'makes it a feature spec, or a split.',
-              'makes it a feature spec.'),
-    Departure("V10, until 018-4", '(its `### 3.N` groups), in order.',
-              '(its `### 3.N` groups). "Divide": as that section says; kept whole after that, go on with PHASE 4.5.'),
-    Departure("V10, until 018-4", '(a change spec: `/soliton:fix`).',
-              '(a change spec: `/soliton:light`).'),
-    Departure("V10, until 018-4", '- after a Size Check split, each other request of the split as `/soliton:research "<request>"`.\n',
-              ''),
-    Departure("V10, until 018-4", '(a change spec: `/soliton:fix specs/<KEY|NNN>-*`).',
-              '(a change spec: `/soliton:light specs/<directory>`).'),
+    Departure("V13", "or in a report from before 1.82.0 its `**This part**:` line does;",
+              "or in the report of an earlier split its `**This part**:` line does;"),
+    Departure("V13", "A change spec (`**Type**: change`, from before 1.82.0) that is not built:",
+              "A change spec (`**Type**: change`) that is not built:"),
+    Departure("V13", "A `**This part**:` field (before 1.82.0) names", "A `**This part**:` field (of an earlier split) names"),
 ]
 
 REVIEWER, ON_OPUS = "agents/independent-reviewer.md", "agents/independent-reviewer-opus.md"
@@ -100,10 +82,15 @@ class ReviewersTest(unittest.TestCase):
         """It has no source in Forge, so it stands here."""
         self.assertEqual(read(os.path.join(PLUGIN, REVIEWER)).split("---\n", 2)[2], BODY)
 
-    def test_the_gate_names_both_reviewers(self):
-        gate = read(os.path.join(PLUGIN, "lib", "_independent-gate.md"))
-        for path in (REVIEWER, ON_OPUS):
-            self.assertIn(f"`soliton:{os.path.basename(path)[:-len('.md')]}`", gate)
+    def test_who_launches_which_reviewer(self):
+        """V8 of plans/018-forge-1.85.md: the spec-gate and the breakdown-gate have Forge's reviewer, the intent check the
+        one that judges by the request alone."""
+        gate, intent = (read(os.path.join(PLUGIN, "lib", name)) for name in ("_independent-gate.md", "_intent-check.md"))
+        for text, named, other in ((gate, "spec-reviewer", "independent-reviewer"), (intent, "independent-reviewer", "spec-reviewer")):
+            for ending in ("", "-opus"):
+                self.assertIn(f"`soliton:{named}{ending}`", text)
+                self.assertNotIn(f"`soliton:{other}{ending}`", text)
+                self.assertTrue(os.path.isfile(os.path.join(PLUGIN, "agents", f"{named}{ending}.md")))
 
 
 if __name__ == "__main__":

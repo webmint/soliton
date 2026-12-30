@@ -19,7 +19,7 @@ Usage:
       --root <dir>   project root; the feature dir (`specs/<KEY|NNN>-name`) or the file is resolved against it, and its
                      `.claude/project-config.json` gives the ticket keys of B5 and A4 (default: the current dir)
   `hash` takes at most one of its three flags; without one it prints `sha256:<hex>` and writes nothing.
-  `reader --later-round`: the items of a round after the first, which need no statement: at least one item, or exactly `No items.`.
+  `reader --later-round`: the items of a round after the first: at least one item, or exactly `No items.`; the first round needs an item.
 
 Blocking (B) and advisory (A) checks, all on `<feature-dir>/spec.md` (the `## Request (verbatim)` section, fenced code
 blocks and, where noted, code spans and quoted text are skipped; heading lines are checked):
@@ -214,8 +214,8 @@ _FORMAT2_RE = re.compile(r"^\*\*Format\*\*:[ \t]*2(?![\w.])")
 _LABEL_PREFIXES = frozenset("AC DEC Q RISK CRIT WARN NOTE".split())
 # Soliton's machine ids: checklist ids (`SG-26`, `PG-`, `BG-`, `TR-`, `TL-`), lint codes (`B3-9`, `A1`, `C1`), escape
 # ids (`E1`), audit theme, finding and lens ids (`T1`, `F-3`, `S2`), the `**Gate**:` counts and older finding ids
-# (`C<n> W<n> N<n> S<n>`, `W-1`), and waves (`W2`)
-_SOLITON_ID_PREFIXES = frozenset("SG PG BG TR TL B A C E T F S W N".split())
+# (`C<n> W<n> N<n> S<n>`, `W-1`), and waves (`W2`); and the ids of the constitution's rules (`R-57`), defined only there
+_SOLITON_ID_PREFIXES = frozenset("SG PG BG TR TL B A C E T F S W N R".split())
 # Standard and product names for the label checks: multi-letter prefixes (comment_lint.py's STANDARD_NAMES added), and
 # exact tokens for the short ones, so that a single letter (`S9`, `X-1`) does not pass as a definition
 _LABEL_STANDARD_PREFIXES = _STANDARD_PREFIXES | frozenset(
@@ -1165,7 +1165,6 @@ def reader_check(root: str, feature: str, artifact: str, later_round: bool = Fal
     blocks = re.split(r"(?m)^## ", _read_text(items_path))[1:]
     if blocks:
         problems.extend(_opening_problems(blocks[0], len(blocks), feature, artifact))
-    statements = 0
     for block in blocks:
         title = block.splitlines()[0].strip()
         fields = dict((m.group(1).lower(), m.group(2).strip()) for m in re.finditer(r"(?m)^(Kind|Context|Ask|Axis):[ \t]*(.*)$", block))
@@ -1183,7 +1182,6 @@ def reader_check(root: str, feature: str, artifact: str, later_round: bool = Fal
             if bare:
                 problems.append("R4 items `{}`: code `{}` outside brackets in {}".format(title, bare[0], field.capitalize()))
         if kind == "statement":
-            statements += 1
             continue
         if kind == "value":  # only the user knows it: a default would be a guess
             if not 2 <= len(options) <= 4 or any("(Recommended)" in option for option in options):
@@ -1193,11 +1191,10 @@ def reader_check(root: str, feature: str, artifact: str, later_round: bool = Fal
             problems.append("R4 items `{}`: two to four options, the default first, marked (Recommended)".format(title))
         if kind == "copy" and not fields.get("axis"):
             problems.append("R4 items `{}`: a copy question names its axis of change (Axis:)".format(title))
-    if later_round:
-        if not blocks and _read_text(items_path).strip() != "No items.":
-            problems.append("R5 items: no item found (`## Item N`); a round with nothing to ask holds exactly `No items.`")
-    elif statements < 2:
-        problems.append("R5 items: {} statement(s); at least 2 statements for the user to confirm or correct".format(statements))
+    if not blocks and not later_round:
+        problems.append("R5 items: no item found (`## Item N`); the first round asks the user something, else nobody has approved")
+    elif not blocks and _read_text(items_path).strip() != "No items.":
+        problems.append("R5 items: no item found (`## Item N`); a round with nothing to ask holds exactly `No items.`")
     return problems
 
 # ---------------------------------------------------------------------------
@@ -1225,7 +1222,7 @@ def _parser() -> argparse.ArgumentParser:
     reader_p = sub.add_parser("reader", help="check the reader's version of the spec or the plan and its approval items")
     reader_p.add_argument("feature_dir")
     reader_p.add_argument("artifact", choices=("spec", "plan"))
-    reader_p.add_argument("--later-round", action="store_true", help="items of a round after the first: no statement needed")
+    reader_p.add_argument("--later-round", action="store_true", help="items of a round after the first: may hold exactly `No items.`")
     for p in (lint_p, labels_p, scope_p, hash_p, reuse_p, reader_p):
         p.add_argument("--root", default=".", help="project root (default: the current directory)")
     return parser

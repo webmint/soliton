@@ -30,7 +30,7 @@ GATE_OFF = re.compile(r"(?mi)^\*\*Gate\*\*:\s*off\b")
 BELOW_900 = " below 900 (from 900 on: Forge items whose number this project had given to its own)"
 
 
-def departures(gate, *own, below=""):
+def departures(gate, *own):
     """C1 to C3 and the name of the harness (P4), which every general checklist has, and those of this one."""
     local = f"`.claude/soliton/checklists/{gate}.local.md`"
     lenses = " Each lens reads its own section there too." if gate == "plan-gate" else ""
@@ -43,7 +43,7 @@ def departures(gate, *own, below=""):
                   f"**How to use**:\n- **The project's part**: read {local} as well, when it exists. Its items count "
                   "like the ones below. An item below that it marks `off:` does not apply; a line there with the id of "
                   f"an item below and only an origin changes nothing.{lenses}\n"),
-        Departure("C3", f"New items take the next free id{in_their_lens}{below}; ids are never reused. An escape that an "
+        Departure("C3", f"New items take the next free id{in_their_lens}{BELOW_900}; ids are never reused. An escape that an "
                         "existing item already covers adds its origin to that item instead of a new item.",
                   "New items go into the project's part and take the next free id there, from 501 on (`plan-gate`: in "
                   "their lens); ids are never reused. An escape that an existing item already covers adds its origin "
@@ -56,10 +56,12 @@ def departures(gate, *own, below=""):
 CHECKLISTS = {
     "spec-gate": departures(
         "spec-gate",
-        Departure("C5", "a rule in `CLAUDE.md` or `constitution.md`",
-                  'a rule in `CLAUDE.md`, the general rules (`_session-rules.md` → "Key Rules") or `constitution.md`'),
-        Departure("C5", "(`CLAUDE.md`, `constitution.md`)", "(`CLAUDE.md`, the general rules, `constitution.md`)"),
-        Departure("C7", "`general-purpose`; a fresh context;",
+        Departure("C5", "a rule in `CLAUDE.md`, `.claude/rules/` or `constitution.md`,",
+                  'a rule in `CLAUDE.md`, the general rules (`_session-rules.md` → "Key Rules"), `.claude/rules/` or '
+                  "`constitution.md`,"),
+        Departure("C5", "(`CLAUDE.md`, `.claude/rules/`, `constitution.md`,",
+                  "(`CLAUDE.md`, the general rules, `.claude/rules/`, `constitution.md`,"),
+        Departure("C7", "`spec-reviewer`; a fresh context;",
                   'as `_independent-gate.md` → "Reviewers" and "Model" say; a fresh context;')),
     "plan-gate": departures(
         "plan-gate",
@@ -74,19 +76,19 @@ CHECKLISTS = {
                   "every task's agent exists as the intro of `_agent-assignment.md` says; `soliton:engineer` names a layer "
                   "in brackets when the project has one for an engineer, `soliton:qa-engineer` names `testing` when the "
                   "project has that layer, and no other agent names one"),
-        Departure("U6", "BG-06 (the agent's file)", "BG-06 (the agent and its layer)"),
-        Departure("C6", '`general-purpose` on `sonnet` (`_independent-gate.md` → "Model")',
+        Departure("U6", "agents: the agent's file)", "agents: the agent and its layer)"),
+        Departure("C6", '`spec-reviewer` on `sonnet` (`_independent-gate.md` → "Model")',
                   'as `_independent-gate.md` → "Reviewers" and "Model" say')),
     "task-review": departures(
         "task-review",
         Departure("C5", "complies with `CLAUDE.md`, the rules in `.claude/rules/` and `constitution.md`,",
                   'complies with `CLAUDE.md`, the general rules (`_session-rules.md` → "Key Rules"), the rules in '
                   "`.claude/rules/` and `constitution.md`,"),
-        Departure("C11", "**Reviewer**: `code-reviewer`;", "**Reviewer**: `soliton:code-reviewer`;"), below=BELOW_900),
+        Departure("C11", "**Reviewer**: `code-reviewer`;", "**Reviewer**: `soliton:code-reviewer`;")),
     "test-lens": departures(
         "test-lens",
         Departure("C11", "`code-reviewer` in the code review, `qa-engineer` in the test assessment",
-                  "`soliton:code-reviewer` in the code review, `soliton:qa-engineer` in the test assessment"), below=BELOW_900),
+                  "`soliton:code-reviewer` in the code review, `soliton:qa-engineer` in the test assessment")),
 }
 
 

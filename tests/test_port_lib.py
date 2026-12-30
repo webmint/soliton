@@ -73,10 +73,7 @@ STEP_FILES = {
     ],
     "_multi-task-continuation": [],
     "_context-maintenance": [],
-    "_writing": [
-        # Until `specify` shows the business rules to the user (018-4): the close would mark words that nobody confirmed.
-        Departure("V10, until 018-4", '- **3a. Business Rules**: as "Business Rules" below says.\n', ""),
-    ],
+    "_writing": [],
     "_plan-checks": [
         Departure("U1", "None (a spec from before 1.77.0):", "None (a spec that began without a report):"),
         Departure("P4", "older than 1.56.0:", "older than Forge 1.56.0:"),
