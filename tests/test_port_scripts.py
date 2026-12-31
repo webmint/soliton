@@ -216,6 +216,13 @@ WIP_COMMITS = [
 """, """\
 f'second review (`_code-review.md`, "Warning"), once the checks have passed: `python3 "{project_root.SCRIPTS}/task-review.py" repair`. '
 """),
+    # VD: row 019-10 of plans/019-roles-and-tickets.md, an invention: no squash after a verify that did not pass.
+    Departure("VD", 'that `verification.md` saw. Nothing without that file: only an APPROVED verify, which writes it, '
+              'makes a spec Complete, and\n    `/soliton:finalize` stops at any other status. Nothing once the '
+              'feature was squashed: what comes later ',
+              'that `verification.md` saw. What its verdict says is not asked here: a later verify that does not '
+              'pass leaves the spec Complete, so\n    `/soliton:finalize` reads the verdict itself, before it calls '
+              'this. Nothing without that file. Nothing once the feature was\n    squashed: what comes later '),
 ]
 
 # `--help` prints the description.

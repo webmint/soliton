@@ -210,7 +210,16 @@ PIECES = [
                    "it leads to a file of the project, name that file and only the methods it defines"),
          Departure("ST1", "- Either/Result monads (purify-ts, fp-ts, neverthrow)",
                    "- Either/Result monads (purify-ts, fp-ts, neverthrow, or the project's own class)"),
-         Departure("ST2", "- `Cargo.toml` → Rust project\n", "- `Cargo.toml` → Rust project\n\n" + checked("ST2"))),
+         Departure("ST2", "- `Cargo.toml` → Rust project\n", "- `Cargo.toml` → Rust project\n\n" + checked("ST2")),
+         # SH: row 019-10 of plans/019-roles-and-tickets.md, an invention: what is accepted stands last in its turn.
+         Departure("SH", 'detected in a clear summary, then ask the user to confirm and fill gaps.\n',
+                   'detected in a clear summary and ask the user to confirm and fill gaps. The summary is the last text '
+                   'of its turn, with the question of the first category at its end, in words. No tool call follows it: '
+                   'of a text before one the user may get only a short summary. This holds for everything in this skill '
+                   "that the user's answer accepts, the overview of 3.0 among it.\n"),
+         Departure("SH", 'AskUserQuestion for each category. Batch related questions. ',
+                   'AskUserQuestion for each further category, with what you detected for it in the question itself. '
+                   'Batch related questions. ')),
     Gone(201, 214, "the question on the tiers comes back in SW7 with MT1, for the agents that Soliton has and with the effort"),
     New("SW7", "\nSW7, for", departures=[
         Departure("MT1", WINDOW_OF_009, later("\nMT1, with")),

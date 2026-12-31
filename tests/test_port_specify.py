@@ -25,6 +25,10 @@ SPECIFY = [
     Departure("V13", "A change spec (`**Type**: change`, from before 1.82.0) that is not built:",
               "A change spec (`**Type**: change`) that is not built:"),
     Departure("V13", "A `**This part**:` field (before 1.82.0) names", "A `**This part**:` field (of an earlier split) names"),
+    # SH: row 019-10 of plans/019-roles-and-tickets.md, an invention: what is accepted stands last in its turn.
+    Departure("SH", 'runner: its "Conductor Mode"). With the gate result, tell the user in words:\n',
+              'runner: its "Conductor Mode"). The message that opens the approval and ends with the first item '
+              'also holds, in words:\n'),
 ]
 
 REVIEWER, ON_OPUS = "agents/independent-reviewer.md", "agents/independent-reviewer-opus.md"

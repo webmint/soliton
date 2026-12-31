@@ -175,4 +175,4 @@ Read `${CLAUDE_PLUGIN_ROOT}/lib/_independent-gate.md` and run the **plan-gate** 
 
 **HARD GATE**: The plan MUST be approved before `/soliton:breakdown` can generate tasks.
 
-Read `${CLAUDE_PLUGIN_ROOT}/lib/_approval.md` and run it: the user approves the plan by answering its items, one at a time, in both delivery modes (a `/soliton:conduct` runner: its "Conductor Mode"). With the gate result, tell the user in words the plan's path, the supporting documents written, and whether the spec changed since its review (Prerequisites step 2). Once approved, the user runs `/soliton:breakdown`.
+Read `${CLAUDE_PLUGIN_ROOT}/lib/_approval.md` and run it: the user approves the plan by answering its items, one at a time, in both delivery modes (a `/soliton:conduct` runner: its "Conductor Mode"). The message that opens the approval and ends with the first item also holds, in words, the plan's path, the supporting documents written, and whether the spec changed since its review (Prerequisites step 2). Once approved, the user runs `/soliton:breakdown`.

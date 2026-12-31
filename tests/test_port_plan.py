@@ -28,6 +28,11 @@ PLAN = [
               "`.claude/soliton/agents/testing.local.md` is missing, and the review of the plan needs it. Add it, then run "
               "`/soliton:plan` with the same arguments again.\" Autonomous mode: return `blocked` with `blockers: STOP 4 "
               "(layer testing missing)`.\n"),
+    # SH: row 019-10 of plans/019-roles-and-tickets.md, an invention: what is accepted stands last in its turn.
+    Departure("SH", 'runner: its "Conductor Mode"). With the gate result, tell the user in words the plan\'s path, the '
+              'supporting ',
+              'runner: its "Conductor Mode"). The message that opens the approval and ends with the first item '
+              "also holds, in words, the plan's path, the supporting "),
 ]
 
 ARCHITECT, SECURITY = (f".claude/templates/agents/{name}.template.md" for name in ("architect", "security-reviewer"))
