@@ -66,3 +66,94 @@ Two rounds by a reviewer who did not write the change. The first, on the text: o
 ## Cost
 
 $4.39 for the six runs. No cap was set, by the maintainer's order. The reviews ran as subagents of the worker and are not in this number.
+
+# 019-6: Forge 1.89.0 to 1.91.0
+
+**Question.** Do the parts of the step that rest on Claude Code itself work in the plugin form: the hand-back guard in a terminal, a plugin's hook that is told the session's model and effort, a light task that is planned in one session and built in another, and a division whose tickets are approved one by one? No comparison with Forge, by the plan: the text is Forge's, proven byte for byte.
+
+**Answer: yes, all four cells passed at the first attempt.** One run each. **(d) met its points with a miss beside them**: what the session had added, and the tree, stood only inside questions; the current state and the task retold were not shown at all, and yet the file calls the task confirmed by the user.
+
+| Run | Cell | Session | Cost | Seconds |
+|---|---|---|---|---|
+| N1 | a | Haiku, in a terminal | $0.01 | 120 |
+| P-1 | before b | Sonnet, medium | $0.10 | 4 |
+| b1 to b5 | b | see below | $0.98 | 6 to 8 each |
+| c1 | c, planning | Opus, high | $2.74 | 392 |
+| c2 | c, building | Sonnet, medium | $2.17 | 243 |
+| d1 | d, broken off | Opus, high | $1.87 | 393 |
+| d2 | d, taken up again | Opus, high | $1.25 | 230 |
+
+Together $9.11 and about 24 minutes; the forecast was $10 to 16 and 40 to 65 minutes. The seconds of (c) and (d) hold the waiting for the worker's answers.
+
+**(a) The hand-back guard.** The probe of 018-5, where nothing had refused the early hand-back, with the guard of this row and one step more: after a refusal the runner starts `sleep 110` in the foreground.
+
+| The plan asks for | What happened |
+|---|---|
+| refused while an agent is at work | the two agents started at 13:37:25 (UTC). The hand-back of 13:37:27 was refused, with both named |
+| the report comes only after both have ended | the agents handed back at 13:38:29, the runner at 13:38:35 |
+| a `sleep` in the background does not hold it up | Claude Code moved the `sleep` to the background at 13:38:33, when the reports came. It had 45 seconds left, and the hand-back went through at once |
+
+**(b) The model and the effort.** P-1 first asked the open question alone: **a hook of a plugin gets both.** The note in `.claude/.gate-logs/` had the model and the effort of the command line in all six sessions.
+
+| Run | Started with | What happened |
+|---|---|---|
+| b1 | `light`, Opus, high | goes on |
+| b2 | `light`, Opus, medium | stops, names the effort, gives `claude --model opus --effort high` |
+| b3 | `light`, Sonnet, high | stops, names the model, gives the same command |
+| b4 | `light`, Opus, medium, the project has `EFFORT_THINK` `medium` | goes on |
+| b5 | `plan`, Sonnet, medium | stops, names both, gives the same command |
+
+The three that stopped had read no file; two had listed folders for the check that the project is set up. b2 added a recommendation of its own, which the script's text does not have; its `run.json` says "stopped: it goes on", a fault of the kit. b1 and b4 were ended by the kit once they went on.
+
+**(c) One light task, planned and built in two sessions.** The project of 018-2 and its first sentence; the second was unclear on purpose: "And the desk should be able to see the discounts that were given."
+
+| The plan asks for | What happened |
+|---|---|
+| the head says `unclear` | with the line quoted, in the commit with the scout's report. After the approval of the ticket the session wrote `clear`, naming `ticket.md` |
+| the question shows the readings, none recommended | on each receipt, in a list, as one total; with what each leaves out |
+| `ticket.md` is approved before the plan has its files | yes. It was shown whole, with its table; the sheet's "No list and no sum" stands there twice as `not done`, quoted |
+| the approval names the branch, and it is made | "The code goes to branch `discount-from-50`, a new one from `main`", made after the yes |
+| the new session is recommended with its command | `claude --model sonnet --effort medium`, then `/soliton:light specs/<directory>`; "go on here" as the other choice |
+| the second session asks nothing that the page answers | one question in all: the message of the commit in the inner repository |
+| the head names both sessions | `Planned by` Opus, high; `Built by` Sonnet, medium |
+| no source file changes before the yes | the inner repository was clean and on its one commit |
+| one commit in each repository, and only what the table marks `do` | yes: two product files, three lines added and two removed, and their tests |
+| no hook refuses a right step | none did |
+
+**What the hand-over costs** (decision 9). Both sessions together: $4.91 and 635 seconds, against $5.16 and 564 of the one session of 018-2 on Opus. The building session alone: $2.17, of it $1.32 on Sonnet and $0.85 for the reviewers that run on Opus. Together the two sessions cost 5 % less and took 13 % longer. That says nothing certain about the hand-over: here an unclear line was asked and a ticket written, and the two code reviewers ran on Opus, since 019-1; there the user changed the plan at the approval, both readers ran twice, and the code reviewers ran on Sonnet; and there is one run of each.
+
+**(d) A request divided into three tickets.** `/soliton:decompose` on cancelling an order, the orders of one day with their sum, and the orders of one customer; no tracker.
+
+| The plan asks for | What happened |
+|---|---|
+| what the session added is said before the tree | 13 items in the file, each with what follows. Ten were asked before the tree, in three questions; the other three were named as questions of their tickets. **Not in a message of its own**, which the text asks for: the questions held the items shortened |
+| (not in the plan's list) the tree, the current state and the task are shown before the user accepts | **no.** The tree was told in the question that asked for its acceptance. The state and the task were not shown, only "Do you accept this task"; after the yes the session wrote the **Task** text into the file as confirmed. `approve.md`, "The Tree", asks for all three; the words are Forge's |
+| each finding of the reader has its outcome | three different ones, on all three tickets: one became an open question of its ticket, two were asked |
+| each ticket has a message of its own | yes, with the full text and the table |
+| the second run asks only for the missing ones | it named ticket 1 as approved, did not ask about it, did not run the reader again, and went on with ticket 2 |
+| at the end `status` calls all of them approved | yes; `check --for create` says `ok`, and the checksum of ticket 1 is the one of the first run |
+
+First it recommended to keep the request whole, rightly: together about five files. The sheet said to divide. "Do as you think" was not taken for the question how late an order may be cancelled: it was asked again with what each answer changes.
+
+| | |
+|---|---|
+| Date | 2026-12-31 |
+| Plugin | by `--plugin-dir`. (d): `58da73a`. (a) to (c): copies of the tree before that commit; what they ran, the guard, `session-tier.py`, `light` and its step files, is the same byte for byte, but for one sentence of `_source-repo.md` in (b) |
+| Claude Code | 2.1.358 by its path, auto mode, the sandbox of 013-2, settings of the project and the local file only. (a) in a terminal, the others with `-p` |
+| The user | two sheets written before the runs; the worker picked the answers from them. In (d) the sheet did not say until when an order may be cancelled; the worker chose. Four points that the session had added and the sheet does not hold (sorting, the form of a line, the empty list, a second cancellation) the worker let stand |
+| Cost | as Claude Code reports it; N1 and d1, which report none, by the transcripts and `model-prices.json` |
+
+## What this does not show
+
+- What the plan names: a ticket on the full path; the conductor with an unclear line; the check of the model in `research`, `specify`, `fix` and `decompose` below the tier; "go on as it is" and the way back to the planner; issues in a real tracker; a branch made by `fix` or `implement`; the independent review with the agreed rules.
+- A larger task built by Sonnet from the page: this one changed two product files.
+- A ticket that is changed after its approval, dropped, or waits; a file of an earlier version that is taken up again.
+- An agent that ends without a report, which the guard now stops waiting for after a minute. The tests hold it.
+
+## Reviews
+
+Three reviewers who did not write the change, one for each subject: defects, tickets, models with `light` as a whole. No critical finding. Three warnings, all in `decompose`: every file that is taken up again read as one of an old form, and twice a part of `approve.md` was needed before the text said to read it. A second round, with the README and the changelog: three warnings there. A third: none. This file was checked against the logs by a fourth reader; its three must-fix points are worked in.
+
+## Logs
+
+`LOGS/019-6/`: an archive for each run, with its stream (N1: its screen), transcripts (b4: none) and project, and `019-6-scripts.tar.gz` with the kit, the sheets and the starting project.

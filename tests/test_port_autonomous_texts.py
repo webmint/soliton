@@ -15,14 +15,11 @@ REFUSAL = ("The server-side auto mode classifier gave no verdict for Agent: anot
            "auto mode reviewed it, or could not be confirmed unchanged, so this call's review no longer applies.")
 CHANGED_NEIGHBOUR = "another call in this response was changed after auto mode reviewed it"
 AUTONOMOUS_MODE = [
-    # V18: the guard watches agents too, as in 1.85.0.
-    Departure("V18", "refuses an agent launched in the background, and a hand-back while such a command runs.",
-              "refuses an agent launched in the background, and a hand-back while something is pending."),
     Departure("P4", "its prompt starts with `Forge conductor mode,`", "its prompt starts with `Soliton conductor mode,`"),
     Departure("P4", "invokes the Forge command its prompt names", "invokes the Soliton skill its prompt names"),
     Departure("P4", "It stops at a commit that is not Forge's:", "It stops at a commit that is not Soliton's:"),
     Departure("P4", "No Forge command, never `/soliton:fix`.", "No Soliton skill, never `/soliton:fix`."),
-    Departure("AM1", "When its checklist says `**Gate**: off` (or the file is missing), ",
+    Departure("AM1", "When its checklist says `**Gate**: off` (or is missing), ",
               "When the project's part of its checklist says `**Gate**: off`, "),
     Departure("AM2", "as `subagent_type: Explore` with the Agent tool's `model` set to `MODEL_LIGHT` of "
                      "`.claude/project-config.json` (missing = `haiku`).",
@@ -32,14 +29,9 @@ AUTONOMOUS_MODE = [
               "line first) repairs"),
     Departure("MT5", "one `effort` level above its definition (`medium` → `high` → `xhigh`; never `max`)",
               'one `effort` level above its own (`_code-review.md` → "Repair effort")'),
-    # In place of AM4: what holds with `claude -p` and in an interactive session.
-    Departure("AM5", "launch every agent without `run_in_background`, so its report comes back as the tool result; parallel "
-                     "agents are several Agent calls in one message.",
-              "launch every agent without `run_in_background`; parallel agents are several Agent calls in one message. "
-              "With `claude -p` the report comes back as the tool result. In an interactive session (a terminal, VS Code, "
-              "the desktop app) every agent runs in the background all the same, and the reports come later, as messages: wait for all of them, as for a command below, before "
-              "the step that needs them."),
-    Departure("AM5", "refuses an agent launched in the background, and", "refuses an agent launched with `run_in_background`, and"),
+    # Forge says since 1.89.0 that a report may come later, and asks for it only before the hand-back.
+    Departure("AM5", "comes later as a notification: hand back only when every one is in",
+              "comes later as a notification: wait for it before the step that needs it, and hand back only when every one is in"),
     # Forced by the union: the hook that adds a layer changes a launch, and auto mode then refuses a neighbour of it.
     # Forge 1.81.0 has an exception of its own in the same place; the two are one sentence (plan 017, section 7).
     Departure("AM6", 'Exception: `_recovery.md` → "No Marker".',

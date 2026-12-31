@@ -21,8 +21,8 @@ FIX = [
               f"{SKILL_LINE}\n\n{RULES_LINE}\n\n"),
     Departure("FX3", "`<AGENT>` the agent 2.3 selected;",
               "`<AGENT>` the agent 2.3 selected, launched as 4.1 says, with its layer line;"),
-    Departure("FX5", "stops the run before the diagnosis; Phase 3 runs it again.\n",
-              "stops the run before the diagnosis; Phase 3 runs it again.\n"
+    Departure("FX5", 'Wrapper mode: then `_source-repo.md` → "Work Branch".\n',
+              'Wrapper mode: then `_source-repo.md` → "Work Branch".\n'
               "5. When `.claude/soliton/agents/` holds a layer other than `code-review` and `testing`, it holds these two "
               "as well; otherwise STOP: \"This project has layers, but none for [the review | the tests | the review and "
               "the tests]: [each missing file with its path, `.claude/soliton/agents/<name>.local.md`] is missing. Add "

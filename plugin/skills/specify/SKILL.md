@@ -11,6 +11,8 @@ Turns a request that `/soliton:research` has investigated into an unambiguous, r
 /soliton:specify specs/<KEY|NNN>-feature-name
 ```
 
+**First**, before anything is read: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/session-tier.py" specify`. Exit 1: show its text, stop, wait; then run it again, `--as-is='<their words, each ' written as ’>'` only when the user says to go on as it is, never by your own decision. Exit 2: repair the call, never skip it.
+
 ## Arguments
 - `$ARGUMENTS` — The feature directory `/soliton:research` saved, the path of its report, or the request it was given. If empty, the directory of the current `spec/<directory>` branch.
 
@@ -49,6 +51,8 @@ A new spec, of any type, size or source, starts from the finished `/soliton:rese
    /soliton:research "<the request as given>"
    ```
    The request is `$ARGUMENTS`, or the Request block of an unfinished report; with neither, the command alone. **Autonomous mode**: return `blocked (no research report)`.
+
+6. The report's **Request** line says `unclear`, or `ticket.md` is there: run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/decomposition.py" ticket specs/<directory>/ticket.md`; nothing is written before it says `ok`: settle it first by `${CLAUDE_PLUGIN_ROOT}/lib/_task-forming.md` section 2, "An unclear line". The criteria come from that ticket and go no further. **Autonomous mode** (`_autonomous-mode.md`, point `task`): not `ok`: write the unclear line into `## Questions` of the run report and return `blocked (user gate task)`.
 
 ### 0.2: Detect Default Branch
 

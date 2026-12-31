@@ -20,8 +20,8 @@ PLAN = [
     Departure("V13", "A change spec (`**Type**: change`, from before 1.82.0) has", "A change spec (`**Type**: change`) has"),
     Departure("PN1", "\n## Prerequisites\n", f"\n{NOT_SET_UP}\n\n{SKILL_LINE}\n\n{RULES_LINE}\n\n## Prerequisites\n"),
     Departure("P4", "gated before 1.37.1", "gated before Forge 1.37.1"),
-    Departure("PN2", "The old approval and gate report do not carry over.\n",
-              "The old approval and gate report do not carry over.\n"
+    Departure("PN2", "The old approval and gate report lapse.\n",
+              "The old approval and gate report lapse.\n"
               "4. When the plan-gate runs its QA lens (the gate is on, the spec is not structural) and "
               "`.claude/soliton/agents/` holds a layer other than `code-review` and `testing`, it holds `testing` as well; "
               "otherwise STOP: \"This project has layers, but none for the tests: "

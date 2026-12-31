@@ -1,5 +1,6 @@
-"""Between Forge 1.73.1 and 1.88.0 nothing got lost (plans/017-forge-1.81.md and plans/018-forge-1.85.md, section 5 of each):
-every file of Forge that differs between the two snapshots is ported from 1.88.0 or has no counterpart, with the reason.
+"""Between Forge 1.73.1 and 1.91.0 nothing got lost (plans/017-forge-1.81.md and plans/018-forge-1.85.md, section 5 of each,
+and plans/019-roles-and-tickets.md, section 8): every file of Forge that differs between the two snapshots is ported from
+1.91.0 or has no counterpart, with the reason.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -31,7 +32,6 @@ OWN_DOCS = "Soliton has its own README and changelog; each row brought them up t
 INSTALLER = "the installer and `update.sh`: the plugin's own update takes their place"
 FORGES_OWN = "Forge's own notes and development"
 OWN_AGENT = "a plugin's agents carry its prefix, so no agent of a project can take their names"
-WATCH = "V18: Soliton keeps the watch over agents of 1.85.0; `KEPT_FROM_1_85_0` in test_port_autonomous_hooks.py holds the text"
 BY_THE_TEXTS = "the comparison of the texts proves it; the cases it cannot prove are ported"
 NO_COUNTERPART = {
     **dict.fromkeys(("README.md", "CHANGELOG.md", "docs/README.md", "docs/agents.md", "docs/autonomous-mode.md",
@@ -42,14 +42,12 @@ NO_COUNTERPART = {
     **{path: INSTALLER for name in ("finish_update", "mcp_answers", "merge_checklists", "merge_derived", "move_forge_rules")
        for path in (f"tools/{name}.py", f"tests/tools/test_{name}.py")},
     **dict.fromkeys(("DEVELOPMENT-STATUS.md", ".claude/settings.json", ".claude/commands/release.md"), FORGES_OWN),
-    **dict.fromkeys((".claude/hooks/forge/nested-wait-guard.py", "scripts/forge/nested-pending.py", "tests/hooks/test_nested_wait_guard.py",
-                     "tests/scripts/forge/test_nested_pending.py"), WATCH),
     **dict.fromkeys((".claude/hooks/forge/own_agent.py", "tests/hooks/test_own_agent.py"), OWN_AGENT),
     **dict.fromkeys((f"tests/templates/test_{name}.py" for name in (
         "agent_shared_rules", "base_ref_chain", "breakdown_and_conductor_rules", "checklist_ids", "decompose", "evaluate",
         "fewer_repeats", "final_review", "forge_rules", "gate_rules", "light", "new_document_rules", "no_quotas", "project_templates",
         "review_pr", "rules_home",
-        "runner_agent", "spec_reviewer_agent", "tests_and_gates_agree", "unknown_results_and_rounds")), BY_THE_TEXTS),
+        "runner_agent", "session_tier_texts", "spec_reviewer_agent", "tests_and_gates_agree", "unknown_results_and_rounds")), BY_THE_TEXTS),
 }
 
 
@@ -109,8 +107,8 @@ class VersionsTest(unittest.TestCase):
             with self.subTest(source):
                 self.assertIn(source, port_rules.read(os.path.join(REPO, "tests", test)))
 
-    def test_every_changed_file_is_in_one_of_the_two_plans(self):
-        plans = "".join(port_rules.read(os.path.join(REPO, "plans", name)) for name in ("017-forge-1.81.md", "018-forge-1.85.md"))
+    def test_every_changed_file_is_in_one_of_the_plans(self):
+        plans = "".join(port_rules.read(os.path.join(REPO, "plans", name)) for name in ("017-forge-1.81.md", "018-forge-1.85.md", "019-roles-and-tickets.md"))
         self.assertEqual([name for name in sorted(changed()) if f"`{name}`" not in plans and f"`{os.path.basename(name)}`" not in plans], [])
 
 

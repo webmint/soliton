@@ -185,6 +185,9 @@ TASK_REVIEW = [Departure("P6", "the marker of the project this script is in", "t
 
 WIP_COMMITS = [
     Departure("P4", "nor Forge's own records", "nor Soliton's own records"),
+    Departure("P4", "A subject as Forge writes it", "A subject as Soliton writes it"),
+    Departure("P4", "FORGE_WORK", "SOLITON_WORK", 2),
+    Departure("P4", "Forge's commits on the base branch", "Soliton's commits on the base branch"),
     Departure("P4", "one made before 1.67.0", "one made before Forge 1.67.0"),
     Departure("P4", "a marker written before 1.73.1", "a marker written before Forge 1.73.1"),
     Departure("P4", "that Forge itself writes", "that Soliton itself writes"),
@@ -234,27 +237,6 @@ COMMENT_LINT = [
 
 WAVE_PREFLIGHT = [
     Departure("P4", '"forge/user-files"', '"soliton/user-files"'),
-    # V18: `nested-pending.py` names agents that are still at work too, as in 1.85.0, and so do these words.
-    Departure("V18", """\
-Tree state cannot show a background shell that is still running but has not touched the tree yet. For that, pass the
-runner that just returned with `--runner <agent-id|transcript>` (repeatable): its transcript is replayed by
-`<PLUGIN>/scripts/nested-pending.py` (the background shells it launched, and, recursively, those of the agents it had in the
-background), and each one with no final completion notification becomes a problem line
-`runner <id>: nested work still pending: <item>`. Only ids, tool names and timestamps are printed.
-""", """\
-Tree state cannot show a nested agent that is still running but has not touched the tree yet. For that, pass the runner
-that just returned with `--runner <agent-id|transcript>` (repeatable): its transcript is replayed by
-`<PLUGIN>/scripts/nested-pending.py` (the agents and background shells it launched, and, recursively, those of the agents
-it launched), and each launch with no final completion notification becomes a problem line
-`runner <id>: nested work still pending: <item>`. Only ids, kinds, types and timestamps are printed.
-"""),
-    Departure("V18", """\
-its unfinished background "
-                             "shells, and those of its nested agents, are problems (repeatable)")
-""", """\
-its unfinished nested agents and "
-                             "background shells are problems (repeatable)")
-"""),
 ]
 
 # What a hook needs to find the project and Soliton's mark in it, and the plugin's scripts.

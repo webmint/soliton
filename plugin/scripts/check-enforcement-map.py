@@ -18,6 +18,7 @@ count, and with `**Gate**: off` in it nothing of that checklist does. Do not lis
 as files of the project, their `off:` lines would count as text.
 Every rule id the rules document declares (`rulePattern`, one capture group, matched per line) must have a row. The
 rules document is `rulesDoc` when the map lives in a document of its own, else the map's own `doc`.
+What stands in a code fence is an example: no heading, no row and no rule is taken from it, as in `rules-for.py`.
 
 Example binding (the values are the project's own):
   "enforcementMap": {"doc": "docs/enforcement-map.md", "heading": "## Enforcement Map", "rulesDoc": "constitution.md",
@@ -34,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import importlib
 import os
 import re
 import sys
@@ -41,8 +43,19 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import quality_profile  # noqa: E402  (sibling module; path set above)
 
+fence_after = importlib.import_module("rules-for").fence_after
+
 TAG = re.compile(r"`([^`]+)`")
 KINDS = ("lint", "test", "gate", "ratchet")
+
+
+def unfenced(lines: list[str]) -> list[str]:
+    """The lines with every line of a code block, its fences included, left empty."""
+    fence, shown = "", []
+    for line in lines:
+        before, fence = fence, fence_after(line, fence)
+        shown.append("" if before or fence else line)
+    return shown
 
 
 def parse_map(lines: list[str], heading: str) -> list[tuple[str, list[str]]]:
@@ -50,6 +63,7 @@ def parse_map(lines: list[str], heading: str) -> list[tuple[str, list[str]]]:
 
     Raises ValueError when the heading is missing or no table follows it.
     """
+    lines = unfenced(lines)
     try:
         start = next(i for i, line in enumerate(lines) if line.strip() == heading)
     except StopIteration as exc:
@@ -196,7 +210,7 @@ def run(profile_path: str) -> int:
         print(f"enforcement-map: {exc}", file=sys.stderr)
         return 2
 
-    declared = {m.group(1) for line in lines for m in [pattern.search(line)] if m}
+    declared = {m.group(1) for line in unfenced(lines) for m in [pattern.search(line)] if m}
     if not declared:
         print(f"enforcement-map: rulePattern {section['rulePattern']!r} matches no line of "
               f"{section.get('rulesDoc') or section['doc']}, so no missing rule can be found")

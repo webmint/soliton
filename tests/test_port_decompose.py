@@ -1,6 +1,7 @@
 """The skill decompose is Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the departures of
-plans/015-decompose.md, section 4, listed here. Its step files _decompose-parts and _decompose-tracker stand in
-test_port_spec_lib.py; here is what the skill, the first of them and the skill research say of each other.
+plans/015-decompose.md, section 4, and plans/019-roles-and-tickets.md, section 10 (Z4, Z5), listed here; so are its script,
+the form of a ticket, the form of its file and what its reader does. The step files _decompose-parts and _decompose-tracker
+stand in test_port_spec_lib.py; here is what the skill, the first of them and the skill research say of each other.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -8,16 +9,38 @@ import os
 import re
 import unittest
 
-from tests.port_rules import PLUGIN, Departure, check, read
+from tests.port_rules import PLUGIN, Departure, check, check_parts, forge_file, read
 from tests.test_port_review import head
+from tests.test_port_scripts import PLACE, script
 
-SKILL, PARTS = "skills/decompose/SKILL.md", "lib/_decompose-parts.md"
+FORGES = ".claude/commands/frg/decompose.md"
+SKILL, APPROVE, PARTS = "skills/decompose/SKILL.md", "skills/decompose/approve.md", "lib/_decompose-parts.md"
+PHASE_1, PHASE_5 = "## PHASE 1: Load Context", "## PHASE 5: Review"
 DECOMPOSE = [
-    Departure("H", "## PHASE 1: Load Context\n", f"{head('decompose')}## PHASE 1: Load Context\n"),
+    # Z5: the command is cut in two by P8. The first four phases refer to 5 and 6 already: PHASE 3 leaves by "keep it whole", and the
+    # script that PHASE 4 calls wants the tree in the form of PHASE 5.
+    Departure("Z5", "## Arguments\n",
+              "**PHASES 5 to 8** stand in `${CLAUDE_PLUGIN_ROOT}/skills/decompose/approve.md`. Read it whole before you write the "
+              "first line of the file, or leave by \"keep it whole\": PHASE 6 has the file's name, its place and its form, PHASE 5 the form of the tree and what "
+              "\"keep it whole\" asks for. Read it again after a compaction, and when a file is taken up again (Arguments, item 2).\n\n## Arguments\n"),
+    Departure("H", f"{PHASE_1}\n", f"{head('decompose')}{PHASE_1}\n"),
     Departure("P4", "or where a Forge command says so.", "or where a Soliton skill says so."),
-    Departure("P4", "**No Forge traces**", "**No Soliton traces**"),
+    Departure("P4", "or a file from before 1.90.0 (there", "or a file without `## Added by the session` (there"),
+    Departure("Z4", "Then launch `spec-reviewer` once for the whole tree (`model`: `sonnet`; missing, or the project's own: `general-purpose`), and wait:",
+              "Then launch `soliton:spec-reviewer`, which runs on Sonnet, once for the whole tree, and wait:"),
 ]
-LEAF = ["Context:", "Outcome:", "Out of scope:", "Decided:", "Depends on:", "Open questions:"]
+STEP_FILES = {
+    "_ticket-form": [Departure("P4", "**No Forge traces**", "**No Soliton traces**")],
+    "_decompose-file": [],
+    "_decompose-reader": [],
+}
+DECOMPOSITION = [Departure("P4", "`/soliton:specify`). Forge-owned.", "`/soliton:specify`). Soliton-owned.")]
+TEST_DECOMPOSITION = [
+    Departure("P2", "Tests for <PLUGIN>/scripts/decomposition.py", "Tests for plugin/scripts/decomposition.py"),
+    Departure("P2", "python3 tests/scripts/forge/test_decomposition.py", "python3 tests/test_decomposition.py"),
+    PLACE[0], script("decomposition.py"),
+]
+LEAF = ["Context:", "Outcome:", "Stays separate:", "Already true:", "Decided:", "Out of scope:", "Depends on:", "Open questions:"]
 
 
 class SkillTest(unittest.TestCase):
@@ -28,7 +51,17 @@ class SkillTest(unittest.TestCase):
 
     def test_the_skill_is_forges_command(self):
         """The line on the general rules and the stop without Soliton are in `head`, the same for every skill."""
-        check(".claude/commands/frg/decompose.md", SKILL, DECOMPOSE)
+        check_parts(FORGES, [(None, SKILL, DECOMPOSE), (PHASE_5, APPROVE, [])])
+
+    def test_the_step_files_are_forges(self):
+        for name, departures in STEP_FILES.items():
+            with self.subTest(name):
+                check(f".claude/commands/{name}.md", f"lib/{name}.md", departures)
+
+    def test_the_script_and_its_test_are_forges(self):
+        check("scripts/forge/decomposition.py", "scripts/decomposition.py", DECOMPOSITION)
+        check("tests/scripts/forge/test_decomposition.py", "../tests/test_decomposition.py", TEST_DECOMPOSITION)
+        self.assertEqual(os.access(os.path.join(PLUGIN, "scripts", "decomposition.py"), os.X_OK), os.access(forge_file("scripts/forge/decomposition.py"), os.X_OK))
 
     def test_the_session_may_start_it(self):
         """Forge 1.82.0: also the session, once the task is formed or after a Size Check."""
@@ -38,16 +71,22 @@ class SkillTest(unittest.TestCase):
     def test_what_the_step_file_replaces_stands_in_the_skill(self):
         replaced = read(os.path.join(PLUGIN, PARTS)).split("## What This File Overrides\n", 1)[1].split("\n## ", 1)[0]
         lines = re.findall(r"^- (PHASE \d)(.*)$", replaced, re.M)
-        self.assertEqual(len(lines), 9)
+        self.assertEqual(len(lines), 7)
+        whole = self.text + "\n" + read(os.path.join(PLUGIN, APPROVE))
         phrases = 0
         for phase, line in lines:
-            section = self.text.split(f"\n## {phase}: ", 1)[1].split("\n## PHASE ", 1)[0]
+            section = whole.split(f"\n## {phase}: ", 1)[1].split("\n## PHASE ", 1)[0]
             for quoted in re.findall(r'"([^"]+)"', re.sub(r'→ (?:"[^"]+"(?:, )?)+', "", line)):  # behind an arrow: the new rule
                 for phrase in quoted.split(" … "):
                     with self.subTest(phase, phrase=phrase):
                         self.assertIn(phrase, section)
                         phrases += 1
-        self.assertGreaterEqual(phrases, 13)
+        self.assertGreaterEqual(phrases, 10)
+
+    def test_a_compaction_cuts_neither_part(self):
+        """Z5: Claude Code cuts a skill at 20,000 characters."""
+        for name in (SKILL, APPROVE):
+            self.assertLess(len(read(os.path.join(PLUGIN, name))), 19000)
 
     def test_the_sections_that_the_step_file_names_are_its_own(self):
         parts = read(os.path.join(PLUGIN, PARTS))
@@ -57,7 +96,7 @@ class SkillTest(unittest.TestCase):
         self.assertGreaterEqual(len(named), 5)
 
     def test_research_finds_the_labels_of_a_leaf(self):
-        template = self.text.split("**A leaf**:\n```\n", 1)[1].split("```", 1)[0]
+        template = read(os.path.join(PLUGIN, "lib/_ticket-form.md")).split("## The Leaf\n", 1)[1].split("```\n", 2)[1]
         self.assertEqual(re.findall(r"^([A-Z][a-z ]+:)", template, re.M), LEAF)
         research = read(os.path.join(PLUGIN, "skills/research/SKILL.md"))
         self.assertIn("starts with `Depends on:`", research)

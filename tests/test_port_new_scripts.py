@@ -195,7 +195,7 @@ class TestsTest(unittest.TestCase):
         check("tests/scripts/forge/test_review_request.py", "../tests/test_review_request.py", [
             Departure("P2", "<PLUGIN>/scripts/review-request.py: the", "plugin/scripts/review-request.py: the"),
             Departure("P2", "python3 tests/scripts/forge/test_review_request.py", "python3 tests/test_review_request.py"),
-            PLACE[0], script("review-request.py"),
+            PLACE[0], script("review-request.py"), script("decomposition.py"),
             Departure("P2", 'os.path.join(REPO, ".claude", "commands", "_light-plan.md")', 'os.path.join(REPO, "plugin", "lib", "_light-plan.md")')])
 
 
