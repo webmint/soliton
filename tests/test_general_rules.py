@@ -56,6 +56,14 @@ RULES = [
 
 FLOW_TITLE = "# General rules, part 2: the workflow"
 FLOW = [
+    # row 019-7 of plans/019-roles-and-tickets.md, an invention: a single ticket, and no issue by another way
+    Departure("ST", 'and the whole final review.\n',
+              'and the whole final review.\n\n**A ticket that the user asks for** is written by `/soliton:decompose`, a single '
+              'one too, and nothing else creates an issue in a tracker, unless the user dictated its whole text or has it file '
+              'the blocking themes of an audit, each after a yes to its text. `/soliton:report-bug` writes into `bugs/`, not '
+              'into a tracker.\n'),
+    Departure("ST", '(a large intent into parts, each a feature of its own)',
+              '(a large intent into parts, each a feature of its own; or a single ticket)'),
     Departure("X13", "`/soliton:setup` (re-run to regenerate the config files)",
               "`/soliton:setup` (run it again to add what is missing)"),
     Departure("G2", "Each command is described in its own file under `.claude/commands/`.",

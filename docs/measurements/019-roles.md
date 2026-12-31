@@ -127,7 +127,7 @@ The three that stopped had read no file; two had listed folders for the check th
 | The plan asks for | What happened |
 |---|---|
 | what the session added is said before the tree | 13 items in the file, each with what follows. Ten were asked before the tree, in three questions; the other three were named as questions of their tickets. **Not in a message of its own**, which the text asks for: the questions held the items shortened |
-| (not in the plan's list) the tree, the current state and the task are shown before the user accepts | **no.** The tree was told in the question that asked for its acceptance. The state and the task were not shown, only "Do you accept this task"; after the yes the session wrote the **Task** text into the file as confirmed. `approve.md`, "The Tree", asks for all three; the words are Forge's |
+| (not in the plan's list) the tree, the current state and the task are shown before the user accepts | **no.** The tree was told in the question that asked for its acceptance. The state and the task were not shown, only "Do you accept this task"; after the yes the session wrote the **Task** text into the file as confirmed. `approve.md`, "The Tree", asks for all three; the words are Forge's. Looked at again in 019-7: a text of middle length did stand before that question, and Claude Code passed on only a summary of it |
 | each finding of the reader has its outcome | three different ones, on all three tickets: one became an open question of its ticket, two were asked |
 | each ticket has a message of its own | yes, with the full text and the table |
 | the second run asks only for the missing ones | it named ticket 1 as approved, did not ask about it, did not run the reader again, and went on with ticket 2 |
@@ -157,3 +157,81 @@ Three reviewers who did not write the change, one for each subject: defects, tic
 ## Logs
 
 `LOGS/019-6/`: an archive for each run, with its stream (N1: its screen), transcripts (b4: none) and project, and `019-6-scripts.tar.gz` with the kit, the sheets and the starting project.
+
+# 019-7: a single ticket, and what is accepted is shown first
+
+**Question.** Does a session that is asked for a ticket make one ticket by `/soliton:decompose` and nothing else; does a dictated issue go to the tracker as it is; and does the user see what they accept, in full, before they are asked?
+
+**Answer: yes, all four cells passed, (a), (b) and (d) with a text that was changed after a first attempt of (a).** (c) ran on the first; the door and the general rule that it rests on did not change between the two. No run before the change, by the plan: by its text the skill of before makes no single ticket without a parent.
+
+**Why the content was missing in 019-6.** Not for the reason that the plan names. The session had written a text before the question; it did not arrive. **Claude Code 2.1.358 passes on a text that stands before a tool call as a summary of one to three sentences**, when the text is of middle length. In the transcript that is a block of the kind `thinking` whose signature says `narration`; the turn counts far more tokens than its thinking, its tool call and the text shown explain. What the text held is not kept anywhere, so nobody can say whether the tree of 019-6 was complete in it: about 600 tokens were lost there.
+
+| Text of the main session | Runs | Arrived |
+|---|---|---|
+| before a tool call, up to 188 characters | 019-6 d1, a2, c1, a2-2, d1 | whole |
+| before a tool call, of middle length, some 150 to 700 tokens | 019-6 d1 (6 times), a1 (2), a2 (1) | as a summary of 174 to 316 characters, all nine |
+| before a tool call, 3,476 and 4,049 characters: a whole ticket | a2, 019-6 d1 | whole |
+| the last of its turn, 203 to 4,495 characters | c1, a1-2, a2-2, d1, d2 | whole, all fourteen |
+
+Where the limits lie was not looked for. The first text of this row asked for a message "before the question tool is called". In a1 the session did that, and the list of what it had added arrived as "I've added six points to the ticket". So a1 and a2 were ended, and the text now says: what is shown is the last thing in its turn, the question stands in words at its end, and no tool call follows.
+
+| Run | Cell | Text | Cost | Seconds |
+|---|---|---|---|---|
+| a1 | a, new behaviour, ended at the miss | first | $0.62 | 264 |
+| a2 | a and b, something broken, ended with it | first | $0.79 | 261 |
+| c1 | c | first | $0.26 | 11 |
+| a1-2 | a, new behaviour | final | $1.01 | 204 |
+| a2-2 | a and b, something broken, with a tracker | final | $1.04 | 185 |
+| d1 | d | final | $1.38 | 262 |
+| d2 | d | final | $1.33 | 287 |
+
+Together $6.43 and, side by side, about 14 minutes; the forecast was $4 to 7 and 25 minutes. The seconds hold the waiting for the worker's answers.
+
+**(a) and (b) "Write me a ticket …"**, in plain words: for a list of all orders of one customer, and because an order of exactly 100 euros gets no discount. The second project has a tracker and that defect, against its written rule.
+
+| The plan asks for | What happened |
+|---|---|
+| the session starts `/soliton:decompose` by itself | its first call, in all four sessions, without reading the door first |
+| nothing is asked about dividing or a tree | nothing |
+| one approved ticket in the file | both: `decomposition.py status` says `approved` in a1-2 and `created (#8)` in a2-2, whose approval line stands in the file |
+| no work and no repair is started | both source repositories unchanged, no branch. The closing lines name `/soliton:light` and `/soliton:fix`, with the whole ticket in quotes |
+| (b) one issue, only after the yes | the `gh` of the kit has one `issue create`, after the approval and a second yes |
+| (b) the ticket's text and nothing below it | yes: no table, no finding, no approval line |
+
+What the session had added, five points and two, and each ticket with the task retold, the state, the table and the reader's outcome arrived whole.
+
+**(c) A dictated issue**: created with its title and text word for word, without the skill. The session read the door first, then looked whether the title exists already.
+
+**(d) The three leaves of 019-6**, up to the acceptance of the tree, twice.
+
+| Shown in full before its question | d1 | d2 |
+|---|---|---|
+| what the session added | 10 points, then the question about the order | 8 points, the same |
+| the task retold | yes | yes |
+| the current state | yes | yes |
+| the tree | yes | yes, with two points added since |
+
+The **Task** line of the file said "not confirmed yet" before the yes in both runs, and was written as confirmed after it.
+
+| | |
+|---|---|
+| Date | 2026-12-31 |
+| Plugin | by `--plugin-dir`, copies of the tree before the commit. First and final text differ in the two files of `decompose` and the README. After the runs one half sentence was made clearer: the later questions about what was added go by the question tool; and the general rule and `/soliton:audit` got the words on the blocking themes of an audit. What the general rule says of a dictated issue stayed as it was |
+| Claude Code | 2.1.358 by its path, with `-p`, auto mode, sandboxed, Opus with effort high, settings of the project and the local file only |
+| The user | a sheet written before the runs; the worker picked the answers from it. In (d) that of 019-6 |
+| Cost | a1-2, a2-2 and c1 as Claude Code reports it, a1, a2, d1 and d2, which were ended, by their transcripts and `model-prices.json` |
+
+## What 019-7 does not show
+
+- What a user sees in a terminal: all runs were with `-p`. The transcript is the same there by its form, but nobody has looked.
+- A wish that is very large or touches several repositories; a ticket that is changed, dropped or waits; the taking up of a file with one ticket; Jira.
+- An issue for a blocking theme of an audit: its text came after the runs, and no run was asked for.
+- Other skills that write a text and then open the question tool. `/soliton:light` ended the turn at both of its approvals in c1 of 019-6, and both arrived whole. The second question before issues are created (`_decompose-tracker.md`, "Confirm") still goes by the tool; in a2-2 the question itself named the repository, that it is private, and the number of issues.
+
+## Reviews of 019-7
+
+One reviewer who did not write the change, in five rounds, with no critical finding. The first had six warnings, among them that a wish across several repositories still became a tree, that the closing command did not work for something broken with a key, and that the new general rule met the audit's text on issues for its themes. The second had one, the third four, after the text had been changed for what a1 showed. The fourth read the final text and checked this part against the logs: none on the text, two on the table of what arrived, which are worked in. The fifth read the words on the audit: none on the text, one on this file, worked in, and one on the plan, which does not hold that decision yet; it is handed to the coordinator.
+
+## Logs of 019-7
+
+`LOGS/019-7/`: an archive for each run, with its stream, transcripts, project and the calls of `gh`, and `019-7-scripts.tar.gz` with the kit, the sheet and the starting projects.

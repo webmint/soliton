@@ -1,7 +1,7 @@
 """The skill light, its step files and the agents scout and spec-reviewer are Forge's, ported by the rules of
 plans/003-first-skills.md, section 5, with the departures of plans/018-forge-1.85.md, section 8 (V2, V7, V8, U8, AG, RV1,
-FN8), and of plans/019-roles-and-tickets.md, section 10 (Z6), listed here. The door, the forming of the task, the scout's text and the
-form of its report have none of their own.
+FN8), and of plans/019-roles-and-tickets.md, section 10 (Z6) and row 019-7 (ST), listed here. The forming of the task, the
+scout's text and the form of its report have none of their own.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -61,7 +61,19 @@ LIGHT_CLOSE = [
     Departure("V2", "the message by the Commit Convention of `CLAUDE.md`.",
               'the message by `_session-state.md` → "Commit Convention" and `CLAUDE.md` → "Attribution".'),
 ]
-STEP_FILES = {"_door": [], "_task-forming": [], "_scout": [], "_research-report": [], "_light-plan": LIGHT_PLAN,
+# ST: row 019-7, an invention: a single ticket.
+DOOR = [
+    Departure("ST", '1. **The full path**',
+              '1. **A ticket or an issue is asked for, not the work** ("write me a ticket for …"), also for something broken: '
+              '`/soliton:decompose "<the user\'s words>"`. It starts no work and needs no branch. The user dictated the issue\'s '
+              'whole text: create it with these words, without a skill. The blocking themes of an audit: '
+              '`<PLUGIN>/skills/audit/report.md` → "Audit Gate".\n2. **The full path**'),
+    Departure("ST", "2. **Only text", "3. **Only text"),
+    Departure("ST", "In doubt it is line 4.", "In doubt it is line 5."),
+    Departure("ST", "3. **Something does", "4. **Something does"),
+    Departure("ST", "4. **Everything else**", "5. **Everything else**"),
+]
+STEP_FILES = {"_door": DOOR, "_task-forming": [], "_scout": [], "_research-report": [], "_light-plan": LIGHT_PLAN,
               "_light-close": LIGHT_CLOSE}
 OWNED = "# Forge-owned: update.sh replaces this file\n"
 SCOUT = [
