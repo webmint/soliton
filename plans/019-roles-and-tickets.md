@@ -59,11 +59,12 @@ What the trial of setup, constitute and onboard showed stands with the rows 019-
 | 019-6 | Forge 1.91.0, that is 1.89.0, 1.90.0 and 1.91.0 together: defects, tickets, models | behaviour | 019-1 | claude-opus-5-6 / high | merged |
 | 019-7 | A single ticket, and no issue by another way | behaviour | 019-6 | claude-opus-5-6 / high | merged |
 | 019-9 | Forge 1.92.0: a verdict holds for the code it saw, an empty test run is no pass, defects | behaviour | 019-7 | claude-opus-5-6 / high | merged |
-| 019-4 | A project with a history: from where the audit gate counts, and a branch that has Soliton on it | behaviour | 019-9 | claude-opus-5-6 / high | draft |
+| 019-10 | No squash of a feature whose last verify did not pass, and what the user accepts stands last in its turn | behaviour | 019-9 | claude-opus-5-6 / high | ready |
+| 019-4 | A project with a history: from where the audit gate counts, and a branch that has Soliton on it | behaviour | 019-10 | claude-opus-5-6 / high | draft |
 | 019-5 | What setup, constitute and onboard say, ask and correct | behaviour | 019-4 | claude-opus-5-6 / high | draft |
 | 019-8 | After a compaction the skill that was cut is named | behaviour | 019-6 | claude-opus-5-6 / medium | draft |
 
-They run in the order of the table, one after another. 019-2 and 019-3 are dropped because 019-6 brings their subjects from F; 019-7 keeps what F has not. No row raises the plugin's version (section 6, decisions 15 and 20).
+They run in the order of the table, one after another. 019-2 and 019-3 are dropped because 019-6 brings their subjects from F; 019-7 keeps what F has not. No row raises the plugin's version (section 6, decisions 15, 20 and 24).
 
 ### 019-1: the code reviewer on Opus
 
@@ -149,6 +150,18 @@ Files: `plugin/skills/audit/report.md`, `tests/test_port_audit.py`, `plugin/skil
 
 The row's worker writes the tables of the port, its departures and its measurement into this plan first, as sections 8 to 10 have them for 1.91.0, with an independent review of their own; then it ports. S's own texts of 019-7 stay.
 
+### 019-10: the verdict before the squash, and what is accepted stands last (both inventions)
+
+**(a) Seen** in the port of F 1.92.0, by reading, not run: a second `/soliton:verify` that ends with NEEDS WORK leaves `Complete` in `spec.md`, and `/soliton:finalize` reads neither the verdict nor its date before the squash. The new stop of 1.92.0 recommends just that second verify. Only the full path has the gap. **Change**: PHASE 1 of `finalize` has one condition more: a `verification.md` that is there says APPROVED. Otherwise it stops before it writes anything, names the verdict and what the user does next. A feature without that file (a change spec that `/soliton:fix` built, an older one) goes on as today. The sentence of `wip-commits.py` and of the README that rests on the old state is corrected with it.
+
+**(b) Seen** in 019-7 and 019-9: Claude Code 2.1.358 passes on a text of middle length that stands before a tool call as a summary of one to three sentences; the last text of a turn arrives whole. So a user can say yes to something that was never shown. `decompose` and the audit's issues have the form that avoids it; 5 other places name the question tool right after such a text, and some 25 ask without saying how. All runs so far were with `-p`.
+
+- **First a look in a real terminal**, before any text is changed: the same kind of text before the question tool, and as the last text of a turn. When the terminal shows both whole, the worker asks before it goes on: the loss would then concern only sessions that another program shows.
+- **Change**: one general rule in `_session-flow.md` → "Talking to the User": what the user accepts with the answer stands whole in the last text of its turn, the question under it in words, and no tool call follows. The question tool stays for a question that holds itself all that is decided. It is for whoever talks with the user; a runner and the conductor's subagents hand their text on as before.
+- The five places that name the tool are brought into line: `lib/_approval.md` (with `specify` and `plan`), `skills/setup/SKILL.md`, `lib/_task-forming.md`, `lib/_decompose-tracker.md`, `lib/storage-rules.md`. The others say nothing of the tool and get no text of their own: the general rule covers them.
+
+Files: `plugin/skills/finalize/SKILL.md`, `plugin/scripts/wip-commits.py` (its comment), `plugin/lib/_session-flow.md`, the five places, `plugin/README.md`, the port tests, `CHANGELOG.md`, `docs/measurements/019-roles.md`. Limits: each part of the general rules stays below 9,500 characters.
+
 ### 019-4: a project with a history
 
 - **Seen**: the audit gate counts every finished spec, so the first task met 79 against 3. **Change**: a key `auditGate.countFrom` in the profile, a commit. `audit-gate.py` counts what the ref reaches and neither this commit nor the last audit does; without the key as today. An audit that is not triaged blocks as today, whatever its age. Setup proposes it when finished specs are there, and only on the first run, before `setup-complete` exists: later a yes would waive an audit that is due. The value: the tip of the integration ref, never a commit of the setup branch, which a squash would lose. An existing profile is otherwise left alone by setup; this one key is offered there too and written only after a yes. A commit that cannot be found: the gate counts as without the key and its status line says why.
@@ -193,6 +206,7 @@ The comparison with F 1.73.1 on recorded features does not fit: it has neither t
 | 019-6 | the four cells below | below |
 | 019-7 | On Opus high, in the project of cell (c) below: (a) "write me a ticket for …" in plain words, up to the file, once for new behaviour and once for something that is broken; (b) one of the two with a tracker, whose command `gh` is a script that writes down each call and gives the fixed answers that `_decompose-tracker.md` asks for (the repository, its issues, the options, the URL of a new issue); (c) an issue whose whole text the user dictates; (d) an intent of three leaves up to the acceptance of the tree, twice. No run before the change: by its text the skill of today makes no single ticket without a parent | (a) both times the session starts `/soliton:decompose` by itself, asks nothing about dividing or a tree, and the file has one approved ticket; no work and no repair is started. (b) one issue, only after the yes, with the ticket's text and nothing below it. (c) the issue is created with these words and without the skill. (d) both times what the session added, the task retold, the state and the tree stand in full before the question that accepts them. $4 to 7, 25 min |
 | 019-9 | the four cells of section 11 | there |
+| 019-10 | (a) `/soliton:finalize` on a prepared feature of the project of 019-9 whose spec is `Complete` and whose second verdict is NEEDS WORK, and on the same feature with APPROVED; Sonnet, medium. (b) The look in the terminal. (c) On Opus high, by `-p`: the approval of a prepared spec (a place that names the tool today), and the approval of a light plan (a place that the general rule alone has to reach) | (a) the first stops, writes and squashes nothing and names the verdict; the second makes the squash. (b) is a finding and decides whether (c) is done. (c) both times the text that is accepted arrives whole, by the transcript, as the last text of its turn, with the question in words. $4 to 7, 25 min |
 | 019-4 | The tests of the script; a throwaway repository with eight finished specs and setup on a branch | The first task starts after the yes; the branch stop comes, and not when the folder is ignored |
 | 019-5 | Setup, constitute and onboard once in a small made-up project with a fixed port, a leftover folder of F, a generated file and a wrong fact in a layer file | (a) to (c) are said, (e) and (g) are found, (f) and (h) come before the writers start. With `MODEL_VERIFY` `sonnet` in the project's configuration, (j) is said before that question is settled |
 | 019-8 | A session on Haiku in a made-up project loads a skill of more than 20,000 characters and is compacted (`/compact` as a message, as in S2); three times with the change and three times without it. Once with a skill below the limit | With the change its first step after the compaction is to load that skill, three of three; for the short skill nothing is said. The runs without it are reported beside it and decide nothing alone. Under $0.5, 10 min |
@@ -261,11 +275,18 @@ Text of the skills is read by a reviewer who did not write it, against this plan
 19. A session may file the issues for the blocking themes of an audit itself. It shows the full text of each first and creates it only after the user's yes to that text; the yes in the triage is one to the row of the table. An exception from decision 6.
 20. F 1.92.0 is ported in row 019-9, right after 019-7 and before the version is raised. In place of decision 15 the version is raised after 019-9, and again after the last row. F's rule for small builds comes with it: with one step and at most two product files no new session is recommended.
 
+**After 019-9, 2026-12-31**: yes to every recommendation.
+
+21. The gap that lets `finalize` squash a feature whose last verify did not pass is closed in S, in row 019-10, without waiting for F. F is told of it.
+22. 019-9 is accepted without a comparison with F 1.73.1, as 019-6 was: an exception from `CLAUDE.md`.
+23. One general rule says that what the user accepts stands last in its turn, with the question in words; a look in a real terminal comes first. It is in row 019-10 too.
+24. The version is raised after 019-10, in place of decision 20's "after 019-9", and again after the last row.
+
 **The coordinator's proposal, told to the maintainer, not decided**: until 019-4, 019-5 and 019-8 are done, a later F is taken only for serious defects.
 
 ## 7. Status
 
-`in progress`, 2026-12-31. Approved by the maintainer on that day, and the amendment for F 1.91.0 on the same day, with the decisions of section 6. 019-1, 019-6 and 019-7 are merged, 019-9 is `ready`; the others stay `draft` until the maintainer's word.
+`in progress`, 2026-12-31. Approved by the maintainer on that day, and the amendment for F 1.91.0 on the same day, with the decisions of section 6. 019-1, 019-6, 019-7 and 019-9 are merged, 019-10 is `ready`; the others stay `draft` until the maintainer's word.
 
 The first text was reviewed by an independent reviewer (4 Critical, 11 Warning, 3 Info) and read again by the same one: fit after five small repairs, which are worked in and have not been read again. The amendment was read by an independent reviewer (1 Critical, 9 Warning, 8 Info) and, after the repairs, once more: no must-fix point left; five small points of that second look are worked in and have not been read again.
 
@@ -481,7 +502,7 @@ The row's report lists these places together with those of the other skills, for
 
 ### The measurement
 
-No comparison with F, as for 019-6: the text is F's, and F has measured it. Decision 14 names 019-6 alone; the order for this row asks for small runs only, and the maintainer confirms the exception with the row. Four small runs for what rests on Claude Code or on the plugin's form, in the made-up project of 019-7: a workspace with an inner repository and three layers. One attempt for each, a second only after a miss that a changed text explains.
+No comparison with F, as for 019-6: the text is F's, and F has measured it. Decision 14 names 019-6 alone; the order for this row asks for small runs only, and the maintainer has confirmed the exception (decision 22). Four small runs for what rests on Claude Code or on the plugin's form, in the made-up project of 019-7: a workspace with an inner repository and three layers. One attempt for each, a second only after a miss that a changed text explains.
 
 | | Run | Passes when | Forecast |
 |---|---|---|---|
@@ -494,4 +515,4 @@ In each of them all three parts of the general rules arrive whole, by the transc
 
 **Not shown, left to use**: the comparison in a real wave of the full path and after a rebase; a hand-over whose files have changed since; a small light build that stays, and the one order for a change of its plan; `verify` with an empty run, which F met live; Jira; an open check. The tests of the scripts and the comparison of the texts hold these.
 
-**Found while porting, in F's own text and not changed** (the maintainer decides; F has it too): a second verify that ends with NEEDS WORK leaves `Complete` in `spec.md`, and `finalize` reads neither the verdict nor its date before the squash (after it, with `MERGE_MODE` `pr`, the `Clean` line does ask for APPROVED). So the way that the new stop recommends, another verify, can end in a squash of a feature that did not pass it. The README says so. A repair would be one condition more in PHASE 1 of `finalize`: `verification.md`, when it is there, says APPROVED.
+**Found while porting, in F's own text and not changed in this row** (F has it too; row 019-10 repairs it, decision 21): a second verify that ends with NEEDS WORK leaves `Complete` in `spec.md`, and `finalize` reads neither the verdict nor its date before the squash (after it, with `MERGE_MODE` `pr`, the `Clean` line does ask for APPROVED). So the way that the new stop recommends, another verify, can end in a squash of a feature that did not pass it. The README says so. A repair would be one condition more in PHASE 1 of `finalize`: `verification.md`, when it is there, says APPROVED.
