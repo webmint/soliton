@@ -58,7 +58,7 @@ What the trial of setup, constitute and onboard showed stands with the rows 019-
 | 019-3 | Tickets, the form of a leaf, a single ticket, the approval one by one: our own text | behaviour | — | — | dropped |
 | 019-6 | Forge 1.91.0, that is 1.89.0, 1.90.0 and 1.91.0 together: defects, tickets, models | behaviour | 019-1 | claude-opus-5-6 / high | merged |
 | 019-7 | A single ticket, and no issue by another way | behaviour | 019-6 | claude-opus-5-6 / high | merged |
-| 019-9 | Forge 1.92.0: a verdict holds for the code it saw, an empty test run is no pass, defects | behaviour | 019-7 | claude-opus-5-6 / high | ready |
+| 019-9 | Forge 1.92.0: a verdict holds for the code it saw, an empty test run is no pass, defects | behaviour | 019-7 | claude-opus-5-6 / high | merged |
 | 019-4 | A project with a history: from where the audit gate counts, and a branch that has Soliton on it | behaviour | 019-9 | claude-opus-5-6 / high | draft |
 | 019-5 | What setup, constitute and onboard say, ask and correct | behaviour | 019-4 | claude-opus-5-6 / high | draft |
 | 019-8 | After a compaction the skill that was cut is named | behaviour | 019-6 | claude-opus-5-6 / medium | draft |
