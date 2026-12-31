@@ -14,7 +14,7 @@ import sys
 import tempfile
 import unittest
 
-from tests.port_rules import forge_file
+from tests.port_rules import MODELS, forge_file
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGIN = os.path.join(REPO, "plugin")
@@ -495,6 +495,15 @@ class ChoiceTest(HookCase):
         for agent in ("tech-writer", "explorer"):
             with self.subTest(agent=agent):
                 self.assertIsNone(self.answer(agent))
+
+    def test_the_reviewer_is_on_opus_and_still_follows_verify(self):
+        """Row 019-1: its own model is not that of the tier, and a project's choice for the tier counts as before."""
+        with open(os.path.join(REPO, "plugin", "agents", "code-reviewer.md"), encoding="utf-8") as handle:
+            self.assertIn(f"\nmodel: {MODELS['think']}\n", handle.read())
+        self.choose(MODEL_VERIFY="")
+        self.assertIsNone(self.answer("code-reviewer"))
+        self.choose(MODEL_VERIFY="sonnet")
+        self.assertEqual(self.answer("code-reviewer"), self.expected("code-reviewer", model="sonnet"))
 
     def test_what_the_call_names_itself_wins(self):
         self.choose(**self.ALL)

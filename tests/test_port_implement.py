@@ -98,7 +98,7 @@ class ReviewerTest(unittest.TestCase):
         engineer = read(os.path.join(PLUGIN, "agents", "engineer.md"))
         section_missing = re.search(r"^When the first line of your prompt is .*$", engineer, re.M).group()
         check(SOURCE, REVIEWER, [
-            Departure("P14", "model: {{MODEL_VERIFY}}\n", f"model: {MODELS['verify']}\n"),
+            Departure("P14, 019-1", "model: {{MODEL_VERIFY}}\n", f"model: {MODELS['think']}\n"),
             Departure("description", "before commits/PRs.\\n\\nExamples:",
                       f"before commits/PRs. {LAYER_LINE}\\n\\nExamples:"),
             Departure("line 9", f"You are a senior code reviewer{EXPERTISE}\n",

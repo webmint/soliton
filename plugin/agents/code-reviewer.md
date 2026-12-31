@@ -1,7 +1,7 @@
 ---
 name: code-reviewer
 description: "Use this agent for thorough code review of changed files. Checks constitution compliance, patterns, type safety, security basics, and code quality. Use after completing tasks or before commits/PRs. In a project with layers, the first line of its prompt is `Layer: code-review`.\n\nExamples:\n\n- user: 'Review my changes before I commit'\n  assistant: 'I'll use the code-reviewer to check your changes against the constitution and project patterns.'\n\n- user: 'Is this PR ready to merge?'\n  assistant: 'Let me use the code-reviewer for a thorough review.'"
-model: claude-sonnet-5-6
+model: claude-opus-5-6
 tools: Read, Write, Bash, Agent, mcp__context7__*
 effort: medium
 ---
