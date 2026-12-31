@@ -29,6 +29,12 @@ Skip when `SOURCE_ROOT` is `.`. Otherwise this is a wrapper project: Phase 1 che
 ## PHASE 1: Gate Check
 
 1. Read the spec file of the feature resolved under Arguments. Its overview (for Phase 1.4 and the squash messages) is `## 1. Overview`, or `## 1. Summary` in a `**Format**: 2` spec
+   - **Verdict**: when the feature has a `verification.md`, read its Overall Verdict. Only APPROVED goes on: a later verify that does not pass leaves the `Complete` of an earlier one in the spec. Otherwise stop before anything is written, committed or squashed (autonomous mode: return `blocked` with `blockers: STOP 6 (last verify: <the verdict>, <the reason>)`):
+     - NEEDS WORK: "⛔ The last verify ended with NEEDS WORK: [its Critical issues, in words]. Repair them with `/soliton:fix`, then run `/soliton:verify specs/<directory>` again."
+     - REJECTED: "⛔ The last verify ended with REJECTED: [the reason, in words]. The rework is a new task: `/soliton:light` with a request that names this feature and its `verification.md`."
+     - No verdict, or none of these three (`waiting for <n> answers`, a template not filled in): "⛔ `verification.md` holds no verdict: [what stands there]. Run `/soliton:verify specs/<directory>` again."
+
+     Nobody's word replaces the verdict, and only `/soliton:verify` writes it. A feature without that file goes on to the guard.
    - **Guard**: If the spec's status is not "Complete", stop: "⛔ Spec is not marked Complete. Run `/soliton:verify` first." Finalize does not verify the code again.
 2. Read the feature's `plan.md` (for the tech-writer)
 3. **What is there to squash**: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wip-commits.py" status --feature specs/<directory>` prints for the workspace, and in wrapper mode for the source, a state, the squash base (`<feature base>`, `<source base>`) and the commits.

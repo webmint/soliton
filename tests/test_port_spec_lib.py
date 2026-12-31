@@ -12,7 +12,7 @@ import unittest
 from tests.port_rules import Departure, check
 
 OPENING = '''
-**The first item also opens the approval**: the dialog may be all the user sees. Its `Context` begins with what they need before any answer, one short line each, in words, without list marks, and an empty line parts these lines from its own sentences. The question shows them as they stand here:
+**The first item also opens the approval**. Its `Context` begins with what they need before any answer, one short line each, in words, without list marks, and an empty line parts these lines from its own sentences. They open the message of section 3 as they stand here:
 
 ```
 Context: <the gate result: how many Criticals and Warnings (a plan: all lenses together, a merged finding once) and what became of them; each one still open, by name>
@@ -37,6 +37,31 @@ STEP_FILES = {
         Departure("V13", "(before 1.82.0: `recommended, not settled`)", "(in an older artifact: `recommended, not settled`)"),
         Departure("A2", "the numbers stay fixed until the items are rebuilt.\n",
                   "the numbers stay fixed until the items are rebuilt.\n" + OPENING),
+        # SH: row 019-10 of plans/019-roles-and-tickets.md, an invention: what is accepted stands last in its turn.
+        Departure("SH", 'questions**: the items are asked in the dialog (section 3). The last line ',
+                  'questions**: the items are asked one by one (section 3). The last line '),
+        Departure("SH", 'Tell the user, in words: the gate result (`_independent-gate.md` → "At the HARD GATE"), the '
+                  "reader's version's path, the number of items and, for a spec, its business rules (`_writing.md` → "
+                  '"Business Rules", **The yes**). Then ask the items **one at a time**: one `AskUserQuestion` call '
+                  "per item, the next only after its answer, the item's `Context` and `Ask` as the question, its "
+                  'options in order with the default first. A statement\'s options are "Correct" and "Not quite"; the '
+                  'free-text option takes a correction. There is no "all defaults" ',
+                  'Ask the items **one at a time**, the next only after the answer to the one before.\n\n**The first '
+                  'item stands in the message that opens the round**, the last text of its turn (`_session-flow.md` → '
+                  '"Talking to the User"). In words, and each thing once: the opening lines of the first item\'s '
+                  "`Context` (the gate result, the reader's version's path, the number of items); what "
+                  '`_independent-gate.md` → "At the HARD GATE" names beyond them; for a spec its business rules '
+                  '(`_writing.md` → "Business Rules", **The yes**); what the calling skill adds; at its end the item\'s '
+                  'own sentences, its `Ask` and its options, the default first. No tool call follows. A round that is '
+                  'taken up again opens in the same way, with its first open item. The answer is one to this item '
+                  'alone: a plain yes confirms a statement; to a question with options, ask which one. What it says '
+                  'about anything else in the message is a change request (section 4).\n\n**Each later item**: one '
+                  "`AskUserQuestion` call, the item's `Context` and `Ask` as the question, its options in order with "
+                  'the default first; the free-text option takes a correction.\n\nA statement\'s options are "Correct" '
+                  'and "Not quite". There is no "all defaults" '),
+        Departure("SH", 'the items as section 3 says, and launches a fresh `spec-gate` ',
+                  'the items as section 3 says (the business rules: what `python3 "<PLUGIN>/scripts/project-docs.py" '
+                  'rules <dir>` prints; what the calling skill adds is left out), and launches a fresh `spec-gate` '),
     ],
     "_independent-gate": [
         Departure("N1", "The gate runs when `<PLUGIN>/checklists/<gate>.md` exists and its `**Gate**:` line does not "
@@ -94,7 +119,22 @@ STEP_FILES = {
         Departure("V13", "- **A split** (before 1.82.0): the request", "- **An earlier split**: the request"),
     ],
     "_decompose-parts": [Departure("P4", "`decompose.md`", "`/soliton:decompose`", 2)],
-    "_decompose-tracker": [],
+    "_decompose-tracker": [
+        # SH: row 019-10 of plans/019-roles-and-tickets.md, an invention: what is accepted stands last in its turn.
+        Departure("SH", 'issue without a key). Then show where, and how many: the repository with its `visibility`, or the '
+                  'project, the issue type of each level (Jira), the number of issues, the number of links with their '
+                  'kind; each text was approved by itself, so not the texts again; each ticket that waits, and why. A '
+                  '`PUBLIC` repository: say that everyone can read them. Without what a link needs, name what is '
+                  'missing and say that the dependencies stay text only, recorded as not linked so that a later run on '
+                  'the file creates them; the issues are still created. Ask (`AskUserQuestion`): **yes** or **no**.\n',
+                  'issue without a key). Then the last text of the turn shows where, and how many: the repository with '
+                  'its `visibility`, or the project, the issue type of each level (Jira), the number of issues, the '
+                  'number of links with their kind; each text was approved by itself, so not the texts again; each '
+                  'ticket that waits, and why. A `PUBLIC` repository: say that everyone can read them. Without what a '
+                  'link needs, name what is missing and say that the dependencies stay text only, recorded as not '
+                  'linked so that a later run on the file creates them; the issues are still created. It ends with the '
+                  'question, in words: **yes** or **no**.\n'),
+    ],
 }
 
 

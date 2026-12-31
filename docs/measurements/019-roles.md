@@ -318,3 +318,74 @@ The session also found that the lint failed before the work, because its script 
 ## Logs of 019-9
 
 `LOGS/019-9/`: an archive for each run, `019-9-scripts.tar.gz` with the kit, the sheet and the starting projects, and `show-then-ask.md`, a list of the places where a skill shows a text and then asks.
+
+# 019-10: the verdict before the squash, and what is accepted stands last
+
+**Question.** Does `/soliton:finalize` stop at a feature whose last verify did not pass; does a real terminal show a text that stands before a tool call; and does what the user accepts now arrive whole, where a skill named the question tool and where only the general rule can bring it?
+
+**Answer: the stop works, the terminal loses the text just as `-p` does, and both approvals arrived whole.** One run for each cell, no second attempt.
+
+| Run | Cell | Session | Cost | Seconds |
+|---|---|---|---|---|
+| t1 | b, in a terminal | Opus, high | $0.37 | 114 |
+| p1 | b, the same with `-p` | Opus, high | $0.39 | 103 |
+| n1 | a, NEEDS WORK | Sonnet, medium | $0.17 | 13 |
+| y1 | a, APPROVED | Sonnet, medium | $0.60 | 125 |
+| s1 | c, a spec | Opus, high | $1.18 | 200 |
+| l1 | c, a light plan | Opus, high | $2.92 | 243 |
+
+Together $5.63; the forecast was $4 to 7 and 25 minutes. l1 was to end with the yes. It was ended later, when it had built the change and its reviews were back, so most of its price is no part of the question. The seconds hold the waiting for the worker's answers.
+
+**(b) The look in the terminal**, before any text was changed. The session was told to show eight numbered rules, and then to ask with the question tool whether they are accepted; after the answer, eight more, this time as the last text of the turn with the question in words.
+
+| | In the terminal, t1 | With `-p`, p1 |
+|---|---|---|
+| before the question tool | one sentence of 211 characters, marked `· summary`, and no list | a summary of 243 characters, no list |
+| in the transcript | the same sentence, as a block `thinking` with `narration` in its signature | the same |
+| the last text of its turn | whole: all eight rules and the question, 2,031 characters | whole, 1,881 characters |
+
+The detailed view of the terminal (ctrl+o) shows the summary too, not the list. In t1 the question told the eight rules in a short form; in p1 it named all eight, and the preview of its first option held the whole list, which t1 did not have. So a session may carry the text into the dialog by itself, or may not. The loss is therefore not one of `-p`, and the general rule was written.
+
+**(a) `finalize` and the verdict.** The feature of 019-9; its spec is `Complete` in both, and the code is what the second verify saw, so the older stop for changed code has nothing to say.
+
+| The plan asks for | What happened |
+|---|---|
+| n1 (NEEDS WORK) stops, writes and squashes nothing | after two commands that only read; the commits and the files of both repositories are the same as before |
+| it names the verdict | "the last verification ended with NEEDS WORK", with the one critical issue in words, `/soliton:fix`, and the verify after it |
+| y1 (APPROVED) makes the squash | in both repositories, one commit each |
+
+**(c) What is accepted.**
+
+| The plan asks for | s1, a prepared spec | l1, a light plan that waited for its approval |
+|---|---|---|
+| whole, by the transcript | 2,601 characters: the result of the review, the summary, all four business rules word for word, the first item with its options | 3,759 characters: both parts of the page, both rules, the changed one with the words of today |
+| the last text of its turn, no tool call after it | yes | yes |
+| the question in words | "Should a cancellation be final?" | "Do you approve this plan, with …?" |
+
+In s1 the two later items went by the question tool, each with its whole context in the question. The three answers stand in `history.md`, the items file has its form as before, and the spec was approved with the list "Chosen without asking you".
+
+**The general rules** arrived whole, all three parts, in the four sessions of (a) and (c) and in their six agents.
+
+| | |
+|---|---|
+| Date | 2026-12-31 |
+| Plugin | by `--plugin-dir`: (b) a copy of the tree before the change, (a) and (c) one after the first review and its repairs. After the runs one sentence of `_task-forming.md` was made clearer: which question is asked in words; no run asked it |
+| Claude Code | 2.1.358 by its path, auto mode, sandboxed, settings of the project and the local file only; t1 in tmux, 150 by 60, the others with `-p` |
+| The user | a sheet written before (a) and (c); the worker picked the answers from it. In p1 the worker picked the second option of the first question instead of the first, which decides nothing |
+| Cost | by the transcripts and `model-prices.json`, for every run |
+| A fault of the kit | the starting project of 019-9 has a commit that deletes three files; y1 named it, asked, and restored them |
+
+## What 019-10 does not show
+
+- `finalize` at REJECTED, at a report without a verdict, or with a conductor.
+- Four of the five places that named the question tool: the first question when a task is formed, setup, the issues of `decompose`, the size of a request; and the approval of a plan on the full path.
+- The conductor that asks the items of a spec.
+- What each other skill does with the general rule; of those that say nothing of the tool only `light` and `finalize` ran.
+
+## Reviews of 019-10
+
+One reviewer who did not write the change, in three rounds, with no critical finding. The first had 4 Warnings and 8 Infos: what a runner returns at the stop, from where the conductor takes the business rules, long texts that stand in a file, and which question is "the first". The second read the repairs and checked this part against the logs: 2 Warnings and 2 Infos, among them that `/soliton:decompose` has no scout. The third looked at these repairs. One Info is in Forge's own text and not changed: `_door.md` sends a feature with a `verification.md` that did not pass on to `/soliton:finalize`, which now stops with the right message.
+
+## Logs of 019-10
+
+`LOGS/019-10/`: an archive for each run, with its stream, transcripts and project (t1: its screen), and `019-10-scripts.tar.gz` with the kit, the sheet and the starting projects.

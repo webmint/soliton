@@ -95,6 +95,21 @@ FINALIZE = [
     Departure("FN8", "[edited agent files]", "[edited agent and layer files]"),
     Departure("FN9", ", or \"escape analysis skipped — no checklists\"", ""),
 
+    # VD: row 019-10 of plans/019-roles-and-tickets.md, an invention: no squash after a verify that did not pass.
+    Departure("VD", 'in a `**Format**: 2` spec\n',
+              'in a `**Format**: 2` spec\n   - **Verdict**: when the feature has a `verification.md`, read its '
+              'Overall Verdict. Only APPROVED goes on: a later verify that does not pass leaves the `Complete` of '
+              'an earlier one in the spec. Otherwise stop before anything is written, committed or squashed '
+              '(autonomous mode: return `blocked` with `blockers: STOP 6 (last verify: <the verdict>, <the '
+              'reason>)`):\n     - NEEDS WORK: "⛔ The last verify ended with NEEDS WORK: [its Critical issues, in '
+              'words]. Repair them with `/soliton:fix`, then run `/soliton:verify specs/<directory>` again."\n     '
+              '- REJECTED: "⛔ The last verify ended with REJECTED: [the reason, in words]. The rework is a new '
+              'task: `/soliton:light` with a request that names this feature and its `verification.md`."\n     - No '
+              'verdict, or none of these three (`waiting for <n> answers`, a template not filled in): "⛔ '
+              '`verification.md` holds no verdict: [what stands there]. Run `/soliton:verify specs/<directory>` '
+              'again."\n\n     Nobody\'s word replaces the verdict, and only `/soliton:verify` writes it. A feature '
+              'without that file goes on to the guard.\n'),
+
     # Question 1, answer (b), and the maintainer's word of 2026-12-23 on the user's own commits, for the first squash.
     Departure("user's commits", "   - The workspace says `squash` or `pushed`: go on.",
               "   - The workspace says `squash` or `pushed`: go on. At the feature's first squash, do not ask about commits that "
@@ -175,6 +190,22 @@ class SkillTest(unittest.TestCase):
             with self.subTest(form, where=where):
                 self.assertIn(form, text)
                 self.assertIn(there, read(os.path.join(PLUGIN, where)))
+
+    def test_the_verdicts_are_those_that_verify_writes(self):
+        text = read(os.path.join(PLUGIN, SKILL))
+        found = re.search(r"^### Overall Verdict\n\[(.+)\]$", read(os.path.join(PLUGIN, "skills", "verify", "SKILL.md")), re.M).group(1)
+        passed, *others = found.split(" / ")
+        self.assertIn(f"Only {passed} goes on", text)
+        for verdict in others:
+            self.assertIn(f"     - {verdict}: \"⛔ The last verify ended with {verdict}: ", text)
+        waiting = "waiting for <n> answers"
+        self.assertIn(f"Overall Verdict: {waiting}", read(os.path.join(PLUGIN, "lib", "_intent-check.md")))
+        self.assertIn(f"`{waiting}`", text)
+
+    def test_the_verdict_is_read_before_anything_is_written(self):
+        text = read(os.path.join(PLUGIN, SKILL))
+        self.assertLess(text.index("   - **Verdict**: "), text.index("wip-commits.py"))
+        self.assertLess(text.index("   - **Verdict**: "), text.index("## PHASE 1.4"))
 
     def test_no_name_of_an_agent_without_the_prefix_and_no_path_of_forge(self):
         text = read(os.path.join(PLUGIN, SKILL))

@@ -192,9 +192,9 @@ Silently scan the project before asking questions: a greenfield project only its
 
 ## STEP 2: Present Findings & Ask Questions
 
-Present what you detected in a clear summary, then ask the user to confirm and fill gaps.
+Present what you detected in a clear summary and ask the user to confirm and fill gaps. The summary is the last text of its turn, with the question of the first category at its end, in words. No tool call follows it: of a text before one the user may get only a short summary. This holds for everything in this skill that the user's answer accepts, the overview of 3.0 among it.
 
-Use AskUserQuestion for each category. Batch related questions. Example flow:
+Use AskUserQuestion for each further category, with what you detected for it in the question itself. Batch related questions. Example flow:
 
 ### Question 1: Project Type
 "I detected [findings]. What type of project is this?"

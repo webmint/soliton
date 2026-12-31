@@ -73,7 +73,22 @@ DOOR = [
     Departure("ST", "3. **Something does", "4. **Something does"),
     Departure("ST", "4. **Everything else**", "5. **Everything else**"),
 ]
-STEP_FILES = {"_door": DOOR, "_task-forming": [], "_scout": [], "_research-report": [], "_light-plan": LIGHT_PLAN,
+TASK_FORMING = [
+    # SH: row 019-10 of plans/019-roles-and-tickets.md, an invention: what is accepted stands last in its turn.
+    Departure("SH", '**A question** (`AskUserQuestion`), one in a message, whatever carries it: the situation and why it '
+              'is open, each option with what follows from it, the recommended one first (an unclear line has '
+              'none). An option holds one decision; what else it would settle stands on its own line. The first '
+              'question also shows what was found so far: what is missing, what changes in how many places, what '
+              'depends on it, what stays. Never ask whether the user ',
+              "**A question** (the first one that rests on what was found, normally the first after the scout's "
+              'report, in words; the others with `AskUserQuestion`), one in a message, whatever carries it: the '
+              'situation and why it is open, each option with what follows from it, the recommended one first (an '
+              'unclear line has none). An option holds one decision; what else it would settle stands on its own '
+              'line. That first one also shows what was found so far: what is missing, what changes in how many '
+              'places, what depends on it, what stays; it is the last text of its turn, the question and its '
+              'options at its end (`_session-flow.md` → "Talking to the User"). Never ask whether the user '),
+]
+STEP_FILES = {"_door": DOOR, "_task-forming": TASK_FORMING, "_scout": [], "_research-report": [], "_light-plan": LIGHT_PLAN,
               "_light-close": LIGHT_CLOSE}
 OWNED = "# Forge-owned: update.sh replaces this file\n"
 SCOUT = [

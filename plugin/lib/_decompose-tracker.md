@@ -21,7 +21,7 @@ The picks of steps 2 and 3 go in one `AskUserQuestion` call.
 
 ## Confirm
 
-Look first at what exists ("Resume From a File", its last paragraph, for every approved issue without a key). Then show where, and how many: the repository with its `visibility`, or the project, the issue type of each level (Jira), the number of issues, the number of links with their kind; each text was approved by itself, so not the texts again; each ticket that waits, and why. A `PUBLIC` repository: say that everyone can read them. Without what a link needs, name what is missing and say that the dependencies stay text only, recorded as not linked so that a later run on the file creates them; the issues are still created. Ask (`AskUserQuestion`): **yes** or **no**.
+Look first at what exists ("Resume From a File", its last paragraph, for every approved issue without a key). Then the last text of the turn shows where, and how many: the repository with its `visibility`, or the project, the issue type of each level (Jira), the number of issues, the number of links with their kind; each text was approved by itself, so not the texts again; each ticket that waits, and why. A `PUBLIC` repository: say that everyone can read them. Without what a link needs, name what is missing and say that the dependencies stay text only, recorded as not linked so that a later run on the file creates them; the issues are still created. It ends with the question, in words: **yes** or **no**.
 
 **No, a failed read, or no type fitting a level** (say why): the choices made in this run are removed from the header (recorded ones the created issues used stay); nothing is created; the file stays, and `/soliton:decompose decompositions/<file>.md` creates them later. Go to PHASE 8.
 

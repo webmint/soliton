@@ -1071,8 +1071,9 @@ def light_close(project: str, feature: str) -> Tuple[List[str], List[str]]:
 
 def verify_close(project: str, feature: str, spans: List[Tuple[Repo, Span]]) -> Tuple[List[str], List[str]]:
     """(why a feature of the full path has to be verified again, what cannot be told): the product code as committed against the code
-    that `verification.md` saw. Nothing without that file: only an APPROVED verify, which writes it, makes a spec Complete, and
-    `/soliton:finalize` stops at any other status. Nothing once the feature was squashed: what comes later has a review of its own."""
+    that `verification.md` saw. What its verdict says is not asked here: a later verify that does not pass leaves the spec Complete, so
+    `/soliton:finalize` reads the verdict itself, before it calls this. Nothing without that file. Nothing once the feature was
+    squashed: what comes later has a review of its own."""
     light_step, code_state = (importlib.import_module(name) for name in ("light-step", "code-state"))
     folder = f"specs/{feature}"
     report = os.path.join(project, folder, "verification.md")

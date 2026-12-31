@@ -74,6 +74,15 @@ FLOW = [
     Departure("G3", "to that gate's checklist", "to the project's part of that gate's checklist"),
     Departure("G3", "the project adjusts its checklist, or switches it off on the `**Gate**:` line",
               "the project adjusts its part, or switches the gate off on the `**Gate**:` line there"),
+    # SH: row 019-10 of plans/019-roles-and-tickets.md, an invention: what is accepted stands last in its turn.
+    Departure("SH", '(`<PLUGIN>/lib/storage-rules.md` → "Labels").\n',
+              '(`<PLUGIN>/lib/storage-rules.md` → "Labels").\n- **What the user accepts stands last**: a plan, a '
+              'list, a diagnosis, the words of a rule, whatever an answer accepts, stands whole in the last text '
+              'of its turn, with the question under it in words. No tool call follows it: of a text before one the '
+              'user may get only a short summary. So run and write first what has to be done, then show. Of '
+              'something long that stands in a file: its path, and in the message what the answer decides. The '
+              'question tool stays for a question that itself holds everything it decides. The rule binds the '
+              'session that asks the user; a subagent, a runner among them, only hands its text on.\n'),
 ]
 
 STATE_TITLE = "# General rules, part 3: records, compaction and commits"

@@ -39,7 +39,7 @@ Ask: <the question, or the statement>
 
 Each item stands on its own: the user answers it without the reader's version open. Every `question` and `copy` item has a default and two to four options (the dialog's limit). Items are numbered `Item 1`, `Item 2`…; the numbers stay fixed until the items are rebuilt.
 
-**The first item also opens the approval**: the dialog may be all the user sees. Its `Context` begins with what they need before any answer, one short line each, in words, without list marks, and an empty line parts these lines from its own sentences. The question shows them as they stand here:
+**The first item also opens the approval**. Its `Context` begins with what they need before any answer, one short line each, in words, without list marks, and an empty line parts these lines from its own sentences. They open the message of section 3 as they stand here:
 
 ```
 Context: <the gate result: how many Criticals and Warnings (a plan: all lenses together, a merged finding once) and what became of them; each one still open, by name>
@@ -68,13 +68,19 @@ Write `<dir>/gates/<a>-reader.md`, in the language the user writes in. It is wha
 - **Plan sections**: the shape of the change (the modules and how they connect); what is reused and what is new, and why; the copies it keeps, with their count; every design decision with the option not taken; the order of the work (the Build Order); what stays without a test and why (every `Not tested:` line); each outside fact marked `unverified`, with what goes wrong when it is not so; risks.
 - **Nothing more**: it states no behaviour, order or limit that the artifact does not state.
 - **Chosen without asking you**: the choices recorded as `assumed, not asked` (in an older artifact: `recommended, not settled`) and the named options of every round that still hold, one numbered list, each keeping its number: `<n>. <the option>; instead of: <the alternative>`, with what the user would notice then when the effect differs. It ends with one sentence: the user can change any of them by its number, and need not answer. No named option: no such section.
-- **No list of questions**: the items are asked in the dialog (section 3). The last line says how many items follow.
+- **No list of questions**: the items are asked one by one (section 3). The last line says how many items follow.
 
 Run `python3 "<PLUGIN>/scripts/spec_lint.py" reader <dir> <a>` (a later round: with `--later-round`) and fix the reader's version and the items until it exits 0 (exit 2: note the message in the HARD GATE summary and go on).
 
 ## 3. Asking
 
-Tell the user, in words: the gate result (`_independent-gate.md` → "At the HARD GATE"), the reader's version's path, the number of items and, for a spec, its business rules (`_writing.md` → "Business Rules", **The yes**). Then ask the items **one at a time**: one `AskUserQuestion` call per item, the next only after its answer, the item's `Context` and `Ask` as the question, its options in order with the default first. A statement's options are "Correct" and "Not quite"; the free-text option takes a correction. There is no "all defaults" shortcut.
+Ask the items **one at a time**, the next only after the answer to the one before.
+
+**The first item stands in the message that opens the round**, the last text of its turn (`_session-flow.md` → "Talking to the User"). In words, and each thing once: the opening lines of the first item's `Context` (the gate result, the reader's version's path, the number of items); what `_independent-gate.md` → "At the HARD GATE" names beyond them; for a spec its business rules (`_writing.md` → "Business Rules", **The yes**); what the calling skill adds; at its end the item's own sentences, its `Ask` and its options, the default first. No tool call follows. A round that is taken up again opens in the same way, with its first open item. The answer is one to this item alone: a plain yes confirms a statement; to a question with options, ask which one. What it says about anything else in the message is a change request (section 4).
+
+**Each later item**: one `AskUserQuestion` call, the item's `Context` and `Ask` as the question, its options in order with the default first; the free-text option takes a correction.
+
+A statement's options are "Correct" and "Not quite". There is no "all defaults" shortcut.
 
 Change nothing in the artifact and ask nothing new before the round's last answer. An answer that makes a later item of the round pointless drops that item; one that raises a new question leaves it to the next round.
 
@@ -104,5 +110,5 @@ No item left: write `No items.` into the file and approve.
 In a `/soliton:conduct` run (`_autonomous-mode.md`), the user is asked by the conductor, not by a runner (point `specify`; point `plan`):
 - **The spec-gate or plan-gate runner**, after the Loop, writes the items and the reader's version, runs the check, commits the artifact, the gate reports, the items, the reader's version and its run report, and returns `status: blocked (user gate <specify|plan>)` with both paths. It never sets `**Status**: Approved`. When the gate is off, the authoring runner does the same at its HARD GATE.
 - **Chosen without asking**: the runner that approves copies the reader's list of that name, whole, under `Taken without asking:` in the `## HARD GATE notes` of its run report; the conductor copies it whole into one message, at the end of the turn that launches the next runner. An option the user then changes goes to a fresh runner of that gate as an answer; a plan and a breakdown written since are made again (tasks started: as section 4 says, `STOP 6 (tasks started: <numbers>)`).
-- **The conductor** asks at once in a task run and parks the spec in a roadmap run (`/soliton:conduct` → "Task and Roadmap Runs"). When it asks (at once or on resume), it tells the user the reader's version's path, reads `gates/<a>-items.md`, asks the items as section 3 says, and launches a fresh `spec-gate` or `plan-gate` runner (also when the gate is off) whose Inputs carry `User answers at the HARD GATE:` and each item number with its Ask and answer, verbatim (a dropped one: `dropped`, with the item that made it pointless).
+- **The conductor** asks at once in a task run and parks the spec in a roadmap run (`/soliton:conduct` → "Task and Roadmap Runs"). When it asks (at once or on resume), it tells the user the reader's version's path, reads `gates/<a>-items.md`, asks the items as section 3 says (the business rules: what `python3 "<PLUGIN>/scripts/project-docs.py" rules <dir>` prints; what the calling skill adds is left out), and launches a fresh `spec-gate` or `plan-gate` runner (also when the gate is off) whose Inputs carry `User answers at the HARD GATE:` and each item number with its Ask and answer, verbatim (a dropped one: `dropped`, with the item that made it pointless).
 - **That runner** does not run the gate first. It records the answers in `history.md` and applies section 4, re-gating only what the answers change (nothing when the gate is off). It then approves and commits (the copy too), or commits and returns `blocked (user gate <specify|plan>)` again with the next round's items (an answer that changes the spec: as section 4 says).

@@ -125,6 +125,10 @@ STORAGE_RULES = [
     Departure("V2", "`update.sh` never touches that file. It adds to Forge's rules.",
               "no update touches that file. It adds to Soliton's rules."),
     Departure("L7a", 'as `<PLUGIN>/lib/_writing.md` → "Tasks" says', 'as `_writing.md` → "Tasks" says'),
+    # SH: row 019-10 of plans/019-roles-and-tickets.md, an invention: what is accepted stands last in its turn.
+    Departure("SH", 'ask with `AskUserQuestion`: "divide it with `/soliton:decompose`", ',
+              'ask with `AskUserQuestion`, the signals and their numbers in the question itself: "divide it with '
+              '`/soliton:decompose`", '),
 ]
 
 # The commands of the shared steps in the source repository, run as written.

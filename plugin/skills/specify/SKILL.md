@@ -259,7 +259,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/lib/_independent-gate.md` and run the **spec-gate** 
 
 **HARD GATE**: The spec MUST be approved before proceeding to `/soliton:plan`.
 
-Read `${CLAUDE_PLUGIN_ROOT}/lib/_approval.md` and run it: the user approves the spec by answering its items, one at a time, in both delivery modes (a `/soliton:conduct` runner: its "Conductor Mode"). With the gate result, tell the user in words:
+Read `${CLAUDE_PLUGIN_ROOT}/lib/_approval.md` and run it: the user approves the spec by answering its items, one at a time, in both delivery modes (a `/soliton:conduct` runner: its "Conductor Mode"). The message that opens the approval and ends with the first item also holds, in words:
 - the spec's path and, for a `**Format**: 2` spec, its `## 1. Summary`;
 - its business rules, as `_writing.md` → "Business Rules", **The yes**, says;
 - each value the run picked within an answer or the request, with the answer it came from (its `Q-N` in brackets) or "the request";
