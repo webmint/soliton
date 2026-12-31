@@ -24,10 +24,10 @@ Advisory only: it also lists `sleep` processes and `until`/`while ... sleep` she
 (default 15) whose working directory is inside the worktree, as `warning: stale wait: pid <pid> age <age> cwd <dir>:
 <command>`. It cannot tell an orphan from the bounded wait of a runner that is still alive, so it warns, never changes
 the exit code, and never kills anything. When `ps` is unavailable the check is skipped with one line saying so.
-Tree state cannot show a nested agent that is still running but has not touched the tree yet. For that, pass the runner
-that just returned with `--runner <agent-id|transcript>` (repeatable): its transcript is replayed by
-`<PLUGIN>/scripts/nested-pending.py` (the agents and background shells it launched, and, recursively, those of the agents
-it launched), and each launch with no final completion notification becomes a problem line
+Tree state cannot show nested work that is still running but has not touched the tree yet. For that, pass the runner that
+just returned with `--runner <agent-id|transcript>` (repeatable): its transcript is replayed by
+`<PLUGIN>/scripts/nested-pending.py` (the agents and background shells it launched, and, recursively, those of the agents it
+had in the background), and each one that has not ended becomes a problem line
 `runner <id>: nested work still pending: <item>`. Only ids, kinds, types and timestamps are printed.
 
 Prints `ok`, or one line per problem. Exit codes: 0 ok; 1 problems; 2 bad usage, not a git repository, an unusable

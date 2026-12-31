@@ -1,50 +1,44 @@
 #!/usr/bin/env python3
 """Hand-back guard (PreToolUse hook, matcher Agent|SubagentHandback, Soliton-owned).
 
-1. `Agent` called inside a subagent with `run_in_background`: refused. In the foreground the report comes back as the
-   tool result, several calls in one message still run in parallel, and there is nothing left to wait for. In an
-   interactive session the field does not exist and every agent runs in the background; there only 2 acts.
-2. `SubagentHandback`: refused while work the runner launched is pending, as below. What can still be pending is a
-   background shell (`run_in_background`, or a command that outlasted its timeout) or an agent the harness moved to the
-   background. After the hand-back nobody reads its result: Claude Code stops the shell of a foreground subagent and
-   lets that of a background one run on (code.claude.com/docs/en/tools-reference, "When a background command stops").
+1. `Agent` called inside a subagent with `run_in_background`: refused. Without it several calls in one message still run
+   in parallel, and where Claude Code runs them in the foreground there is nothing left to wait for.
+2. `SubagentHandback`: refused while work the runner launched is pending: an agent, or a background shell
+   (`run_in_background`, or a foreground command that Claude Code moved to the background). After the hand-back nobody
+   reads its result, and it may go on writing in the tree the next phase starts in: Claude Code stops the shell of a
+   foreground subagent and lets that of a background one run on (code.claude.com/docs/en/tools-reference, "When a
+   background command stops").
 
-A runner (a subagent) hands its result back with the tool `SubagentHandback`; the call ends its run. When the runner
-launched an agent or a background shell and has not yet seen its final completion notification, handing back early
-leaves that work running unwatched, and the next phase starts in a tree it still writes to (`_autonomous-mode.md` ->
-"Nested agents in the foreground"). Text rules did not stop it; this hook does, from the runner's own transcript.
+An agent launched without `run_in_background` may run in the background all the same: in the terminal it usually does, and
+its report arrives later as a notification or a message; in print mode the report is the tool result.
 
 Input: the PreToolUse JSON on stdin (`tool_input.message`, `tool_use_id`, `agent_id`, `session_id`, `transcript_path`,
 `cwd`, optional `agent_transcript_path`). Exit codes: 0 allow (silent, or one warning line on stderr when the guard
 fails open); 2 deny, with the reason on stderr (the model reads it). The message text is never printed back.
 
-How the pending work is found: the calling subagent's own transcript (JSONL) is replayed in order. Launches are
-`Agent` results with `toolUseResult.agentId` and `isAsync`/`status == "async_launched"`, and any tool result with a
-`toolUseResult.backgroundTaskId` (a `run_in_background` shell, or a foreground one that timed out and was moved to
-the background). Since about Claude Code 2.1.337 a subagent's transcript mostly leaves `toolUseResult` out; then the
-fixed first sentence of the tool's own result gives the id (LAUNCHED_AGENT, LAUNCHED_SHELL). Completions are task notifications and peer hand-backs, taken only from trusted record shapes (a
-record whose `origin.kind` is `task-notification`, a `queued_command` attachment with `commandMode`
-`task-notification`, or an `isMeta` user record that starts with the tag), never from tool output text, which can quote
-the tag. A notification with a final status ends the item unless its summary or note says the agent is "waiting on its
-own background work" (it stopped with background work of its own and may resume) or its status is still in flight
-(running, pending, in_progress, queued); every other status is final. `TaskStop`/`KillShell` ends an item;
-`SendMessage` to a finished agent makes it pending again (the only way an agent is re-pended). Only the first launch
-record of an id counts: a later echo of a `backgroundTaskId` (an output-reading tool) or a launch record seen after the
-item's final notification does not make it pending again. Both the current `Agent` tool and the legacy `Task` tool
-name are recognised.
+How the pending work is found: the calling subagent's own transcript (JSONL) is replayed in order. A launch is an Agent
+result with `toolUseResult.agentId` and `isAsync`/`status == "async_launched"`, a shell result with a
+`toolUseResult.backgroundTaskId` or, since a subagent's transcript mostly leaves `toolUseResult` out, a result that starts
+with the tool's fixed sentence (LAUNCHED_AGENT, LAUNCHED_SHELL). It ends with a task notification of a final status or an
+agent's hand-back message, taken only from trusted record shapes (`notification_text`, `peer_handback`), never from tool
+output text, which can quote them; or with `TaskStop`/`KillShell`. Every status is final but running, pending, in_progress
+and queued, and a notification that says the agent is "waiting on its own background work". `SendMessage` to a finished
+agent makes it pending again, one that had run in the foreground too (`resumedAgentId`); a later echo of a launch does not.
 
-A notification can also never come, or say "waiting on its own background work" with no word after it, although the
-agent has long finished (124 of 125 pending agents in 11,088 saved transcripts). So before an agent counts as pending,
-its own transcript (`agent-<id>.jsonl` beside the caller's) is read: an agent that ended its turn or handed back, got
-no message since, and has no unfinished work of its own, is finished (`finished_by_itself`). One that ended a turn after
-launching work of its own may still be woken by that work's notification, so it must have been quiet for a minute.
+A command made only of `sleep`, `echo` and `true` (WAIT_ONLY) is the runner's wait, not work: Claude Code moves it to the
+background when a message arrives. It is never pending, and its end is no news that resets the loop guard.
+
+A notification can also never come. So before an agent counts as pending, its own transcript (`agent-<id>.jsonl` beside the
+caller's) is read: an agent that ended its turn or handed back, got no message since, and has no unfinished work of its
+own, is finished once it has been quiet for a minute (`finished_by_itself`). Until then its report may still be on the way
+to the runner, or a notification of its own work may wake it.
 
 Allowed anyway:
   - a real STOP: the message has a `status: blocked` field, a `blockers:` field with a STOP number, and a `nested:`
     field that names every pending id (a bare `status: blocked` plus a vague nested line is not enough). A field is its
     `key:` line plus the continuation lines up to the next `key:` line, and markdown bold or backticks around a key
     (`**status**: blocked`) are tolerated;
-  - the loop guard: after LOOP_LIMIT refused hand-backs since the last notification or peer hand-back (other tool calls
+  - the loop guard: after LOOP_LIMIT refused hand-backs since the last notification of its work (other tool calls
     between the attempts do not reset the count), the guard lets the call through with a logged warning. After a refused
     hand-back Claude Code asks for the report up to three times when the runner ends its turn, then ends the run without
     a report, so the limit stays below that;
@@ -60,8 +54,8 @@ without `.claude/soliton/` has no configuration) has DELIVERY_MODE "autonomous",
 when the environment sets SOLITON_NESTED_WAIT_GUARD=1. SOLITON_NESTED_WAIT_GUARD=0 forces it off. A missing or invalid
 config file counts as interactive (inactive). Inactive = exit 0, silent.
 
-The parser (`scan`, `pending_work`, `launched_work`) is pure and importable (<PLUGIN>/scripts/nested-pending.py loads it
-by path). Python 3.9+, standard library only.
+The parser (`scan`) is pure and importable (<PLUGIN>/scripts/nested-pending.py loads it by path).
+Python 3.9+, standard library only.
 """
 from __future__ import annotations
 
@@ -81,24 +75,33 @@ from soliton_config import is_autonomous, project_config, project_folder  # noqa
 TOOL_NAME = "SubagentHandback"
 ENV_SWITCH = "SOLITON_NESTED_WAIT_GUARD"
 LOG_NAME = os.path.join("soliton", "nested-wait-guard.log")
-# Refused hand-backs since the last notification or peer hand-back (other tool calls between them do not reset the
+# Refused hand-backs since the last notification of the runner's work (other tool calls between them do not reset the
 # count; a successful hand-back does) after which the guard lets the call through.
 LOOP_LIMIT = 2
 # Newest subagent transcripts searched for this call's tool_use_id when no direct path is known.
 SEARCH_CAP = 32
+# An agent that ended without a report in the runner's transcript counts until its own has been unchanged this long.
 QUIET_SECONDS = 60
 SEARCH_CHUNK = 1 << 20
 # The tool that launches an agent: the current name and the legacy one.
 AGENT_TOOLS = frozenset({"Agent", "Task"})
 SHELL_TOOLS = frozenset({"Bash", "PowerShell"})
 # The first sentence of the tool's own result for a launch, anchored at the start: output that quotes it later is not one.
-LAUNCHED_AGENT = re.compile(r"\s*Async agent launched successfully\b.{0,400}?\bagentId: ([\w-]+)", re.S)
-LAUNCHED_SHELL = re.compile(r"\s*Command (?:running in background with ID: |[^\n]{0,120}?moved to the background \(ID: )"
+LAUNCHED_AGENT = re.compile(r"\s*(?:Async agent launched successfully|The agent has not finished)\b.{0,600}?\bagentId: ([\w-]+)", re.S)
+LAUNCHED_SHELL = re.compile(r"\s*Command (?:running in background with ID: |was manually backgrounded by user with ID: |"
+                            r"[^\n]{0,120}?moved to the background \(ID: )"
                             r"([\w-]+)")
+# A shell command that only waits: `sleep`, `echo` and `true` with plain arguments, joined by `;`, `&&` or a new line. A
+# redirect, a pipe, a single `&`, a substitution, a variable or any other command makes it work.
+_ARGUMENT = r"""(?:[^\s;&|<>()$`\\"']|'[^'\n]*'|"[^"$`\\\n]*")+"""
+_WAIT_STEP = rf"(?:sleep|echo|true)(?:[ \t]+{_ARGUMENT})*[ \t]*"
+WAIT_ONLY = re.compile(rf"\s*{_WAIT_STEP}(?:(?:;|&&|\n)\s*{_WAIT_STEP})*;?\s*")
+RESUMED_AGENT = re.compile(r'\s*\{"success":\s*true\b.*?"resumedAgentId":\s*"([\w-]+)"', re.S)
 # Notification statuses that mean "not finished yet"; every other status is final.
 IN_FLIGHT_STATUSES = frozenset({"running", "pending", "in_progress", "queued"})
 WAITING_MARKERS = ("waiting on its own background work", "may resume on its own")
 STOP_TOOLS = frozenset({"TaskStop", "KillShell"})
+GONE_TASK = re.compile(r"No task found|is not running", re.I)
 # A line must hold one of these to be worth decoding (most lines of a long transcript hold none).
 PREFILTER = ("tool_result", "tool_use", "task-notification", "handback")
 NOTIFICATION_BLOCK = re.compile(r"<task-notification>(.*?)</task-notification>", re.S)
@@ -126,10 +129,8 @@ class Scan(NamedTuple):
     """Result of replaying a transcript."""
 
     pending: list[Pending]  # launched and not finished, in launch order
-    launched: list[Pending]  # everything launched, in launch order (finished or not)
-    # refused SubagentHandback results since the last notification or peer hand-back of tracked work,
-    # or a successful hand-back
-    denials: int
+    launched: list[Pending]  # everything put in the background, in launch order (finished or not)
+    denials: int  # refused hand-backs since the last notification of launched work, or since a successful one
 
 
 def decode_lines(lines) -> list[dict[str, Any]]:
@@ -194,27 +195,12 @@ def tag(block: str, name: str) -> str:
 
 
 def is_final(block: str) -> bool:
-    """Whether a notification block ends its item. It does not when the summary or note carries a waiting marker (the
-    agent stopped with background work of its own) or the status is still in flight; every other status is final."""
-    status = re.sub(r"[\s-]+", "_", tag(block, "status").lower())
-    if status in IN_FLIGHT_STATUSES:
+    """Whether a notification block ends its item. It does not when the status is still in flight, or the summary or note
+    says that the agent stopped with background work of its own; every other status is final."""
+    if re.sub(r"[\s-]+", "_", tag(block, "status").lower()) in IN_FLIGHT_STATUSES:
         return False
     text = (tag(block, "summary") + " " + tag(block, "note")).lower()
     return not any(marker in text for marker in WAITING_MARKERS)
-
-
-def is_peer_handback(record: dict[str, Any]) -> str | None:
-    """The sender id of a peer hand-back record (a subagent's report arriving), else None."""
-    origin = record.get("origin")
-    if record.get("type") != "user" or not isinstance(origin, dict):
-        return None
-    if origin.get("kind") != "peer" or not origin.get("handback"):
-        return None
-    sender = origin.get("from") or origin.get("senderTaskId")
-    return sender if isinstance(sender, str) and sender else None
-
-
-GONE_TASK = re.compile(r"No task found|is not running", re.I)
 
 
 def result_text(block: dict[str, Any]) -> str:
@@ -228,113 +214,104 @@ def result_text(block: dict[str, Any]) -> str:
     return ""
 
 
+def peer_handback(record: dict[str, Any]) -> str | None:
+    """The id of the agent whose hand-back message this record delivers, else None."""
+    attachment = record.get("attachment")
+    if record.get("type") == "attachment" and isinstance(attachment, dict) and attachment.get("type") == "queued_command":
+        origin = attachment.get("origin")
+    else:
+        origin = record.get("origin") if record.get("type") == "user" else None
+    if not isinstance(origin, dict) or origin.get("kind") != "peer" or not origin.get("handback"):
+        return None
+    sender = origin.get("from") or origin.get("senderTaskId")
+    return sender if isinstance(sender, str) and sender else None
+
+
+def launched_item(name: str, tool_input: dict[str, Any], result: Any, text: str, timestamp: str) -> Pending | None:
+    """The background work that a tool result reports as launched, else None. A command that only waits is no work."""
+    result = result if isinstance(result, dict) else {}
+    if name in AGENT_TOOLS:
+        in_background = result.get("isAsync") is True or result.get("status") == "async_launched"
+        kind, work_id, launch = "agent", result.get("agentId") if in_background else None, LAUNCHED_AGENT.match(text)
+        label = str(tool_input.get("subagent_type") or "unspecified")
+    elif name in SHELL_TOOLS and not WAIT_ONLY.fullmatch(str(tool_input.get("command") or "")):
+        kind, work_id, launch, label = "shell", result.get("backgroundTaskId"), LAUNCHED_SHELL.match(text), name
+    else:
+        return None
+    work_id = work_id or (launch.group(1) if launch else "")
+    return Pending(kind, str(work_id), label, timestamp) if work_id else None
+
+
 def scan(records: list[dict[str, Any]]) -> Scan:
-    """Replay decoded transcript records in order and return the pending work, all launches and the denial count."""
+    """Replay decoded transcript records in order: the pending work, all launches and the denial count."""
     uses: dict[str, tuple[str, dict[str, Any]]] = {}  # tool_use id -> (tool name, input)
-    items: dict[str, Pending] = {}  # work id -> launch
-    state: dict[str, bool] = {}  # work id -> still pending
-    by_use: dict[str, str] = {}  # launching tool_use id -> work id
-    names: dict[str, str] = {}  # agent name -> agent id
-    finalised: set[str] = set()  # ids a final notification has ended (also when it came before the launch record)
+    items: dict[str, Pending] = {}
+    aliases: dict[str, str] = {}  # the launching tool_use id and an agent's name -> work id
+    ended: set[str] = set()  # also when the notification came before the launch record
     denials = 0
-
-    def resolve(ref: Any) -> str | None:
-        if not isinstance(ref, str):
-            return None
-        return ref if ref in items else names.get(ref)
-
-    def launch(item: Pending, use_id: str) -> None:
-        """Record a launch. Only the first record of an id counts; a later echo never re-pends it."""
-        by_use.setdefault(use_id, item.id)
-        if item.id in items:
-            return
-        items[item.id] = item
-        state[item.id] = item.id not in finalised
-
     for record in records:
-        timestamp = record.get("timestamp") if isinstance(record.get("timestamp"), str) else ""
-        text = notification_text(record)
-        sender = is_peer_handback(record)
-        if text is not None:
-            for block in NOTIFICATION_BLOCK.findall(text):
-                raw_id = tag(block, "task-id")
-                work_id = resolve(raw_id) or by_use.get(tag(block, "tool-use-id")) or raw_id
-                if work_id in items:
-                    denials = 0  # news about work this runner launched; events of other ids (Monitor) do not count
-                if work_id and is_final(block):
-                    finalised.add(work_id)
-                    if work_id in items:
-                        state[work_id] = False
-        if sender is not None and sender in items:
+        for block in NOTIFICATION_BLOCK.findall(notification_text(record) or ""):
+            work_id = tag(block, "task-id")
+            if work_id not in items:
+                work_id = aliases.get(tag(block, "tool-use-id"), work_id)
+            if work_id in items:
+                denials = 0  # news about work this runner launched; events of other ids (Monitor) do not count
+            if is_final(block):
+                ended.add(work_id)
+        sender = peer_handback(record)
+        if sender in items:
             denials = 0
-            state[sender] = False
-        if record.get("type") == "assistant":
-            for block in message_blocks(record):
-                if block.get("type") == "tool_use" and isinstance(block.get("id"), str):
-                    tool_input = block.get("input")
-                    uses[block["id"]] = (str(block.get("name")), tool_input if isinstance(tool_input, dict) else {})
-            continue
-        if record.get("type") != "user":
-            continue
-        result = record.get("toolUseResult")
-        result = result if isinstance(result, dict) else {}
+            ended.add(sender)
         for block in message_blocks(record):
-            if block.get("type") != "tool_result":
+            tool_input = block.get("input")
+            if record.get("type") == "assistant" and block.get("type") == "tool_use":
+                uses[str(block.get("id"))] = (str(block.get("name")), tool_input if isinstance(tool_input, dict) else {})
+            if record.get("type") != "user" or block.get("type") != "tool_result":
                 continue
-            use_id = block.get("tool_use_id") if isinstance(block.get("tool_use_id"), str) else ""
+            use_id = str(block.get("tool_use_id"))
             name, tool_input = uses.get(use_id, ("", {}))
-            failed = block.get("is_error") is True
+            failed, text, timestamp = block.get("is_error") is True, result_text(block), str(record.get("timestamp") or "")
             if name == TOOL_NAME:
                 # Other tool calls between refusals do not reset the count: a runner trapped by a false pending
                 # usually does other work between its attempts, and the guard must still release it.
                 denials = denials + 1 if failed else 0
-            agent_id = result.get("agentId")
-            shell_id = result.get("backgroundTaskId") or result.get("shellId")
-            launched_async = result.get("isAsync") is True or result.get("status") == "async_launched"
-            if not result and not failed:
-                text = result_text(block)
-                if name in AGENT_TOOLS and (match := LAUNCHED_AGENT.match(text)):
-                    agent_id, launched_async = match.group(1), True
-                elif name in SHELL_TOOLS and (match := LAUNCHED_SHELL.match(text)):
-                    shell_id = match.group(1)
-            if name in AGENT_TOOLS and isinstance(agent_id, str) and launched_async:
-                label = tool_input.get("subagent_type")
-                launch(Pending("agent", agent_id, label if isinstance(label, str) and label else "unspecified",
-                               timestamp), use_id)
-                if isinstance(tool_input.get("name"), str):
-                    names[tool_input["name"]] = agent_id
-            elif isinstance(shell_id, str) and shell_id and name and name not in STOP_TOOLS and not failed:
-                launch(Pending("shell", shell_id, name, timestamp), use_id)
-            if failed:
-                if name in STOP_TOOLS and GONE_TASK.search(result_text(block)):
-                    gone = resolve(tool_input.get("task_id") or tool_input.get("shell_id"))
-                    if gone:
-                        finalised.add(gone)
-                        state[gone] = False
-                continue
-            if name in STOP_TOOLS:
-                stopped = resolve(tool_input.get("task_id") or tool_input.get("shell_id"))
-                if stopped:
-                    state[stopped] = False
-            elif name == "SendMessage":
-                target = resolve(tool_input.get("to"))
-                if target and items[target].kind == "agent" and not state.get(target, False):
-                    state[target] = True
-                    items[target] = items[target]._replace(launched=timestamp or items[target].launched)
-    pending = [item for key, item in items.items() if state.get(key)]
-    return Scan(pending, list(items.values()), denials)
+            elif name in STOP_TOOLS and (not failed or GONE_TASK.search(text)):
+                stopped = str(tool_input.get("task_id") or tool_input.get("shell_id"))
+                ended.add(aliases.get(stopped, stopped))
+            elif name == "SendMessage" and not failed:
+                target = str(tool_input.get("to"))
+                target = aliases.get(target, target)
+                result, resumed = record.get("toolUseResult"), RESUMED_AGENT.match(text)
+                resumed_id = (result.get("resumedAgentId") if isinstance(result, dict) else None) or (resumed and resumed.group(1))
+                if resumed_id and resumed_id not in items:  # it had run in the foreground, so its launch is no item
+                    items[resumed_id] = Pending("agent", resumed_id, "resumed", timestamp)
+                    ended.discard(resumed_id)
+                target = resumed_id or target
+                if target in ended and target in items and items[target].kind == "agent":
+                    ended.discard(target)
+                    items[target] = items[target]._replace(launched=timestamp)
+            item = None if failed else launched_item(name, tool_input, record.get("toolUseResult"), text, timestamp)
+            if item:
+                items.setdefault(item.id, item)
+                aliases[use_id] = item.id
+                if item.kind == "agent" and tool_input.get("name"):
+                    aliases[str(tool_input["name"])] = item.id
+    return Scan([item for item in items.values() if item.id not in ended], list(items.values()), denials)
 
 
 def finished_by_itself(folder: str, agent_id: str, depth: int = 0) -> bool:
     """Whether the agent's own transcript shows that it has ended: its last message ends a turn or is a hand-back that
-    went through, and what it launched itself has ended too. False when the transcript is missing or unreadable."""
+    went through, it has been quiet for QUIET_SECONDS, and what it launched itself has ended too. False when the
+    transcript is missing or unreadable. Asked only about an agent whose report the runner's transcript does not hold."""
     path = os.path.join(folder, f"agent-{agent_id}.jsonl")
     if depth > 4 or not re.fullmatch(r"[\w-]+", agent_id):
         return False
     last: dict[str, Any] = {}
     handed_back: set[str] = set()
-    ended = returned = False
+    ended = False
     try:
+        if time.time() - os.path.getmtime(path) < QUIET_SECONDS:
+            return False
         with open(path, "rb") as handle:
             for line in handle:
                 if b'"type":"user"' not in line and b'"type":"assistant"' not in line and b'"type": "' not in line:
@@ -353,14 +330,11 @@ def finished_by_itself(folder: str, agent_id: str, depth: int = 0) -> bool:
                     ended = message.get("stop_reason") in ("end_turn", "stop_sequence") and not any(
                         b.get("type") == "tool_use" for b in blocks)
                 else:  # a user record after the end is a new message to the agent, except the result of its hand-back
-                    ended = returned = any(b.get("type") == "tool_result" and b.get("is_error") is not True
-                                           and str(b.get("tool_use_id")) in handed_back for b in blocks)
+                    ended = any(b.get("type") == "tool_result" and b.get("is_error") is not True
+                                and str(b.get("tool_use_id")) in handed_back for b in blocks)
         if not last or not ended:
             return False
-        replay = scan(load_records(path))
-        if replay.launched and not returned and time.time() - os.path.getmtime(path) < QUIET_SECONDS:
-            return False
-        own = replay.pending
+        own = scan(load_records(path)).pending
     except OSError:
         return False
     return all(item.kind == "agent" and finished_by_itself(folder, item.id, depth + 1) for item in own)
@@ -369,16 +343,6 @@ def finished_by_itself(folder: str, agent_id: str, depth: int = 0) -> bool:
 def still_running(pending: list[Pending], folder: str) -> list[Pending]:
     """The pending items without the agents whose own transcript, in `folder`, shows that they have finished."""
     return [item for item in pending if item.kind != "agent" or not finished_by_itself(folder, item.id)]
-
-
-def pending_work(records: list[dict[str, Any]]) -> list[Pending]:
-    """The launched agents and background shells that have not finished, in launch order."""
-    return scan(records).pending
-
-
-def launched_work(records: list[dict[str, Any]]) -> list[Pending]:
-    """Every agent and background shell the transcript launched, finished or not, in launch order."""
-    return scan(records).launched
 
 
 def describe(item: Pending) -> str:
@@ -418,16 +382,16 @@ def stop_exempt(message: str, pending: list[Pending]) -> bool:
 def deny_reason(pending: list[Pending]) -> str:
     """The text the model reads when the hand-back is refused. It names ids, kinds and timestamps only."""
     listing = "; ".join(describe(item) for item in pending)
-    return (f"[nested-wait-guard] Hand-back refused: work you launched has no final completion notification yet: "
-            f"{listing}. Its notification reaches you with your next tool results. Do not end your turn: after a "
+    return (f"[nested-wait-guard] Hand-back refused: work you launched has not ended yet: "
+            f"{listing}. Its report or notification reaches you with your next tool results. Do not end your turn: after a "
             f"refused hand-back that can end your run without a report. Wait with a short foreground command "
-            f"(`sleep 170`, Bash timeout 200000), again until the notification has come, or stop work you no longer need with TaskStop; read the "
+            f"(`sleep 170`, Bash timeout 200000), again until every one has come, or stop work you no longer need with TaskStop; read the "
             f"result, then hand back.")
 
 
-LAUNCH_REFUSED = ("[nested-wait-guard] Launch refused: a runner starts its agents in the foreground. Call Agent again "
-                  "without run_in_background: the report comes back as the tool result, in an interactive "
-                  "session later as a message. For parallel agents, put several Agent calls in one message.")
+LAUNCH_REFUSED = ("[nested-wait-guard] Launch refused: a runner does not ask for the background. Call Agent again "
+                  "without run_in_background; for parallel agents, put several Agent calls in one message. A report is "
+                  "the tool result or reaches you later as a notification: hand back only when every one is in.")
 
 
 def background_launch(payload: dict[str, Any]) -> bool:

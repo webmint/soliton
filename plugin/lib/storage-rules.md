@@ -20,13 +20,16 @@ audits/
   register/debt-<hash>.md              # Old-code debt of one source file (counts per audit); never blocks
 
 decompositions/
-  YYYY-MM-DD-[slug].md                 # A large intent as a tree of tickets (/soliton:decompose) — dated, not auto-committed
+  YYYY-MM-DD-[slug].md                 # A large intent as a tree of tickets (/soliton:decompose) — dated, not auto-committed;
+                                       # what the session added, and below each ticket its scope table, the reader's findings
+                                       # and the user's approval (written by <PLUGIN>/scripts/decomposition.py), never sent on
   YYYY-MM-DD-evaluation.md             # Sizes and likely paths of a backlog (/soliton:evaluate) — dated, not auto-committed
 
 specs/
   <KEY|NNN>-feature-name/          # One directory per feature: PROJ-1305-feature-name or 001-feature-name
-    light-plan.md                  # The light path (/soliton:light): request, answers, plan, progress and outcome in one file; then only research-report.md, review.md, reviews/ and summary.md
+    light-plan.md                  # The light path (/soliton:light): request, answers, plan, progress and outcome in one file; then only research-report.md, ticket.md, review.md, reviews/ and summary.md
     research-report.md             # What the code says about the request, by the agent scout (/soliton:light, /soliton:research)
+    ticket.md                      # Only for an unclear request: what the user approved, each result with its check and its places (`_ticket-form.md`; /soliton:light, /soliton:research)
     spec.md                        # Feature specification (/soliton:specify)
     history.md                     # Request and the user's answers, word for word (Format 2 specs; /soliton:specify, /soliton:verify); append-only
     plan.md                        # Technical implementation plan (/soliton:plan)
@@ -101,9 +104,9 @@ The thresholds are constants in `<PLUGIN>/scripts/spec_lint.py`. The script coun
 - **Recording the answer**: the options as offered, then the user's answer in the user's words, as a `### Q-N` entry in `history.md`, source `size check` (`_intent-check.md` → "The Request Record").
 - **The record** is one line, in the header of the spec or the light plan, or of the report while there is no spec; `/soliton:specify` copies it from the report. Without this line nothing is decided:
   - `**Scope**: whole, <reason>`: the request goes on.
-  - `**Scope**: divided, <date>, decompositions/<file>.md`: written by `/soliton:decompose` alone, once the user has accepted the parts.
+  - `**Scope**: divided, <date>, decompositions/<file>.md`: written by `/soliton:decompose` alone, once the user has accepted the parts and each ticket is approved or waits for a named decision.
   - `**Scope**: part 1 of <m>`: an earlier split, also when that report's "Split" section holds the answer; the part goes on.
-- **"Divide"** decides nothing yet. `/soliton:specify` stops before its gate, and `/soliton:decompose specs/<directory>` starts with everything found and answered there as its input; an autonomous runner commits and returns `done` with that command as `next:`, and the conductor starts it. The parts accepted: divided. Kept whole, cancelled or one part only: it writes `whole` with that reason, and the work goes on where it stopped (cancelled: when the user takes it up again).
+- **"Divide"** decides nothing yet. `/soliton:specify` stops before its gate, and `/soliton:decompose specs/<directory>` starts with everything found and answered there as its input; an autonomous runner commits and returns `done` with that command as `next:`, and the conductor starts it. The parts accepted, each ticket approved or waiting for a named decision: divided. Kept whole, cancelled or one part only: it writes `whole` with that reason, and the work goes on where it stopped (cancelled: when the user takes it up again).
 - **A divided item is finished here; its parts are the work.** No command goes on with it: name the file and its parts, and stop (an autonomous runner returns `blocked (divided: <file>)`). A request for one of its parts is that part's own work. Only the user takes a division back: the line then says `whole`.
 
 ## Task File Format
@@ -236,7 +239,7 @@ Run a wave with `/soliton:implement W1`. The batch gate (full build + full test 
 /soliton:report-bug   → creates bugs/NNN-description.md
 /soliton:fix      → updates bugs/NNN-description.md status to Fixed (each bug file it was given)
 /soliton:audit    → creates audits/YYYY-MM-DD-audit.md (dated, not overwritten; standalone, not in workflow chain); broad mode updates audits/register/
-/soliton:decompose    → creates decompositions/YYYY-MM-DD-<slug>.md (not committed); with a tracker, creates issues and their links after confirmation
+/soliton:decompose    → creates decompositions/YYYY-MM-DD-<slug>.md (not committed); each ticket approved by itself; with a tracker, creates the issues and their links after confirmation
 /soliton:evaluate     → creates decompositions/YYYY-MM-DD-evaluation.md (not committed; standalone, not in workflow chain); changes nothing in the tracker
 /soliton:conduct  → autonomous mode only: runs the commands above as subagents; keeps the local ledger .claude/delivery-status.md (never committed); each runner writes specs/<KEY|NNN>-name/runs/<phase>.md
 ```

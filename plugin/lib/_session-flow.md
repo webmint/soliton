@@ -13,6 +13,7 @@ The full path: `/soliton:setup` → `/soliton:constitute` (once each) → `/soli
 - Spec approval → before `/soliton:plan` can run
 - Plan approval → before `/soliton:breakdown` can run
 - Task breakdown approval → before `/soliton:implement` can start
+- Approval of each ticket by itself → before `/soliton:decompose` creates it
 - Acceptance criteria → verified in `/soliton:verify`, which also checks the change against the user's verbatim request (`<PLUGIN>/lib/_intent-check.md`): only the user's answer excludes a surface the request describes
 
 ### Independent Gates (run before each HARD GATE)

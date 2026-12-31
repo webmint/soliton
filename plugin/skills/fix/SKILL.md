@@ -4,7 +4,7 @@ description: Bug Fix
 
 # /soliton:fix — Bug Fix
 
-Fixes bugs with the project's agents and all constitution rules, and what the user answered "fix now" to in a review. A new or changed behaviour goes to `/soliton:light`.
+Fixes bugs, and what the user answered "fix now" to in a review. A new or changed behaviour goes to `/soliton:light`.
 
 ## Usage
 ```
@@ -33,6 +33,8 @@ First of all: when the project has no folder `.claude/soliton/`, STOP: "This pro
 `<PLUGIN>` in the step files, the checklists and the further parts of this skill is `${CLAUDE_PLUGIN_ROOT}`. In a prompt for an agent, write that path instead of `<PLUGIN>`. In a file of the project, a commit message or a report, write neither, only the file's name.
 
 The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a session, as "General rules, part 1", "part 2" and "part 3". If they are not there, the plugin's hooks did not run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md`, `${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` and `${CLAUDE_PLUGIN_ROOT}/lib/_session-state.md` now. If you may not read them, stop.
+
+**First**, when the cause is not known yet (the input does not name it, and there is no `.claude/wip.md`): `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/session-tier.py" fix`. Exit 1: show its text, stop, wait; then run it again, `--as-is='<their words, each ' written as ’>'` only when the user says to go on as it is, never by your own decision. Exit 2: repair the call, never skip it.
 
 Read `${CLAUDE_PLUGIN_ROOT}/lib/_implement-pipeline.md` now: its "Rules for the Whole Run" hold from here on, and each phase names the section it runs. Its values: `<LABEL>` `Fix: [short description]`; `<GATE>` `fix`; `<CHECKPOINT>` `Pre-fix: [short description]`; `<SCOPE>` the diagnosis's File(s) and the test files of its **Test** line; `<ASKED>` the bug, its root cause, the approved approach and the test decision (2.4), or for a change its Now and After; `<AGENT>` the agent 2.3 selected, launched as 4.1 says, with its layer line; `<OPEN>` the report's **Open findings** line (8.3), and for a fix that belongs to a spec what its review accepted (comment-lint false positives, copies and suppressions the user keeps) also in `specs/<dir>/reviews/accepted.md`; `<RERUN>` `/soliton:fix`; `<RECORD>` yes (without a marker: no). Every agent prompt carries only facts (`_session-rules.md` → "Prompts for Agents").
 
@@ -68,7 +70,7 @@ If it exists, read `${CLAUDE_PLUGIN_ROOT}/lib/_recovery.md` and follow its instr
 1. Read `constitution.md`. If it contains `to populate_`, stop: "⛔ constitution.md has not been populated yet. Run `/soliton:constitute` before using `/soliton:fix`."
 2. Read `.claude/memory/MEMORY.md`
 3. Read `CLAUDE.md` — note the Source Root (if not `.`, this is a wrapper project)
-4. Run `_implement-pipeline.md` → "Checkpoint", its **Clean start** paragraph only, now, so a staged change or a dirty source repository stops the run before the diagnosis; Phase 3 runs it again.
+4. Run `_implement-pipeline.md` → "Checkpoint", its **Clean start** paragraph only, now, so a staged change or a dirty source repository stops the run before the diagnosis; Phase 3 runs it again. Wrapper mode: then `_source-repo.md` → "Work Branch".
 5. When `.claude/soliton/agents/` holds a layer other than `code-review` and `testing`, it holds these two as well; otherwise STOP: "This project has layers, but none for [the review | the tests | the review and the tests]: [each missing file with its path, `.claude/soliton/agents/<name>.local.md`] is missing. Add what is missing, then run `/soliton:fix` with the same arguments again." Autonomous mode: return `blocked` with `blockers: STOP 4 (layer [name] missing)`.
 
 ### 1.2: Locate Affected Code
@@ -137,6 +139,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/lib/_agent-assignment.md` and select the agent based
 **Test**: [the regression test the fix adds (file; the behaviour it proves; it fails without the fix) and the existing tests whose assertions the fix changes, or "none" with the reason (that it cannot be tested: only as `_test-rules.md` → "Cannot be tested" says); constitution 3.4 says when a test is required]
 **Fix agent**: [selected agent name, with its layer: soliton:engineer (Layer: frontend)]
 **Risk**: [what could go wrong]
+**Source branch**: [wrapper mode only: the line of "Work Branch"]
 ```
 
 When the diagnosis goes beyond "When to Use", run 1.3's scope check again first.
@@ -149,7 +152,7 @@ Present this to the user. **HARD GATE**: apply no fix until the user agrees with
 
 ## PHASE 3: Pre-Flight Check
 
-Before writing any code, run `_implement-pipeline.md` → "Checkpoint". A bug file given as input: set its **Status** to "In Progress" now.
+Before writing any code, check out the source branch agreed in 2.4, then run `_implement-pipeline.md` → "Checkpoint". A bug file given as input: set its **Status** to "In Progress" now.
 
 ### 3.1: WIP Marker Block
 
@@ -165,6 +168,7 @@ Copies: …
 Class: …
 Test: …
 Fix agent: …
+Source branch: [the one agreed, or omit]
 ```
 `Phase: 4 (Apply Fix)`
 

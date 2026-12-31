@@ -169,7 +169,7 @@ WHAT_IS_OLDER = (
     "baseline was measured where the work began. Otherwise it is only a warning to look. The command prints one `<file>:<line>` for each counted place, for example the tool of the "
     "ratchet's `countCommand` with its list as the output. Write only a command that the user gives or confirms;\n"
     + REVIEW_ALREADY_ANSWERED +
-    "- an `AGENTS.md` that no session reads (3.1.2);\n"
+    "- an `AGENTS.md` that no session reads (3.8.1);\n"
     "- a line of the project's own in `CLAUDE.md`, `.claude/rules/` or a layer that sends work the old way: every task to the "
     "full path (`/soliton:research`, `/soliton:conduct`), or a small change to `/soliton:fix`. A named task now goes to "
     "`/soliton:light`, and `/soliton:fix` takes bugs only. In a layer only name it.\n\n")
@@ -257,7 +257,7 @@ PIECES = [
         Departure("ST4", "what of the preset you left out (3.2)", "what of the preset you left out or changed (3.2)"),
         Departure("ST4", "that no layer covers:", "that no layer and no agent of the project's own covers:"),
         Departure("H10", "and for one that is there name it;\n",
-                  "and for one that is there name it;\n- each `AGENTS.md` of the project, and what loads it from now on (3.1.2): "
+                  "and for one that is there name it;\n- each `AGENTS.md` of the project, and what loads it from now on (3.8.1): "
                   "one at the top, above it or at the top of the inner repository by a line in `CLAUDE.md`, one in a folder by a "
                   "new file of one line, `CLAUDE.md` beside it, or for the inner repository a rule in `.claude/rules/`;\n"
                   "- each agent of the project's own named `architect`, "
@@ -315,24 +315,15 @@ PIECES = [
                            "Paths)", "(`CLAUDE.md`, the layers' Project Paths)")),
     New("S31", "\nS31, after"),
     Gone(354, 357, "no baseline: an update of the plugin merges nothing"),
-    Kept(358, 361,
-         # In a wrapper the script knows the inner repository by the config, which Forge writes later: the line would be missed.
-         Departure("SW26", "Run `python3", "When `CLAUDE.md` and the project config (3.8) are written, run `python3"),
-         # Before `.claude/soliton/` exists the script would take the top of the git repository for the project.
-         Departure("SW26", "agents-md.py\"`", "agents-md.py\" --root .`"),
-         Departure("SW26", "(not into the baseline; into a kept `CLAUDE.md` after a yes)", "(into a kept `CLAUDE.md` after a yes)"),
-         Departure("SW26", "against `CLAUDE.md` and `.claude/rules/forge.md`;",
-                   f"against `CLAUDE.md` and Soliton's general rules (`{ROOT}/lib/_session-rules.md`, `_session-flow.md` and "
-                   "`_session-state.md` beside it);")),
-    Gone(362, 401, "agents become layers; the conditions stand in SW7"),
+    Gone(358, 397, "agents become layers; the conditions stand in SW7"),
     New("S32", "\nS32, up to", end="", departures=[Departure("ST6", PRESERVE_OF_009, checked("ST6"))]),
-    Kept(402, 403, Departure("SW17", "never replace template content", "never replace preset content"),
+    Kept(398, 399, Departure("SW17", "never replace template content", "never replace preset content"),
          Departure("ST7", "patterns you discovered during detection", "patterns you discovered and counted during detection"),
          Departure("ST7", "never replace preset content", "never replace preset content but for the two exceptions above")),
     New("S32b", "\nS32, up to", n=2),
-    Gone(404, 409, "models (P14), baselines"),
-    Kept(410, 411),
-    Gone(412, 413, "SW18: the template's path and the merge say S33"),
+    Gone(400, 405, "models (P14), baselines"),
+    Kept(406, 407),
+    Gone(408, 409, "SW18: the template's path and the merge say S33"),
     New("S33", "\nS33 and S33b", departures=[
         Departure("1.85.0 C1", "and each missing rule goes to the end of `permissions.allow`. Ask",
                   "and each missing rule goes to the end of its list in `permissions`. Of `deny` and `ask` the rules on `.env` are "
@@ -340,7 +331,7 @@ PIECES = [
                   "`git push`: the user has decided. A rule in `.claude/settings.local.json` counts too; read that file, do "
                   "not write it. Beside `\"enableAllProjectMcpServers\": true` the key `enabledMcpjsonServers` has no effect: do "
                   "not add it, offer the exchange that \"A Further Run\" describes, on a first run too. Ask")]),
-    Kept(414, 423,
+    Kept(410, 419,
          Departure("P4", "FORGE_", "SOLITON_"),
          # Forge's `update.sh` looks into both files too, and offers the key beside a value of the project's own (V14).
          Departure("S33, V14", "On a re-run a value already there stays; beside a `SOLITON_CONTEXT_*` value the key is not added.",
@@ -349,12 +340,12 @@ PIECES = [
          Departure("U3", "their calls rarely pause for five minutes.\n",
                    "their calls rarely pause for five minutes. On **No** write no cache key here; 3.8 records the answer.\n")),
     New("S33b", "\nS33 and S33b", n=2),
-    Gone(424, 425, "the plugin registers its hooks itself"),
-    Kept(426, 464,
+    Gone(420, 421, "the plugin registers its hooks itself"),
+    Kept(422, 460,
          Departure("SW19", ".claude/templates/memory.template.md", f"{ROOT}/templates/MEMORY.project.md"),
          Departure("SW20", ".claude/templates/constitution.template.md", f"{ROOT}/templates/constitution.project.md")),
-    Kept(465, 466),
-    Gone(467, 515, "each key but seven repeated a value for the update that merged baselines"),
+    Kept(461, 462),
+    Gone(463, 511, "each key but seven repeated a value for the update that merged baselines"),
     New("S38", "\nS38:", departures=[
         Departure("U9", "The other keys of an existing file stay.",
                   "The other keys of an existing file stay, but for a `REVIEW_PR_AFTER_OPEN` when Question 9 was asked."),
@@ -374,13 +365,21 @@ PIECES = [
                         "code (`_review-pr-config.md`). Placeholders `<N>` and `<KEY>` stay literal: commands replace them at "
                         "run time. The other keys"),
         Departure("H4", '  "JIRA_SITE": ""\n', '  "JIRA_SITE": "",\n  "RELATED_WORKSPACES": ""\n')]),
-    Kept(516, 520),
-    Gone(521, 522, "the same: the keys"),
+    Kept(512, 516),
+    Gone(517, 518, "the same: the keys"),
+    Kept(519, 520),
+    Gone(521, 522, "the same: the keys, and those of H3"),
     Kept(523, 524),
-    Gone(525, 526, "the same: the keys, and those of H3"),
-    Kept(527, 528),
     New("U3", text=NO_TO_THE_CACHE, end=""),
-    Gone(529, 530, "the same: the values of the keys"),
+    Gone(525, 526, "the same: the values of the keys"),
+    # Forge 1.89.0 has the step here too: in a wrapper the script knows the inner repository by the config.
+    Kept(527, 530,
+         # Before `.claude/soliton/` exists the script would take the top of the git repository for the project.
+         Departure("SW26", "agents-md.py\"`", "agents-md.py\" --root .`"),
+         Departure("SW26", "(not into the baseline; into a kept `CLAUDE.md` after a yes)", "(into a kept `CLAUDE.md` after a yes)"),
+         Departure("SW26", "against `CLAUDE.md` and `.claude/rules/forge.md`;",
+                   f"against `CLAUDE.md` and Soliton's general rules (`{ROOT}/lib/_session-rules.md`, `_session-flow.md` and "
+                   "`_session-state.md` beside it);")),
     Kept(531, 534,
          Departure("SW21", 'quality_profile.py" init --integration-ref origin/<DEFAULT_BRANCH>`',
                    f'quality_profile.py" init --integration-ref <ref>{PROFILE}`'),
@@ -414,7 +413,7 @@ PIECES = [
                   "6. Start working: Conductor mode: name your first task or ticket in a new session; Manual mode: "
                   '/soliton:specify "your first feature"\n'),
         Departure("1.84.1 A1", "### Next Steps:\n", """### AGENTS.md (when there is one):
-- Loaded through: [the lines and files of 3.1.2]
+- Loaded through: [the lines and files of 3.8.1]
 - Contradicts Soliton's rules: [both texts with their files; Claude may follow either until you decide which holds | none]
 
 ### Next Steps:
@@ -753,7 +752,9 @@ class AgentsMdTest(unittest.TestCase):
     """SW26: the script runs when it can know the inner repository of a wrapper."""
 
     def test_the_line_for_the_inner_repository_is_named_only_with_the_project_config(self):
-        self.assertIn("When `CLAUDE.md` and the project config (3.8) are written, run `python3", whole())
+        text = whole()
+        self.assertLess(text.index("\n### 3.8: "), text.index("\n### 3.8.1: "))
+        self.assertIn("agents-md.py", section(text, "### 3.8.1: ", "### 3.9: "))
         with tempfile.TemporaryDirectory() as root:
             os.makedirs(os.path.join(root, "inner"))
             os.mkdir(os.path.join(root, ".claude"))
@@ -779,9 +780,10 @@ class AgentsMdTest(unittest.TestCase):
             subprocess.run(["git", "init", "-q", top], check=True)
             app = os.path.join(top, "app")
             os.mkdir(app)
-            for name in ("CLAUDE.md", "AGENTS.md"):
+            os.mkdir(os.path.join(app, ".claude"))
+            for name, text in (("CLAUDE.md", "# x\n"), ("AGENTS.md", "# x\n"), (".claude/project-config.json", '{"SOURCE_ROOT": "."}\n')):
                 with open(os.path.join(app, name), "w", encoding="utf-8") as handle:
-                    handle.write("# x\n")
+                    handle.write(text)
             printed = subprocess.run(["python3", os.path.join(PLUGIN, "scripts", "agents-md.py"), *command.split()], cwd=app,
                                      capture_output=True, text=True, check=True).stdout
         self.assertEqual(printed, "AGENTS.md -> CLAUDE.md: @AGENTS.md\n")

@@ -13,7 +13,7 @@ Settle the branches of 3.8 and 3.9 first, and ask now what those steps ask; in w
 - the Type Check Command, the packages it does not reach, and that you run it once after the yes;
 - each layer: its folders, its own values, what you wrote for it: the type-safety rules and the patterns you found, and what of the preset you left out or changed (3.2);
 - each folder with source code that no layer and no agent of the project's own covers: in a project with layers no engineer of Soliton starts there; offer to add it to a layer you write now, and for one that is there name it;
-- each `AGENTS.md` of the project, and what loads it from now on (3.1.2): one at the top, above it or at the top of the inner repository by a line in `CLAUDE.md`, one in a folder by a new file of one line, `CLAUDE.md` beside it, or for the inner repository a rule in `.claude/rules/`;
+- each `AGENTS.md` of the project, and what loads it from now on (3.8.1): one at the top, above it or at the top of the inner repository by a line in `CLAUDE.md`, one in a folder by a new file of one line, `CLAUDE.md` beside it, or for the inner repository a rule in `.claude/rules/`;
 - each agent of the project's own named `architect`, `performance-analyst`, `api-designer` or `design-auditor`: it keeps its work, and Soliton's agent of that name is not written into `CLAUDE.md` (3.1); when `CLAUDE.md` names Soliton's already, say that the tasks go to that one until the user removes the line;
 - each file: new, or what is added to it, or "stays as it is";
 - by name, what `.claude/settings.json` gets: the permissions, with what is not read (`.env` files) and what asks first (a force push); the size at which Claude Code compacts a session by itself; that the plugin `soliton` from the GitHub repository `webmint/soliton` is switched on for everyone who works in this repository, and that these servers of `.mcp.json` start without a question: [their names]; and the answer on the prompt cache, when it was asked: on Yes `"promptCacheTtl": "1h"` in `.claude/settings.json`, on No, also a No that is only the default taken, `"PROMPT_CACHE_1H": "off"` in `.claude/project-config.json`.
@@ -62,10 +62,6 @@ Replace ALL placeholders:
 **Greenfield note**: If no scripts exist yet (empty `package.json`), generate sensible defaults based on the chosen framework and build tool (e.g., `vite dev`, `vitest`, `eslint .`). Mark them with a comment: `<!-- default, update after scaffolding -->`. Use this same token on **every** text that describes something the scaffolding feature has not created yet: planned paths and structure in `PROJECT_PATHS` and `PROJECT_STRUCTURE` (`CLAUDE.md`, the layers' Project Paths), and planned commands in `DEV_COMMANDS`. One token everywhere lets `/soliton:finalize` find and replace all of them once the scaffolding has landed (Phase 2.5).
 
 **An existing `CLAUDE.md`**: compare it with the template by content, not by headings. Add at its end each section that is missing, and each missing field of "Project Overview" and "Architecture": skills and agents read them by name. A new layer brings its line under "Available Agents"; with the first one, offer to remove the line `` `soliton:engineer` — all code ``. What the file says in its own words stays beside it. Do not add general rules: Soliton gives them to every session itself.
-
-### 3.1.2: The Team's AGENTS.md
-
-Claude Code reads no `AGENTS.md` beside a `CLAUDE.md`. When `CLAUDE.md` and the project config (3.8) are written, run `python3 "<PLUGIN>/scripts/agents-md.py" --root .` and write what it prints: a line for `CLAUDE.md` at its end, under `## Project Instructions` (into a kept `CLAUDE.md` after a yes), the new files as printed. Read each `AGENTS.md` against `CLAUDE.md` and Soliton's general rules (`<PLUGIN>/lib/_session-rules.md`, `_session-flow.md` and `_session-state.md` beside it); the summary lists every contradiction, and you change neither side.
 
 ### 3.2: Write the Layers
 
@@ -181,6 +177,10 @@ Write `.claude/project-config.json` with the values that Soliton's skills and sc
 
 **The No to the prompt cache** (Question 7): `"PROMPT_CACHE_1H": "off"`. The key has this one value and is written only on No, in a first run too, also when it is only the default taken. With it no run asks again. It is a record and switches nothing: Claude Code does not read it. On Yes, and when a cache name was found, leave the key out, not even as `""`. Never record a No as `"promptCacheTtl": "5m"`: that shortens the hour of a subscription.
 
+### 3.8.1: The Team's AGENTS.md
+
+Claude Code reads no `AGENTS.md` beside a `CLAUDE.md`. Run `python3 "<PLUGIN>/scripts/agents-md.py" --root .` and write what it prints: a line for `CLAUDE.md` at its end, under `## Project Instructions` (into a kept `CLAUDE.md` after a yes), the new files as printed. Read each `AGENTS.md` against `CLAUDE.md` and Soliton's general rules (`<PLUGIN>/lib/_session-rules.md`, `_session-flow.md` and `_session-state.md` beside it); the summary lists every contradiction, and you change neither side.
+
 ### 3.9: Create the Project Binding
 
 Create `.claude/quality-profile.json`, the per-project binding of the generic quality mechanisms: `python3 "<PLUGIN>/scripts/quality_profile.py" init --integration-ref <ref> --profile .claude/quality-profile.json` writes every key present and unset (an empty value; the mechanism then runs in its manual form), except `integrationRef` and `auditGate`, and in wrapper mode `sourceIntegrationRef`: when it prints that this one is unset, ask which branch the source's feature branches start from and write it (`origin/develop`, or `develop` when the source has no remote). `<ref>` is the integration branch that exists: `origin/<DEFAULT_BRANCH>` when `git rev-parse --verify --quiet origin/<DEFAULT_BRANCH>` finds it, else the local `<DEFAULT_BRANCH>`. When neither is there, take the branch for both, `<ref>` and `DEFAULT_BRANCH`, from the user ("Which branch is finished work merged into?"), in a repository without a commit from `git symbolic-ref --short HEAD`. In wrapper mode both are branches of the workspace's own repository, not of the inner one. The audit gate is on by default, active from the first feature spec (an audit after every 3 merged feature specs), while patterns are cheap to fix. Then run `python3 "<PLUGIN>/scripts/quality_profile.py" validate --profile .claude/quality-profile.json`. Fill nothing else here: `/soliton:constitute` and `/soliton:onboard` fill most keys from the constitution and the codebase; `ratchets`, `baselineFile` and `semanticClones` are filled by hand when the project adopts a clone detector or a counted rule. A count ratchet gets a `locationsCommand` too (`file:line` per place).
@@ -235,7 +235,7 @@ Read back every generated file: no `{{…}}` may remain (`<N>`, `<KEY>`, `<HEAD>
 - You push both
 
 ### AGENTS.md (when there is one):
-- Loaded through: [the lines and files of 3.1.2]
+- Loaded through: [the lines and files of 3.8.1]
 - Contradicts Soliton's rules: [both texts with their files; Claude may follow either until you decide which holds | none]
 
 ### Next Steps:

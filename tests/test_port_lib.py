@@ -57,10 +57,11 @@ STEP_FILES = {
     "_verify-issues": [],
     "_source-repo": [
         Departure("P4", "Forge ids", "Soliton ids"),
+        Departure("P4", "no Forge number", "no Soliton number"),
         # A light task has no marker. That the variable is its **Base** says the head of its rules file (Forge 1.88.0).
         Departure("V6", "`task-review.py` already run git in the source root.\n",
                   "`task-review.py` already run git in the source root. A light task has no marker `.claude/wip.md`: there "
-                  "the files of \"Clean Start\" go under **Not mine**, and nothing else is written down.\n"),
+                  "the files of \"Clean Start\" go under **Not mine**, and no marker is written.\n"),
     ],
     "_recovery": [
         Departure("P4", "in 1.64.0)", "in Forge 1.64.0)"),
@@ -126,9 +127,30 @@ STORAGE_RULES = [
     Departure("L7a", 'as `<PLUGIN>/lib/_writing.md` → "Tasks" says', 'as `_writing.md` → "Tasks" says'),
 ]
 
+# The commands of the shared steps in the source repository, run as written.
+STEPS_TEST = ("tests/templates/test_source_repo_steps.py", "../tests/test_source_repo_steps.py")
+TEST_SOURCE_REPO_STEPS = [
+    Departure("P2", "Run: python3 tests/templates/test_source_repo_steps.py", "Run: python3 -m unittest tests.test_source_repo_steps"),
+    Departure("P2", "REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))\n",
+              'PLUGIN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "plugin")\n'),
+    Departure("P2", """\
+def read(*parts):
+    with open(os.path.join(REPO, ".claude", "commands", *parts), encoding="utf-8") as handle:
+""", """\
+def read(*parts):
+    path = ("skills", parts[1][:-len(".md")], "SKILL.md") if parts[0] == "frg" else ("lib", *parts)
+    with open(os.path.join(PLUGIN, *path), encoding="utf-8") as handle:
+"""),
+    Departure("P2", "tested in tests/scripts/forge/test_wip_commits.py", "tested in tests/test_wip_commits.py"),
+    Departure("P2", 'os.path.join(REPO, "scripts", "forge", "wip-commits.py")', 'os.path.join(PLUGIN, "scripts", "wip-commits.py")'),
+]
+
 
 class PortLibTest(unittest.TestCase):
     maxDiff = None
+
+    def test_the_commands_of_the_shared_steps_are_run_as_forge_runs_them(self):
+        check(*STEPS_TEST, TEST_SOURCE_REPO_STEPS)
 
     def test_the_step_files_are_forges(self):
         for name, departures in STEP_FILES.items():

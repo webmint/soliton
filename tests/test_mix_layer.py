@@ -730,6 +730,7 @@ class HooksJsonTest(HookCase):
         ("PreToolUse", "Agent", "mix-layer.py"): 10,
         ("PreToolUse", "Agent", "rules-inject.py record"): 15,
         ("PreToolUse", "Bash", "task-review-guard.py"): 30,
+        ("PreToolUse", "Bash", "session-model.py"): 10,
         ("PreToolUse", "Bash|Monitor", "push-guard.py"): 10,
         ("PreToolUse", "Edit|Write|NotebookEdit", "runner-guard.py"): 15,
         ("PreToolUse", "Agent|SubagentHandback", "nested-wait-guard.py"): 10,
@@ -778,7 +779,7 @@ class HooksJsonTest(HookCase):
         # V17: which hooks go through run-hook.sh. V15: the push guard gives up before Claude Code stops it and lets the call through.
         self.assertEqual(sorted(key[2] for key, handler in self.handlers.items() if "run-hook.sh" in handler["command"]), [
             "conductor-start.py", "context-guard.py", "context-guard.py", "nested-wait-guard.py", "rules-check.py",
-            "rules-inject.py record", "runner-guard.py", "task-review-guard.py"])
+            "rules-inject.py record", "runner-guard.py", "session-model.py", "task-review-guard.py"])
         with open(os.path.join(PLUGIN, "hooks", "push-guard.py"), encoding="utf-8") as handle:
             self.assertLess(int(re.search(r"^DEADLINE = (\d+)", handle.read(), re.M).group(1)), self.REGISTERED["PreToolUse", "Bash|Monitor", "push-guard.py"])
 
@@ -791,7 +792,7 @@ class HooksJsonTest(HookCase):
                 for handler in entry["hooks"]:
                     script, arguments = re.search(r'/hooks/forge/([\w-]+\.py)"(?:; .* "\$f")?((?: \w+\b(?!>))*)', handler["command"]).groups()
                     forges[event, entry.get("matcher"), script + arguments] = handler["timeout"]
-        self.assertEqual(len(forges), 26)
+        self.assertEqual(len(forges), 27)
         self.assertEqual({key: self.REGISTERED.get(key) for key in forges}, forges)
         # The others: what Forge keeps in the project's files, and the hooks of the plugin form.
         self.assertEqual({what.split()[0] for _event, _matcher, what in set(self.REGISTERED) - set(forges)},

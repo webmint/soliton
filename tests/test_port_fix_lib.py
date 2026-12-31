@@ -16,7 +16,7 @@ AS1 = re.search(r"^\*\*AS1\*\*.*?^~~~~markdown\n(.*?)^~~~~\n", read(os.path.join
 # FC1: `frg/fix.md` in the same file is replaced by P4 already.
 STEP_FILES = {
     "_fix-change": [
-        Departure("FC1", "fix.md", "/soliton:fix", 6),
+        Departure("FC1", "fix.md", "/soliton:fix", 8),
         Departure("FC2", "**Agent**: [selected agent]",
                   "**Agent**: [selected agent, with its layer: soliton:engineer (Layer: frontend)]"),
         Departure("FC3", 'Open with "You are making an approved change."',

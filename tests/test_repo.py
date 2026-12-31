@@ -39,6 +39,7 @@ ALIASES_ALLOWED = {
     "skills/setup/SKILL.md": "Question 7 offers them",
     "hooks/mix-layer.py": "the hook knows which words a launch takes",
     "README.md": "it says what the keys of the choice take",
+    "scripts/session-tier.py": "it compares families, and the command line that it prints takes the words of the choice",
 }
 # The one agent that runs on the model of the session, as in Forge: who decides by a report reads with the same eyes.
 INHERITS = {"agents/scout.md": "inherit"}

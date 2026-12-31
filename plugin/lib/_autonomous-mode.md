@@ -51,7 +51,7 @@ A point is autonomous only when "When It Applies" holds; then its behaviour is t
 | `audit-gate` | `/soliton:specify` 0.4; `/soliton:research` Phase 1 step 10 | Audit due: STOP 8 |
 | `spec-type` | `/soliton:specify` Phase 1.6 | An unsure spec type: choose, record |
 | `ticket` | `<PLUGIN>/lib/storage-rules.md` → "Feature Directories"; `/soliton:research` Phase 1 step 6 | Several ticket keys: `blocked (user gate ticket)` |
-| `task` | `_task-forming.md` section 6 (`/soliton:research` Phase 5; `clarify`) | A point that is asked is open: `blocked (user gate task)` |
+| `task` | `_task-forming.md` section 6 (`/soliton:research` Phase 5; `/soliton:specify` 0.1; `clarify`) | An asked point is open: `blocked (user gate task)` |
 | `scope` | `_task-forming.md` section 6; `<PLUGIN>/lib/storage-rules.md` → "Feature Size" (`/soliton:specify` Phase 4) | Too large: `blocked (user gate scope)` |
 | `existing-spec` | `/soliton:research` Phase 1 step 7 | Return `blocked (existing spec …)` |
 | `jira-site` | `/soliton:research` Phase 1 step 8 | Several Jira sites, no `JIRA_SITE`: proceed without the issue |
@@ -82,7 +82,7 @@ The breakdown's HARD GATE self-approves only after its independent gate (`_indep
 ## What Every Runner Follows
 
 - **Run the skill**: a phase runner invokes the Soliton skill its prompt names (Skill tool) and runs it to completion, applying "When It Applies" and, at each interactive point, the text at the place the index names. It launches the command's specialist agents itself.
-- **Nested agents in the foreground**: launch every agent without `run_in_background`; parallel agents are several Agent calls in one message. With `claude -p` the report comes back as the tool result. In an interactive session (a terminal, VS Code, the desktop app) every agent runs in the background all the same, and the reports come later, as messages: wait for all of them, as for a command below, before the step that needs them. A check that may outlast the Bash timeout gets a longer `timeout`. Before you hand back, no background command of yours still runs: nobody reads its result, and it may go on writing in the tree. Wait for one with a short foreground command (`sleep 170` with the Bash `timeout` 200000, again until its notification has come), never with a loop, a background timer or short polls. `<PLUGIN>/hooks/nested-wait-guard.py` refuses an agent launched with `run_in_background`, and a hand-back while something is pending.
+- **Every report before the hand-back**: launch every agent without `run_in_background`; parallel agents are several Agent calls in one message. A report is the tool result or comes later as a notification: wait for it before the step that needs it, and hand back only when every one is in and no background command of yours still runs. Nobody reads what ends later, and it may still write in the tree. Wait with a short foreground command (`sleep 170` with the Bash `timeout` 200000, again until all is in), never with a loop, a background timer or short polls. A check that may outlast the Bash timeout gets a longer `timeout`. `<PLUGIN>/hooks/nested-wait-guard.py` refuses that parameter, and a hand-back while something is pending.
 - **Check output stays out of context**: run every check (type check, lint, tests, build) through `"<PLUGIN>/scripts/gate.sh" <name> -- <command>`; read the log only with a targeted search, to diagnose a failure.
 - **Searches on the light model**: launch read-only codebase searches as `soliton:explorer`, which runs on the light model. What the command tells you to read, and what you review or change, you read yourself.
 - **Reading budget**: read each file once per run, and only the part you need (`offset`/`limit`, a heading, `grep`) unless you need all of it; re-read it only when it changed since. A Bash command whose output may run past ~50 lines (other than the checks, which go through `gate.sh`) writes to a file that you read with `tail` or `grep`.
@@ -101,14 +101,14 @@ The breakdown's HARD GATE self-approves only after its independent gate (`_indep
 phase: <phase>[ task NNN | wave W<n>]
 spec: <specs/<KEY|NNN>-slug>
 status: done | blocked (<reason>) | failed
-artifacts: <paths created or changed; the last commit's short sha>
+artifacts: <paths created or changed; the last commit's short sha[; branch <name>]>
 gates: <name=exit (counts)>, …[; quality: <the line of escapes.md, closing only>]
 blockers: <one line each, with its STOP number, finding id, or severity and location; past the line cap, Criticals first, then "+<n> more: <report path>"> | none
 nested: all completed (<n>) | none | pending <ids> (a STOP only)
 next: <exact next command>
 follow-ups: "<request>"; … (older defects) | none
 ```
-- `nested` says how many agents it launched and that all of them completed and no background command of its own still runs. A block without it is unverified. Only a STOP returns while nested work is pending: `status: blocked`, the STOP number on `blockers:` and `nested: pending <every pending id>`; every other return comes after that work has ended.
+- `nested` says how many agents it launched and that all completed and no background command of its own still runs. A block without it is unverified. Only a STOP returns while nested work is pending: `status: blocked`, the STOP number on `blockers:` and `nested: pending <every pending id>`; every other return comes after that work has ended.
 - The runner that ran a gate (`_independent-gate.md` → "When It Runs") puts each `**Gate**:` line in its run report and `<gate> C<n> W<n> N<n>` in `gates:`.
 - `follow-ups` holds defects in older code (`_review-report.md`), each as the user will start it.
 

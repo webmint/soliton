@@ -4,7 +4,6 @@ of the port (plans/003-first-skills.md, section 5): the departures of each file 
 
 Run: python3 -m unittest discover -s tests -t .
 """
-import hashlib
 import json
 import os
 import subprocess
@@ -12,7 +11,7 @@ import unittest
 
 from tests.port_rules import PLUGIN, Departure, check, forge_file, port, read
 from tests.test_plugin_form import ProjectCase
-from tests.test_port_scripts import FINDER, own_cases
+from tests.test_port_scripts import FINDER, PLACE, own_cases
 
 CONFIG = [
     Departure("P4", "as the Forge hooks read it", "as Soliton's hooks read it"),
@@ -96,6 +95,41 @@ can never be blocked), hands that folder on in SOLITON_PUSH_GUARD_PROJECT, and""
               '    project = env.get("SOLITON_PUSH_GUARD_PROJECT") or project_folder(env, cwd)\n'),
 ]
 
+NESTED_WAIT_GUARD = [
+    Departure("P4", "matcher Agent|SubagentHandback, Forge-owned", "matcher Agent|SubagentHandback, Soliton-owned"),
+    Departure("P4", "FORGE_NESTED_WAIT_GUARD", "SOLITON_NESTED_WAIT_GUARD", 4),
+    Departure("P4", "<git common dir>/forge/nested-wait-guard.log", "<git common dir>/soliton/nested-wait-guard.log", 2),
+    Departure("P4", 'os.path.join("forge", "nested-wait-guard.log")', 'os.path.join("soliton", "nested-wait-guard.log")'),
+    # The log goes where the configuration was found: nothing of ours belongs into the git folder of a client.
+    Departure("HK3", """\
+nested-wait-guard.log` of the
+    project (outside the working tree; no log when the project is not a git repository).
+""", """\
+nested-wait-guard.log` of the
+    project's repository (the project as under "Activation"; in a wrapper project so the wrapper's, never the client's),
+    or without a project of the one at $CLAUDE_PROJECT_DIR, or when that is unset at the payload's cwd (outside the
+    working tree; no log when that is not in a git repository).
+"""),
+    Departure("HK3", """\
+        if not is_active(os.environ, cwd):
+            return 0
+""", """\
+        if not is_active(os.environ, cwd):
+            return 0
+        root = project_folder(os.environ, cwd) or root
+"""),
+    Departure("HK3", """\
+active only when `.claude/project-config.json` (under $CLAUDE_PROJECT_DIR; when that is
+unset, the first one found walking up from the payload's cwd to the git toplevel) has DELIVERY_MODE "autonomous", or
+when the""", """\
+active only when `.claude/project-config.json` of the project (the one that
+`<PLUGIN>/scripts/project_root.py` finds from $CLAUDE_PROJECT_DIR, or when that is unset from the payload's cwd; one
+without `.claude/soliton/` has no configuration) has DELIVERY_MODE "autonomous", or
+when the"""),
+    Departure("HK3", "from forge_config import is_autonomous, project_config  # noqa",
+              "from soliton_config import is_autonomous, project_config, project_folder  # noqa"),
+]
+
 CONDUCTOR_START = [
     Departure("P4", "SessionStart hook, Forge-owned", "SessionStart hook, Soliton-owned"),
     Departure("P4", "FORGE_CONDUCTOR", "SOLITON_CONDUCTOR", 2),
@@ -172,7 +206,6 @@ fi
 [ -n "$project" ] || exit 0
 
 """),
-    Departure("V18", "a hand-back is not checked for commands that still run", "a hand-back is not checked for agents and commands that still run"),
     Departure("V9", "Nothing checks whether Forge's rules reach this session, and after a compaction", "After a compaction"),
     Departure("P5", "goes through <PLUGIN>/lib/_door.md.", "goes through $(printf '%s' "
               "\"${hook%/hooks/*}/lib/_door.md\" | sed 's/[\\\\\"]/\\\\&/g')."),
@@ -180,6 +213,22 @@ fi
               "To repair it, start a new session: an update of the plugin can take the files away from a running one. If that does not help, "
               "update the Soliton plugin or install it again."),
 ]
+NESTED_PENDING = [
+    Departure("P2", 'HOOK_RELATIVE = os.path.join(".claude", "hooks", "forge", "nested-wait-guard.py")\n', ""),
+    Departure("P2", """\
+    \"\"\"The guard next to this script (`<project>/scripts/forge/` -> `<project>/.claude/hooks/forge/`), else the one
+    under $CLAUDE_PROJECT_DIR.\"\"\"
+    local = os.path.join(os.path.dirname(os.path.dirname(HERE)), HOOK_RELATIVE)
+    project = os.environ.get("CLAUDE_PROJECT_DIR")
+    if not os.path.isfile(local) and project:
+        return os.path.join(project, HOOK_RELATIVE)
+    return local
+""", """\
+    \"\"\"The guard in the plugin's `hooks/`, beside the folder of this script.\"\"\"
+    return os.path.join(os.path.dirname(HERE), "hooks", "nested-wait-guard.py")
+"""),
+]
+
 
 def hook_test(name):
     """The departures of every hook's test: where it stands, how it is run, and which file it tests."""
@@ -203,6 +252,8 @@ def cut(source, ported, start, end):
 
 PUSH_TEST = ("tests/hooks/test_push_guard.py", "../tests/test_push_guard.py")
 START_TEST = ("tests/hooks/test_conductor_start.py", "../tests/test_conductor_start.py")
+WAIT_TEST = ("tests/hooks/test_nested_wait_guard.py", "../tests/test_nested_wait_guard.py")
+PENDING_TEST = ("tests/scripts/forge/test_nested_pending.py", "../tests/test_nested_pending.py")
 RUN_TEST = ("tests/hooks/test_run_hook.py", "../tests/test_run_hook.py")
 
 HOOKS_JSON = Departure("section 7", 'os.path.join(REPO, ".claude", "hooks", "forge", "settings-hooks.json")',
@@ -285,16 +336,29 @@ TEST_CONDUCTOR_START = hook_test("conductor-start.py") + [
 """),
 ]
 
-# V18 (plan 018, section 8; the maintainer, 2026-12-30): Forge 1.86.0 watches a runner's background commands only, because
-# by the docs Claude Code holds a runner in a terminal until its agents are done. It does not (the probe of 018-5): the
-# report came at once. So these four stay Forge 1.85.0's, as rows 018-1 to 018-4 ported them, with the departures HK3, AM5,
-# P2 and P4. That snapshot is gone, so the text is held by its checksum; whoever changes a file on purpose changes it here.
-KEPT_FROM_1_85_0 = {
-    "hooks/nested-wait-guard.py": "b0766d16eed83b2844507d83a48437109690b333120faafa96ef64d86f183aeb",
-    "scripts/nested-pending.py": "4be1f7a9f54f1384db8894368a4390c0d86a457325d250100ddf9377448cc962",
-    "../tests/test_nested_wait_guard.py": "2a369ad688e2efeea6cb7e652dec0093e86cf526432e8b8be0aa2e4f58098802",
-    "../tests/test_nested_pending.py": "e200723f70ae7df0cbb88f68f20d310ef9fa9e9367c49551236f62c364e9623c",
-}
+TEST_NESTED_WAIT_GUARD = hook_test("nested-wait-guard.py") + [
+    cut(*WAIT_TEST, "class Registration(", "if __name__ =="),
+    Departure("P2", "tests/scripts/forge/test_nested_pending.py", "tests/test_nested_pending.py"),
+    Departure("P4", "FORGE_NESTED_WAIT_GUARD", "SOLITON_NESTED_WAIT_GUARD", 7),
+    Departure("P4", '".git", "forge", "nested-wait-guard.log"', '".git", "soliton", "nested-wait-guard.log"', 2),
+    Departure("section 7", """\
+        subprocess.run(["git", "init", "-q", self.tmp], check=True)
+        self.r = Rec()
+""", """\
+        subprocess.run(["git", "init", "-q", self.tmp], check=True)
+        os.makedirs(os.path.join(self.tmp, ".claude", "soliton"))
+        self.r = Rec()
+"""),
+]
+
+TEST_NESTED_PENDING = PLACE + [
+    Departure("P2", 'os.path.join(REPO, "tests", "hooks", "test_nested_wait_guard.py")',
+              'os.path.join(REPO, "tests", "test_nested_wait_guard.py")'),
+    Departure("P2", "tested in tests/hooks/test_nested_wait_guard.py", "tested in tests/test_nested_wait_guard.py"),
+    Departure("P2", "discover -s tests/scripts/forge -p", "discover -s tests -t . -p"),
+    Departure("P2", 'os.path.join(REPO, ".claude", "hooks", "forge", "nested-wait-guard.py")',
+              'os.path.join(REPO, "plugin", "hooks", "nested-wait-guard.py")'),
+]
 
 
 class HooksTest(unittest.TestCase):
@@ -312,10 +376,11 @@ class HooksTest(unittest.TestCase):
     def test_run_hook(self):
         check(".claude/hooks/forge/run-hook.sh", "hooks/run-hook.sh", RUN_HOOK)
 
-    def test_the_watch_over_agents_is_the_one_of_1_85_0(self):
-        for name, expected in KEPT_FROM_1_85_0.items():
-            with self.subTest(name), open(os.path.join(PLUGIN, name), "rb") as handle:
-                self.assertEqual(hashlib.sha256(handle.read()).hexdigest(), expected)
+    def test_nested_wait_guard(self):
+        check(".claude/hooks/forge/nested-wait-guard.py", "hooks/nested-wait-guard.py", NESTED_WAIT_GUARD)
+
+    def test_nested_pending(self):
+        check("scripts/forge/nested-pending.py", "scripts/nested-pending.py", NESTED_PENDING)
 
 
 class TestsTest(unittest.TestCase):
@@ -330,6 +395,12 @@ class TestsTest(unittest.TestCase):
 
     def test_conductor_start(self):
         check(*START_TEST, TEST_CONDUCTOR_START)
+
+    def test_nested_wait_guard(self):
+        check(*WAIT_TEST, TEST_NESTED_WAIT_GUARD)
+
+    def test_nested_pending(self):
+        check(*PENDING_TEST, TEST_NESTED_PENDING)
 
 
 class PluginFormTest(ProjectCase):

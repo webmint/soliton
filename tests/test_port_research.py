@@ -1,7 +1,7 @@
 """The skill research is Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the departures of
-plans/006-research-specify.md, section 5 (R1 to R3), U8 of plans/017-forge-1.81.md, section 7, and AG and R5 of
-plans/018-forge-1.85.md, section 8, listed here. R4 is gone: Forge 1.81.0 itself asks
-what it added.
+plans/006-research-specify.md, section 5 (R1 to R3), U8 of plans/017-forge-1.81.md, section 7, and AG of
+plans/018-forge-1.85.md, section 8, listed here. R4 and R5 are gone: Forge 1.81.0 itself asks
+what R4 added, and 1.89.0 itself finds the light task that R5 looked for.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -44,10 +44,6 @@ RESEARCH = [
     # As in `light`: no agent of the plugin can be missing or be the project's own.
     Departure("AG", "launch `scout` (not installed or the project's own: `general-purpose`), and wait:",
               "launch `soliton:scout`, and wait:"),
-    # Until Forge has it: without a ticket the page of a light task stayed `Open`, and the guards refused all code.
-    Departure("R5", "An unfinished `light-plan.md` in it: its",
-              "An unfinished `light-plan.md` in it, or in the directory of the branch `spec/<directory>` you are on when it "
-              "is the same request: its"),
 ]
 
 

@@ -61,6 +61,7 @@ LIGHT_STEP = [
     Departure("V12", '\nSOURCE_HEAD = "', '\nSOURCE_HEAD = f"'),
     Departure("V12", "The other steps stand in `<PLUGIN>/lib/_source-repo.md`.", "The other steps stand in `{COMMANDS}/_source-repo.md`."),
     Departure("V12", "Run those of {step} through `<PLUGIN>/scripts/gate.sh`.", "Run those of {step} through `{project_root.SCRIPTS}/gate.sh`."),
+    Departure("Z3", 'more: `python3 "<PLUGIN>/scripts/decomposition.py" ticket {name}`)" if', 'more: `python3 \\"{project_root.SCRIPTS}/decomposition.py\\" ticket {name}`)" if'),
 ]
 
 RULES_ARRIVED = [
@@ -381,6 +382,8 @@ TEST_AGENTS_MD = [
     Departure("P2", 'os.path.join(os.path.dirname(__file__), "..", "..", "..")', 'os.path.join(os.path.dirname(__file__), "..")'),
     script("agents-md.py"),
     Departure("P4", "beside Forge's CLAUDE.md", "beside the project's CLAUDE.md"),
+    Departure("P2", 'os.path.join(REPO, ".claude", "commands", "frg", "setup-wizard.md")', 'os.path.join(REPO, "plugin", "skills", "setup", "write.md")'),
+    Departure("P5", '"python3 "<PLUGIN>/scripts/agents-md.py""', "'python3 \"<PLUGIN>/scripts/agents-md.py\"'", 2),
 ]
 
 TEST_DELIVERED_SIZES = [
@@ -430,7 +433,18 @@ LIGHT_STEP_TEST = ("tests/scripts/forge/test_light_step.py", "../tests/test_ligh
 TEST_LIGHT_STEP = [
     PLACE[0], run_file("test_light_step.py"),
     Departure("P2", 'os.path.join(REPO, "scripts", "forge", "light-step.py"), *args,', 'os.path.join(self.plugin, "scripts", "light-step.py"), *args,', 2),
-    Departure("P2", 'os.path.join(REPO, "scripts", "forge", "light-step.py")', 'os.path.join(REPO, "plugin", "scripts", "light-step.py")', 2),
+    Departure("P2", 'os.path.join(REPO, "scripts", "forge", "light-step.py")', 'os.path.join(REPO, "plugin", "scripts", "light-step.py")', 3),
+    script("decomposition.py"),
+    Departure("V12", """\
+        self.write("<PLUGIN>/scripts/rules-for.py", "print('## 2 General')\\n")
+        for name in ("_test-rules.md", "_implement-pipeline.md", "_plan-checks.md"):
+            self.write(f".claude/commands/{name}", "x\\n")
+""", """\
+        self.copy_plugin()
+        self.rules_script("print('## 2 General')\\n")
+"""),
+    Departure("V12", 'os.path.join(REPO, "plugin", "scripts", "light-step.py"), what,', 'os.path.join(self.plugin, "scripts", "light-step.py"), what,'),
+    Departure("Z3", 'more: `python3 "<PLUGIN>/scripts/decomposition.py" ticket specs/001-a/ticket.md`"', 'more: `python3 \\"[^\\"]*/a plugin/scripts/decomposition.py\\" ticket specs/001-a/ticket.md`"'),
     Departure("V12", '"docs/a.md", ".claude/x.md", "<PLUGIN>/scripts/x.py"):', '"docs/a.md", ".claude/x.md"):'),
     Departure("P4", '"FORGE_RULES_TOKENS"', '"SOLITON_RULES_TOKENS"', 2),
     # The step files and `rules-for.py` are the plugin's: a case that puts others in their place works on a copy of it.
@@ -611,7 +625,7 @@ class TestsTest(unittest.TestCase):
 class PluginFormTest(ProjectCase):
     """What the plugin form adds: Soliton's own agents and runners by their full names, silence without `.claude/soliton/`,
     the project of `project_root.py`, the plugin's step files, and real paths in what is printed."""
-    PAGE = "# a\n**Status**: {}\n**Way**: light\n**Base**: none\n\n## Files\n- src/a.ts (new) \u2014 x\n"
+    PAGE = "# a\n**Status**: {}\n**Request**: clear \u2014 the ticket names the file\n**Way**: light\n**Base**: none\n\n## Files\n- src/a.ts (new) \u2014 x\n"
 
     def setUp(self):
         super().setUp()
@@ -740,6 +754,7 @@ class PluginFormTest(ProjectCase):
         src = os.path.join(self.project, "src")
         self.write("CLAUDE.md", "# P\n")
         self.write("AGENTS.md", "Rule.\n")
+        self.write(".claude/project-config.json", "{}\n")
         self.assertEqual(self.run_file("scripts/agents-md.py", cwd=src).stdout, "AGENTS.md -> CLAUDE.md: @AGENTS.md\n")
         self.assertIn("RULE-LINE", self.run_file("scripts/rules-for.py", "section", "2.1", cwd=src).stdout)
         transcript = self.write("t.jsonl", json.dumps({"type": "user", "message": {"content": "### 2.1 X\n- RULE-LINE"}}))
