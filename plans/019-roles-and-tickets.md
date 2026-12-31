@@ -59,7 +59,7 @@ What the trial of setup, constitute and onboard showed stands with the rows 019-
 | 019-6 | Forge 1.91.0, that is 1.89.0, 1.90.0 and 1.91.0 together: defects, tickets, models | behaviour | 019-1 | claude-opus-5-6 / high | merged |
 | 019-7 | A single ticket, and no issue by another way | behaviour | 019-6 | claude-opus-5-6 / high | merged |
 | 019-9 | Forge 1.92.0: a verdict holds for the code it saw, an empty test run is no pass, defects | behaviour | 019-7 | claude-opus-5-6 / high | merged |
-| 019-10 | No squash of a feature whose last verify did not pass, and what the user accepts stands last in its turn | behaviour | 019-9 | claude-opus-5-6 / high | ready |
+| 019-10 | No squash of a feature whose last verify did not pass, and what the user accepts stands last in its turn | behaviour | 019-9 | claude-opus-5-6 / high | merged |
 | 019-4 | A project with a history: from where the audit gate counts, and a branch that has Soliton on it | behaviour | 019-10 | claude-opus-5-6 / high | draft |
 | 019-5 | What setup, constitute and onboard say, ask and correct | behaviour | 019-4 | claude-opus-5-6 / high | draft |
 | 019-8 | After a compaction the skill that was cut is named | behaviour | 019-6 | claude-opus-5-6 / medium | draft |
@@ -286,7 +286,7 @@ Text of the skills is read by a reviewer who did not write it, against this plan
 
 ## 7. Status
 
-`in progress`, 2026-12-31. Approved by the maintainer on that day, and the amendment for F 1.91.0 on the same day, with the decisions of section 6. 019-1, 019-6, 019-7 and 019-9 are merged, 019-10 is `ready`; the others stay `draft` until the maintainer's word.
+`in progress`, 2026-12-31. Approved by the maintainer on that day, and the amendment for F 1.91.0 on the same day, with the decisions of section 6. 019-1, 019-6, 019-7, 019-9 and 019-10 are merged; the others stay `draft` until the maintainer's word.
 
 The first text was reviewed by an independent reviewer (4 Critical, 11 Warning, 3 Info) and read again by the same one: fit after five small repairs, which are worked in and have not been read again. The amendment was read by an independent reviewer (1 Critical, 9 Warning, 8 Info) and, after the repairs, once more: no must-fix point left; five small points of that second look are worked in and have not been read again.
 
