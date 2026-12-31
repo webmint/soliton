@@ -35,8 +35,8 @@ REVIEW_PR = [
               "missing, then run `/soliton:review-pr` with the same arguments again.\"\n"),
     Departure("RP2", f"the local `CLAUDE.md`, `constitution.md`, `.claude/` and `{ROOT}/scripts/`, never the PR's own",
               "the local `CLAUDE.md`, `constitution.md` and `.claude/`, never the PR's own"),
-    Departure("RP3", """bash -c 'cd "<project>" && <the command>'""",
-              f"""bash -c 'export CLAUDE_PLUGIN_ROOT="{ROOT}"; cd "<project>" && <the command>'"""),
+    Departure("RP3", """bash -c 'cd "<project>" && <command>'""",
+              f"""bash -c 'export CLAUDE_PLUGIN_ROOT="{ROOT}"; cd "<project>" && <command>'"""),
     Departure("AG", "Launch the **code-reviewer** agent (when it does not exist, do the pass yourself: _Covered by the main "
                     "session; no code-reviewer agent configured._). Give it:",
               f"Launch the **`soliton:code-reviewer`** agent{layer('code-review')}. Give it:"),

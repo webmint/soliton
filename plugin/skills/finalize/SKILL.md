@@ -32,7 +32,7 @@ Skip when `SOURCE_ROOT` is `.`. Otherwise this is a wrapper project: Phase 1 che
    - **Guard**: If the spec's status is not "Complete", stop: "⛔ Spec is not marked Complete. Run `/soliton:verify` first." Finalize does not verify the code again.
 2. Read the feature's `plan.md` (for the tech-writer)
 3. **What is there to squash**: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wip-commits.py" status --feature specs/<directory>` prints for the workspace, and in wrapper mode for the source, a state, the squash base (`<feature base>`, `<source base>`) and the commits.
-   - Exit 1: show its `problem:` or `busy:` lines and stop: they say what is wrong (staged changes, another branch, a base it cannot determine, commits that belong to other work) and what to do. When they ask for a base, ask the user and run it again with `--base <ref>` or `--source-base <ref>` (`HEAD`: the source is left unsquashed). When they ask whether commits belong to the feature, the same with the option they name. Phase 3 gets the same options. Autonomous mode: STOP 5 with the line.
+   - Exit 1: show its `problem:` or `busy:` lines and stop: they say what is wrong (staged changes, another branch, code changed after the verify) and what to do. When they ask for a base, ask the user and run it again with `--base <ref>` or `--source-base <ref>` (`HEAD`: the source is left unsquashed). When they ask whether commits belong to the feature, the same with the option they name. Phase 3 gets the same options. Autonomous mode: STOP 5 with the line.
    - The workspace says `squash` or `pushed`: go on. At the feature's first squash, do not ask about commits that the user made by hand: with `squash` they go into the one commit too (Phase 3). On a branch that was squashed before, the script stops at them (exit 1, above): ask what its lines ask, with the choices they name and no other. Note the files that are open now, `git status --porcelain --untracked-files=all` (wrapper mode: in the source repository too), for Phase 4. This is also where a run that stopped before its squash starts again: the phases below overwrite what it wrote.
    - The workspace says `interrupted`, or `none` or `done` while the source has commits to squash: an earlier run stopped inside Phase 3. Go on there; only what is missing is done.
    - The workspace says `done`, the source has nothing to squash: an earlier run stopped after its squash. Go on at Phase 3.5.
@@ -85,7 +85,7 @@ Writes `specs/[feature]/summary.md`, the PR-ready record of the feature (the aud
    ```
    Describe behaviour and outcomes in user-facing language, group files by area, and state only what the spec, plan, task files and git history say. "Structural follow-ups" is one exception (read from `review.md`); "Checks not run" is the other: one line per review, verification or gate check that did not run or that another agent covered, each check once, in words and without Soliton ids. Its sources:
    - `review.md`: its `_Skipped …_` and `_Covered by …_` lines, an older report's included;
-   - `verification.md`: the `**Verified by**:` line when it says code reading, AC rows marked MANUAL, the Warnings an APPROVED verdict left open, and the intent check's skip or could-not-run line;
+   - `verification.md`: the `**After the verify**` lines, whole; the `**Verified by**:` line when it says code reading, AC rows marked MANUAL, the Warnings an APPROVED verdict left open, and the intent check's skip or could-not-run line;
    - `runs/{spec-gate,plan-gate,breakdown,review,verify}.md`, when present: each `**Gate**:` line and `## HARD GATE notes`;
    - the gate reports in `gates/`: a first line `(general-purpose; …)` and `Not run: …` lines. For the spec-gate, each plan-gate lens and the breakdown-gate, a missing report gives a line only when the project's part of that gate's checklist, `.claude/soliton/checklists/<gate>.local.md`, does not say `**Gate**: off` (no such file means on) and `_independent-gate.md` → "When It Runs" runs it for this spec type; a gate switched off gives "<the gate, in words, e.g. the plan review>: switched off in this project". No `gates/` folder: one line, "independent gates: none recorded" (light path: none).
 3. **Commit** (follow `_session-state.md` → "Commit Convention" and `CLAUDE.md` → "Attribution"): `git add specs/[feature]/summary.md && git commit -m "[WIP] Feature summary: <KEY|NNN>-feature-name"`; skip the commit when `summary.md` is unchanged (a rerun)
@@ -229,7 +229,7 @@ Write only facts read in this run (the Phase 3 commit hashes, the follow-ups fro
 - Every check of `/soliton:review`, `/soliton:verify` and this command that the project has set up ran to its end. An agent that failed, a denied command, tests skipped or criteria only read in code because something was not reachable: not clean. A check the project has not set up, or switched off, is no obstacle.
 - No open item needs the user's decision or a value from the user. The others (Warnings, Info, a check by hand, a defect in older code, a rule that may be due) are no obstacle.
 
-In words (`_session-rules.md` → "Talking to the User"):
+In words (`_session-flow.md` → "Talking to the User"):
 
 ```
 ## Feature Finalized

@@ -1,6 +1,6 @@
-"""Between Forge 1.73.1 and 1.91.0 nothing got lost (plans/017-forge-1.81.md and plans/018-forge-1.85.md, section 5 of each,
-and plans/019-roles-and-tickets.md, section 8): every file of Forge that differs between the two snapshots is ported from
-1.91.0 or has no counterpart, with the reason.
+"""Between Forge 1.73.1 and 1.92.0 nothing got lost (plans/017-forge-1.81.md and plans/018-forge-1.85.md, section 5 of each,
+and plans/019-roles-and-tickets.md, sections 8 and 11): every file of Forge that differs between the two snapshots is ported from
+1.92.0 or has no counterpart, with the reason.
 
 Run: python3 -m unittest discover -s tests -t .
 """

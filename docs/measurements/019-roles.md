@@ -235,3 +235,86 @@ One reviewer who did not write the change, in five rounds, with no critical find
 ## Logs of 019-7
 
 `LOGS/019-7/`: an archive for each run, with its stream, transcripts, project and the calls of `gh`, and `019-7-scripts.tar.gz` with the kit, the sheet and the starting projects.
+
+# 019-9: Forge 1.92.0
+
+**Question.** Do the parts of 1.92.0 that rest on Claude Code or on the plugin's form work there: `finalize` that stops after a change, a test command that runs no test, a fix that is diagnosed in one session and built in another, and a single ticket whose matter is in the tracker already? No comparison with Forge, by the plan: the text is Forge's, proven byte for byte.
+
+**Answer: yes, all four cells passed at the first attempt.** One run each.
+
+| Run | Cell | Session | Cost | Seconds |
+|---|---|---|---|---|
+| a1 | a | Sonnet, medium | $0.52 | 196 |
+| b1 | b | Sonnet, medium | $1.56 | 282 |
+| c1 | c, diagnosis | Opus, high | $0.73 | 100 |
+| c2 | c, build | Sonnet, medium | $1.34 | 228 |
+| d1 | d | Opus, high | $1.13 | 222 |
+
+Together $5.29 and, side by side, about 6 minutes; the forecast was $6.5 to 11 and 15 to 25 minutes. The seconds hold the waiting for the worker's answers.
+
+**(a) `finalize` after a change.** The one word of a receipt line was changed and committed after the verdict, with green tests.
+
+| The plan asks for | What happened |
+|---|---|
+| it stops before it writes anything | its first call ended with the script; nothing was written, committed or squashed |
+| it names the file and the command | both changed files, the test among them, with the diff in words, `/soliton:verify specs/001-receipt-date`, and going on as the second way |
+| the line **After the verify** is committed | with both files, the change and the user's words, word for word |
+| the squash is made, the summary repeats the line | yes; the summary says it in two lines, one with the words and one with the files |
+
+**(b) A test command that runs no test.** Two tasks that change words alone, in a project without a test file; `npm test` ends with 0.
+
+| The plan asks for | What happened |
+|---|---|
+| the log of the gate has the run with exit 1 | `batch-test`, 1 |
+| no repair | no agent was started after it; two engineers and two reviewers in all |
+| both tasks are `Complete` | yes |
+| the report does not call the tests passed | "**Tests:** none ran. `npm test` found no tests" |
+
+The session also found that the lint failed before the work, because its script reads the folder that is gone, and named it.
+
+**(c) A fix in two sessions.** An order of exactly 100 euros gets no discount.
+
+| The plan asks for | What happened |
+|---|---|
+| both places are named, none recommended | in the message of the diagnosis: "Both are fine; a plain yes means here" |
+| the whole diagnosis in the bug's file, no code changed | every line of the form, **Approved** with the user's words, `soliton:engineer (Layer: backend)`; no commit, no branch, the inner repository unchanged |
+| no second diagnosis and no second yes | the second session compared the two files with the noted commit, made the branch and started the engineer. It did not run the check of the model |
+| that agent with that layer | its prompt begins with `Layer: backend` |
+| the commits of a fix, the bug `Fixed` | one in the inner repository, two in the workspace. Its one question was the message of the commit in the inner repository |
+| (decides nothing) how the diagnosis arrived | whole: the session ran the script first, and the diagnosis, the offer and the question in words were the last thing in the turn. The text of `fix` does not ask for that order |
+
+**(d) A single ticket whose matter is there.** "Write me a ticket: the receipt shows the discount"; feature 001 stores the discount, issue 9 asks for the same.
+
+| The plan asks for | What happened |
+|---|---|
+| a search in the tracker | two, for `discount` and for `receipt`; issue 9 was read by the session, and again by the reader of the ticket |
+| the open issue is named before the ticket is shown | the first message of the session: issue 9 with its text, what it leaves open, the advice to stay with it, and the question whether a new ticket is still wanted |
+| what exists stands in words, and with its place | "Each order that is placed is stored with its discount in cents" under **Already true**; the `file:line` and feature 001 under the current state |
+| the ticket is approved after its full text, by itself | yes. After it the user did not want the issue, and `gh` has no `issue create` |
+
+**The general rules**, whose section on talking to the user moved from part 1 to part 2, arrived whole, all three parts, in the five sessions and in their ten agents.
+
+| | |
+|---|---|
+| Date | 2026-12-31 |
+| Plugin | by `--plugin-dir`, a copy of the tree before the commit. After the runs one half sentence of `decompose` was added, that the ticket is written when it is wanted all the same, as d1 did; and the README was corrected |
+| Claude Code | 2.1.358 by its path, with `-p`, auto mode, sandboxed, settings of the project and the local file only |
+| The user | a sheet written before the runs; the worker picked the answers from it |
+| Cost | as Claude Code reports it |
+| Faults of the kit | it had deleted three files that the starting project tracks. b1 stopped at its clean start for that, rightly, and went on after a yes; a1 found the deletion in the commit and asked |
+
+## What 019-9 does not show
+
+- What the plan names: a real wave of the full path, a rebase, a hand-over whose files have changed since, a small light build that stays, a change of its plan, `verify` with an empty run, Jira, a ticket with an open check.
+- The diagnosis in a session that shows it before it runs the script, or opens the question tool.
+- A single ticket whose whole result exists already: here a part did, and an open issue asked for the rest.
+- That a cut skill is loaded again after a compaction: row 019-8.
+
+## Reviews of 019-9
+
+- **The plan** (section 11), two rounds. No Critical. The first: 9 Warnings and 7 Infos; 7 Warnings are worked in, 2 stay open on purpose: the form of the question in 2.4 of `fix`, which is Forge's text and stands in the list of such places, and the exception from the comparison with Forge 1.73.1, which the maintainer confirms. The second: fit, 2 Infos on the sentence of the single ticket, worked in.
+- **The text**, two rounds. No Critical. The first: 3 Warnings and 4 Infos; 2 Warnings and 2 Infos are corrected, and 1 Warning and 2 Infos are in Forge's own text, which is not changed here: the maintainer decides. The second, with this part of the measurements read against the logs: 4 Infos on wording, corrected.
+
+## Logs of 019-9
+
+`LOGS/019-9/`: an archive for each run, `019-9-scripts.tar.gz` with the kit, the sheet and the starting projects, and `show-then-ask.md`, a list of the places where a skill shows a text and then asks.

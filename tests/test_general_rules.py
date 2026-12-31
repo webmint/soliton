@@ -22,8 +22,8 @@ TEMPLATE = "templates/CLAUDE.project.md"
 FORGES, FORGES_TEMPLATE = ".claude/rules/forge.md", ".claude/templates/CLAUDE.template.md"
 
 # The sections of Forge's rules file, in the order in which each part has them.
-RULES_SECTIONS = ["Talking to the User", "Prompts for Agents", "Key Rules"]
-FLOW_SECTIONS = ["Workflow Commands", "Enforced Quality Gates"]
+RULES_SECTIONS = ["Prompts for Agents", "Key Rules"]
+FLOW_SECTIONS = ["Workflow Commands", "Enforced Quality Gates", "Talking to the User"]  # the third moved here with Forge 1.92.0: part 1 was full
 STATE_SECTIONS = ["Artifact Storage", "Session Continuity"]
 # Forge's paragraph above its first section says whose file it is; here the hook's paragraph does.
 FORGES_HEAD = "# Forge Rules\n\nHow work runs in this project, "
@@ -38,8 +38,6 @@ WRAPPER_TEXT = (341, 349)  # its lines in the setup wizard
 
 RULES_TITLE = "# General rules, part 1: how to work"
 RULES = [
-    Departure("G4", "This file reaches", "This text reaches"),
-    Departure("P4", "Forge's machine ids", "Soliton's machine ids"),
     Departure("G5", "a Forge command gives", "a Soliton skill gives"),
     Departure("G7", "goes to Explore subagents (the Agent tool's `model`: `MODEL_LIGHT` of "
                     "`.claude/project-config.json`, missing = `haiku`), in parallel",
@@ -54,8 +52,10 @@ RULES = [
               "directory"),
 ]
 
-FLOW_TITLE = "# General rules, part 2: the workflow"
+FLOW_TITLE = "# General rules, part 2: the workflow, and talking to the user"
 FLOW = [
+    Departure("G4", "This file reaches", "This text reaches"),
+    Departure("P4", "Forge's machine ids", "Soliton's machine ids"),
     # row 019-7 of plans/019-roles-and-tickets.md, an invention: a single ticket, and no issue by another way
     Departure("ST", 'and the whole final review.\n',
               'and the whole final review.\n\n**A ticket that the user asks for** is written by `/soliton:decompose`, a single '
@@ -79,9 +79,11 @@ FLOW = [
 STATE_TITLE = "# General rules, part 3: records, compaction and commits"
 STATE = [
     Departure("G9", "a Forge command is still running", "a Soliton skill is still running"),
-    Departure("G9", "unless the command's full text appears after the summary, re-read it from "
+    Departure("G9", "unless the command's full text appears after the summary (one that ends by saying that it was truncated "
+                    "is not the full text), re-read it from "
                     "`.claude/commands/frg/<name>.md` at the project root",
-              "unless the skill's full text appears after the summary, load it again with the Skill tool "
+              "unless the skill's full text appears after the summary (one that ends by saying that it was truncated is not "
+              "the full text), load it again with the Skill tool "
               "(`soliton:<name>`, with the same arguments; `conduct` and `evaluate` are not loaded by the Skill tool: read "
               "`<PLUGIN>/skills/<name>/SKILL.md`)"),
     Departure("P4", "FORGE_CONTEXT_", "SOLITON_CONTEXT_"),

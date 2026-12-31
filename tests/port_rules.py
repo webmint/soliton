@@ -38,7 +38,7 @@ import re
 from typing import NamedTuple
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FORGE = os.path.join(REPO, "reference", "forge-1.91.0")
+FORGE = os.path.join(REPO, "reference", "forge-1.92.0")
 # The first version that was ported, and the control of the measurements.
 FORGE_BEFORE = os.path.join(REPO, "reference", "forge-1.73.1")
 PLUGIN = os.path.join(REPO, "plugin")
@@ -87,7 +87,8 @@ COMMON = [
     ("P4", r"(?<![\w/])frg/([a-z-]+)\.md", r"/soliton:\1"),
     ("P4", r"\bfrg:", "soliton:"),
     # V1 (plan 018): Forge's general rules are one file, Soliton's stand in parts; a reference names the part with the section.
-    ("V1", r'`\.claude/rules/forge\.md` → "(Prompts for Agents|Talking to the User|Key Rules)"', r'`_session-rules.md` → "\1"'),
+    ("V1", r'`\.claude/rules/forge\.md` → "(Prompts for Agents|Key Rules)"', r'`_session-rules.md` → "\1"'),
+    ("V1", r'`\.claude/rules/forge\.md` → "Talking to the User"', '`_session-flow.md` → "Talking to the User"'),
     ("V1", r'`\.claude/rules/forge\.md` → "After a Compaction"', '`_session-state.md` → "After a Compaction"'),
 ]
 

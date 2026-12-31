@@ -48,7 +48,15 @@ def note_path(kind: str, session: str) -> str:
     model, effort = tier_model(project, "MODEL_DO", "sonnet"), tier_effort(project, "EFFORT_DO", "medium")
     if max(compare(seen, model, effort)) <= 0:
 """),
-    Departure("Z1", "{start_command(model, 'medium')}", "{start_command(model, effort)}"),
+    # The build of a light plan and that of a fix (Forge 1.92.0).
+    Departure("Z1", """\
+    model = tier_model(project, "MODEL_DO", "sonnet")
+    if seen.subagent or max(compare(seen, model, "medium")) <= 0:
+""", """\
+    model, effort = tier_model(project, "MODEL_DO", "sonnet"), tier_effort(project, "EFFORT_DO", "medium")
+    if seen.subagent or max(compare(seen, model, effort)) <= 0:
+"""),
+    Departure("Z1", "{start_command(model, 'medium')}", "{start_command(model, effort)}", 2),
     Departure("Z1", """\
     model = tier_model(project, "MODEL_THINK", "opus")
     less_model, less_effort = (False, False) if builds else (part < 0 for part in compare(seen, model, "high"))

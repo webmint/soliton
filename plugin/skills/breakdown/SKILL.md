@@ -184,7 +184,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/lib/_independent-gate.md` and run the **breakdown-ga
 
 **Autonomous mode** (`_autonomous-mode.md`, point `breakdown`): self-approve as that file's "Self-Approval at a HARD GATE" says, with the summary below in the run report.
 
-Present (`_session-rules.md` → "Talking to the User"):
+Present (`_session-flow.md` → "Talking to the User"):
 
 "I've broken down the spec into **[N] tasks** at `specs/[<KEY|NNN>-feature]/tasks/`:
 

@@ -436,7 +436,7 @@ Entry ids as in section 8; the line on the template's version is left out.
 
 **How this was checked.** A script took the 17 entry ids from the changelog and the 48 names from `git diff --name-only`, and found each in these tables. `tests/test_forge_versions.py` asks in every run of the tests that each file is named somewhere in plans 017 to 019 and is compared or left out with a reason.
 
-**What the row writes beside them**: the snapshot and its checksums, `reference/README.md`; the version in `.claude/settings.json`, `scripts/dev/check.sh`, `CLAUDE.md`, `README.md`, `docs/BRIEF.md`, `plans/README.md`, `tests/port_rules.py`, `tests/test_forge_versions.py`; the port tests with the departures below; `scripts/dev/run_tests.py`, which cuts the long `test_verify_close.py` in parts; `plugin/README.md`, `CHANGELOG.md`, `docs/measurements/019-roles.md`.
+**What the row writes beside them**: the snapshot and its checksums, `reference/README.md`; the version in `.claude/settings.json`, `scripts/dev/check.sh`, `CLAUDE.md`, `README.md`, `docs/BRIEF.md`, `plans/README.md`, `tests/port_rules.py`, `tests/test_forge_versions.py`; the port tests with the departures below; `test_finalize_history.py`, S's own, whose made-up report does not say which code it saw and so gets the new line `not compared:`; `scripts/dev/run_tests.py`, which cuts the long `test_verify_close.py` in parts; `plugin/README.md`, `CHANGELOG.md`, `docs/measurements/019-roles.md`.
 
 ### What a project notices
 
@@ -463,7 +463,7 @@ Entry ids as in section 8; the line on the template's version is left out.
 | P2, P4, P6 | `wip-commits.py`, `test_verify_close.py`, `test_gate.sh` | "Soliton's records", the refs and variables with S's name, the scripts in the plugin's folder |
 | VF6, a new place | `_fix-handover` | the bug's file is written by PHASES 2 and 3 of `report-bug`: the text names that file of the plugin and says to read it, not to start the skill, which would begin with its PHASE 1 |
 | V2, moved | `_session-rules`, `_session-flow` | F adds two sentences to the rules that S gives as part 1. With its paragraph and a plugin path of 150 characters that part would have 9,870; the limit is 9,500, and Claude Code cuts at 10,000. Plan 017 foresaw a new split. **"Talking to the User" moves from part 1 to the end of part 2**, word for word: part 1 then has about 8,700, part 2 about 7,600. The six references to that section, in four skills and two step files, name the other part |
-| ST, one sentence more | `decompose`, "A single ticket" | **an invention, S's own text**: F drops a leaf whose whole outcome is there already, and asks about an open ticket that would do the same. For one leaf nothing said what follows then. S says what exists and where, and asks whether a ticket is still wanted; without one the run ends |
+| ST, one sentence more | `decompose`, "A single ticket" | **an invention, S's own text**: F drops a leaf whose whole outcome is there already, and asks about an open ticket that would do the same. For one leaf nothing said what follows then. S says what exists and where, and asks whether a ticket is still wanted; without one the run ends, else the leaf is written |
 
 **What falls**: no departure. What decision 9 left open is closed by F's rule for small builds (decision 20); the project's own efforts still count (Z1).
 
@@ -493,3 +493,5 @@ No comparison with F, as for 019-6: the text is F's, and F has measured it. Deci
 In each of them all three parts of the general rules arrive whole, by the transcripts. **Together about $6.5 to 11, side by side some 15 to 25 minutes**, by the runs of 019-6 and 019-7 and the fixes and builds of plans 003 to 018.
 
 **Not shown, left to use**: the comparison in a real wave of the full path and after a rebase; a hand-over whose files have changed since; a small light build that stays, and the one order for a change of its plan; `verify` with an empty run, which F met live; Jira; an open check. The tests of the scripts and the comparison of the texts hold these.
+
+**Found while porting, in F's own text and not changed** (the maintainer decides; F has it too): a second verify that ends with NEEDS WORK leaves `Complete` in `spec.md`, and `finalize` reads neither the verdict nor its date before the squash (after it, with `MERGE_MODE` `pr`, the `Clean` line does ask for APPROVED). So the way that the new stop recommends, another verify, can end in a squash of a feature that did not pass it. The README says so. A repair would be one condition more in PHASE 1 of `finalize`: `verification.md`, when it is there, says APPROVED.

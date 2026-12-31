@@ -39,10 +39,13 @@ DECOMPOSE = [
               'parts there are, and no part is offered as a task of its own; how far the ticket goes is asked as ever. Only '
               'when it is very large by the scale, or touches several parts of `RELATED_WORKSPACES`, say so and propose to '
               'divide; the user decides. Kept as one ticket, `_decompose-parts.md` does not hold. PHASE 5 says what takes the '
-              'place of the question about the tree; all else holds. No work and no repair is started: PHASE 8 names the '
+              'place of the question about the tree; all else holds. When the look for earlier work (PHASE 2) finds the whole outcome '
+              'there already, or an open ticket that asks for the same, say what and where, and ask whether a ticket is still wanted; without one '
+              'the run ends, and a file that it began is removed; wanted all the same, the leaf is written. No work and no repair is started: PHASE 8 names the '
               "command that would, `/soliton:light` with `<start>`, or for something broken `/soliton:fix` with the leaf's "
               'request in quotes, a key beside it: that skill reads no issue. The words leave open whether one ticket, several '
-              'or the work is meant: ask once. Without such words an intent is one to divide.\n\n**`<start>`**, here and in'),
+              'or the work is meant: ask once. '
+              'Without such words an intent is one to divide.\n\n**`<start>`**, here and in'),
     Departure("ST", '/soliton:decompose PROJ-123  ←',
               '/soliton:decompose "write me a ticket for <what>"   ← a single ticket\n/soliton:decompose PROJ-123  ←'),
     Departure("SH", 'nothing added: say so, with the words that hold every leaf.',
@@ -73,6 +76,7 @@ STEP_FILES = {
     "_ticket-form": [Departure("P4", "**No Forge traces**", "**No Soliton traces**")],
     "_decompose-file": [],
     "_decompose-reader": [],
+    "_decompose-earlier": [],
 }
 DECOMPOSITION = [Departure("P4", "`/soliton:specify`). Forge-owned.", "`/soliton:specify`). Soliton-owned.")]
 TEST_DECOMPOSITION = [

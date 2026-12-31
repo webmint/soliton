@@ -34,11 +34,11 @@ First of all: when the project has no folder `.claude/soliton/`, STOP: "This pro
 
 The general rules of Soliton hold for the whole run. A hook puts them into your context at the start of a session, as "General rules, part 1", "part 2" and "part 3". If they are not there, the plugin's hooks did not run: tell the user so, and read `${CLAUDE_PLUGIN_ROOT}/lib/_session-rules.md`, `${CLAUDE_PLUGIN_ROOT}/lib/_session-flow.md` and `${CLAUDE_PLUGIN_ROOT}/lib/_session-state.md` now. If you may not read them, stop.
 
-**First**, when the cause is not known yet (the input does not name it, and there is no `.claude/wip.md`): `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/session-tier.py" fix`. Exit 1: show its text, stop, wait; then run it again, `--as-is='<their words, each ' written as ’>'` only when the user says to go on as it is, never by your own decision. Exit 2: repair the call, never skip it.
+**First**: a bug file with `## Approved Diagnosis`, and no `.claude/wip.md`: `${CLAUDE_PLUGIN_ROOT}/lib/_fix-handover.md` → "Going On". Otherwise, when the cause is not known yet (the input does not name it, and there is no `.claude/wip.md`): `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/session-tier.py" fix`. Exit 1: show its text, stop, wait; then run it again, `--as-is='<their words, each ' written as ’>'` only when the user says to go on as it is, never by your own decision. Exit 2: repair the call, never skip it.
 
 Read `${CLAUDE_PLUGIN_ROOT}/lib/_implement-pipeline.md` now: its "Rules for the Whole Run" hold from here on, and each phase names the section it runs. Its values: `<LABEL>` `Fix: [short description]`; `<GATE>` `fix`; `<CHECKPOINT>` `Pre-fix: [short description]`; `<SCOPE>` the diagnosis's File(s) and the test files of its **Test** line; `<ASKED>` the bug, its root cause, the approved approach and the test decision (2.4), or for a change its Now and After; `<AGENT>` the agent 2.3 selected, launched as 4.1 says, with its layer line; `<OPEN>` the report's **Open findings** line (8.3), and for a fix that belongs to a spec what its review accepted (comment-lint false positives, copies and suppressions the user keeps) also in `specs/<dir>/reviews/accepted.md`; `<RERUN>` `/soliton:fix`; `<RECORD>` yes (without a marker: no). Every agent prompt carries only facts (`_session-rules.md` → "Prompts for Agents").
 
-Wrapper mode: read `${CLAUDE_PLUGIN_ROOT}/lib/_source-repo.md` now as well; 8.1.1 squashes the source repository with its "Squash". After a compaction, read again before the next step: `_implement-pipeline.md`, `_code-review.md`, `_source-repo.md` (wrapper mode), `_fix-findings.md` (several findings), `_fix-change.md` (a change).
+Wrapper mode: read `${CLAUDE_PLUGIN_ROOT}/lib/_source-repo.md` now as well; 8.1.1 squashes the source repository with its "Squash". After a compaction, read again before the next step: `_implement-pipeline.md`, `_code-review.md`, `_source-repo.md` (wrapper mode), `_fix-findings.md` (several findings), `_fix-change.md` (a change), `_fix-handover.md` (gone on from).
 
 ## PHASE 0: Recovery Check
 
@@ -75,7 +75,7 @@ If it exists, read `${CLAUDE_PLUGIN_ROOT}/lib/_recovery.md` and follow its instr
 
 ### 1.2: Locate Affected Code
 
-Based on the bug description (and `--file` flag if provided):
+From the bug description:
 
 1. **If `--file` is provided** (or a bug file lists files): read them as the starting point
 2. **If no file specified**: search for the description's error messages, function and component names
@@ -105,11 +105,11 @@ Wait for the user's decision.
 
 **If the bug is a runtime error** (console errors, crashes, white screens, API failures, rendering issues):
 - Launch the **`soliton:runtime-debugger`** agent with the bug description
-- It takes screenshots (if a browser is available), checks console/logs, traces the error to source code and reports the root cause; it fixes nothing yet. Its prompt includes: "Diagnose only. Do NOT apply any fixes. Report: (1) exact error, (2) root cause file and line, (3) why it happens, (4) suggested minimal fix."
+- Its prompt includes: "Diagnose only. Do NOT apply any fixes. Report: (1) exact error, (2) root cause file and line, (3) why it happens, (4) suggested minimal fix."
 
 **If the bug is a logic error** (wrong behavior, incorrect calculations, missing validation, data issues):
-- Trace the code path manually (Read, Grep), following the data flow from input to output
-- Identify where the actual behavior diverges from expected behavior
+- Trace the code path from input to output
+- Find where actual and expected behavior diverge
 - Check type definitions for mismatches
 
 **If the bug is a build/compilation error** (type errors, import issues, dependency problems):
@@ -146,7 +146,7 @@ When the diagnosis goes beyond "When to Use", run 1.3's scope check again first.
 
 A finding you would close because the spec asks for the behaviour or does not mention it: read `${CLAUDE_PLUGIN_ROOT}/lib/_serious-defect.md` first; a serious one is asked.
 
-Present this to the user. **HARD GATE**: apply no fix until the user agrees with the diagnosis.
+Present this to the user, for one bug with what `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/session-tier.py" fix [<bug file>] --handover` prints, if anything; they take the new session: `_fix-handover.md` → "Handing Over". **HARD GATE**: apply no fix until the user agrees with the diagnosis.
 
 **Autonomous mode** (`_autonomous-mode.md`, point `fix`): self-confirm the diagnosis once the evidence shows the root cause (a reproduction, a failing test or a quoted code path), and record it in the fix report. Without such evidence after 3 attempts: STOP 6. Where a later step says approved (the fix agent's approach and **Test** line, `<ASKED>`), write `self-confirmed (autonomous)` instead: nobody approved it; the **Copies** line lists the copies found and ends `none decided (self-confirmed)`, the **Class** line lists the siblings and covers none; the copies' files still go into **File(s)** (an extraction changes them) and into 1.3's check. The code-review and test-assessment steps stay mandatory.
 
@@ -176,7 +176,7 @@ Source branch: [the one agreed, or omit]
 
 ### 4.1: Launch Fix Agent
 
-Use the Agent tool to launch the agent selected in Phase 2.3. You are the orchestrator — delegate the fix, do not write implementation code yourself.
+Launch the agent selected in 2.3; you write no code yourself.
 
 A fix agent `<agent> (Layer: <name>)`: launch `<agent>`, and make `Layer: <name>` the first line of the prompt, before the text below. Do the same in every repair of this fix. Never write, quote or sum up the layer yourself: the plugin adds it.
 
