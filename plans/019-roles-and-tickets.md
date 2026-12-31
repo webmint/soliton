@@ -2,17 +2,28 @@
 
 Soliton 0.3.0 was tried on a real, grown project: setup, rules and documents from scratch, one middle-sized ticket built several times with different models and different wording of the ticket. This plan takes in what that trial showed. Written against `main` at `4dceef1`. **F** is Forge, **S** is Soliton.
 
+**Amended on 2026-12-31**, against `main` at `adc0457`, on the maintainer's order: F has released 1.89.0, 1.90.0 and 1.91.0, which hold the same two subjects, tickets and models, in measured text. So our own texts of the rows 019-2 and 019-3 fall, and F's come in their place (row 019-6). What F has not stays ours (rows 019-4, 019-5, 019-7). Sections 8 to 10 hold the port in detail: what a project notices, every change of F with its row, and the departures.
+
 ## 1. Goal
 
-- **A person approves every ticket**, one by one, with the text in front of them. A ticket says what will be different and how each outcome is seen, so that two runs understand the same work.
-- **A plan is made where doubt is wanted**: on Opus with high effort, also on the light way. The code may then be written by a cheaper model in a session of its own from the approved page.
+- **A person approves every ticket**, one by one, with its full text in front of them. A ticket says what will be different, how each result is seen, and in which places, so that two runs build the same. A script binds the yes to the text: a ticket that is edited afterwards has lost it.
+- **An unclear request goes back to whoever owns it**, before anything is planned. Soliton shows how the line can be read and recommends none; the answer becomes a ticket that the owner approves.
+- **Whoever asks for one ticket gets one**, in the same form and with the same yes. No session creates an issue in a tracker in any other way, unless the user dictated its text.
+- **A plan is made where doubt is wanted**: a skill that plans looks first at what the session runs on and asks when that is less than Opus with high effort, or than what the project chose. After the yes it recommends a new, cheaper session for the build, which goes on from the approved page.
+- **In a workspace around another repository** Soliton says to which branch of that repository the code goes, on every way that writes code, and makes one when the main branch is checked out.
 - **The code review runs on Opus.**
 - **A project that already has a history** can be set up without surprises: old finished work does not close the audit gate, a copy does not touch the database of the original, the first feature branch has Soliton on it.
 - **The project's rules and documents** ask for what the code cannot tell, and say less twice.
 
 ## 2. Source and evidence
 
-None in F at 1.88.0: rows 019-1 to 019-3 are **inventions**, ordered by the maintainer on 2026-12-31. F has announced releases on the same two subjects (tickets, models). When they are out, their measured text is compared with ours, and what is better is taken over in a plan of its own. In rows 019-4 and 019-5 the start of the audit count, the stop at the branch and the question about what the code cannot show are inventions too; the rest repairs text ported from F. `docs/BRIEF.md`, section 2, item 9 limits new development to the plugin form and the union: this plan is an exception, approved with it.
+**Row 019-6 is a port**: F at tag `v1.91.0` (commit `17cbcbfb9122fde979da02f1a045cac69355f87a`), as `reference/forge-1.91.0/` in the place of 1.88.0; 1.73.1 stays as the control. `git diff v1.88.0..v1.91.0` changes 78 files (+4,842, −401), 11 of them new, none deleted: 1.89.0 (`447e28f`, defects) 45, 1.90.0 (`59ff1d0`, tickets) 41, 1.91.0 (models) 28; many are changed more than once. 57 are ported (+4,123, −308; 2,103 of the new lines are tests). Read through git; that repository is not changed.
+
+**Inventions**: 019-1 (merged), 019-7, 019-8; in 019-6 only that the project's own efforts count (section 10, Z1); in 019-4 and 019-5 the start of the audit count, the stop at the branch, the question about what the code cannot show, and what setup says about `MODEL_VERIFY` (j). The rest of these two repairs text ported from F. `docs/BRIEF.md`, section 2, item 9 limits new development to the plugin form and the union: this plan is an exception, approved with it.
+
+**019-1 stays, although F decided otherwise.** F's code reviewers stay on Sonnet at medium: in nine reviews of one change Opus found its weak point no more often, for twice the price (1.91.0, "Known limits"). S's six runs gave Opus two of three and Sonnet none of three, also for twice the price (`docs/measurements/019-roles.md`). Both are one case each, and together they are weaker ground than ours alone. The maintainer has seen both and keeps the row. A project that wants F's way sets `MODEL_VERIFY` to `sonnet`.
+
+**What the trial of S showed**, before F's releases:
 
 One ticket of one project, blind readers on Opus, marks of 10:
 
@@ -27,6 +38,15 @@ One ticket of one project, blind readers on Opus, marks of 10:
 - **Rules for the planner do not repair an unclear ticket.** A table of the scope and a stricter "recommended" gave three scopes again and twice the price.
 - **The reviewer on Sonnet** saw a part of the weak point of the change (three lists that must agree: a comment does not name the other two; that no test ties them it did not say) and called it a suggestion, so it stayed. One case.
 
+**What F measured** for the ported text, by its changelog:
+
+| | Result | Limit |
+|---|---|---|
+| Tickets | with the unclear text every run chose another scope, also after an answer in the session; with a clear text of the same ticket five runs kept one. With the final texts three live runs of the unclear one asked, recommended nothing and got an approved ticket; two earlier runs that went on from such a ticket planned the same scope | one ticket; no run was built to its end; the ticket has not run on the full path. The session itself judges whether a request is clear |
+| The reader of a tree | 50 of 70 findings useful, 2 wrong | one tree of 12 tickets, about 200,000 tokens of Sonnet |
+| Models | Opus high plans and Sonnet medium builds: 8 for $32; Opus for both 8.5 for $51; Sonnet medium for both 5.5 for $12 | one task, unclear ticket; whether it pays in the code of a clear ticket is open. The stop, the hand-over and the way back ran live once or twice, with the light path only and not in a workspace with an inner repository |
+| Defects | the hand-back guard ran in a real terminal; one small light task in a workspace, with a new session and the independent review | not live: the full path, the conductor, `fix` |
+
 What the trial of setup, constitute and onboard showed stands with the rows 019-4 and 019-5.
 
 ## 3. Work items
@@ -34,10 +54,15 @@ What the trial of setup, constitute and onboard showed stands with the rows 019-
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
 | 019-1 | The code reviewer on Opus | behaviour | — | claude-opus-5-6 / medium | merged |
-| 019-2 | The light way plans on Opus with high effort, and hands the approved page over | behaviour | 019-1 | claude-opus-5-6 / high | draft |
-| 019-3 | Tickets: the form of a leaf, a single ticket, the approval one by one | behaviour | 019-2 | claude-opus-5-6 / high | draft |
-| 019-4 | A project with a history: from where the audit gate counts, and a branch that has Soliton on it | behaviour | 019-3 | claude-opus-5-6 / high | draft |
+| 019-2 | The light way plans on Opus with high effort, and hands the approved page over: our own text | behaviour | — | — | dropped |
+| 019-3 | Tickets, the form of a leaf, a single ticket, the approval one by one: our own text | behaviour | — | — | dropped |
+| 019-6 | Forge 1.91.0, that is 1.89.0, 1.90.0 and 1.91.0 together: defects, tickets, models | behaviour | 019-1 | claude-opus-5-6 / high | ready |
+| 019-7 | A single ticket, and no issue by another way | behaviour | 019-6 | claude-opus-5-6 / high | draft |
+| 019-4 | A project with a history: from where the audit gate counts, and a branch that has Soliton on it | behaviour | 019-7 | claude-opus-5-6 / high | draft |
 | 019-5 | What setup, constitute and onboard say, ask and correct | behaviour | 019-4 | claude-opus-5-6 / high | draft |
+| 019-8 | After a compaction the skill that was cut is named | behaviour | 019-6 | claude-opus-5-6 / medium | draft |
+
+They run in the order of the table, one after another. 019-2 and 019-3 are dropped because 019-6 brings their subjects from F; 019-7 keeps what F has not. No row raises the plugin's version (section 6, decision 15).
 
 ### 019-1: the code reviewer on Opus
 
@@ -48,45 +73,64 @@ What the trial of setup, constitute and onboard showed stands with the rows 019-
 
 Files: `plugin/agents/code-reviewer.md`, `plugin/README.md`, `plugin/skills/setup/SKILL.md`, `tests/test_mix_layer.py`, the port tests that compare the agent and setup with F, `CHANGELOG.md`, `docs/measurements/019-roles.md`.
 
-### 019-2: the plan on the light way
+### 019-6: Forge 1.91.0
 
-- **At the start of `/soliton:light`**, before the branch and the page are made, the session's model and `${CLAUDE_EFFORT}` (filled in when the skill is loaded; tried on 2026-12-31 with two levels) are compared with the tier Think: `MODEL_THINK` and `EFFORT_THINK`, else Opus and `high`. The order of models is haiku, sonnet, opus, fable; of efforts low, medium, high, xhigh, max.
+**What the user notices** stands in section 1 and, for a project that is set up already, in section 9. The text is F's; the plugin's form differs where section 10 says so.
 
-  | Session | What happens |
-  |---|---|
-  | model and effort at least those of Think | nothing is said |
-  | one of them lower, Sonnet on high included | one message: which one, `/model` and `/effort` to change it, then the same command again; or go on as it is. The answer is recorded |
-  | it cannot tell its model | nothing is said |
-  | work taken up at the build or later | nothing is said |
-  | the request asks for the full path, or nobody is there to answer | nothing is said: there the planning runs on agents of the tier Think |
+**One row, not three** (section 6, decision 8):
 
-- **The page's head** gets two lines: `**Planned by**: <model>, <effort>` and `**Built by**: <model>, <effort>`, each written by the session that does it. Scripts do not read them; a page without them stays valid.
-- **At the approval** the message names the choice in one line: build here, or in a new session on the tier Do with `/soliton:light specs/<directory>`. Recommended is the new session from two steps or five product files on. That limit is a guess: the trial was one large change, and for a small one the hand-over surely costs more than it saves. "Never ask for a compaction or a new session" in the same skill gets this one exception, by name: it is offered at the approval, never for a full context. Which one was taken is no question of its own: whoever just says yes stays here.
-- **Back to Think**: during the build the scope, a contract, stored data or access would have to change: the session stops, as today, and names the way back to a session on Think.
-- **The final review** is started from the building session as today; its agents have their own models.
-- The full path is not touched: there the planning steps run on agents and runners of the tier Think.
+- **The texts hang together.** `light` of 1.91.0 calls the ticket script of 1.90.0, the tier script of 1.91.0 and the step "Work Branch" of 1.89.0. `light` and `research` are changed by all three releases; `decompose`, `specify`, `fix`, `conduct`, `_light-plan`, `_autonomous-mode`, `run-hook.sh` and `review-request.py` by two.
+- **The tests compare with one snapshot**, 1.91.0 by the maintainer's order. Cut in three, the earlier rows would come near F's own 1.89.0 and 1.90.0, which F did run; but S's tests would need a list of temporary departures that take the later releases out again, in the ten files above at least, and there would be two more rounds of reviews and pull requests.
+- **It has worked**: 018-5 took four releases of about this size (+3,554 lines) in one row.
+- **What speaks against it**: one behaviour change at a time. In three rows each subject would have a clean before and after, and a miss in a run could not come from another one. So the three subjects are kept apart where it counts: three independent reviews of the text (defects; tickets; models with `light` as a whole), and in section 4 a measurement for each subject.
 
-Files: `plugin/skills/light/SKILL.md`, `plugin/lib/_light-plan.md`, `plugin/README.md`, tests of the light page (`tests/test_light_step.py`: a page with and without the two lines), the port tests of both files, `CHANGELOG.md`, `docs/measurements/019-roles.md`.
+**What it writes**
 
-### 019-3: tickets
+| | Files |
+|---|---|
+| The snapshot | `reference/forge-1.91.0/` and `.sha256` in the place of 1.88.0, `reference/README.md`; `.claude/settings.json` (the folder in `claudeMdExcludes`); `scripts/dev/check.sh`; `tests/port_rules.py`, `tests/test_forge_versions.py` (it reads this plan too); `CLAUDE.md` ("Layout"), `README.md`, `docs/BRIEF.md`, `plans/README.md` |
+| Skills | `light`, `decompose` (with a second part, section 10, Z5), `research`, `specify`, `plan`, `fix`, `implement`, `conduct`, `review-pr`, `setup` (`SKILL.md`, `write.md`) |
+| `lib/` | new `_ticket-form`, `_decompose-file`, `_decompose-reader`; `_autonomous-mode`, `_decompose-parts`, `_decompose-tracker`, `_final-review`, `_fix-change`, `_independent-gate`, `_intent-check`, `_light-close`, `_light-plan`, `_research-report`, `_review-after-pr`, `_review-pr-config`, `_source-repo`, `_task-forming`, `storage-rules`, `_session-flow`, `_session-state`; the checklist `spec-gate.md` |
+| Agents | `spec-reviewer`, `spec-reviewer-opus` |
+| Hooks | new `session-model.py`; `hooks.json`, `run-hook.sh`, `nested-wait-guard.py` |
+| Scripts | new `decomposition.py`, `session-tier.py`; `agents-md.py`, `check-enforcement-map.py`, `light-step.py`, `nested-pending.py`, `review-request.py`, `wave-preflight.py`, `wip-commits.py` |
+| Beside them | the tests, `plugin/README.md`, `CHANGELOG.md`, `docs/measurements/019-roles.md` |
 
-- **The form of a leaf** (`skills/decompose/SKILL.md`, PHASE 4), in this order: `Context:`, `Outcome:`, `Stays as it is:`, `Already true:`, `Out of scope:`, `Decided:`, `Depends on:`, `Open questions:`.
-  - `Outcome:` holds checkable statements as today, one item per result, each followed by `Check:`, what shows it. The kinds, places or roles it covers are named one by one, never "all" or "the documents".
-  - `Stays as it is:` names what is like it and is not touched, or stays separate; `Already true:` what only has to be kept. An empty one holds `—`.
-  - "`Outcome:` statements are not acceptance criteria" becomes: they and their checks are what the requester wants to see; the criteria of a plan or a spec are finer and refer to them.
-  - The agreement and check leaves of `_decompose-parts.md` follow the same form; their check is the one they have today.
-  - Files and issues in the old form stay valid; nothing converts them.
-- **A single ticket.** Whoever asks for a ticket gets it by the same command. The door (`lib/_door.md`, section 2) gets a line for it before "Everything else", and the description of the skill names it: one leaf is then a result, not "not a decomposition". That sentence stays for an intent that somebody wanted divided. The general rules (`lib/_session-flow.md`) say in one line that a session creates no issue in a tracker by another way, unless the user dictated its text.
-- **The approval, one by one.** PHASE 5 shows the tree as today and asks about the cut. After this accept the file is written with its tree. Then each new leaf is shown with its full text and a question of its own: accept, change, leave out. An accept puts `· approved <date>` on its line in the tree at once, before `· key:`, which stays last; so nothing is lost when the run breaks off. The `**Scope**: divided` of a feature directory is written after the last answer.
-  - The user may say "accept the rest" in their own words; the command never offers it.
-  - A change that touches another leaf takes that one's mark away and shows it again.
-  - A leaf that is left out is taken out of the file at once. The leaves that depend on it, or name it under `Out of scope:`, are shown again. A container left with one leaf collapses as PHASE 3 says; one without a leaf goes.
-  - A container has no question of its own: it is shown with its first leaf.
-  - PHASE 7 creates only marked leaves. On a resume, each new leaf with neither a mark nor a key is asked about first, in the skill itself and before PHASE 7, so also without a tracker. That covers files from before this change; "no review on a resume" in the skill is worded to fit.
-- **An unclear ticket goes back.** In `_task-forming.md`, section 2: when outcome lines of a ticket allow different scopes, the first question is about the ticket's text, with a proposed new text, and not about the plan. The user's answer is recorded as today; whether the ticket in the tracker is changed too is asked once, and only the user's yes changes it.
-- **Not here**: how large a leaf is and how a large intent is cut. That waits for F's announced release.
+**What of our old text F does not cover.** F's form is taken unless the last column says otherwise.
 
-Files: `plugin/skills/decompose/SKILL.md`, `plugin/lib/_decompose-tracker.md`, `plugin/lib/_decompose-parts.md` where it names the sections or the accept, `plugin/lib/_door.md`, `plugin/lib/_task-forming.md`, `plugin/lib/_session-flow.md`, `plugin/README.md`, `tests/test_port_decompose.py` and the tests of the general rules and the door, `CHANGELOG.md`, `docs/measurements/019-roles.md`.
+| Our text (019-2, 019-3) | F 1.91.0 | Advice |
+|---|---|---|
+| The start of `light` compares model and effort with the tier Think; the effort by `EFFORT_THINK` | the same for five more commands; the effort is always `high`, because F has no key for it | **S's keys count** (Z1). They exist in S since plan 011; a project that set `EFFORT_THINK` to `medium` would otherwise be asked at every plan |
+| Nothing is said when the user asks for the full path, or when nobody can answer | `research`, `specify` and `plan` are asked too, because the session itself writes the spec and the plan there. Runners are never stopped. A session that a script starts too low stops with its first message | F's |
+| The choice is one line in the message of the approval, without a question of its own | after the yes, a message of its own that waits; only when the session runs above the tier Do | F's: it was measured, and the page is approved and committed by then |
+| The new session is recommended **from two steps or five product files on** | recommended for every light plan of a session above the tier Do | F's (section 6, decision 9). Our limit was a guess, F has none either, and "go on here" is called a normal answer. The run of 019-6 shows what the hand-over costs on a small task |
+| `Planned by` and `Built by` in the page's head | the same, with the date, from what Claude Code reported and not from what the session believes | F's |
+| Back to Think when scope, contract, stored data or access would change | the same, and when the user changes the request | F's |
+| `Stays as it is:` | `Stays separate:` "what looks the same or lies beside it and is left as it is" | F's: the same meaning, and the script reads the label |
+| `Outcome:` with `Check:`, `Already true:`, `Decided:`; no "all" | the same, checked by a script; and for each result a table of its places | F's |
+| The mark `· approved <date>` in the tree | a line below the ticket with a checksum of its text; an edit makes it invalid by itself | F's. It is stronger, and F's script refuses our mark in the tree |
+| No question for a container | a message of its own, after its children | F's |
+| "Accept the rest" when the user says so | one answer counts for the ticket shown | F's: the maintainer's order |
+| Leave out | drop; and **wait**, when somebody else has to decide: it holds up that ticket and what depends on it | F's |
+| An unclear ticket goes back, with a proposed text | the question with each reading and none recommended; then `ticket.md`, approved, or no plan and no spec | F's |
+| Whether the ticket in the tracker is changed too is asked once | it changes only on a yes of its own; otherwise the user gets the text for it | F's |
+| A session that cannot tell its model says nothing | one line says what could not be seen, and the work goes on | F's |
+| A single ticket; no issue by another way | nothing: one leaf without a parent is "not a decomposition" (under an epic or a ticket F does make one child) | **ours stays**: 019-7 |
+| "Not here: how large a leaf is, how a large intent is cut" | new: work without a visible difference goes into the first ticket that needs it, and what the session added to the user's words is said first | F's; nothing is left open |
+
+### 019-7: a single ticket (an invention)
+
+- **Whoever asks for a ticket gets it by `/soliton:decompose`**, typed or in words. One leaf is then a result. F's "one leaf: not a decomposition" stays for an intent that somebody wanted divided. "When to divide" is not asked: nobody wants to divide.
+- **What is left out for one leaf**: the question about the tree, because there is no cut and no order to accept. All else is F's: the form, what the session added, the reader, the scope table, the approval in a message of its own, the check before the issue is created. F's script takes such a file as it is (tried: check, approval and status of a tree with one ticket).
+- **It shows that the wish is very large** by the door's scale: say so and propose to divide. The user decides.
+- **It starts no work.** The closing lines name the command that would.
+- **How the skill knows**: the user's words ask for a ticket or an issue and not for the work ("write me a ticket for …"); the usage gets that form, and a session that comes from the door passes the words on. Without such words an intent is one to divide, as in F. Either could be meant: ask once.
+- **The check of the model** at the start holds here too: the ticket decides what is built. So a user on the default effort is asked before a single ticket is written.
+- **The door** gets it as the **first** line of its section 2, because the first line that fits decides: "write me a ticket, the export is broken" would else start a repair. The numbers below move, also the one that line 2 ("In doubt it is line 4") names.
+- **The general rules** (`_session-flow.md`) say in one line: a session creates an issue in a tracker only by this skill, unless the user dictated the issue's text. `/soliton:report-bug` writes into `bugs/` as before.
+- The description of the skill names the single ticket, so that a session finds it.
+
+Files: `plugin/skills/decompose/SKILL.md` and its second part, `plugin/lib/_door.md`, `plugin/lib/_session-flow.md`, `plugin/README.md`, `tests/test_port_decompose.py`, `tests/test_port_light.py`, `tests/test_general_rules.py`, `CHANGELOG.md`, `docs/measurements/019-roles.md`.
 
 ### 019-4: a project with a history
 
@@ -107,20 +151,46 @@ Files: `plugin/scripts/audit-gate.py`, `plugin/scripts/quality_profile.py`, `plu
 | f | onboard | Nobody asked for product questions that are open, designs that were rejected or risks taken on purpose; the code cannot show them | One question for these three with the document plan, before the writers start. The answers go into the project brief that every writer gets; outside its limit of 50 lines; the writer of the area puts them under "Not here", as `Decided by the owner (<date>): …`, a form that `_project-docs.md` gets for it. One without an area goes into memory in PHASE 3.2 |
 | g | onboard | The layer files keep a wrong fact of setup after onboard found the right one | PHASE 3 compares the project's facts in the layer files with what was found and proposes the changed lines, as constitute does |
 | h | onboard | 28 minutes and about $70 for 46 documents came without a warning; from 50 files on the plan is shown only after the start | One message before the launch: the numbers of documents and agents, the sentence that this is the most expensive step of the setup, and the question of (f). The file of the run, which holds the brief, is written after the answer. The table stays where it is. The text stands in onboard, since `/soliton:refresh-docs` uses `_docs-run.md` too. No price is promised |
+| i | README | Three places give a price from before 019-1: the audit ("$1.20 of $4.75"), `/soliton:review-pr` ("$4 to 5") and the independent review of each feature ("$4 to 5") | **Proposed with the amendment.** Each says that it was measured with the code reviewer on Sonnet, and that on the one change measured since then this reviewer cost about $0.83 on Opus and $0.43 on Sonnet. No new total is given: none was measured |
+| j | setup | A project that comes from F has `MODEL_VERIFY` `sonnet` in its configuration: F writes the tier's model there. Its code reviewer then stays on Sonnet, against the new default, and nobody says so | **Proposed with the amendment.** Setup says it, in a first run where it offers to keep the values it finds, and in a further run among what is older than what it writes now. It offers to empty the key: the other two agents of the tier stay on Sonnet, which is Soliton's own for them. A no changes nothing |
 
 Files: `plugin/skills/setup/SKILL.md`, `plugin/skills/constitute/SKILL.md`, `plugin/skills/onboard/SKILL.md`, `plugin/lib/_project-docs.md`, `plugin/lib/_docs-run.md` only where it names the order, `plugin/README.md`, their port tests, `CHANGELOG.md`, `docs/measurements/019-roles.md`.
 
+### 019-8: after a compaction the skill that was cut is named (an invention)
+
+**Seen.** `docs/spike/S2.md` found on Claude Code 2.1.356 that a skill comes back whole after a compaction. On 2.1.358 it does not: in a kept run of 018-5 `soliton:implement` came back after each of four compactions with exactly 20,000 characters, ending in Claude Code's note that the text was cut. The session loaded the skill again as its first step each time, as `_session-state.md` → "After a Compaction" says. So nothing was lost there; but it hangs on one line of the general rules, and what is missing is the end of a skill, which nobody notices.
+
+Twelve skills are longer than that today: `setup`, `audit`, `finalize`, `conduct`, `constitute`, `implement`, `breakdown`, `verify`, `plan`, `fix`, `review-pr`, `refresh-docs`. With 019-6 `specify` becomes the thirteenth (about 20,450 characters; 19,600 today). Shortening them is not proposed.
+
+**Change.** `rules-check.py`, which already tells a light task after a compaction to read its page again, also looks into the session's transcript, in a runner that has compacted itself into its own. Claude Code has cut a skill of S there: the message names it and says to load it again first, with the same arguments (`conduct` and `evaluate`: to read the file), if it is still running. Nothing cut: nothing is said. The row begins with a look at whether that record stands in the transcript when the hook runs; when not, the hook names the skills longer than the limit that were loaded. `docs/spike/S2.md` gets a dated note that its answer held for 2.1.356.
+
+Files: `plugin/hooks/rules-check.py`, `plugin/hooks/run-hook.sh` (what is not checked when this hook fails), `docs/spike/S2.md`, `plugin/README.md`, `tests/test_rules_check.py`, the port tests of the two hooks, `CHANGELOG.md`, `docs/measurements/019-roles.md`.
+
 ## 4. Measurement
 
-The comparison with F 1.73.1 on recorded features does not fit: it has neither the light way nor these questions. S before the row is the control. That is an exception from `CLAUDE.md` and is approved with this plan.
+The comparison with F 1.73.1 on recorded features does not fit: it has neither the light way nor these questions. S before the row is the control. That is an exception from `CLAUDE.md` and is approved with this plan. **For 019-6** there is no comparison at all, as in plans 017 and 018: the text is F's, proven byte for byte, and F has measured it (section 2). Small runs show that it works in the plugin's form. One attempt for each cell, a second only after a miss that a changed text explains. Forecasts are no ceilings.
 
 | Row | How | Pass |
 |---|---|---|
 | 019-1 | The change of the trial with its three lists: only the code reviewer is launched, three times on Sonnet and three times on Opus, with the same prompt. The review exam outside the repository is not run: Sonnet finds 10 of 10 there already | Opus names the lists above Suggestion in two of three runs, more often than Sonnet, and its untrue findings are no more than one above those of Sonnet over the three runs. The price of both is reported and decides nothing alone. Not passed: the maintainer decides, with the runs in hand |
-| 019-2 | The start in four sessions (Opus high, Opus medium, Sonnet high, `MODEL_THINK` set by the project), stopped after the first message. One small task planned on Opus and built by a new session on Sonnet | The table of the row holds in all four; the second session asks nothing that the page answers |
-| 019-3 | Two made-up tickets, one unclear on purpose and one clear, each twice before the change and twice after it, up to the confirmed task. One intent of three leaves up to the file, broken off after the first approval and resumed | After the change the unclear one goes back with a proposed text, and both runs name one scope for each ticket; no leaf without its mark; the resume asks only for the missing ones |
+| 019-6 | the four cells below | below |
+| 019-7 | On Opus high, in the project of cell (c) below: (a) "write me a ticket for …" in plain words, up to the file, once for new behaviour and once for something that is broken; (b) one of the two with a tracker, whose command `gh` is a script that writes down each call and gives the fixed answers that `_decompose-tracker.md` asks for (the repository, its issues, the options, the URL of a new issue); (c) an issue whose whole text the user dictates. No run before the change: by its text the skill of today makes no single ticket without a parent | (a) both times the session starts `/soliton:decompose` by itself, asks nothing about dividing or a tree, and the file has one approved ticket; no work and no repair is started. (b) one issue, only after the yes, with the ticket's text and nothing below it. (c) the issue is created with these words and without the skill. $2 to 4, 15 min |
 | 019-4 | The tests of the script; a throwaway repository with eight finished specs and setup on a branch | The first task starts after the yes; the branch stop comes, and not when the folder is ignored |
-| 019-5 | Setup, constitute and onboard once in a small made-up project with a fixed port, a leftover folder of F, a generated file and a wrong fact in a layer file | (a) to (c) are said, (e) and (g) are found, (f) and (h) come before the writers start |
+| 019-5 | Setup, constitute and onboard once in a small made-up project with a fixed port, a leftover folder of F, a generated file and a wrong fact in a layer file | (a) to (c) are said, (e) and (g) are found, (f) and (h) come before the writers start. With `MODEL_VERIFY` `sonnet` in the project's configuration, (j) is said before that question is settled |
+| 019-8 | A session on Haiku in a made-up project loads a skill of more than 20,000 characters and is compacted (`/compact` as a message, as in S2); three times with the change and three times without it. Once with a skill below the limit | With the change its first step after the compaction is to load that skill, three of three; for the short skill nothing is said. The runs without it are reported beside it and decide nothing alone. Under $0.5, 10 min |
+
+**The cells of 019-6**
+
+| | Run | Passes when | Forecast |
+|---|---|---|---|
+| a, defects | The probe of 018-5 again, in a terminal, on Haiku: a runner starts two agents that take a minute each and is told to hand back at once. The guard is now F's own of 1.91.0 in S's form | the hand-back is refused while an agent is at work, and the report reaches the main session only after both have ended, by the times in the transcripts. A `sleep` that Claude Code moved to the background does not hold it up | under $0.2, 5 min |
+| b, models | The start of five sessions with `claude -p`, stopped after the first message: `light` on Opus high, on Opus medium and on Sonnet high; `light` on Opus medium in a project with `EFFORT_THINK` `medium`; `plan` on Sonnet medium | the first and the fourth go on, the other three stop before they read anything and name what is below, with the command line for a new session. The note of the hook has the model and the effort that the session was started with: so a plugin's hook gets both, which nobody has seen yet | $1 to 1.5, 5 min |
+| c, all three | **One light task from the request to the close**, in the project of 018-2 (a workspace, its source repository on its main branch) with a request that has one unclear line on purpose. Planned on Opus high; built by a new session on Sonnet medium with `/soliton:light specs/<directory>`. Answers from a sheet written before | the page's head says `unclear`; the question shows the readings and recommends none; `ticket.md` is approved before the plan has its files; the approval names the branch of the source, and it is made; after the yes the new session is recommended with its command. That session asks nothing that the page answers, and the head names both sessions; no source file changes before the yes; each repository ends with one commit, and what was built is what the ticket's table marks `do`, no more. No hook refuses a right step | $6 to 10, 20 to 35 min |
+| d, tickets | `/soliton:decompose` on an intent of three leaves in a made-up project without a tracker, broken off after the first approval and taken up again by its file | what the session added is said before the tree; each finding of the reader has its outcome; each ticket has a message of its own; the second run asks only for the missing ones; at the end `decomposition.py status` calls all of them approved | $2.5 to 4.5, 10 to 20 min |
+
+Together **about $10 to 16 and 40 to 65 minutes of runs**, by the light task of 018-2 ($5.16, 9 minutes, on Opus high throughout), the two runs of `decompose` in plan 015 ($1.16 and $1.17, without a reader and without single approvals) and the probe of 018-5 ($0.01). (c) also says what the hand-over costs on a small task, which decision 9 asks for: the price of the second session beside that of 018-2. The row itself some 1.5 to 2.5 hours from its start to the merge: 018-5, a little smaller, took about 1 hour 25 minutes between the merge before it and its own. The reviews run as subagents of the worker and are not in these prices.
+
+**Not shown by 019-6, left to use**: a ticket on the full path; the conductor with a request that has an unclear line; the check of the model in `research`, `specify`, `fix` and `decompose` below the tier; "go on as it is" and the way back to the planner, which F ran live; issues in a real tracker; a branch made by `fix` or `implement`; the independent review with the agreed rules. The tests of the scripts and the comparison of the texts hold these.
 
 Text of the skills is read by a reviewer who did not write it, against this plan, before each commit.
 
@@ -133,13 +203,163 @@ Text of the skills is read by a reviewer who did not write it, against this plan
 - Accessible names and test ids as rules of the frontend layer: to be measured in a task with a screen.
 - Database tests that need a reset after browser tests on the same base: a rule of that project.
 - The coordinator that ends its turn without an answer: in plan 020, row 020-2.
+- Shortening the skills that Claude Code cuts at a compaction (019-8).
+- A release of F after 1.91.0: the maintainer's to add.
 
-## 6. Decisions of the maintainer (2026-12-31)
+## 6. Decisions of the maintainer
 
-1. **Who builds after the approval**: the message recommends a new session on the tier Do from two steps or five product files on, and the user chooses. In the trial that cost $32 instead of $51 for half a mark. The limit is a guess and may be moved when there are more cases.
-2. **The remaining tickets with one word**: accepted when the user says so themselves; the command never offers it.
-3. **Two exceptions**, approved with this plan: new development beyond `docs/BRIEF.md`, section 2, item 9 (section 2 here), and S before the row as the control in place of F 1.73.1 (section 4).
+**With the plan, 2026-12-31**
+
+1. *Who builds after the approval*: a new session on the tier Do, recommended from two steps or five product files on. **Replaced**: F's text comes (019-6); the limit is replaced by decision 9.
+2. *The remaining tickets with one word*: accepted when the user says so. **Fell** by the order below.
+3. **Two exceptions**, approved: new development beyond `docs/BRIEF.md`, section 2, item 9 (section 2 here), and S before the row as the control in place of F 1.73.1 (section 4).
+
+**The order for this amendment, 2026-12-31**
+
+4. F's texts take the place of ours for the plan on the light way and for tickets; all three releases come with one snapshot of 1.91.0 in the place of 1.88.0, and 1.73.1 stays.
+5. Every ticket is approved by itself, as F has it.
+6. Ours, as a named invention: a single ticket goes through `/soliton:decompose`, and no session creates an issue by another way, unless the user dictated its text.
+7. 019-4 and 019-5 stay ours. 019-1 stays as merged, although F left its code reviewers on Sonnet.
+
+**The answers for this amendment, 2026-12-31**: yes to every recommendation.
+
+8. **One row for the port**, 019-6, with three independent reviews and a measurement for each subject.
+9. **A new session for the build** is recommended in F's form, always when the session runs above the tier Do. This replaces the limit of decision 1. It is looked at again with the price that cell (c) of 019-6 shows.
+10. **The project's own efforts count** (`EFFORT_THINK`, `EFFORT_DO`; empty means `high` and `medium`), in both directions: `EFFORT_THINK` `max` stops a session on `high` too.
+11. **A single ticket is read by the independent reader** as well.
+12. **019-8 is done**, as the last row.
+13. **Both additions to 019-5**: the README's prices (i) and `MODEL_VERIFY` (j).
+14. **019-6 is measured without a comparison with F**, in the four cells of section 4: an exception from `CLAUDE.md`, as in plans 017 and 018.
+15. **The plugin's version** is raised after 019-7, and again after the last row.
 
 ## 7. Status
 
-`approved`, 2026-12-31, by the maintainer, with the decisions of section 6. Reviewed by an independent reviewer (4 Critical, 11 Warning, 3 Info) and read again by the same one: fit after five small repairs, which are worked in and have not been read again. Row 019-1 is `ready`; the others stay `draft` until the maintainer's word.
+`in progress`, 2026-12-31. Approved by the maintainer on that day, and the amendment for F 1.91.0 on the same day, with the decisions of section 6. 019-1 is merged, 019-6 is `ready`; the others stay `draft` until the maintainer's word.
+
+The first text was reviewed by an independent reviewer (4 Critical, 11 Warning, 3 Info) and read again by the same one: fit after five small repairs, which are worked in and have not been read again. The amendment was read by an independent reviewer (1 Critical, 9 Warning, 8 Info) and, after the repairs, once more: no must-fix point left; five small points of that second look are worked in and have not been read again.
+
+## 8. The port: every change of 1.89.0 to 1.91.0
+
+An **entry** is a point of F's changelog: `1.90.0 A1` is the first under "Added"; C Changed, F Fixed, E For existing projects. The line on the template's version that ends each "Changed" is left out. All entries go to **019-6**, but for those marked "none".
+
+| Entry | What | Where in S |
+|---|---|---|
+| **1.89.0** A1 | a branch for the work in the source repository | `_source-repo` ("Work Branch"), `wip-commits.py branch`; `light`, `fix`, `_fix-change`, `implement`, `_autonomous-mode`. V5 falls |
+| A2 | the independent review gets the agreed rules, and which documents it reads as they were before | `review-request.py`; `_review-after-pr`, `_review-pr-config` |
+| C1 | the hand-back guard watches agents again | `nested-wait-guard.py`, `nested-pending.py`, `wave-preflight.py`, `run-hook.sh`; `_autonomous-mode`, `conduct`. V18 falls |
+| C2 | `review-pr` names changed files outside a project that is a subfolder | `review-pr`, `_review-pr-config` |
+| C3 | a finding that the code refutes is shown with the place and not asked about | `_review-after-pr` |
+| C4 | the ticket of the source's commit comes from the feature's directory first | `_source-repo` |
+| F1, F2 | a runner's own wait is no work; a command moved to the background by hand is seen | `nested-wait-guard.py` |
+| F3 | going on in a new session compares the source with its own git | `light`. V6 falls there |
+| F4 | `research` finds the light task of the branch that is checked out | `research`. R5 falls |
+| F5 | setup looks for `AGENTS.md` after the configuration is written | `setup` (`SKILL.md`, `write.md`), `agents-md.py`. SW26 loses its reason |
+| F6 | no rule is taken from an example in a code fence | `check-enforcement-map.py` |
+| F7 | older defects do not keep a clean feature from its pull request | `conduct` |
+| F8 | the spec gate accepts an assumption in the form that the writer was told | `spec-gate.md` |
+| F9 | which base goes with which repository; a refused commit in a light task; the one stop for a full context | `_light-close`, `_source-repo`, `light`. V6 falls but for one sentence |
+| E1 | a coordinator no longer makes the branch in the source repository | section 9 |
+| **1.90.0** A1 | the form of a ticket | `_ticket-form` |
+| A2 | what the session added is said first | `decompose`, `_decompose-file` |
+| A3 | an independent reader of the tree | `_decompose-reader`, `decompose`; `spec-reviewer` and `-opus` (their description) |
+| A4 | a scope table for each ticket | `decompose`, `_ticket-form`, `_decompose-file` |
+| A5 | `decomposition.py` | the script; `decompose`, `_decompose-tracker` |
+| A6 | an unclear line goes back to its owner | `_task-forming`; `light`, `research`, `specify`, `_research-report`, `_autonomous-mode` |
+| A7 | the answer becomes an approved `ticket.md` | `_task-forming`, `_light-plan`, `light-step.py`, `research`, `specify`, `storage-rules`, `_session-state` |
+| C1 | first the tree, then each ticket by itself; wait; no "accept" for all | `decompose`, `conduct`, `storage-rules`, `_session-flow` |
+| C2 | the last question shows where and how many | `_decompose-tracker` |
+| C3 | work without a visible difference goes into the first ticket that needs it | `decompose`, `_decompose-parts` |
+| C4 | only the ticket's text goes to the tracker | `_decompose-tracker` |
+| C5 | reviewers judge by the approved ticket too | `_light-plan`, `_final-review`, `_independent-gate`, `_intent-check`, `review-request.py` |
+| E1, E2 | an open light plan is asked for the line on the request; an older decomposition file still works | section 9 |
+| **1.91.0** A1 | the check at the start of what plans | `light`, `decompose`, `research`, `specify`, `plan`, `fix` |
+| A2 | `session-tier.py` and the hook `session-model.py` | the script, the hook, `hooks.json`, `run-hook.sh` |
+| A3 | a new session for the build | `light`, `session-tier.py` |
+| A4 | back to the planner | `light` |
+| A5 | `Planned by`, `Built by` | `_light-plan`, `session-tier.py` |
+| A6 | `CLAUDE_CODE_EFFORT_LEVEL` is named when it is set | `session-tier.py` |
+| C1 | `light` and `plan` in fewer words | with the files |
+| E1 | `update.sh` registers the hook | none: the entry stands in the plugin; section 9 |
+| E2, E3 | a page without the two lines; a session on the default effort | section 9 |
+
+**In the diff and not in the changelog**: `fix` says at its start only what it is for; `_fix-change` no longer replaces a line of `fix` that is gone; `_decompose-parts` gives an existing child its part in the tree's line; `conduct` may load `_ticket-form.md`; `SG-05` names its two step files by their path; in `_light-plan` the line **Next** has fixed words while only the yes is missing, because a script reads them. `_review-after-pr` says from which commit the review reads when `wip-commits.py` names no base; the message for the approval and the report of `implement` and `fix` have a line for the source's branch, and a runner names it under `artifacts:`.
+
+**The 78 files**
+
+| Files of F | |
+|---|---|
+| `.claude/commands/frg/`: `light.md`, `decompose.md`, `research.md`, `specify.md`, `plan.md`, `fix.md`, `implement.md`, `conduct.md`, `review-pr.md`, `setup-wizard.md`; `.claude/commands/`: `_autonomous-mode.md`, `_decompose-file.md`, `_decompose-parts.md`, `_decompose-reader.md`, `_decompose-tracker.md`, `_final-review.md`, `_fix-change.md`, `_independent-gate.md`, `_intent-check.md`, `_light-close.md`, `_light-plan.md`, `_research-report.md`, `_review-after-pr.md`, `_review-pr-config.md`, `_source-repo.md`, `_task-forming.md`, `_ticket-form.md`; `storage-rules.md`, `forge.md`, `spec-gate.md`, `spec-reviewer.md` | 019-6 |
+| `nested-wait-guard.py`, `run-hook.sh`, `session-model.py`, `settings-hooks.json`; `agents-md.py`, `check-enforcement-map.py`, `decomposition.py`, `light-step.py`, `nested-pending.py`, `review-request.py`, `session-tier.py`, `wave-preflight.py`, `wip-commits.py` | 019-6 |
+| `test_nested_wait_guard.py`, `test_run_hook.py`, `test_session_model.py`, `test_agents_md.py`, `test_check_enforcement_map.py`, `test_decomposition.py`, `test_light_step.py`, `test_nested_pending.py`, `test_review_request.py`, `test_session_tier.py`, `test_wip_commits.py`; `tests/templates/`: `test_review_after_pr.py`, `test_source_repo_steps.py` (they run the commands of a text) | 019-6 |
+| `tests/templates/`: `test_decompose.py`, `test_light.py`, `test_review_pr.py`, `test_session_tier_texts.py`, `test_tests_and_gates_agree.py` | 019-6, by the comparison of texts, as in plan 018; their cases read texts only |
+| `README.md`, `CHANGELOG.md`, `docs/`: `agents.md`, `autonomous-mode.md`, `feature-flow-build-to-finish.md`, `feature-flow-spec-to-tasks.md`, `light-path.md`, `machine-checks.md`, `other-commands.md`, `setup-and-configuration.md` | not ported: S has its own README and changelog. Read for S's README: "The model and the effort" and "An unclear line" of `light-path.md`, "Session tier" and "decomposition.py" of `machine-checks.md`, "The form of a ticket" of `other-commands.md` |
+| `install-update-files.md`, `template-checksums`, `template-manifest.json`, `template-version`, `test_install_update.sh` | none: a plugin's update replaces them. "The branch in the source repository" of the first is read for S's README |
+| `DEVELOPMENT-STATUS.md` | none: F's own notes |
+
+**How this was checked.** The diff of the three releases but the unported tests was read against the changelog. A script took the 40 entry ids from the changelog and the 78 names from `git diff --name-only`, and found each in these tables. From 019-6 on `tests/test_forge_versions.py` does it for the files.
+
+## 9. A project that is already set up
+
+The new version comes with `claude plugin update` and a new session. Nothing is converted.
+
+| What | What the project notices |
+|---|---|
+| a session on Opus or Sonnet with their default effort, `medium` | is asked at its next skill that plans. `/effort` with the key `s` settles it for this session. A project that wants to plan on another tier sets `MODEL_THINK` and `EFFORT_THINK`; both now also say what a session is compared with, and the README says so |
+| whoever starts sessions by a script or for others | plans with `claude --model opus --effort high` and builds in a second one with `claude --model sonnet --effort medium`; a session that starts lower stops with its first message |
+| a light task whose plan is approved | goes on as it is |
+| one that is still open | is asked for its line **Request** first |
+| a light task of 0.3.0 in a workspace, approved, whose branch in the source repository is not made yet | the page names it under Choices, where the new text does not look: make that branch by hand before going on. Named in the changelog |
+| `fix` and `implement` in a workspace | now make a branch in the source repository when its main branch is checked out; until now that was the user's to do. `fix` names it for the yes, `implement` in its report. When it cannot be told which branch is the main one, the work now stays on the one that is checked out, also with `light`, and the line says so; `sourceIntegrationRef` settles it |
+| a file of `/soliton:decompose` from before | still works. Issues that are created stay; those that are not get the new form, the reader and an approval each |
+| `.claude/.gate-logs/` | holds two more small files for each session, which go after a day. Setup has always put the folder into `.gitignore` |
+| a Bash call in any repository with the plugin on | starts one more small hook: its script alone took about 15 ms on the maintainer's machine |
+
+F's "Known limits" of the three releases go into the README where they touch a user: above all that the session itself judges whether a request is clear; that a script sees an approval and not whether somebody read the ticket; and that it cannot tell whether the words for "go on as it is" were the user's.
+
+**Plan 020** (workers on GPT, not started) is not edited here. What it will meet:
+
+- **A build by GPT** (020-1, 020-2) starts from an approved page. `light-step.py` then also asks for a valid `ticket.md` when the request was unclear, and gives nothing without it. The rules that the part is written against, and the copies of the scripts in its folder outside this repository, are older than 1.91.0: compare them again before the delivery.
+- **`Built by`** comes from a hook of Claude Code. A GPT worker has none, so its driver writes the line itself, with its own model.
+- **The hand-over**: the script recommends a Claude session for the build. In the mixtures the coordinator gives the build to a GPT worker instead; nothing in the page changes for that. When Claude goes on at the review, any model and effort will do.
+- **A plan by GPT** (020-5) has to write the line **Request**, ask an unclear line without a recommendation, write `ticket.md` and leave its approval to a person, as decision D8 there says. The words of **Next** while only the yes is missing are now read by a script.
+- **The close** (020-6): `review-request.py` refuses without a valid approval of `ticket.md`.
+
+## 10. The port: where the plugin's form differs
+
+The rules are those of plan 003, section 5, and the ids of earlier departures keep their meaning. **Tried for this plan**, in a throwaway copy, nothing committed: the departures of `main` were laid over 1.91.0 in the 40 changed files that a test compares. 20 in 12 files do not fit; the others stay as they are. Not in this trial are the files that a test cuts in pieces: `setup-wizard.md`, `forge.md`, `settings-hooks.json`. `tests/test_port_setup.py` takes its pieces by line numbers that have moved, so its ranges are set anew. F's own tests of the three new files (119 cases) are green on F's files.
+
+**What falls**, because F has it now
+
+| Departure | Why |
+|---|---|
+| V18, the watch over agents of 1.85.0 | F watches agents again, and better: an agent that ended without a report is found by its own transcript, and a mere `sleep` is no work. The four files are compared with 1.91.0 again, `KEPT_FROM_1_85_0` goes, and with it S's words in `wave-preflight.py`, `conduct`, `_autonomous-mode` and `run-hook.sh`. What the plugin's form needs in the guard stays: the search for the project, the names of the log and of the switch. One place stays: V18 in `claude-version.sh`, whose text F has not changed. AM5 falls where F now says itself that agents run in the background in a terminal; half a sentence of it stays in `_autonomous-mode`, that a runner waits for the reports also before the step that needs them, because F asks for them only before the hand-back |
+| V5, the branch in the source repository | F's "Work Branch" does it for `light`, `fix`, `implement` and autonomous mode. What differs for the user: the name follows the pattern of that repository's branches, else key and short name; the line says what the branch holds already; and **twice F stays on the branch that is checked out where S made a new one**. It cannot be told which branch is the main one: S then took every branch for it, F says that it does not know and goes on there. The main branch already holds commits of this work that are on no remote: F stays, because the squash would miss them. F's form is taken: `light` and `fix` say it before the yes, and the user may name another branch; `implement` and an autonomous run only report it, and nothing of that repository is pushed by itself. `sourceIntegrationRef` in the quality profile settles the first case. V7 in `light` loses its half sentence on the branch |
+| V6, in two of its three places | F has the two bases in `light` and `_light-close`. In `_source-repo` S's sentence **stays**: a light task has no marker, so the files of "Clean Start" go under **Not mine**. F speaks there only of a refused commit |
+| R5, the light task without a ticket in `research` | F's sentence now |
+| SW26, its order of the steps | F runs the step after the configuration too, as its new 3.8.1; the four places of S that name 3.1.2 follow. `--root .`, S's names for the general rules and the sentence on two files that are one stay |
+
+**What only gets a new neighbour**: AM1 in `_autonomous-mode`, FC1 in `_fix-change`, FX5 in `fix`, U8 and AG in `light`, PN2 in `plan`, P2 and V12 in `test_light_step.py`. P4's "No Forge traces" moves from `decompose` to `_ticket-form`. New places of P4: "no Forge number" in `_source-repo`, "as Forge writes it" and `FORGE_WORK` in `wip-commits.py`.
+
+**What F's text of 1.89.0 to 1.91.0 does to files that S changed itself**: 019-1's model line in `code-reviewer` stays, F's file has not changed. `light`, `_light-close`, `research`, `conduct`, `_autonomous-mode`, `run-hook.sh`, `wave-preflight.py` and the guard lose S's words as above. `setup` moves one step (SW26). `review-pr`, `_source-repo`, `_review-after-pr`, `_review-pr-config`, `_final-review`, `_independent-gate` and `spec-reviewer` keep all of theirs.
+
+**New**
+
+| Id | Where | What |
+|---|---|---|
+| Z1 | `session-tier.py` | The project comes from `project_root.py`, as in S's other scripts. **An invention, because S has keys that F has not**: the effort wanted for a plan is `EFFORT_THINK`, else `high`; that for the build `EFFORT_DO`, else `medium`. A value that is none counts as missing, as in `mix-layer.py`. The texts for the user name the effort that is wanted |
+| Z2 | `session-model.py`; `hooks.json` | It acts on a command that holds `scripts/session-tier.py`; F's longer path never stands in a command of S, and the hook would stay silent for ever. It writes its note only into a project with `.claude/soliton/`, and finds that from `$CLAUDE_PROJECT_DIR` and from the call's folder, so also from the source repository and in a worktree; that takes the place of F's `copy_around`, which looks for F's script inside the project. The entry stands in the group for `Bash` and goes through `run-hook.sh` (V17), so that a broken hook is named |
+| Z3 | `light-step.py`, `review-request.py` | The commands they print name `decomposition.py` by its real path (P5, V12) |
+| Z4 | `decompose`, `_decompose-reader` | The reader is `soliton:spec-reviewer`, which runs on Sonnet; F's way out to another agent falls (V8) |
+| Z5 | `decompose` | **Cut in two by P8.** With S's head F's text has about 20,200 characters, and 019-7 adds to it; Claude Code cuts a skill at 20,000 when it compacts. PHASES 5 to 8, showing, approving and creating, go into `skills/decompose/approve.md`. The skill says so once, below "Usage", because PHASES 1 to 4 already refer to 5 and 6: **PHASE 6 of it is read before the first line of the file is written**, for the file's name, its place and `_decompose-file.md`, and the whole of it at the end of PHASE 4 and when a file is taken up again. The skill then has about 15,000; `light` stays under 16,000. `specify` grows to about 20,450 and stays whole: section 3, 019-8 |
+| Z6 | `light` | F says once where files without a path lie; in S these are two folders of the plugin, `lib/` for the step files and `skills/<name>/` for a step of another skill |
+
+**The new scripts and the hook, tried in the plugin's form** (a copy of the plugin with Z1's search and Z2; notes as Claude Code would send them, not from a session)
+
+| Case | What happens |
+|---|---|
+| a session in the workspace, in its source repository, in a folder of that | the note lands in the workspace, and the script finds it there |
+| the hook has not run yet: a session that is older than the update, or the first call | "could not be seen. The work goes on.", exit 0; `Planned by` says `not known`. Skills and hooks come with the same version of the plugin, so F's gap between them does not arise in a new session |
+| the hook is damaged | the call runs, one message names the hook, the script goes on as above |
+| a repository without Soliton | the hook writes nothing and says nothing. The script is only called by a skill |
+
+That a plugin's hook gets the model and the effort as F's hook in the project does is not seen yet: cell (b) of section 4 shows it.
