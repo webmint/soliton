@@ -56,13 +56,13 @@ What the trial of setup, constitute and onboard showed stands with the rows 019-
 | 019-1 | The code reviewer on Opus | behaviour | — | claude-opus-5-6 / medium | merged |
 | 019-2 | The light way plans on Opus with high effort, and hands the approved page over: our own text | behaviour | — | — | dropped |
 | 019-3 | Tickets, the form of a leaf, a single ticket, the approval one by one: our own text | behaviour | — | — | dropped |
-| 019-6 | Forge 1.91.0, that is 1.89.0, 1.90.0 and 1.91.0 together: defects, tickets, models | behaviour | 019-1 | claude-opus-5-6 / high | draft |
+| 019-6 | Forge 1.91.0, that is 1.89.0, 1.90.0 and 1.91.0 together: defects, tickets, models | behaviour | 019-1 | claude-opus-5-6 / high | ready |
 | 019-7 | A single ticket, and no issue by another way | behaviour | 019-6 | claude-opus-5-6 / high | draft |
 | 019-4 | A project with a history: from where the audit gate counts, and a branch that has Soliton on it | behaviour | 019-7 | claude-opus-5-6 / high | draft |
 | 019-5 | What setup, constitute and onboard say, ask and correct | behaviour | 019-4 | claude-opus-5-6 / high | draft |
 | 019-8 | After a compaction the skill that was cut is named | behaviour | 019-6 | claude-opus-5-6 / medium | draft |
 
-They run in the order of the table, one after another. 019-2 and 019-3 are dropped because 019-6 brings their subjects from F; 019-7 keeps what F has not. No row raises the plugin's version (section 6, question 8).
+They run in the order of the table, one after another. 019-2 and 019-3 are dropped because 019-6 brings their subjects from F; 019-7 keeps what F has not. No row raises the plugin's version (section 6, decision 15).
 
 ### 019-1: the code reviewer on Opus
 
@@ -77,7 +77,7 @@ Files: `plugin/agents/code-reviewer.md`, `plugin/README.md`, `plugin/skills/setu
 
 **What the user notices** stands in section 1 and, for a project that is set up already, in section 9. The text is F's; the plugin's form differs where section 10 says so.
 
-**One row, not three.** Recommended, and question 1 of section 6:
+**One row, not three** (section 6, decision 8):
 
 - **The texts hang together.** `light` of 1.91.0 calls the ticket script of 1.90.0, the tier script of 1.91.0 and the step "Work Branch" of 1.89.0. `light` and `research` are changed by all three releases; `decompose`, `specify`, `fix`, `conduct`, `_light-plan`, `_autonomous-mode`, `run-hook.sh` and `review-request.py` by two.
 - **The tests compare with one snapshot**, 1.91.0 by the maintainer's order. Cut in three, the earlier rows would come near F's own 1.89.0 and 1.90.0, which F did run; but S's tests would need a list of temporary departures that take the later releases out again, in the ten files above at least, and there would be two more rounds of reviews and pull requests.
@@ -103,7 +103,7 @@ Files: `plugin/agents/code-reviewer.md`, `plugin/README.md`, `plugin/skills/setu
 | The start of `light` compares model and effort with the tier Think; the effort by `EFFORT_THINK` | the same for five more commands; the effort is always `high`, because F has no key for it | **S's keys count** (Z1). They exist in S since plan 011; a project that set `EFFORT_THINK` to `medium` would otherwise be asked at every plan |
 | Nothing is said when the user asks for the full path, or when nobody can answer | `research`, `specify` and `plan` are asked too, because the session itself writes the spec and the plan there. Runners are never stopped. A session that a script starts too low stops with its first message | F's |
 | The choice is one line in the message of the approval, without a question of its own | after the yes, a message of its own that waits; only when the session runs above the tier Do | F's: it was measured, and the page is approved and committed by then |
-| The new session is recommended **from two steps or five product files on** | recommended for every light plan of a session above the tier Do | F's; question 2. Our limit was a guess, F has none either, and "go on here" is called a normal answer. The run of 019-6 shows what the hand-over costs on a small task |
+| The new session is recommended **from two steps or five product files on** | recommended for every light plan of a session above the tier Do | F's (section 6, decision 9). Our limit was a guess, F has none either, and "go on here" is called a normal answer. The run of 019-6 shows what the hand-over costs on a small task |
 | `Planned by` and `Built by` in the page's head | the same, with the date, from what Claude Code reported and not from what the session believes | F's |
 | Back to Think when scope, contract, stored data or access would change | the same, and when the user changes the request | F's |
 | `Stays as it is:` | `Stays separate:` "what looks the same or lies beside it and is left as it is" | F's: the same meaning, and the script reads the label |
@@ -156,7 +156,7 @@ Files: `plugin/scripts/audit-gate.py`, `plugin/scripts/quality_profile.py`, `plu
 
 Files: `plugin/skills/setup/SKILL.md`, `plugin/skills/constitute/SKILL.md`, `plugin/skills/onboard/SKILL.md`, `plugin/lib/_project-docs.md`, `plugin/lib/_docs-run.md` only where it names the order, `plugin/README.md`, their port tests, `CHANGELOG.md`, `docs/measurements/019-roles.md`.
 
-### 019-8: after a compaction the skill that was cut is named (an invention, proposed)
+### 019-8: after a compaction the skill that was cut is named (an invention)
 
 **Seen.** `docs/spike/S2.md` found on Claude Code 2.1.356 that a skill comes back whole after a compaction. On 2.1.358 it does not: in a kept run of 018-5 `soliton:implement` came back after each of four compactions with exactly 20,000 characters, ending in Claude Code's note that the text was cut. The session loaded the skill again as its first step each time, as `_session-state.md` → "After a Compaction" says. So nothing was lost there; but it hangs on one line of the general rules, and what is missing is the end of a skill, which nobody notices.
 
@@ -188,7 +188,7 @@ The comparison with F 1.73.1 on recorded features does not fit: it has neither t
 | c, all three | **One light task from the request to the close**, in the project of 018-2 (a workspace, its source repository on its main branch) with a request that has one unclear line on purpose. Planned on Opus high; built by a new session on Sonnet medium with `/soliton:light specs/<directory>`. Answers from a sheet written before | the page's head says `unclear`; the question shows the readings and recommends none; `ticket.md` is approved before the plan has its files; the approval names the branch of the source, and it is made; after the yes the new session is recommended with its command. That session asks nothing that the page answers, and the head names both sessions; no source file changes before the yes; each repository ends with one commit, and what was built is what the ticket's table marks `do`, no more. No hook refuses a right step | $6 to 10, 20 to 35 min |
 | d, tickets | `/soliton:decompose` on an intent of three leaves in a made-up project without a tracker, broken off after the first approval and taken up again by its file | what the session added is said before the tree; each finding of the reader has its outcome; each ticket has a message of its own; the second run asks only for the missing ones; at the end `decomposition.py status` calls all of them approved | $2.5 to 4.5, 10 to 20 min |
 
-Together **about $10 to 16 and 40 to 65 minutes of runs**, by the light task of 018-2 ($5.16, 9 minutes, on Opus high throughout), the two runs of `decompose` in plan 015 ($1.16 and $1.17, without a reader and without single approvals) and the probe of 018-5 ($0.01). (c) also says what the hand-over costs on a small task, which question 2 needs: the price of the second session beside that of 018-2. The row itself some 1.5 to 2.5 hours from its start to the merge: 018-5, a little smaller, took about 1 hour 25 minutes between the merge before it and its own. The reviews run as subagents of the worker and are not in these prices.
+Together **about $10 to 16 and 40 to 65 minutes of runs**, by the light task of 018-2 ($5.16, 9 minutes, on Opus high throughout), the two runs of `decompose` in plan 015 ($1.16 and $1.17, without a reader and without single approvals) and the probe of 018-5 ($0.01). (c) also says what the hand-over costs on a small task, which decision 9 asks for: the price of the second session beside that of 018-2. The row itself some 1.5 to 2.5 hours from its start to the merge: 018-5, a little smaller, took about 1 hour 25 minutes between the merge before it and its own. The reviews run as subagents of the worker and are not in these prices.
 
 **Not shown by 019-6, left to use**: a ticket on the full path; the conductor with a request that has an unclear line; the check of the model in `research`, `specify`, `fix` and `decompose` below the tier; "go on as it is" and the way back to the planner, which F ran live; issues in a real tracker; a branch made by `fix` or `implement`; the independent review with the agreed rules. The tests of the scripts and the comparison of the texts hold these.
 
@@ -210,7 +210,7 @@ Text of the skills is read by a reviewer who did not write it, against this plan
 
 **With the plan, 2026-12-31**
 
-1. *Who builds after the approval*: a new session on the tier Do, recommended from two steps or five product files on. **Replaced**: F's text comes (019-6); whether the limit stays is question 2.
+1. *Who builds after the approval*: a new session on the tier Do, recommended from two steps or five product files on. **Replaced**: F's text comes (019-6); the limit is replaced by decision 9.
 2. *The remaining tickets with one word*: accepted when the user says so. **Fell** by the order below.
 3. **Two exceptions**, approved: new development beyond `docs/BRIEF.md`, section 2, item 9 (section 2 here), and S before the row as the control in place of F 1.73.1 (section 4).
 
@@ -221,22 +221,22 @@ Text of the skills is read by a reviewer who did not write it, against this plan
 6. Ours, as a named invention: a single ticket goes through `/soliton:decompose`, and no session creates an issue by another way, unless the user dictated its text.
 7. 019-4 and 019-5 stay ours. 019-1 stays as merged, although F left its code reviewers on Sonnet.
 
-**Questions for the approval of this amendment**
+**The answers for this amendment, 2026-12-31**: yes to every recommendation.
 
-1. **How the port is cut.** (a) One row, 019-6, with three reviews and cells for each subject: **recommended**, for the reasons at the row. (b) Two rows: defects and tickets, then models. The second would be small, but the first has to take the lines on models out of six skills and put them back a row later. (c) Three rows: the cleanest measurement, each subject by itself. The price: `light` and `research` are ported three times, eight more files twice, with temporary departures in the tests, and two more rounds of reviews and pull requests.
-2. **From which size on a new session is recommended for the build.** (a) F's form, always when this session runs above the tier Do: **recommended**, looked at again with the price that cell (c) of 019-6 shows. (b) Our limit, from two steps or five product files on, as a departure: it spares a small task the question, on a number that nobody has measured. (c) F's form now, and the limit in a later row if use shows that small tasks are better built where they are planned.
-3. **Whether the project's own efforts count.** S has `EFFORT_THINK` and `EFFORT_DO`, F has not. (a) They count, an empty one means `high` and `medium`: **recommended**. (b) F's fixed values: the key would then hold for the agents and not for the session, which nobody would expect. With (a) it works in both directions: `EFFORT_THINK` `max` stops a session on `high` too, and `EFFORT_DO` moves the point from which a new session is recommended.
-4. **Whether a single ticket is read by the independent reader too.** (a) Yes, as F does for every leaf that is new: **recommended**. F's script asks for the reader's note anyway, and an error in a ticket is built. It costs one agent on Sonnet; F's figure is 200,000 tokens for a tree of twelve. (b) No: cheaper and faster, with a note that it was not read.
-5. **The row 019-8**, an invention that the coordinator proposed. (a) Yes, as a small row at the end: **recommended**. It buys safety and no gain that can be seen: nothing was lost so far, four of four times, and the runs of the row will likely show no difference. But that was one skill and one model, 019-6 will send more work to sessions on Sonnet, and a loss would go unnoticed. (b) Only the note in `docs/spike/S2.md`, and wait for a case. (c) Shorten the thirteen skills: a large departure from F's text for a loss that nobody has seen.
-6. **The two additions to 019-5**, (i) on the README's prices and (j) on `MODEL_VERIFY`. **Recommended**: both, as the table has them. Without (i) the README promises prices that are too low; without (j) a project that comes from F never learns that the new default does not reach it.
-7. **The measurement of 019-6**: no comparison with F, four small cells, about $10 to 16. **Recommended**: yes, as with plans 017 and 018; it is an exception from `CLAUDE.md`. The smaller choice leaves out cell (d), $2.5 to 4.5: then nothing shows that a tree is approved ticket by ticket in S.
-8. **When the plugin's version is raised.** (a) After 019-7, and again after the last row: **recommended**. Tickets are then complete, and nothing in the later rows takes back what these bring. (b) Once, after the last row, as in plan 018. (c) After 019-6: a project would for a time be told that one ticket is "not a decomposition".
+8. **One row for the port**, 019-6, with three independent reviews and a measurement for each subject.
+9. **A new session for the build** is recommended in F's form, always when the session runs above the tier Do. This replaces the limit of decision 1. It is looked at again with the price that cell (c) of 019-6 shows.
+10. **The project's own efforts count** (`EFFORT_THINK`, `EFFORT_DO`; empty means `high` and `medium`), in both directions: `EFFORT_THINK` `max` stops a session on `high` too.
+11. **A single ticket is read by the independent reader** as well.
+12. **019-8 is done**, as the last row.
+13. **Both additions to 019-5**: the README's prices (i) and `MODEL_VERIFY` (j).
+14. **019-6 is measured without a comparison with F**, in the four cells of section 4: an exception from `CLAUDE.md`, as in plans 017 and 018.
+15. **The plugin's version** is raised after 019-7, and again after the last row.
 
 ## 7. Status
 
-`approved`, 2026-12-31, by the maintainer, with the decisions of section 6. Reviewed by an independent reviewer (4 Critical, 11 Warning, 3 Info) and read again by the same one: fit after five small repairs, which are worked in and have not been read again. Row 019-1 is `ready`; the others stay `draft` until the maintainer's word.
+`in progress`, 2026-12-31. Approved by the maintainer on that day, and the amendment for F 1.91.0 on the same day, with the decisions of section 6. 019-1 is merged, 019-6 is `ready`; the others stay `draft` until the maintainer's word.
 
-**Since then**, 2026-12-31: 019-1 is merged. The amendment for F 1.91.0 was written on the maintainer's order; its text is not approved yet, and it waits for his answers to the questions of section 6. The sentences above do not speak of it. An independent reviewer read it (1 Critical, 9 Warning, 8 Info); all are worked in, and the same reviewer read the changed places again: all settled, no must-fix point left; two wrong counts or lists and three smaller points from that second look are worked in and have not been read again.
+The first text was reviewed by an independent reviewer (4 Critical, 11 Warning, 3 Info) and read again by the same one: fit after five small repairs, which are worked in and have not been read again. The amendment was read by an independent reviewer (1 Critical, 9 Warning, 8 Info) and, after the repairs, once more: no must-fix point left; five small points of that second look are worked in and have not been read again.
 
 ## 8. The port: every change of 1.89.0 to 1.91.0
 
