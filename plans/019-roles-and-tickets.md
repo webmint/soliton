@@ -57,8 +57,9 @@ What the trial of setup, constitute and onboard showed stands with the rows 019-
 | 019-2 | The light way plans on Opus with high effort, and hands the approved page over: our own text | behaviour | — | — | dropped |
 | 019-3 | Tickets, the form of a leaf, a single ticket, the approval one by one: our own text | behaviour | — | — | dropped |
 | 019-6 | Forge 1.91.0, that is 1.89.0, 1.90.0 and 1.91.0 together: defects, tickets, models | behaviour | 019-1 | claude-opus-5-6 / high | merged |
-| 019-7 | A single ticket, and no issue by another way | behaviour | 019-6 | claude-opus-5-6 / high | ready |
-| 019-4 | A project with a history: from where the audit gate counts, and a branch that has Soliton on it | behaviour | 019-7 | claude-opus-5-6 / high | draft |
+| 019-7 | A single ticket, and no issue by another way | behaviour | 019-6 | claude-opus-5-6 / high | merged |
+| 019-9 | Forge 1.92.0: a verdict holds for the code it saw, an empty test run is no pass, defects | behaviour | 019-7 | claude-opus-5-6 / high | ready |
+| 019-4 | A project with a history: from where the audit gate counts, and a branch that has Soliton on it | behaviour | 019-9 | claude-opus-5-6 / high | draft |
 | 019-5 | What setup, constitute and onboard say, ask and correct | behaviour | 019-4 | claude-opus-5-6 / high | draft |
 | 019-8 | After a compaction the skill that was cut is named | behaviour | 019-6 | claude-opus-5-6 / medium | draft |
 
@@ -131,7 +132,22 @@ Files: `plugin/agents/code-reviewer.md`, `plugin/README.md`, `plugin/skills/setu
 - The description of the skill names the single ticket, so that a session finds it.
 - **What is accepted is shown first** (added on 2026-12-31, after cell (d) of 019-6; S's own words, for a tree of any size). There the session asked "Do you accept this task" without having shown the task or the current state, told the tree only inside the question, and then wrote the task down as confirmed by the user. F's text asks for all three; it was not followed. The sentence in `approve.md`, "The Tree", gets sharper: the task retold, the state and the tree stand in full in a message before the question, and never only in the question; what was not shown is not confirmed. The same for what the session added. For a single ticket it holds for the ticket's message.
 
-Files: `plugin/skills/decompose/SKILL.md` and its second part, `plugin/lib/_door.md`, `plugin/lib/_session-flow.md`, `plugin/README.md`, `tests/test_port_decompose.py`, `tests/test_port_light.py`, `tests/test_general_rules.py`, `CHANGELOG.md`, `docs/measurements/019-roles.md`.
+- **As built**: the content was missing in 019-6 because Claude Code passes on a text of middle length before a tool call only as a summary. So what is accepted stands last in its turn, and the question in words at its end (departure SH). A wish across several repositories is met with the proposal to divide too. The issues of an audit's blocking themes: decision 19.
+
+Files: `plugin/skills/audit/report.md`, `tests/test_port_audit.py`, `plugin/skills/decompose/SKILL.md` and its second part, `plugin/lib/_door.md`, `plugin/lib/_session-flow.md`, `plugin/README.md`, `tests/test_port_decompose.py`, `tests/test_port_light.py`, `tests/test_general_rules.py`, `CHANGELOG.md`, `docs/measurements/019-roles.md`.
+
+### 019-9: Forge 1.92.0
+
+`git diff v1.91.0..v1.92.0` changes 48 files (+1,163, −111), in one step with its snapshot in the place of 1.91.0. What a user notices:
+
+- `/soliton:finalize` stops when product code changed after `/soliton:verify`, names the files and asks for another verify or the user's words.
+- A test command that ran no test is no pass: `NOT MEASURED: no test ran`.
+- A ticket with an open check can neither be approved nor created.
+- `/soliton:decompose` looks for finished features and open tickets on the same matter before it slices.
+- A diagnosed fix may be built in a new session; a small light build stays where it was planned.
+- One order for a change of a light plan after the yes, and smaller defects.
+
+The row's worker writes the tables of the port, its departures and its measurement into this plan first, as sections 8 to 10 have them for 1.91.0, with an independent review of their own; then it ports. S's own texts of 019-7 stay.
 
 ### 019-4: a project with a history
 
@@ -237,11 +253,18 @@ Text of the skills is read by a reviewer who did not write it, against this plan
 
 16. The departures as built that go beyond section 10 are confirmed, and that section says them now: Z5, Z3, the new place of P4, the end of V6.
 17. 019-7 also sharpens what is shown before the tree is accepted.
-18. Decision 9 stays: a small task cost $4.91 in two sessions against $5.16 in one, which decides nothing with one run each.
+18. Decision 9 stays (F 1.92.0 has settled it since: decision 20): a small task cost $4.91 in two sessions against $5.16 in one, which decides nothing with one run each.
+
+**After F 1.92.0 and during 019-7, 2026-12-31**
+
+19. A session may file the issues for the blocking themes of an audit itself. It shows the full text of each first and creates it only after the user's yes to that text; the yes in the triage is one to the row of the table. An exception from decision 6.
+20. F 1.92.0 is ported in row 019-9, right after 019-7 and before the version is raised. In place of decision 15 the version is raised after 019-9, and again after the last row. F's rule for small builds comes with it: with one step and at most two product files no new session is recommended.
+
+**The coordinator's proposal, told to the maintainer, not decided**: until 019-4, 019-5 and 019-8 are done, a later F is taken only for serious defects.
 
 ## 7. Status
 
-`in progress`, 2026-12-31. Approved by the maintainer on that day, and the amendment for F 1.91.0 on the same day, with the decisions of section 6. 019-1 and 019-6 are merged, 019-7 is `ready`; the others stay `draft` until the maintainer's word.
+`in progress`, 2026-12-31. Approved by the maintainer on that day, and the amendment for F 1.91.0 on the same day, with the decisions of section 6. 019-1, 019-6 and 019-7 are merged, 019-9 is `ready`; the others stay `draft` until the maintainer's word.
 
 The first text was reviewed by an independent reviewer (4 Critical, 11 Warning, 3 Info) and read again by the same one: fit after five small repairs, which are worked in and have not been read again. The amendment was read by an independent reviewer (1 Critical, 9 Warning, 8 Info) and, after the repairs, once more: no must-fix point left; five small points of that second look are worked in and have not been read again.
 
