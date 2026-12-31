@@ -1,6 +1,6 @@
 """The skill decompose is Forge's, ported by the rules of plans/003-first-skills.md, section 5, with the departures of
-plans/015-decompose.md, section 4, and plans/019-roles-and-tickets.md, section 10 (Z4, Z5), listed here; so are its script,
-the form of a ticket, the form of its file and what its reader does. The step files _decompose-parts and _decompose-tracker
+plans/015-decompose.md, section 4, and plans/019-roles-and-tickets.md, section 10 (Z4, Z5) and row 019-7 (ST, SH), listed
+here; so are its script, the form of a ticket, the form of its file and what its reader does. The step files _decompose-parts and _decompose-tracker
 stand in test_port_spec_lib.py; here is what the skill, the first of them and the skill research say of each other.
 
 Run: python3 -m unittest discover -s tests -t .
@@ -24,10 +24,50 @@ DECOMPOSE = [
               "first line of the file, or leave by \"keep it whole\": PHASE 6 has the file's name, its place and its form, PHASE 5 the form of the tree and what "
               "\"keep it whole\" asks for. Read it again after a compaction, and when a file is taken up again (Arguments, item 2).\n\n## Arguments\n"),
     Departure("H", f"{PHASE_1}\n", f"{head('decompose')}{PHASE_1}\n"),
-    Departure("P4", "or where a Forge command says so.", "or where a Soliton skill says so."),
     Departure("P4", "or a file from before 1.90.0 (there", "or a file without `## Added by the session` (there"),
     Departure("Z4", "Then launch `spec-reviewer` once for the whole tree (`model`: `sonnet`; missing, or the project's own: `general-purpose`), and wait:",
               "Then launch `soliton:spec-reviewer`, which runs on Sonnet, once for the whole tree, and wait:"),
+    # ST, SH: row 019-7, inventions. ST: a single ticket. SH: what is accepted is shown first.
+    Departure("ST", "the user's yes. Run by the user, or where a Forge command says so.",
+              "the user's yes. Also a single ticket, when the user asks for a ticket or an issue and not for the work. Run by the user, "
+              "where a Soliton skill says so, or by the session when a ticket is asked for."),
+    Departure("ST", '"Feature Size"). A phase runner', '"Feature Size"), or at once when a single ticket is asked for. A phase runner'),
+    Departure("ST", '**`<start>`**, here and in',
+              "**A single ticket**: the user's words ask for a ticket or an issue, not for the work and not for a division "
+              '("write me a ticket for …"). One leaf is then the result, also when something is broken: PHASE 3 cuts nothing, '
+              'and its "not a decomposition" does not hold. Nothing about dividing is asked: not "When to divide", not which '
+              'parts there are, and no part is offered as a task of its own; how far the ticket goes is asked as ever. Only '
+              'when it is very large by the scale, or touches several parts of `RELATED_WORKSPACES`, say so and propose to '
+              'divide; the user decides. Kept as one ticket, `_decompose-parts.md` does not hold. PHASE 5 says what takes the '
+              'place of the question about the tree; all else holds. No work and no repair is started: PHASE 8 names the '
+              "command that would, `/soliton:light` with `<start>`, or for something broken `/soliton:fix` with the leaf's "
+              'request in quotes, a key beside it: that skill reads no issue. The words leave open whether one ticket, several '
+              'or the work is meant: ask once. Without such words an intent is one to divide.\n\n**`<start>`**, here and in'),
+    Departure("ST", '/soliton:decompose PROJ-123  ←',
+              '/soliton:decompose "write me a ticket for <what>"   ← a single ticket\n/soliton:decompose PROJ-123  ←'),
+    Departure("SH", 'nothing added: say so, with the words that hold every leaf.',
+              'nothing added: no stop, say so, with the words that hold every leaf, at the head of the next message that is '
+              'shown. **Shown**, here and in PHASE 5, means: the message that holds it in full is the last thing in the turn, '
+              'with the question in words at its end and the answers to choose from. No tool call follows it: of a text before '
+              'one the user may get only a short summary. What stands only in a question, its options or the file is not '
+              'shown, so it is not confirmed, and the file does not call it so. The whole list comes first; at its end stands '
+              'the first question about an item, or whether all stands.'),
+    Departure("SH", "one question in a message (`_task-forming.md` section 2); a choice",
+              "one question in a message (`_task-forming.md` section 2), the later ones with the question tool; a choice"),
+]
+APPROVE_DEPARTURES = [
+    Departure("SH", 'Show in the console:\n',
+              'Show in full (**Shown**, PHASE 3), also when an earlier question or the file held a part of it:\n'),
+    Departure("SH", "Then ask (`AskUserQuestion`): **accept**",
+              "Then ask, in the same message: **accept**"),
+    Departure("SH", "Ask (`AskUserQuestion`): **approve**", "Ask in the same way: **approve**"),
+    Departure("SH", 'Accepted are the cut',
+              'A plain yes accepts, at a ticket it approves; a yes with a condition is a change. What was not shown is not '
+              'accepted, and the **Task** line does not call it confirmed. Accepted are the cut'),
+    Departure("ST", '- **Cancel**: stop.\n',
+              '- **Cancel**: stop.\n\n**A single ticket** (on a resume: the intent asks for one, and the tree has one leaf): '
+              "nothing is asked about the tree. Points 1 and 2 open the ticket's own message, and its **approve** confirms the "
+              'task too.\n'),
 ]
 STEP_FILES = {
     "_ticket-form": [Departure("P4", "**No Forge traces**", "**No Soliton traces**")],
@@ -51,7 +91,7 @@ class SkillTest(unittest.TestCase):
 
     def test_the_skill_is_forges_command(self):
         """The line on the general rules and the stop without Soliton are in `head`, the same for every skill."""
-        check_parts(FORGES, [(None, SKILL, DECOMPOSE), (PHASE_5, APPROVE, [])])
+        check_parts(FORGES, [(None, SKILL, DECOMPOSE), (PHASE_5, APPROVE, APPROVE_DEPARTURES)])
 
     def test_the_step_files_are_forges(self):
         for name, departures in STEP_FILES.items():

@@ -1,5 +1,6 @@
 """The skill audit is Forge's command, cut in three parts, and its script audit-register.py is Forge's: ported by the rules
-of plans/003-first-skills.md, section 5, with the departures of plans/014-audit.md, section 5, listed here.
+of plans/003-first-skills.md, section 5, with the departures of plans/014-audit.md, section 5, and of plans/019-roles-and-tickets.md,
+row 019-7 (AT), listed here.
 
 Run: python3 -m unittest discover -s tests -t .
 """
@@ -71,6 +72,12 @@ SKILL_DEPARTURES = [
 ]
 
 REPORT_DEPARTURES = [
+    # AT: row 019-7 of plans/019-roles-and-tickets.md, an invention: no issue before the user's yes to its text.
+    Departure("AT", "The fixing change closes the issue.",
+              "The fixing change closes the issue. When you file them, each issue is shown first by itself, its title, labels and full text "
+              "the last thing in a turn, with the question in words at its end, and is created only after the user's yes to that text: "
+              "the yes in the triage is one to the row. No tool call follows the text: of a text before one the user may get only a "
+              "short summary."),
     Departure("AD5", "(broad mode; skip when `<PLUGIN>/checklists/` does not exist and list the proposed items in the report "
                      "only)", "(broad mode)"),
     Departure("AD5", "item to that gate's checklist `<PLUGIN>/checklists/<gate>.md` (item format per",

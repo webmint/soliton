@@ -27,10 +27,11 @@ Look at the ticket's directories in `specs/`, and at that of the branch `spec/<d
 
 The first line that fits decides. The branch holds a light plan without the user's yes, and this is other work: it goes on a branch of its own, from the default branch; a hook refuses code here.
 
-1. **The full path**, when the user asks for it or nobody is there to answer (a roadmap): section 3.
-2. **Only text, colour or spacing**, with no logic, stored data, contract or permission: change it here, run the type check, the lint and the tests that read it, and report. In doubt it is line 4.
-3. **Something does not do what it was built to do**: `/soliton:fix`.
-4. **Everything else**, large or small: `/soliton:light "<the user's words>"`.
+1. **A ticket or an issue is asked for, not the work** ("write me a ticket for …"), also for something broken: `/soliton:decompose "<the user's words>"`. It starts no work and needs no branch. The user dictated the issue's whole text: create it with these words, without a skill. The blocking themes of an audit: `<PLUGIN>/skills/audit/report.md` → "Audit Gate".
+2. **The full path**, when the user asks for it or nobody is there to answer (a roadmap): section 3.
+3. **Only text, colour or spacing**, with no logic, stored data, contract or permission: change it here, run the type check, the lint and the tests that read it, and report. In doubt it is line 5.
+4. **Something does not do what it was built to do**: `/soliton:fix`.
+5. **Everything else**, large or small: `/soliton:light "<the user's words>"`.
 
 Start a command with the Skill tool, not by reading its file: only an invoked command comes back after a compaction. A question starts nothing; when it is unclear whether work is wanted, ask once.
 

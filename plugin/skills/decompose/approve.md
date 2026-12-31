@@ -4,14 +4,16 @@
 
 ### The Tree
 
-Show in the console:
+Show in full (**Shown**, PHASE 3), also when an earlier question or the file held a part of it:
 1. The task retold (`_task-forming.md` section 3, without the way), when nothing has confirmed it yet: **accept** and **keep it whole** confirm it too.
 2. The current state, as the file holds it, with the absence finding when nothing exists: what the tree stands on.
 3. The tree, one line per issue, indented under its container: `<n>. <level>: <title> · depends on: <numbers | none>`; an existing parent or child as `<n>. <level>: <KEY> <title> · existing`.
 
-Then ask (`AskUserQuestion`): **accept**, **change** (the user says what), **keep it whole** or **cancel**. Accepted are the cut and the order, no ticket yet. A change redraws the tree, corrects the leaves it touches and asks again.
+Then ask, in the same message: **accept**, **change** (the user says what), **keep it whole** or **cancel**. A plain yes accepts, at a ticket it approves; a yes with a condition is a change. What was not shown is not accepted, and the **Task** line does not call it confirmed. Accepted are the cut and the order, no ticket yet. A change redraws the tree, corrects the leaves it touches and asks again.
 - **Keep it whole**: go on where the session was; Tree and Issues go out of the file. For an intent of its own `<start>` for the whole names it.
 - **Cancel**: stop.
+
+**A single ticket** (on a resume: the intent asks for one, and the tree has one leaf): nothing is asked about the tree. Points 1 and 2 open the ticket's own message, and its **approve** confirms the task too.
 
 ### Each Ticket
 
@@ -20,7 +22,7 @@ Then each new issue in a message of its own, containers too, in dependency order
 2. a leaf's scope table;
 3. what the reader found in it and what became of that.
 
-Ask (`AskUserQuestion`): **approve**, **change** (the user says what), **drop** or **wait**; none is marked as recommended. An answer for several tickets counts for the one shown.
+Ask in the same way: **approve**, **change** (the user says what), **drop** or **wait**; none is marked as recommended. An answer for several tickets counts for the one shown.
 - **Approve**: only then, and at once, `python3 "<PLUGIN>/scripts/decomposition.py" approve <file> <n>`. A ticket edited afterwards has lost its approval: it is shown again.
 - **Change**: correct it and show it again.
 - **Drop**: it goes out of the file, the user's words under **Answers**; the other numbers stay. The tickets that lean on it are corrected and shown again. A text that names it and is created already is not edited: tell the user which line to change by hand. One leaf left: PHASE 3, "Shape". No leaf left: as **cancel**. A container dropped: the tree is shown again.

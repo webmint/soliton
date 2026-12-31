@@ -1,5 +1,5 @@
 ---
-description: A large intent into a tree of parts, each a feature of its own, created as tracker issues after the user's yes. Run by the user, or where a Soliton skill says so.
+description: A large intent into a tree of parts, each a feature of its own, created as tracker issues after the user's yes. Also a single ticket, when the user asks for a ticket or an issue and not for the work. Run by the user, where a Soliton skill says so, or by the session when a ticket is asked for.
 argument-hint: "[\"intent\" | issue key | specs/<directory> | decompositions/<file>.md]"
 ---
 
@@ -7,15 +7,18 @@ argument-hint: "[\"intent\" | issue key | specs/<directory> | decompositions/<fi
 
 Turns a request too large for one piece of work into a tree of tickets. A **leaf** is one vertical slice, the size of one feature, that is started on its own: a ticket or a subtask. A **container** (an epic, or a ticket with subtasks) only groups leaves and holds no work of its own. It writes `decompositions/YYYY-MM-DD-<slug>.md` and, with a tracker, creates the issues and their links; no ticket counts before the user has read and approved it by itself, also one that an agent wrote. It changes no code and never commits that file.
 
-It runs in the main session, where the user can be asked: typed by the user, or started by the session once the task is formed or after a Size Check (`${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Feature Size"). A phase runner never runs it.
+It runs in the main session, where the user can be asked: typed by the user, or started by the session once the task is formed or after a Size Check (`${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Feature Size"), or at once when a single ticket is asked for. A phase runner never runs it.
 
 **When to divide**: it is very large and a foundation is missing (`_door.md` → "The Scale"), or its parts wait for different things outside (an access, a decision, another team). Name the one that holds; when neither does, recommend keeping it whole. The user decides, and "keep it whole" is a normal answer.
+
+**A single ticket**: the user's words ask for a ticket or an issue, not for the work and not for a division ("write me a ticket for …"). One leaf is then the result, also when something is broken: PHASE 3 cuts nothing, and its "not a decomposition" does not hold. Nothing about dividing is asked: not "When to divide", not which parts there are, and no part is offered as a task of its own; how far the ticket goes is asked as ever. Only when it is very large by the scale, or touches several parts of `RELATED_WORKSPACES`, say so and propose to divide; the user decides. Kept as one ticket, `_decompose-parts.md` does not hold. PHASE 5 says what takes the place of the question about the tree; all else holds. No work and no repair is started: PHASE 8 names the command that would, `/soliton:light` with `<start>`, or for something broken `/soliton:fix` with the leaf's request in quotes, a key beside it: that skill reads no issue. The words leave open whether one ticket, several or the work is meant: ask once. Without such words an intent is one to divide.
 
 **`<start>`**, here and in `_decompose-parts.md`, begins a leaf in a new session: its key, or its request in quotes when it has none. The door (`${CLAUDE_PLUGIN_ROOT}/lib/_door.md`) then chooses its path.
 
 ## Usage
 ```
 /soliton:decompose "<the intent, in the user's words>"
+/soliton:decompose "write me a ticket for <what>"   ← a single ticket
 /soliton:decompose PROJ-123  ← build under an existing epic, ticket or GitHub issue (#42)
 /soliton:decompose specs/<directory>   ← a request with a light plan, a report or a spec that is too large
 /soliton:decompose decompositions/<file>.md   ← create what a stopped run left out
@@ -96,7 +99,7 @@ No deeper search and no web research: that is done when a leaf is started.
 
 ### What the Session Added
 
-Before any leaf is written or shown: hold the tree against the user's words, the intent and the answers. Each group of work, limit, default or order that they do not hold is an item of one line, with what follows from it. Write `## Added by the session` into the file (PHASE 6) and show it in a message of its own; nothing added: say so, with the words that hold every leaf. An item that decides which leaves there are, their order or a promise to other work is asked here, one question in a message (`_task-forming.md` section 2); a choice inside one leaf is named here and asked at that leaf (PHASE 5). Last ask whether the rest stands. The answers go below the items, a later answer in a dated block of its own; what they change is sliced again.
+Before any leaf is written or shown: hold the tree against the user's words, the intent and the answers. Each group of work, limit, default or order that they do not hold is an item of one line, with what follows from it. Write `## Added by the session` into the file (PHASE 6) and show it in a message of its own; nothing added: no stop, say so, with the words that hold every leaf, at the head of the next message that is shown. **Shown**, here and in PHASE 5, means: the message that holds it in full is the last thing in the turn, with the question in words at its end and the answers to choose from. No tool call follows it: of a text before one the user may get only a short summary. What stands only in a question, its options or the file is not shown, so it is not confirmed, and the file does not call it so. The whole list comes first; at its end stands the first question about an item, or whether all stands. An item that decides which leaves there are, their order or a promise to other work is asked here, one question in a message (`_task-forming.md` section 2), the later ones with the question tool; a choice inside one leaf is named here and asked at that leaf (PHASE 5). Last ask whether the rest stands. The answers go below the items, a later answer in a dated block of its own; what they change is sliced again.
 
 ## PHASE 4: Write the Issues
 
