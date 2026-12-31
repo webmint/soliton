@@ -230,9 +230,12 @@ AUDIT_GATE = {
     "specFile": str,
 }
 # `mode` is "blocking" (the default) or "advisory": the gate then prints its reasons and never refuses.
+# `countFrom` is the hash of a commit: the specs that it reaches are not counted (`/soliton:setup` proposes it in a
+# project that has finished specs already).
 AUDIT_GATE_OPTIONAL = {
     "blockingIssues": dict,
     "mode": str,
+    "countFrom": str,
 }
 AUDIT_GATE_MODES = ("blocking", "advisory")
 
@@ -664,6 +667,10 @@ def validate(profile: dict, repo: str = REPO) -> list[str]:
                 problems.append(f"auditGate.{key}: expected {expected.__name__}")
         if isinstance(gate.get("mode"), str) and gate["mode"] not in AUDIT_GATE_MODES:
             problems.append(f"auditGate.mode: must be one of {', '.join(AUDIT_GATE_MODES)}")
+        # A branch moves on with every merge, so nothing would ever count.
+        start = gate.get("countFrom")
+        if isinstance(start, str) and start and not re.fullmatch(r"[0-9a-fA-F]{7,64}", start):
+            problems.append("auditGate.countFrom: must be the hash of a commit, not a branch or a tag")
         issues = gate.get("blockingIssues")
         if isinstance(issues, dict):
             command = issues.get("command")

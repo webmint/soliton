@@ -10,6 +10,9 @@ The state is derived, never stored, so every developer and CI see the same thing
 - a blocking finding is an open issue returned by `auditGate.blockingIssues.command` that has every label in
   `auditGate.blockingIssues.labels` (one issue per triaged theme, closed by the pull request that fixes it); without
   an issue tracker there are none (see below).
+- with `auditGate.countFrom`, the hash of a commit, a spec that this commit reaches is not counted either: a project that
+  had finished specs before the gate came starts at none. It takes nothing from an audit: one that is not triaged blocks
+  whatever its age. A commit that is not in the repository counts for nothing, and the status line says so.
 The gate is blocked when any of these holds:
   1. `auditGate.every` specs merged since the last audit (an audit is due);
   2. the last audit report has no `auditGate.triageHeading` line, or a blocking theme row in that section (its Blocks
@@ -120,10 +123,12 @@ def static_prefix(pattern: str) -> str:
     return "/".join(prefix)
 
 
-def added_files(repo: str, rev_range: str, pattern: str) -> list[tuple[str, str, str]]:
-    """(commit, date, path) for every file matching `pattern` added in `rev_range`, newest first."""
+def added_files(repo: str, rev_range: str, pattern: str, without: str | None = None) -> list[tuple[str, str, str]]:
+    """(commit, date, path) for every file matching `pattern` added in `rev_range`, newest first; what the commit
+    `without` reaches is left out."""
     # `%cd` with `--date=short`: the short-date placeholder (`%c` + `s`) needs git 2.25 or later.
-    out = git_read.text(repo, "log", "--diff-filter=A", "--date=short", "--format=@%H %cd", "--name-only", rev_range, "--",
+    out = git_read.text(repo, "log", "--diff-filter=A", "--date=short", "--format=@%H %cd", "--name-only", rev_range,
+              *([f"^{without}"] if without else []), "--",
               f":(glob){pattern}")
     rows, commit, date = [], "", ""
     for line in out.splitlines():
@@ -228,6 +233,21 @@ def resolves(repo: str, ref: str) -> bool:
     return True
 
 
+def count_start(repo: str, gate: dict, audit: str | None) -> tuple[str | None, str | None]:
+    """The commit from which on specs count (`auditGate.countFrom`) and None, or no commit and the reason why the key
+    counts for nothing. Neither when the key is unset, or when the last audit, the commit `audit`, reaches that commit:
+    the audit is then the later start."""
+    value = gate.get("countFrom")
+    if not value:
+        return None, None
+    if not resolves(repo, value):
+        return None, f"auditGate.countFrom {value} is no commit of this repository, so it counts for nothing"
+    commit = git_read.text(repo, "rev-parse", "--verify", f"{value}^{{commit}}").strip()
+    if audit and (git_read.try_text(repo, "merge-base", audit, commit) or "").strip() == commit:
+        return None, None
+    return commit, None
+
+
 def no_history_yet(repo: str, gate: dict) -> bool:
     """A fresh project: no remote, and the working branch (when it has a commit) holds no audit report and no merged
     spec. The gate then has nothing to count, so a missing integration ref cannot hide a due audit."""
@@ -271,7 +291,8 @@ def compute(repo: str, gate: dict, ref: str, issues: list[dict] | None = None, u
         last = {"report": path, "commit": commit[:10], "date": date}
 
     since = f"{audits[0][0]}..{ref}" if audits else ref
-    commits = {p.rsplit("/", 1)[0]: commit for commit, _, p in added_files(repo, since, gate["mergedSpecMarker"])}
+    start, start_unknown = count_start(repo, gate, audits[0][0] if audits else None)
+    commits = {p.rsplit("/", 1)[0]: commit for commit, _, p in added_files(repo, since, gate["mergedSpecMarker"], start)}
     dirs = sorted(commits)
     remediation = [d for d in dirs if is_remediation(repo, ref, commits[d], d, gate["specFile"])]
     merged = [d for d in dirs if d not in remediation]
@@ -303,6 +324,8 @@ def compute(repo: str, gate: dict, ref: str, issues: list[dict] | None = None, u
         "specsSinceAudit": len(merged),
         "specs": merged,
         "remediationSpecs": remediation,
+        "countFrom": start,
+        "countFromUnknown": start_unknown,
         "blockingIssues": issues,
         "blockingIssuesUnknown": unknown,
         "issueTracker": has_tracker(gate),
@@ -422,6 +445,10 @@ def status_line(state: dict) -> str:
     where = f"{last['report']}, {last['date']}, {last['commit']}" if last else "no audit yet"
     if state.get("noHistory"):
         where = f"no history yet: {state['noHistory']}"
+    if state.get("countFrom"):
+        where += f"; counted from {state['countFrom'][:10]}"
+    elif state.get("countFromUnknown"):
+        where += f"; {state['countFromUnknown']}"
     triage = {None: "n/a", True: "present", False: "missing"}[state["triage"]]
     if state.get("triagePending"):
         triage = f"pending ({state['triagePending']} {PENDING_ISSUE})"

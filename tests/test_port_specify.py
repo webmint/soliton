@@ -19,6 +19,10 @@ AFTER_ARGUMENTS = ("- `$ARGUMENTS` — The feature directory `/soliton:research`
                    "given. If empty, the directory of the current `spec/<directory>` branch.\n")
 SPECIFY = [
     Departure("S1", AFTER_ARGUMENTS, f"{AFTER_ARGUMENTS}\n{NOT_SET_UP}\n\n{SKILL_LINE}\n\n{RULES_LINE}\n"),
+    Departure("019-4", "creating it from the current branch when it is missing.",
+              "creating it from the current branch when it is missing; first, unless it is checked out already, the look of "
+              "`/soliton:research` Phase 5 item 2, "
+              "whether that commit holds Soliton."),
     Departure("P4", "from before 1.39.0", "from before Forge 1.39.0"),
     Departure("V13", "or in a report from before 1.82.0 its `**This part**:` line does;",
               "or in the report of an earlier split its `**This part**:` line does;"),

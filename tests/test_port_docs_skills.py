@@ -36,6 +36,10 @@ ONBOARD_DEPARTURES = [
                      "`opus`): the documents",
               "Then launch the **`soliton:tech-writer-opus`** agents, the tech-writer on Opus, or on `MODEL_THINK` of "
               "`.claude/project-config.json` when that is set: the documents"),
+    Departure("019-4", "3. Start working: name your first task in a new session (`/soliton:light`)\n",
+              "3. Before the first task all of this, with what setup and constitute wrote, has to be on [DEFAULT_BRANCH][wrapper "
+              "mode:  of the workspace]: a task's branch starts there [on another branch now: merge it first]\n"
+              "4. Start working: name your first task in a new session (`/soliton:light`)\n"),
 ]
 REFRESH_DEPARTURES = [
     head("RD1", "refresh-docs"),

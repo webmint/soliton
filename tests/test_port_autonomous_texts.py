@@ -37,6 +37,9 @@ AUTONOMOUS_MODE = [
     Departure("AM6", 'Exception: `_recovery.md` → "No Marker".',
               f'Two exceptions: `_recovery.md` → "No Marker"; and an agent launch refused because "{CHANGED_NEIGHBOUR}" '
               "is made once more, the same launch, alone in its response; refused again: `blocked`."),
+    Departure("019-4", "| A new spec branch starts from `DEFAULT_BRANCH` |",
+              "| A new spec branch starts from `DEFAULT_BRANCH`; one without Soliton: `blocked (Soliton is not on "
+              "<start>)` |"),
 ]
 
 REVIEW_AFTER_PR = [

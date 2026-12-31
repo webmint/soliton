@@ -141,5 +141,6 @@ When `.docs-run/` exists, delete it (`rm -rf .docs-run`), also after a continued
 ### Next Steps:
 1. Review the documents: "Not known" lines under "Not here" are questions the code does not answer
 2. Commit `docs/`, `.claude/quality-profile.json` and `.claude/memory/MEMORY.md`: `/soliton:refresh-docs` compares against that commit
-3. Start working: name your first task in a new session (`/soliton:light`)
+3. Before the first task all of this, with what setup and constitute wrote, has to be on [DEFAULT_BRANCH][wrapper mode:  of the workspace]: a task's branch starts there [on another branch now: merge it first]
+4. Start working: name your first task in a new session (`/soliton:light`)
 ```

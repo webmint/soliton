@@ -66,7 +66,7 @@ Use `DEFAULT_BRANCH` from `.claude/project-config.json`. Only when it is missing
 
 ### 0.3: The Spec Branch
 
-Check out `spec/<directory>`, creating it from the current branch when it is missing. A report outside `specs/`: first name the directory and create its branch as `/soliton:research` Phase 2 item 1 and Phase 5 item 2 say. The branch and the directory share the name, and the later commands find the feature by it.
+Check out `spec/<directory>`, creating it from the current branch when it is missing; first, unless it is checked out already, the look of `/soliton:research` Phase 5 item 2, whether that commit holds Soliton. A report outside `specs/`: first name the directory and create its branch as `/soliton:research` Phase 2 item 1 and Phase 5 item 2 say. The branch and the directory share the name, and the later commands find the feature by it.
 
 ### 0.4: Audit Gate
 

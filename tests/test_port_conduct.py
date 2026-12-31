@@ -52,6 +52,9 @@ CONDUCT = [
               "Every runner is the subagent its row names."),
     Departure("CD5", "(a wave: on `MODEL_DO` too)", f"(a wave: as {DO} too)"),
     Departure("V13", "- A change spec (before 1.82.0): built:", "- A change spec (`**Type**: change`): built:"),
+    Departure("019-4", "- **`blocked (crash marker …)`**:", "- **`blocked (Soliton is not on <branch>)`** from research or specify: "
+              "show its `blockers:`. `DEFAULT_BRANCH`: a STOP of the whole run, a roadmap run's too, since every new spec would "
+              "meet it; another branch: park the spec. When the user has done it, a fresh runner of the same phase.\n- **`blocked (crash marker …)`**:"),
     # Z5 (plan 019): that part of decompose stands in its second file.
     Departure("Z5", '`/soliton:decompose` → "Under the Conductor"', f'`{ROOT}/skills/decompose/approve.md` → "Under the Conductor" (`<start>`: '
               f'`{ROOT}/skills/decompose/SKILL.md`)'),
