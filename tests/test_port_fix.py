@@ -33,8 +33,8 @@ FIX = [
               "Launch the **`soliton:runtime-debugger`** agent with the bug description"),
     Departure("FX7", "**Fix agent**: [selected agent name]",
               "**Fix agent**: [selected agent name, with its layer: soliton:engineer (Layer: frontend)]"),
-    Departure("FX8", "You are the orchestrator — delegate the fix, do not write implementation code yourself.\n",
-              "You are the orchestrator — delegate the fix, do not write implementation code yourself.\n\n"
+    Departure("FX8", "Launch the agent selected in 2.3; you write no code yourself.\n",
+              "Launch the agent selected in 2.3; you write no code yourself.\n\n"
               "A fix agent `<agent> (Layer: <name>)`: launch `<agent>`, and make `Layer: <name>` the first line of the "
               "prompt, before the text below. Do the same in every repair of this fix. Never write, quote or sum up the "
               "layer yourself: the plugin adds it.\n"),

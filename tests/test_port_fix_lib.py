@@ -96,6 +96,11 @@ STEP_FILES = {
         Departure("FX10", "Launch the **tech-writer** agent (not installed: a `general-purpose` agent) with this prompt:",
                   "Launch the **`soliton:tech-writer`** agent with this prompt:"),
     ],
+    "_fix-handover": [
+        # VF6 of plan 017 in a new place: the Skill tool would start that skill with its PHASE 1.
+        Departure("VF6", "write it in the form of `/soliton:report-bug` (its PHASES 2 and 3).",
+                  "write it in the form of `/soliton:report-bug` (PHASES 2 and 3 of `<PLUGIN>/skills/report-bug/SKILL.md`: read them there, do not start the skill)."),
+    ],
     "_fix-findings": [
         Departure("FC1", "`fix.md`", "`/soliton:fix`", 4),
         Departure("U1", "a `review.md` from before 1.81.0", "a `review.md` without a **Fix now** line"),

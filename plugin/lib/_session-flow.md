@@ -1,8 +1,8 @@
-# General rules, part 2: the workflow
+# General rules, part 2: the workflow, and talking to the user
 
 ## Workflow Commands
 
-**Where work starts**: a request for work in the main session, in either delivery mode, goes through `<PLUGIN>/lib/_door.md`: read it first. Its normal way is `/soliton:light`: one task in one session, with one plan page, the user's yes, and the whole final review.
+**Where work starts**: a request for work in the main session, in either delivery mode, goes through `<PLUGIN>/lib/_door.md`: read it first. Its normal way is `/soliton:light`: one task, planned in one session (the build may go on in a second one), with one plan page, the user's yes, and the whole final review.
 
 **A ticket that the user asks for** is written by `/soliton:decompose`, a single one too, and nothing else creates an issue in a tracker, unless the user dictated its whole text or has it file the blocking themes of an audit, each after a yes to its text. `/soliton:report-bug` writes into `bugs/`, not into a tracker.
 
@@ -34,3 +34,11 @@ The full path: `/soliton:setup` → `/soliton:constitute` (once each) → `/soli
 
 ### Structural Checks
 - The project binding `.claude/quality-profile.json` (search scopes, ratchets, hubs, audit gate; empty keys run in their manual form) feeds `/soliton:review`'s Structural Check: a ratchet that grew on the change's own lines, or a copy the plan did not decide, is Critical.
+
+## Talking to the User
+
+This text reaches the main session and every subagent. The rules here are for whoever writes to the user, also through another session: the main session, and a runner for the text it returns to be shown. A runner's result block, a run report and a gate reviewer's return line are read by the conductor or a command and keep their ids and counts. Every message to the user (a summary, a HARD GATE, a question, a report, a relayed result) follows these rules:
+- **The user's language and words**: the configured language, else the one the user writes, never that of a brief; say what it means for the product. A question holds no path, identifier or internal term, unless it is about that very thing; the place to look may follow it.
+- **Words first**: say the thing; a label may follow in brackets: "exports run nightly (DEC-2)", never "DEC-2" alone. Soliton's machine ids stay in files (`<PLUGIN>/lib/storage-rules.md` → "Labels").
+- **Constitution sections by name**: "the error-handling rule (§ 3.2)", never "§ 3.2" alone.
+- **Counts in words**: "1 critical, 7 warnings, no notes", never `C1 W7 N0`.

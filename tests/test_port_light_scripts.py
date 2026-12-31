@@ -62,6 +62,7 @@ LIGHT_STEP = [
     Departure("V12", "The other steps stand in `<PLUGIN>/lib/_source-repo.md`.", "The other steps stand in `{COMMANDS}/_source-repo.md`."),
     Departure("V12", "Run those of {step} through `<PLUGIN>/scripts/gate.sh`.", "Run those of {step} through `{project_root.SCRIPTS}/gate.sh`."),
     Departure("Z3", 'more: `python3 "<PLUGIN>/scripts/decomposition.py" ticket {name}`)" if', 'more: `python3 \\"{project_root.SCRIPTS}/decomposition.py\\" ticket {name}`)" if'),
+    Departure("Z3", 'on their yes `python3 "<PLUGIN>/scripts/decomposition.py" approve {name} 1`"', 'on their yes `python3 \\"{project_root.SCRIPTS}/decomposition.py\\" approve {name} 1`"'),
 ]
 
 RULES_ARRIVED = [
@@ -429,6 +430,19 @@ TEST_FIX_CLOSE = [
     Departure("V13", "test_a_fix_begun_with_an_older_forge", "test_a_fix_without_the_record_and_the_code_of_its_runs"),
 ]
 
+VERIFY_CLOSE_TEST = ("tests/scripts/forge/test_verify_close.py", "../tests/test_verify_close.py")
+TEST_VERIFY_CLOSE = [
+    run_file("test_verify_close.py"),
+    Departure("P2", "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\n"
+              "from test_light_close import ENV, WORK, Fixture  # noqa: E402  (sibling module; path set above)\n",
+              "from tests.test_light_close import ENV, SCRIPTS, WORK, Fixture\n"),
+    Departure("P4", "What Forge itself does", "What Soliton itself does"),
+    Departure("P4", "test_documents_and_forges_records_stop_nothing", "test_documents_and_solitons_records_stop_nothing", 2),
+    Departure("P4", "refs/forge/squash/", "refs/soliton/squash/"),
+    Departure("P6", '"<PLUGIN>/scripts/code-state.py"', 'f"{SCRIPTS}/code-state.py"'),
+    Departure("P6", '"<PLUGIN>/scripts/wip-commits.py"', 'f"{SCRIPTS}/wip-commits.py"'),
+]
+
 LIGHT_STEP_TEST = ("tests/scripts/forge/test_light_step.py", "../tests/test_light_step.py")
 TEST_LIGHT_STEP = [
     PLACE[0], run_file("test_light_step.py"),
@@ -445,6 +459,7 @@ TEST_LIGHT_STEP = [
 """),
     Departure("V12", 'os.path.join(REPO, "plugin", "scripts", "light-step.py"), what,', 'os.path.join(self.plugin, "scripts", "light-step.py"), what,'),
     Departure("Z3", 'more: `python3 "<PLUGIN>/scripts/decomposition.py" ticket specs/001-a/ticket.md`"', 'more: `python3 \\"[^\\"]*/a plugin/scripts/decomposition.py\\" ticket specs/001-a/ticket.md`"'),
+    Departure("Z3", 'on their yes `python3 <PLUGIN>/scripts/decomposition\\.py approve', 'on their yes `python3 \\"[^\\"]*/a plugin/scripts/decomposition\\.py\\" approve'),
     Departure("V12", '"docs/a.md", ".claude/x.md", "<PLUGIN>/scripts/x.py"):', '"docs/a.md", ".claude/x.md"):'),
     Departure("P4", '"FORGE_RULES_TOKENS"', '"SOLITON_RULES_TOKENS"', 2),
     # The step files and `rules-for.py` are the plugin's: a case that puts others in their place works on a copy of it.
@@ -611,6 +626,9 @@ class TestsTest(unittest.TestCase):
 
     def test_light_close(self):
         check("tests/scripts/forge/test_light_close.py", "../tests/test_light_close.py", TEST_LIGHT_CLOSE)
+
+    def test_verify_close(self):
+        check(*VERIFY_CLOSE_TEST, TEST_VERIFY_CLOSE)
 
     def test_light_step(self):
         check(*LIGHT_STEP_TEST, TEST_LIGHT_STEP)

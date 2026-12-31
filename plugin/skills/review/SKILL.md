@@ -56,7 +56,7 @@ git add specs/[feature]/review.md && git diff --cached --quiet || git commit -m 
 
 ## PHASE 6: Present Summary
 
-Display a concise summary of findings, in words (`_session-rules.md` → "Talking to the User"):
+Display a concise summary of findings, in words (`_session-flow.md` → "Talking to the User"):
 
 ```
 ## Review Complete

@@ -203,6 +203,7 @@ WIP_COMMITS = [
     Departure("P4", "and more that Forge made for it", "and more that Soliton made for it"),
     Departure("P4", "only what Forge writes itself", "only what Soliton writes itself"),
     Departure("P4", "change nothing but Forge's records", "change nothing but Soliton's records"),
+    Departure("P4", "Documents, Forge's records, what a rebase", "Documents, Soliton's records, what a rebase"),
     # What the close of a fix lacks is printed with the real path, as `light-step.py` does.
     Departure("P5", "import git_read  # noqa: E402  (sibling module; path set above)\n",
               "import git_read  # noqa: E402  (sibling module; path set above)\nimport project_root  # noqa: E402\n"),
@@ -388,7 +389,7 @@ TEST_QUALITY_PROFILE = PLACE + [
 TEST_GATE = [
     Departure("P2", "bash tests/scripts/test_gate.sh", "bash tests/test_gate.sh"),
     Departure("P2", 'REPO="$(cd "$(dirname "$0")/../.." && pwd)"', 'REPO="$(cd "$(dirname "$0")/.." && pwd)"'),
-    Departure("P4", "FORGE_", "SOLITON_", 42),
+    Departure("P4", "FORGE_", "SOLITON_", 45),
     # The script that reads the code is always there; the repository of this test has no commit.
     Departure("P6", "without the script that reads it, the code is unknown, with the reason", "in a repository without a commit the code is unknown, with the reason"),
     Departure("P6", 'grep -q "^9-.*code-state.py"', 'grep -q "^9-.*HEAD"'),

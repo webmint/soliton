@@ -19,7 +19,7 @@ NICE = 10  # added to the priority number of this process and so of every test p
 # One path for every worktree and session of this user. Not from TMPDIR: a session may have a TMPDIR of its own.
 LOCK = f"/tmp/soliton-run-tests-{os.getuid()}.lock"
 # Longer than all the others together: one process per test class.
-SPLIT = ("test_wip_commits", "test_light_close", "test_fix_close")
+SPLIT = ("test_wip_commits", "test_light_close", "test_fix_close", "test_verify_close")
 # Started before the rest, so that no long file is left to run alone at the end.
 FIRST = SPLIT + ("test_gate", "test_wave_preflight")
 

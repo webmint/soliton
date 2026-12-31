@@ -17,7 +17,7 @@ This applies while a Soliton skill is still running; a command that stopped and 
 - running `/soliton:implement` or `/soliton:fix`: re-read `.claude/wip.md` if it exists; a marker that names another command is not yours, leave it (`_recovery.md`);
 - running `/soliton:implement` for several tasks: also `.claude/session-state.md`, whose **Run** line is the run's argument; running `/soliton:conduct`: its ledger, `.claude/delivery-status.md`;
 - running `/soliton:light`: its "Going on";
-- unless the skill's full text appears after the summary, load it again with the Skill tool (`soliton:<name>`, with the same arguments; `conduct` and `evaluate` are not loaded by the Skill tool: read `<PLUGIN>/skills/<name>/SKILL.md`) and continue at the step you were at, not from its start.
+- unless the skill's full text appears after the summary (one that ends by saying that it was truncated is not the full text), load it again with the Skill tool (`soliton:<name>`, with the same arguments; `conduct` and `evaluate` are not loaded by the Skill tool: read `<PLUGIN>/skills/<name>/SKILL.md`) and continue at the step you were at, not from its start.
 
 ### Context Guard
 

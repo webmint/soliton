@@ -409,7 +409,10 @@ class UsersCommits(Feature):
         # Nothing but the state, the base and the commits: no warning about the ones that are the user's.
         self.assertEqual(status.splitlines()[:2],
                          [f"workspace: squash: {count} commit(s) to squash on `{BRANCH}`", f"  base: {self.fork}"])
-        self.assertRegex("\n".join(status.splitlines()[2:]), r"\A(  [0-9a-f]{10} .*\n?|  \+\d+ more)+\Z")
+        # The last line since Forge 1.92.0: the report of this fixture does not say which code the verify saw.
+        *shown, compared = status.splitlines()[2:]
+        self.assertRegex(compared, r"^not compared: .* does not say which code it saw")
+        self.assertRegex("\n".join(shown), r"\A(  [0-9a-f]{10} .*\n?|  \+\d+ more)+\Z")
         for subject in ("between two tasks", "after the last task"):
             self.assertIn(subject, status)
         self.line("squash")

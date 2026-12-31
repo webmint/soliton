@@ -8,7 +8,7 @@ Soliton is a spec-driven development harness shipped as a Claude Code plugin. Th
 |---|---|
 | `plugin/` | The plugin: `.claude-plugin/plugin.json`, `skills/`, `agents/`, `layers/` (stack layer presets), `lib/` (shared step files read by path), `checklists/`, `templates/` (starting texts for a project's own files), `scripts/`, `hooks/` |
 | `.claude-plugin/marketplace.json` | The marketplace that lists `plugin/` |
-| `reference/forge-1.91.0/` | Read-only snapshot of Forge 1.91.0: the source to port from, from row 019-6 of plan 019 on (`reference/README.md`) |
+| `reference/forge-1.92.0/` | Read-only snapshot of Forge 1.92.0: the source to port from, from row 019-9 of plan 019 on (`reference/README.md`) |
 | `reference/forge-1.73.1/` | Read-only snapshot of Forge 1.73.1: the control for measurements |
 | `plans/` | Numbered plans with work-item tables (`plans/README.md`) |
 | `docs/` | `BRIEF.md`, `orca.md` |
