@@ -217,6 +217,9 @@ PIECES = [
         Departure("MT11", "| architect, security reviewer |", "| architect, security reviewer, API designer |"),
         Departure("MT11", "| engineer, runtime debugger, performance analyst |",
                   "| engineer, runtime debugger, performance analyst, design auditor |"),
+        Departure("019-1", "| **Verify** | Sonnet, `medium` |",
+                  "| **Verify** | Sonnet, `medium`; the code reviewer Opus, `medium`, since what it rates too low "
+                  "stays in the code |"),
         Departure("ST3", "| `backend` |\n", "| `backend` |\n| Code with neither user interface nor server: a library, or packages of "
                   "a monorepo for domain, use cases, state, utilities | `core` |\n"),
         Departure("ST3", " A library, or a core without a backend framework, has no preset: say so here.", "")]),
@@ -561,21 +564,26 @@ class FilesTest(unittest.TestCase):
         self.assertEqual({key for pair in hook.SETTINGS.values() for key in pair if key}, set(re.findall(r"`(\w+)`", keys)))
 
     def test_the_tiers_of_question_7_are_those_of_the_hook_and_of_the_agents_files(self):
-        rows = re.findall(r"^\| \*\*(\w+)\*\* \| (\w+), `(\w+)` \| ([^|]+) \|", self.text, re.M)
-        self.assertEqual([row[0] for row in rows], ["Think", "Do", "Verify"])
+        rows = re.findall(r"^\| \*\*(\w+)\*\* \| (\w+), `(\w+)`(?:; the ([\w ]+?) (Opus)(, `\w+`, since [^|]+))? \| ([^|]+) \|",
+                          self.text, re.M)
+        self.assertEqual([(row[0], row[3]) for row in rows], [("Think", ""), ("Do", ""), ("Verify", "code reviewer")])
         readme = read(os.path.join(PLUGIN, "README.md"))
         names = {"test engineer": "qa-engineer", "acceptance-criteria verifier": "ac-verifier", "API designer": "api-designer"}
-        for tier, family, effort, agents in rows:
-            self.assertIn(f"\n| **{tier}** | {family}, `{effort}` | {agents} |\n", readme)
+        for tier, family, effort, other, other_family, reason, agents in rows:
+            if other:
+                self.assertTrue(reason.startswith(f", `{effort}`, "))
+            exception = f"; the {other} {other_family}{reason}" if other else ""
+            self.assertIn(f"\n| **{tier}** | {family}, `{effort}`{exception} | {agents} |\n", readme)
             named = [names.get(agent, agent.replace(" ", "-")) for agent in agents.split(", ")]
             both = f"MODEL_{tier.upper()}", f"EFFORT_{tier.upper()}"
             self.assertEqual(sorted(named), sorted(agent for agent, keys in hook.SETTINGS.items() if keys == both))
             for agent in named:
+                own = other_family if agent == names.get(other, other.replace(" ", "-")) else family
                 if exists(f"agents/{agent}.md"):
                     with self.subTest(agent):
                         file = read(os.path.join(PLUGIN, "agents", f"{agent}.md"))
                         self.assertIn(f"\neffort: {effort}\n", file)
-                        self.assertRegex(file, rf"\nmodel: claude-{family.lower()}-")
+                        self.assertRegex(file, rf"\nmodel: claude-{own.lower()}-")
 
     def test_the_limits_of_the_context_guard_are_the_same_everywhere(self):
         """Setup, the general rules and the README; that the guard speaks at them: test_context_guard.py."""

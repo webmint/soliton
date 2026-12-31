@@ -268,7 +268,7 @@ Then ask: "Agents are grouped into three tiers based on the reasoning they requi
 |------|---------------|--------|---------|
 | **Think** | Opus, `high` | architect, security reviewer, API designer | Design decisions, interface contracts, security analysis — requires deep reasoning |
 | **Do** | Sonnet, `medium` | engineer, runtime debugger, performance analyst, design auditor | Building code following established patterns — benefits from speed |
-| **Verify** | Sonnet, `medium` | code reviewer, test engineer, acceptance-criteria verifier | Code review, AC verification, test generation — needs to understand intent but not design from scratch |
+| **Verify** | Sonnet, `medium`; the code reviewer Opus, `medium`, since what it rates too low stays in the code | code reviewer, test engineer, acceptance-criteria verifier | Code review, AC verification, test generation — needs to understand intent but not design from scratch |
 
 - **Soliton's own** (default): every agent keeps the exact model version and the effort that Soliton ships
 - **My own choice**: for each tier a model (`opus`, `sonnet`, `haiku`, `fable`), an effort (`low`, `medium`, `high`, `xhigh`, `max`), both or neither → `MODEL_THINK`, `MODEL_DO`, `MODEL_VERIFY`, `EFFORT_THINK`, `EFFORT_DO`, `EFFORT_VERIFY`. Say with the question: such a model is an alias. When the session runs on a model of the same family, the agent takes the session's version. Otherwise Claude Code decides which version the alias stands for, and that can be an older one than Soliton's own; `ANTHROPIC_DEFAULT_SONNET_MODEL` and its siblings fix it

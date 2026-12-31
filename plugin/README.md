@@ -80,7 +80,7 @@ You need Claude Code 2.1.352 or newer (`claude update`), `python3` 3.9 or newer,
 |---|---|---|
 | **Think** | Opus, `high` | architect, security reviewer, API designer |
 | **Do** | Sonnet, `medium` | engineer, runtime debugger, performance analyst, design auditor |
-| **Verify** | Sonnet, `medium` | code reviewer, test engineer, acceptance-criteria verifier |
+| **Verify** | Sonnet, `medium`; the code reviewer Opus, `medium`, since what it rates too low stays in the code | code reviewer, test engineer, acceptance-criteria verifier |
 
 Setup asks for it and writes six keys into `.claude/project-config.json`: `MODEL_THINK`, `MODEL_DO`, `MODEL_VERIFY` with `opus`, `sonnet`, `haiku` or `fable`, and `EFFORT_THINK`, `EFFORT_DO`, `EFFORT_VERIFY` with `low`, `medium`, `high`, `xhigh` or `max`. A key that is empty or missing means Soliton's own. You can edit them by hand; they hold for everyone who works in the repository and count from the next launch of an agent.
 
