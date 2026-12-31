@@ -33,7 +33,7 @@ What the trial of setup, constitute and onboard showed stands with the rows 019-
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 019-1 | The code reviewer on Opus | behaviour | — | claude-opus-5-6 / medium | ready |
+| 019-1 | The code reviewer on Opus | behaviour | — | claude-opus-5-6 / medium | merged |
 | 019-2 | The light way plans on Opus with high effort, and hands the approved page over | behaviour | 019-1 | claude-opus-5-6 / high | draft |
 | 019-3 | Tickets: the form of a leaf, a single ticket, the approval one by one | behaviour | 019-2 | claude-opus-5-6 / high | draft |
 | 019-4 | A project with a history: from where the audit gate counts, and a branch that has Soliton on it | behaviour | 019-3 | claude-opus-5-6 / high | draft |
