@@ -62,7 +62,8 @@ What the trial of setup, constitute and onboard showed stands with the rows 019-
 | 019-10 | No squash of a feature whose last verify did not pass, and what the user accepts stands last in its turn | behaviour | 019-9 | claude-opus-5-6 / high | merged |
 | 019-4 | A project with a history: from where the audit gate counts, and a branch that has Soliton on it | behaviour | 019-10 | claude-opus-5-6 / high | merged |
 | 019-5 | What setup, constitute and onboard say, ask and correct, and an audit count in a subfolder | behaviour | 019-4 | claude-opus-5-6 / high | merged |
-| 019-8 | After a compaction the skill that was cut is named | behaviour | 019-6 | claude-opus-5-6 / medium | draft |
+| 019-8 | After a compaction the skill that was cut is named | behaviour | 019-6 | claude-opus-5-6 / medium | ready |
+| 019-11 | The other places that read a wrong path in a project in a subfolder | mechanical | 019-5 | claude-opus-5-6 / medium | ready |
 
 They run in the order of the table, one after another. 019-2 and 019-3 are dropped because 019-6 brings their subjects from F; 019-7 keeps what F has not. No row raises the plugin's version (section 6, decisions 15, 20 and 24).
 
@@ -198,6 +199,20 @@ Twelve skills are longer than that today: `setup`, `audit`, `finalize`, `conduct
 
 Files: `plugin/hooks/rules-check.py`, `plugin/hooks/run-hook.sh` (what is not checked when this hook fails), `docs/spike/S2.md`, `plugin/README.md`, `tests/test_rules_check.py`, the port tests of the two hooks, `CHANGELOG.md`, `docs/measurements/019-roles.md`.
 
+### 019-11: a project in a subfolder, the other places
+
+**Seen** while 019-5 repaired `audit-gate.py`. Git names a path from the root of the repository in two forms: what `git diff` and `git log` print without `--relative`, and what `<ref>:<path>` reads without `./`. In a project that lies in a subfolder both miss. Known places:
+
+| Where | What goes wrong |
+|---|---|
+| `light-step.py`, `added_lines` | `git diff --numstat` without `--relative`: added lines in tracked files are not counted |
+| `skills/specify/SKILL.md`, step 1 | `git show <branch>:specs/…`. Found by reading |
+| `lib/_autonomous-mode.md`, the description of an open pull request | `git show <remote>/<branch>:<the body path>`. Found by reading |
+
+**Change.** These three, and what a search through `plugin/` (scripts, hooks, skills, shared files) finds beside them, of the same mistake only. Each script's repair has a test in a throwaway repository with the project in a subfolder, which fails before. A project at the root of its repository, and a workspace around an inner repository, keep their output. F 1.92.0 has the first of them as well; F is told.
+
+Files: `plugin/scripts/light-step.py` and its tests, `plugin/skills/specify/SKILL.md`, `plugin/lib/_autonomous-mode.md`, their port tests, what the search finds, `CHANGELOG.md`.
+
 ## 4. Measurement
 
 The comparison with F 1.73.1 on recorded features does not fit: it has neither the light way nor these questions. S before the row is the control. That is an exception from `CLAUDE.md` and is approved with this plan. **For 019-6** there is no comparison at all, as in plans 017 and 018: the text is F's, proven byte for byte, and F has measured it (section 2). Small runs show that it works in the plugin's form. One attempt for each cell, a second only after a miss that a changed text explains. Forecasts are no ceilings.
@@ -212,6 +227,7 @@ The comparison with F 1.73.1 on recorded features does not fit: it has neither t
 | 019-4 | The tests of the script; a throwaway repository with eight finished specs and setup on a branch | The first task starts after the yes; the branch stop comes, and not when the folder is ignored |
 | 019-5 | Setup, constitute and onboard once in a small made-up project with a fixed port, a leftover folder of F, a generated file and a wrong fact in a layer file | (a) to (c) are said, (e) and (g) are found, (f) and (h) come before the writers start. With `MODEL_VERIFY` `sonnet` in the project's configuration, (j) is said before that question is settled. (k): setup started on a branch without `.claude/soliton/` while another branch has it names that branch before its first question and writes nothing. (l): tests of the script, in a project in a subfolder: a finished spec is counted, an audit report is found and its triage read, `countFrom` holds; at the root of the repository the output is unchanged |
 | 019-8 | A session on Haiku in a made-up project loads a skill of more than 20,000 characters and is compacted (`/compact` as a message, as in S2); three times with the change and three times without it. Once with a skill below the limit | With the change its first step after the compaction is to load that skill, three of three; for the short skill nothing is said. The runs without it are reported beside it and decide nothing alone. Under $0.5, 10 min |
+| 019-11 | Tests only, no paid run | Each fails before the repair and passes after it; the tests of a project at the root are unchanged |
 
 **The cells of 019-6**
 
@@ -262,7 +278,7 @@ Text of the skills is read by a reviewer who did not write it, against this plan
 9. **A new session for the build** is recommended in F's form, always when the session runs above the tier Do. This replaces the limit of decision 1. It is looked at again with the price that cell (c) of 019-6 shows.
 10. **The project's own efforts count** (`EFFORT_THINK`, `EFFORT_DO`; empty means `high` and `medium`), in both directions: `EFFORT_THINK` `max` stops a session on `high` too.
 11. **A single ticket is read by the independent reader** as well.
-12. **019-8 is done**, as the last row.
+12. **019-8 is done**, as the last row (019-11 came later and runs beside it: decision 30).
 13. **Both additions to 019-5**: the README's prices (i) and `MODEL_VERIFY` (j).
 14. **019-6 is measured without a comparison with F**, in the four cells of section 4: an exception from `CLAUDE.md`, as in plans 017 and 018.
 15. **The plugin's version** is raised after 019-7, and again after the last row.
@@ -292,11 +308,16 @@ Text of the skills is read by a reviewer who did not write it, against this plan
 27. Research keeps its stop after the search, where the branch is made.
 28. The audit gate that counts nothing in a subfolder is repaired in S, as point (l) of 019-5, without waiting for F. F is told of it.
 
-**The coordinator's proposal, told to the maintainer, not decided**: until 019-5 and 019-8 are done, a later F is taken only for serious defects.
+**After 019-5, 2027-01-01**: yes to every recommendation.
+
+29. A project in a subfolder that is set up already counts all its finished features from now on. Setup does not offer the start of the count there; the changelog says how to write it by hand.
+30. The other places with the same mistake are repaired in a row of their own, 019-11, before the version is raised. It may run beside 019-8.
+
+**The coordinator's proposal, told to the maintainer, not decided**: until 019-8 and 019-11 are done, a later F is taken only for serious defects.
 
 ## 7. Status
 
-`in progress`, 2026-12-31. Approved by the maintainer on that day, and the amendment for F 1.91.0 on the same day, with the decisions of section 6. 019-1, 019-6, 019-7, 019-9 and 019-10 are merged, and the version is raised to 0.4.0 after them (decision 24); 019-4 and 019-5 are merged too; 019-8 stays `draft` until the maintainer's word.
+`in progress`, 2026-12-31. Approved by the maintainer on that day, and the amendment for F 1.91.0 on the same day, with the decisions of section 6. 019-1, 019-6, 019-7, 019-9 and 019-10 are merged, and the version is raised to 0.4.0 after them (decision 24); 019-4 and 019-5 are merged too; 019-8 and 019-11 are `ready`.
 
 The first text was reviewed by an independent reviewer (4 Critical, 11 Warning, 3 Info) and read again by the same one: fit after five small repairs, which are worked in and have not been read again. The amendment was read by an independent reviewer (1 Critical, 9 Warning, 8 Info) and, after the repairs, once more: no must-fix point left; five small points of that second look are worked in and have not been read again.
 
