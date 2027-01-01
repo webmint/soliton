@@ -173,6 +173,13 @@ WHAT_IS_OLDER = (
     "- a line of the project's own in `CLAUDE.md`, `.claude/rules/` or a layer that sends work the old way: every task to the "
     "full path (`/soliton:research`, `/soliton:conduct`), or a small change to `/soliton:fix`. A named task now goes to "
     "`/soliton:light`, and `/soliton:fix` takes bugs only. In a layer only name it.\n\n")
+# 019-4, an invention: a project that has finished specs already starts its count at none, after a yes.
+COUNT_FROM = r"""**From where the audit gate counts.** It counts every finished feature, those from before the gate too, so a project with a history would be asked for an audit before its first task. Look only while there is no `.claude/soliton/setup-complete`: later a yes would waive an audit that is due. With the binding in place, a new one or one that was there, run `python3 "<ROOT>/scripts/audit-gate.py" --profile .claude/quality-profile.json status --json`. Nothing to ask: it fails or says that the gate is unset, `specsSinceAudit` is 0, or the binding has a `countFrom`. Otherwise ask, with the question tool and all of it in the question: "[specsSinceAudit] finished features are on [ref] already[, since the audit of (date)]. The project is asked for an audit of the whole code after every [every] of them, so [before the first task | after (how many are missing) more]. Count only what is finished from now on?"
+- **Only from now on** (recommended): the old ones never call for an audit, the first is due after [every] new features; `/soliton:audit` runs at any time by hand [the binding was there and the number has reached `every`: an audit that is due now is waived with it]
+- **All of them**
+
+On the first answer add `"countFrom": "<hash>"` to `auditGate`, and to a binding that was there nothing else; then `validate` again. `<hash>` is the whole hash that `git rev-parse <ref>` prints, with the `ref` of the status: the tip of the integration branch, not a commit that only the branch of this setup has, which a squash would lose. The last audit's triage is not done (`triage` is `false`): say with the question that this holds the gate shut all the same.
+""".replace("<ROOT>", ROOT)
 PIECES = [
     Kept(1, 4,
          Departure("SW1", "for AIDevTeamForge.", "for Soliton."),
@@ -193,6 +200,8 @@ PIECES = [
                   "second list decides on it;\n"),
         Departure("V14", "decides on it;\n- a question of STEP 2", "decides on it. Nor `autoCompactWindow`: the point on the context there "
                   "decides on it;\n- a question of STEP 2"),
+        Departure("019-4", "context there decides on it;\n", "context there decides on it. Nor `countFrom` of the audit gate once "
+                  "`.claude/soliton/setup-complete` is there (3.9);\n"),
         # V16: Forge's installer and `update.sh` call the script; a plugin has neither.
         Departure("V16", "\n## A Further Run\n", f"\nThen, on every run, `bash \"{ROOT}/scripts/claude-version.sh\"`. It prints a line when "
                   "Claude Code is older than Soliton supports: show it to the user and go on. No line: say nothing.\n\n## A Further Run\n"),
@@ -277,6 +286,10 @@ PIECES = [
         Departure("SW26", "This holds for a further run as well. ", "This holds for a further run as well. `CLAUDE.md` and "
                   "`AGENTS.md` are one file through a link: ask too, then leave the team's text in `AGENTS.md` as a plain file and "
                   "write `CLAUDE.md` as another. "),
+        Departure("019-4", "are not touched, not even to add something.",
+                  "are not touched, not even to add something, but for the one key that 3.9 asks about."),
+        Departure("019-4", "and ask now what those steps ask;", "and ask now what those steps ask, but for the count of the audit gate, "
+                  "which 3.9 asks when the binding stands;"),
         Departure("1.85.0 C1", "gets: the permissions, that", "gets: the permissions, with what is not read (`.env` files) and what "
                   "asks first (a force push); the size at which Claude Code compacts a session by itself; that"),
         Departure("U4", "start without a question: [their names].\n",
@@ -401,7 +414,9 @@ PIECES = [
                    "a commit from `git symbolic-ref --short HEAD`. In wrapper mode both are branches of the workspace's own "
                    "repository, not of the inner one."),
          Departure("SW23", " When `<scripts>` is not installed, write the same file by hand: a JSON object with every key "
-                           "of the validator set to `[]`, `{}` or `\"\"`.".replace("<scripts>", f"{ROOT}/scripts/"), "")),
+                           "of the validator set to `[]`, `{}` or `\"\"`.".replace("<scripts>", f"{ROOT}/scripts/"), ""),
+         Departure("019-4", "gets a `locationsCommand` too (`file:line` per place).\n",
+                   "gets a `locationsCommand` too (`file:line` per place).\n\n" + COUNT_FROM)),
     New("S310", "\nS310:", departures=[
         Departure("1.84.1 C1, H1", "\"@upstash/context7-mcp@latest\"] }\n  ```\n",
                   "\"@upstash/context7-mcp@4.9.20\"] }\n  ```\n"
@@ -429,7 +444,10 @@ PIECES = [
 """),
         Departure("1.77.0 C10, 1.82.0 A2", "Conductor mode: name your first task or ticket in a new session; Manual mode: "
                   '/soliton:specify "your first feature"', "name your first task or ticket in a new session (it runs "
-                  "/soliton:light)")]),
+                  "/soliton:light)"),
+        Departure("019-4", "6. Start working:", "6. Before the first task all of this has to be on [DEFAULT_BRANCH][wrapper only:  of "
+                  "the workspace, not of [SOURCE_ROOT]/], committed: a task's branch starts there [on another branch now: merge "
+                  "it first]\n7. Start working:")]),
 ]
 
 # "What is held back": what brings it -> what the skill then says. Both or neither: whoever ports the target puts the

@@ -18,6 +18,30 @@ QUALITY_PROFILE = [
     Departure("P4", "a key Forge does not read", "a key Soliton does not read"),
     Departure("P4", "The Forge default audit gate", "The Soliton default audit gate"),
     Departure("P4", "not read by Forge:", "not read by Soliton:"),
+    # An invention (plan 019); the script that reads the key has its departures in `tests/test_port_spec_scripts.py`.
+    Departure("019-4", """\
+never refuses.
+AUDIT_GATE_OPTIONAL = {
+    "blockingIssues": dict,
+    "mode": str,
+""", """\
+never refuses.
+# `countFrom` is the hash of a commit: the specs that it reaches are not counted (`/soliton:setup` proposes it in a
+# project that has finished specs already).
+AUDIT_GATE_OPTIONAL = {
+    "blockingIssues": dict,
+    "mode": str,
+    "countFrom": str,
+"""),
+    Departure("019-4", """\
+{', '.join(AUDIT_GATE_MODES)}")
+""", """\
+{', '.join(AUDIT_GATE_MODES)}")
+        # A branch moves on with every merge, so nothing would ever count.
+        start = gate.get("countFrom")
+        if isinstance(start, str) and start and not re.fullmatch(r"[0-9a-fA-F]{7,64}", start):
+            problems.append("auditGate.countFrom: must be the hash of a commit, not a branch or a tag")
+"""),
     # A command of the project's binding names a script through the variable that ratchet.py sets.
     Departure("P6", "run in the wrapper root, so\n    `<PLUGIN>/scripts/...` resolves; a command that runs a product tool "
               "changes into the source root itself\n",

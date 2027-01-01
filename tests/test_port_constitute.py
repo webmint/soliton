@@ -86,6 +86,10 @@ CONSTITUTE = [
               "and nothing else there\n"),  # "as listed": with the correction of CT6
     Departure("CT7", "`.claude/quality-profile.json` and the memory entry;",
               "`.claude/quality-profile.json`, the memory entry and the other files you changed;"),
+    Departure("019-4", "in a greenfield one the first task, named in a new session\n",
+              "in a greenfield one the first task, named in a new session. Last: before the first task all of this, with what "
+              "setup wrote, has to be committed on `DEFAULT_BRANCH` (wrapper mode: of the workspace), merged there when it is on "
+              "another branch now: a task's branch starts there\n"),
 ]
 
 

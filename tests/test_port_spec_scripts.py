@@ -10,6 +10,48 @@ from tests.port_rules import PLUGIN, Departure, check, forge_file, port, read
 from tests.test_plugin_form import ProjectCase
 from tests.test_port_scripts import PLACE
 
+# 019-4 of plans/019-roles-and-tickets.md, an invention: from which commit on finished specs count.
+AUDIT_GATE = [
+    Departure("019-4", "The gate is blocked when any of these holds:\n", '''- with `auditGate.countFrom`, the hash of a commit, a spec that this commit reaches is not counted either: a project that
+  had finished specs before the gate came starts at none. It takes nothing from an audit: one that is not triaged blocks
+  whatever its age. A commit that is not in the repository counts for nothing, and the status line says so.
+The gate is blocked when any of these holds:
+'''),
+    Departure("019-4", "rev_range: str, pattern: str) -> list[tuple[str, str, str]]:",
+              "rev_range: str, pattern: str, without: str | None = None) -> list[tuple[str, str, str]]:"),
+    Departure("019-4", 'added in `rev_range`, newest first."""\n',
+              'added in `rev_range`, newest first; what the commit\n    `without` reaches is left out."""\n'),
+    Departure("019-4", '"--name-only", rev_range, "--",\n',
+              '"--name-only", rev_range,\n              *([f"^{without}"] if without else []), "--",\n'),
+    Departure("019-4", "def no_history_yet(", r'''def count_start(repo: str, gate: dict, audit: str | None) -> tuple[str | None, str | None]:
+    """The commit from which on specs count (`auditGate.countFrom`) and None, or no commit and the reason why the key
+    counts for nothing. Neither when the key is unset, or when the last audit, the commit `audit`, reaches that commit:
+    the audit is then the later start."""
+    value = gate.get("countFrom")
+    if not value:
+        return None, None
+    if not resolves(repo, value):
+        return None, f"auditGate.countFrom {value} is no commit of this repository, so it counts for nothing"
+    commit = git_read.text(repo, "rev-parse", "--verify", f"{value}^{{commit}}").strip()
+    if audit and (git_read.try_text(repo, "merge-base", audit, commit) or "").strip() == commit:
+        return None, None
+    return commit, None
+
+
+def no_history_yet('''),
+    Departure("019-4", '    commits = {p.rsplit("/", 1)[0]: commit for commit, _, p in added_files(repo, since, gate["mergedSpecMarker"])}\n',
+              '    start, start_unknown = count_start(repo, gate, audits[0][0] if audits else None)\n'
+              '    commits = {p.rsplit("/", 1)[0]: commit for commit, _, p in added_files(repo, since, gate["mergedSpecMarker"], start)}\n'),
+    Departure("019-4", '        "remediationSpecs": remediation,\n',
+              '        "remediationSpecs": remediation,\n        "countFrom": start,\n        "countFromUnknown": start_unknown,\n'),
+    Departure("019-4", """        where = f"no history yet: {state['noHistory']}"\n""", '''        where = f"no history yet: {state['noHistory']}"
+    if state.get("countFrom"):
+        where += f"; counted from {state['countFrom'][:10]}"
+    elif state.get("countFromUnknown"):
+        where += f"; {state['countFromUnknown']}"
+'''),
+]
+
 # A2: the first item of an approval opens it (`_approval.md`, section 1), and a Context may have several lines.
 OPENING = '''def _context(block: str) -> str:
     """The whole `Context:` of an item: its line and the lines after it, up to the next key or the options."""
@@ -123,7 +165,7 @@ class ScriptsTest(unittest.TestCase):
     maxDiff = None
 
     def test_audit_gate(self):
-        check("scripts/forge/audit-gate.py", "scripts/audit-gate.py")
+        check("scripts/forge/audit-gate.py", "scripts/audit-gate.py", AUDIT_GATE)
 
     def test_spec_lint(self):
         check("scripts/forge/spec_lint.py", "scripts/spec_lint.py", SPEC_LINT)

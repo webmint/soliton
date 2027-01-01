@@ -46,7 +46,7 @@ A point is autonomous only when "When It Applies" holds; then its behaviour is t
 
 | Point | Where | Gist |
 |-------|-------|------|
-| `branch` | `/soliton:research` Phase 5 item 2 | A new spec branch starts from `DEFAULT_BRANCH` |
+| `branch` | `/soliton:research` Phase 5 item 2 | A new spec branch starts from `DEFAULT_BRANCH`; one without Soliton: `blocked (Soliton is not on <start>)` |
 | `default-branch` | `/soliton:specify` 0.2 | Use `DEFAULT_BRANCH`; never ask |
 | `audit-gate` | `/soliton:specify` 0.4; `/soliton:research` Phase 1 step 10 | Audit due: STOP 8 |
 | `spec-type` | `/soliton:specify` Phase 1.6 | An unsure spec type: choose, record |

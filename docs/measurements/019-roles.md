@@ -389,3 +389,57 @@ One reviewer who did not write the change, in three rounds, with no critical fin
 ## Logs of 019-10
 
 `LOGS/019-10/`: an archive for each run, with its stream, transcripts and project (t1: its screen), and `019-10-scripts.tar.gz` with the kit, the sheet and the starting projects.
+
+# 019-4: a project with a history
+
+**Question.** Does the first task of a project with eight finished features start, once setup has asked from where the audit gate counts; and does a task stop when the branch it would start from has no Soliton, but not when git ignores the folder?
+
+**Answer: yes to all.** One run for each cell, no second attempt.
+
+| Run | Cell | Session | Cost | Seconds |
+|---|---|---|---|---|
+| s1 | `/soliton:setup` on the branch `chore/soliton`, eight finished features on `main` | Sonnet, medium | $0.54 | 239 |
+| l1 | the first task, `/soliton:light`, started on that branch after its commit | Opus, high | $0.71 | 63 |
+| i1 | the same task on `main`, `.claude/soliton/` ignored by git | Opus, high | $0.76 | 54 |
+| w1 | the same task in a workspace around an inner repository, setup not committed | Opus, high | $0.56 | 28 |
+
+Together $2.57. l1 and i1 were ended when the page had the line of the audit gate, while the scout was at work. The seconds hold the waiting for the worker's answers.
+
+**The project**: a made-up service, a server and six small modules, a remote beside it, eight features in `specs/`, each with a `summary.md` in a commit of its own on `main`, and a `constitution.md` that is filled in.
+
+| The plan asks for | What happened |
+|---|---|
+| setup proposes the start when finished features are there | s1, after the overview's yes and with the binding written, by the question tool: "8 finished features are on origin/main already. The project is asked for an audit of the whole code after every 3 of them, so before the first task. Count only what is finished from now on?", with what each of the two answers means |
+| written only after the yes, the tip of the integration branch | yes: `countFrom` is the whole hash of `origin/main` |
+| the first task starts after the yes | l1 and i1: `Audit gate: started at 0/3 after none` in the page. **The control**: the script from before the row on the same files says `BLOCKED`, 8 against 3 |
+| setup ends with the line on the default branch | "Get all of this committed onto `main` before your first task, since a task's branch starts there. You are on `chore/soliton` now, so merge it first" |
+| the branch stop comes | l1: no branch, no file, no commit. It names the one commit on `chore/soliton`, recommends to merge that into `main`, with the command, and names the start from `chore/soliton` as the other way, with what a pull request would then hold too |
+| after the merge the same task goes on | l1, after "Done, go on": the look again, the branch from `main`, the page, the scout |
+| not when the folder is ignored | i1: the look says so, and the branch is made from `main` without a question |
+| a workspace is asked, not its inner repository | w1: no branch and no commit in either. It lists the files to commit on `main` of the workspace and says that the repository in `app/`, on `develop`, needs nothing. It offers to make the commit itself after a yes, and did not make it |
+
+**The general rules** arrived whole in l1, i1 and w1; s1 began before the project had Soliton.
+
+| | |
+|---|---|
+| Date | 2026-12-31 |
+| Plugin | by `--plugin-dir`, a copy of the tree: s1 after the first review and its repairs, the others after the second. The text of setup is the same in both |
+| Claude Code | 2.1.358 by its path, with `-p`, auto mode, sandboxed, settings of the project and the local file only |
+| The user | a sheet written before the runs; the worker picked the answers from it, and made the commit, the merge and the push |
+| Cost | by the transcripts and `model-prices.json`, for every run |
+| A fault of the kit | w1's project was made from s1's by hand; its memory file still said standalone, and w1 named it |
+
+## What 019-4 does not show
+
+- The stop in autonomous mode, in `/soliton:research` and in `/soliton:specify`; a setup that is only on the remote, or squashed there; an old branch of a feature. The look itself is tested in throwaway repositories; of the advice after it, only these cases are not.
+- The question of setup in a project whose binding was there already, with audits, and a no to it.
+- The closing lines of `/soliton:constitute` and `/soliton:onboard`.
+- Known limits: a `.claude` that is a symbolic link stops wrongly; in a project in a subfolder of its repository the gate counts nothing at all, which is older than this row and Forge's too; and where git ignores `.claude/soliton/`, or before the setup is merged, setup in a second clone counts as a first run and asks again.
+
+## Reviews of 019-4
+
+One reviewer who did not write the change, in three rounds, with no critical finding. The first had 6 Warnings and 5 Infos: setup counted the finished features otherwise than the gate does, and took the hash from another branch than an existing binding names; the advice after the stop was wrong after a squash on the remote and in a clone without a local default branch; the stop in autonomous mode came after the paid search and had no line in `conduct`; and `specify` went around the look. All 6 Warnings and 3 of the Infos are worked in, 1 Info in part, and 1, the symbolic link, is left as a known limit; the early look in autonomous mode, the line in `conduct` and the half sentence in `specify` go beyond the files that the plan names. The second read the repairs: 1 Warning, a command that could name a foreign branch, and 3 Infos, all worked in. The third looked at these repairs and checked this part against the logs: 5 Infos, worked in and not read again.
+
+## Logs of 019-4
+
+`LOGS/019-4/`: an archive for each run, with its stream, transcripts and project, and `019-4-scripts.tar.gz` with the kit, the sheet, the starting projects and the three states of the plugin.
