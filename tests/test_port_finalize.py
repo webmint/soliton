@@ -24,7 +24,8 @@ CONVENTION = '`_session-state.md` → "Commit Convention" and `CLAUDE.md` → "A
 def step_6():
     """Phase 1, step 6 of `review`: how the changed files are found, as the skill `review` has it."""
     text = port(read(forge_file(REVIEW)), "skills/review/SKILL.md",
-                [Departure("P4", "Forge's records are not there", P4)])
+                [Departure("P4", "Forge's records are not there", P4),
+                 Departure("019-11", "git diff --name-only <base>", "git diff --name-only --relative <base>")])
     found = re.findall(r"^6\. (`<base>` is .*)$", text, re.M)
     if len(found) != 1:
         raise AssertionError(f"{len(found)} steps 6 with a `<base>` in {REVIEW}")

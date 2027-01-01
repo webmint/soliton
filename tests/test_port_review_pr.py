@@ -53,6 +53,13 @@ REVIEW_PR = [
     Departure("RP4", f"`{CHECKLISTS}/test-lens.md` (when it exists and its `**Gate**:` line does not say `off`)",
               own_part("test-lens")),
     Departure("AG", " No such agent: _Skipped — no qa-engineer agent configured._", ""),
+    # 019-11: in a project in a subfolder Git names paths from the root of the repository.
+    Departure("019-11", '(per path when too large for one output)',
+              "(per path, as `':/<path>'`, when too large for one output)"),
+    Departure("019-11", '`git diff <merge-base> <head> -- <paths>`',
+              "`git diff <merge-base> <head> -- ':/<path>' …`"),
+    Departure("019-11", 'read it in `<tree>` (without one: `git show <head>:<path>`)',
+              'read it in `<project>` (without one: `git show <head>:./<path>`)'),
 ]
 # V8, P14: the plugin's agent that names its model takes the place of `general-purpose` with an alias for one.
 VERDICT = [

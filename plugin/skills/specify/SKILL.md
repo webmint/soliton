@@ -36,7 +36,7 @@ If the command fails, stop and tell the user: **"This directory is not a git rep
 
 A new spec, of any type, size or source, starts from the finished `/soliton:research` report for its request. Settle this before any other question, checkout or write.
 
-1. **The feature directory**: the first of these that exists, in the working tree or on its branch (`git branch -a --list '*spec/*'`; read there with `git show <branch>:specs/<directory>/research-report.md`):
+1. **The feature directory**: the first of these that exists, in the working tree or on its branch (`git branch -a --list '*spec/*'`; read there with `git show <branch>:./specs/<directory>/research-report.md`):
    - `$ARGUMENTS` starts with a feature directory or its `research-report.md`, or asks to change the spec of a feature it names: that directory;
    - `$ARGUMENTS` is empty: the directory of the current `spec/<directory>` branch;
    - the directory of a ticket the request names (`${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Feature Directories");

@@ -82,14 +82,14 @@ Count source files under the search scopes (Phase 1 step 5a; the Source Root whe
 ### Cadence set (`--since-last`)
 
 The file set is the union of:
-- the files under the search scopes changed since the previous audit (`git diff --name-only <base>..<integration ref> -- <search scopes>`). `<base>` is the commit that added the previous report; when that report was never committed, or in wrapper mode (the report and the sources are in different repositories), the last commit of the sources on or before the date in its file name (`git rev-list -1 --before="<date> 23:59:59" <ref>`). In wrapper mode `<ref>`, here and in the diff, is the first of `origin/[DEFAULT_BRANCH]`, `[DEFAULT_BRANCH]` that resolves in the source repository;
+- the files under the search scopes changed since the previous audit (`git diff --name-only <base>..<integration ref> -- <search scopes>`, which names them from the top of the repository: write each as seen from the Source Root). `<base>` is the commit that added the previous report; when that report was never committed, or in wrapper mode (the report and the sources are in different repositories), the last commit of the sources on or before the date in its file name (`git rev-list -1 --before="<date> 23:59:59" <ref>`). In wrapper mode `<ref>`, here and in the diff, is the first of `origin/[DEFAULT_BRANCH]`, `[DEFAULT_BRANCH]` that resolves in the source repository;
 - the files cited by the open themes (Phase 1 step 7), so a theme is re-measured even where nothing changed.
 
 Count and fan out this set as in broad mode. The structural lens (Phase 3.5) still runs over the whole search scope: duplication and single sources are cross-module questions, and a copy added to a changed file matters only next to the unchanged original.
 
 ### Narrow mode (`--uncommitted` / file / directory) — simplified pipeline
 
-- **`--uncommitted`**: collect the changed files with `git diff --name-only`, `git diff --cached --name-only` and the new ones with `git ls-files --others --exclude-standard`, under the search scopes, never `audits/`. If no uncommitted changes, stop with: `No uncommitted changes. Use --full or specify a path.`
+- **`--uncommitted`**: collect the changed files with `git diff --name-only`, `git diff --cached --name-only` (both name them from the top of the repository: write each as seen from the Source Root) and the new ones with `git ls-files --others --exclude-standard`, under the search scopes, never `audits/`. If no uncommitted changes, stop with: `No uncommitted changes. Use --full or specify a path.`
 - **File path**: read the file (full content even if `:start-end` line range given). If line range specified, mark it as the focus area but include the full file for context. Read the files it imports, or that import it, whose code its logic depends on.
 - **Directory path**: glob source files in the directory, exclude tests/config/assets. If more than 20, prioritize by criticality heuristic (auth, API, data access).
 

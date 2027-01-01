@@ -33,6 +33,9 @@ SPECIFY = [
     Departure("SH", 'runner: its "Conductor Mode"). With the gate result, tell the user in words:\n',
               'runner: its "Conductor Mode"). The message that opens the approval and ends with the first item '
               'also holds, in words:\n'),
+    # 019-11: in a project in a subfolder Git names paths from the root of the repository.
+    Departure("019-11", 'git show <branch>:specs/',
+              'git show <branch>:./specs/'),
 ]
 
 REVIEWER, ON_OPUS = "agents/independent-reviewer.md", "agents/independent-reviewer-opus.md"

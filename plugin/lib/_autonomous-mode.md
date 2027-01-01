@@ -131,7 +131,7 @@ Launched by the conductor when its own rebase of the spec branch hit conflicts a
   1. `git log --format=%s <PUSH_REMOTE>/<branch>..HEAD` prints a `[WIP]`: `python3 "<PLUGIN>/scripts/wip-commits.py" squash workspace --feature specs/<directory> --base <PUSH_REMOTE>/<branch> --again -m "<what the fixes corrected>"`. It stops at a commit that is not Soliton's: again with the `--base` it names.
   2. `git merge -q --no-edit <PUSH_REMOTE>/<DEFAULT_BRANCH>`. A conflict: `git merge --abort`, then "In a new one".
   3. The checks `/soliton:verify` ran, through `gate.sh`; a failure is `blocked`.
-  4. This update changed the body file: compare `gh pr view <n> --json body -q .body` with `git show <PUSH_REMOTE>/<branch>:<the body path>`, line endings aside.
+  4. This update changed the body file: compare `gh pr view <n> --json body -q .body` with `git show <PUSH_REMOTE>/<branch>:./<the body path>`, line endings aside.
   5. `git push <PUSH_REMOTE> <branch>`. Step 4 found both equal: `gh pr edit <n> --body-file <the body path>`. Different: the user edited the description: leave it and give them the changed lines. Tell them to merge with "Squash and merge".
 
   **In a new one** otherwise:

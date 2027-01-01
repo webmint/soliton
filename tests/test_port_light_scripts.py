@@ -63,6 +63,9 @@ LIGHT_STEP = [
     Departure("V12", "Run those of {step} through `<PLUGIN>/scripts/gate.sh`.", "Run those of {step} through `{project_root.SCRIPTS}/gate.sh`."),
     Departure("Z3", 'more: `python3 "<PLUGIN>/scripts/decomposition.py" ticket {name}`)" if', 'more: `python3 \\"{project_root.SCRIPTS}/decomposition.py\\" ticket {name}`)" if'),
     Departure("Z3", 'on their yes `python3 "<PLUGIN>/scripts/decomposition.py" approve {name} 1`"', 'on their yes `python3 \\"{project_root.SCRIPTS}/decomposition.py\\" approve {name} 1`"'),
+    # 019-11: in a project in a subfolder Git names paths from the root of the repository.
+    Departure("019-11", '"--no-renames", "--numstat", base',
+              '"--no-renames", "--relative", "--numstat", base'),
 ]
 
 RULES_ARRIVED = [
