@@ -42,7 +42,7 @@ From `CLAUDE.md`, `constitution.md` and `.claude/memory/MEMORY.md`, compile a br
 
 List the source files. A Source Root other than `.` in `CLAUDE.md` is where the scan starts; paths stay relative to the workspace root (`SOURCE_ROOT/src/auth/`, not `src/auth/`). **Exclude**: `node_modules`, `.git`, `dist`, `build`, `__pycache__`, `.next`, `.nuxt`, `vendor`, `coverage`, `.claude`, `specs`, `docs`, generated and lock files, binary and asset files.
 
-Divide them into **areas**, each a behaviour of the product or a module others use, and write the plan as a table: document, the directories and files it covers, its source file count. From 50 source files on, print no table: read `${CLAUDE_PLUGIN_ROOT}/lib/_docs-run.md`; the plan goes into its run file, after 1.3.
+Divide them into **areas**, each a behaviour of the product or a module others use, and write the plan as a table: document, the directories and files it covers, its source file count. From 50 source files on, print no table: read `${CLAUDE_PLUGIN_ROOT}/lib/_docs-run.md`; the plan goes into its run file, after the answer in PHASE 2.
 - An area is what a request would name (`auth`, `cart`, `orders`), also when the code is laid out by layer (`components/`, `services/`, `models/`): it then takes its files from several directories.
 - One document for each area, at the place `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/project-docs.py" place <the area's directories and files>` prints (run it per area; a part in `<>` is yours to name); `docs/api/<resource>.md` for each group of endpoints, planned with the area that serves it.
 - A shared library (`_project-docs.md` → "What each kind of document is for") is an area with a document of its own, also a folder such as `src/shared/`.
@@ -62,7 +62,15 @@ Never replace a document; only a stub of the setup wizard is written anew. When 
 
 ## PHASE 2: Write the Documents
 
-Show the user the document plan, each document with its place, and the number of agents. From 50 source files on, the message that ends the launching turn does this, with the text in `_docs-run.md` → "The Launch". When there are documents already, say that none has to be deleted for a fresh start: what still holds in them is carried over. Then launch the **`soliton:tech-writer-opus`** agents, the tech-writer on Opus, or on `MODEL_THINK` of `.claude/project-config.json` when that is set: the documents are written once and every later command reads them. Add only facts to the prompt (`_session-rules.md` → "Prompts for Agents").
+**One message before the launch**, the last text of its turn. Launch nothing and write no run file before the answer. It holds:
+- the document plan, each document with its place, and the number of agents. From 50 source files on only the two numbers, of documents and of agents: the message that ends the launching turn shows the plan, with the text in `_docs-run.md` → "The Launch";
+- when there are documents already, that none has to be deleted for a fresh start: what still holds in them is carried over;
+- that this is the most expensive step of the setup, without a price;
+- at its end the question: "Three things the code cannot show me. Which product questions are still open? Which designs were considered and rejected, and why? Which risks do you take on purpose? What you name goes into the documents, and "none" is an answer too. I start the agents after it."
+
+**The answers** go below the project brief, outside its 50 lines: one sentence each in the user's words, as `Decided by the owner (<date>): …`, with the document of the plan it belongs to, `docs/architecture.md` when it concerns several areas. Its writer puts it there (`_project-docs.md` → "Writing"). One goes into the memory (3.2) that belongs to no document, or to one that is not touched or keeps its free form.
+
+Then launch the **`soliton:tech-writer-opus`** agents, the tech-writer on Opus, or on `MODEL_THINK` of `.claude/project-config.json` when that is set: the documents are written once and every later command reads them. Add only facts to the prompt (`_session-rules.md` → "Prompts for Agents").
 
 | Source files | Agents |
 |---|---|
@@ -73,7 +81,7 @@ Show the user the document plan, each document with its place, and the number of
 You are operating in **ONBOARDING MODE**. Read `${CLAUDE_PLUGIN_ROOT}/lib/_project-docs.md` whole first: it defines the structure of every document you write.
 
 ## Project Brief
-[Phase 1.1]
+[Phase 1.1, below it the user's answers]
 
 ## Your Documents
 [The rows of the document plan for this agent: document, the files and directories it covers. Per document: new / update in place / convert to the structure, the user agreed / keep its free form]
@@ -93,7 +101,7 @@ You are operating in **ONBOARDING MODE**. Read `${CLAUDE_PLUGIN_ROOT}/lib/_proje
 ### From 50 Source Files On
 
 By `_docs-run.md` → "The Launch", step by step; after a compaction read it again and go on at its "Continuing a Run".
-- **The run file** gets, for all agents, `## Project Brief` and `## Instructions` of the prompt above, instruction 3 being: "Change nothing outside your documents and your report, and do not commit."
+- **The run file** gets, for all agents, `## Project Brief`, with the answers, and `## Instructions` of the prompt above, instruction 3 being: "Change nothing outside your documents and your report, and do not commit."
 - **Each agent's section** gets `### Your Documents` and `### Prior Notes`, filled as in the prompt above. Its prompt names ONBOARDING MODE.
 - **From the reports** you read `Not covered` (for the summary) and what follows it, `For the project memory` (3.2).
 
@@ -101,13 +109,14 @@ By `_docs-run.md` → "The Launch", step by step; after a compaction read it aga
 
 ### 3.1: Check the Documents
 
-Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/project-docs.py" check` and compare it with the plan, then `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/project-docs.py" rules --base HEAD`: what it prints, and each `differs:` line of the reports, is handled as `_project-docs.md` → "The Report" says under "What the session does". A planned document that is missing, has a problem or is `stale` goes back once to the agent that wrote it, with the printed lines (several agents: that is done, in "The Launch"); what remains is named in the summary.
+Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/project-docs.py" check` and compare it with the plan, then `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/project-docs.py" rules --base HEAD`: what it prints, and each `differs:` line of the reports, is handled as `_project-docs.md` → "The Report" says under "What the session does". A planned document that is missing, has a problem or is `stale` goes back once to the agent that wrote it, with the printed lines (several agents: that is done, in "The Launch"); what remains is named in the summary. With several agents too, look each of the user's answers up in its document (`grep -n 'Decided by the owner' <the document>`): one that is not there goes back once to the document's writer.
 
 ### 3.2: Update Memory
 
 Add the memory findings to `.claude/memory/MEMORY.md` under "Known Pitfalls", following the **Memory Entry Rules** in `${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` (format with date, search `MEMORY.md` before appending, size budget).
 - One agent: the findings of its report. What a document already says is not repeated there.
 - Several agents: each finding that the reports have under `For the project memory`, as it stands. Their writers have already compared it with the documents.
+- The user's answers that go into no document, as they stand, under "Architecture Decisions".
 
 ### 3.3: Fill the Project Binding
 
@@ -121,6 +130,10 @@ Update `.claude/quality-profile.json` (written by `/soliton:setup`, extended by 
 - A linter that runs without its own report of unused suppressions (ESLint `--report-unused-disable-directives`, mypy `warn_unused_ignores`, Ruff `RUF100`, Pylint `useless-suppression`, golangci-lint `nolintlint`): name the option in the summary as a suggestion. The lint configuration changes only on the user's word.
 
 Then run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/quality_profile.py" validate` and fix every problem it prints.
+
+### 3.4: Correct the Layers
+
+Setup wrote the layers (`.claude/soliton/agents/*.local.md`; none: leave this out) before anybody had read the whole code. Check each statement about the project there (paths, names, numbers, which helper or library is used) against the documents, and what they contradict or do not say against the code. The code decides. List each contradicted line with its file, old → new, both whole, word for word; only what is contradicted changes, the rest stays, general advice too. The list is the last text of its turn, with the question: "May I change these lines?" Change those with a yes, as listed. Nothing is contradicted: go on.
 
 ## PHASE 4: Summary
 
@@ -140,7 +153,7 @@ When `.docs-run/` exists, delete it (`rm -rf .docs-run`), also after a continued
 
 ### Next Steps:
 1. Review the documents: "Not known" lines under "Not here" are questions the code does not answer
-2. Commit `docs/`, `.claude/quality-profile.json` and `.claude/memory/MEMORY.md`: `/soliton:refresh-docs` compares against that commit
+2. Commit `docs/`, `.claude/quality-profile.json`, `.claude/memory/MEMORY.md` and the layers that changed: `/soliton:refresh-docs` compares against that commit
 3. Before the first task all of this, with what setup and constitute wrote, has to be on [DEFAULT_BRANCH][wrapper mode:  of the workspace]: a task's branch starts there [on another branch now: merge it first]
 4. Start working: name your first task in a new session (`/soliton:light`)
 ```

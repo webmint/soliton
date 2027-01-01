@@ -22,6 +22,8 @@ FORGE_NAMES_ALLOWED = [
      "the headings by which the script tells a document that Forge wrote in its older formats"),
     ("scripts/spec_lint.py", "# src/devforge/lib/_",
      "the files of Forge's 2.0 branch that the script's constants come from"),
+    ("skills/setup/SKILL.md", "There is no `.claude/template-version`",
+     "what to remove, and what may still refer to it, in a project that runs Forge"),
 ]
 
 # The development setup (P13). "worker" and "orchestrator" alone are Forge's words for other things.
@@ -53,6 +55,8 @@ BARE_VARIABLE = {
     "lib/_review-pr-config.md": "its example for a wrapper project is a command of the project",
     "hooks/general-rules.py": "it says what the variable is in a skill that is read as a file",
     "skills/review-pr/SKILL.md": "sets it for the project's command that runs the tests of a pull request",
+    "skills/setup/SKILL.md": "its message to a project of Forge says how a command of the binding names a script",
+    "README.md": "it says how a project's own check names a script",
 }
 NAMES_A_STEP_FILE_OR_SCRIPT = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/(?:lib|scripts|checklists|skills)/|"
                                          r"(?<![\w-])_[a-z][a-z-]*\.md")

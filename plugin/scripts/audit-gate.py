@@ -127,7 +127,7 @@ def added_files(repo: str, rev_range: str, pattern: str, without: str | None = N
     """(commit, date, path) for every file matching `pattern` added in `rev_range`, newest first; what the commit
     `without` reaches is left out."""
     # `%cd` with `--date=short`: the short-date placeholder (`%c` + `s`) needs git 2.25 or later.
-    out = git_read.text(repo, "log", "--diff-filter=A", "--date=short", "--format=@%H %cd", "--name-only", rev_range,
+    out = git_read.text(repo, "log", "--diff-filter=A", "--date=short", "--format=@%H %cd", "--name-only", "--relative", rev_range,
               *([f"^{without}"] if without else []), "--",
               f":(glob){pattern}")
     rows, commit, date = [], "", ""
@@ -201,7 +201,7 @@ def is_remediation(repo: str, ref: str, commit: str, spec_dir: str, spec_file: s
 def headers(repo: str, rev: str, spec_dir: str, spec_file: str) -> str:
     """The text of the spec and of the light plan in `spec_dir` at `rev`: either may hold the line; "" when there is neither."""
     names = (spec_file.rsplit("/", 1)[-1], LIGHT_PLAN)
-    return "\n".join(filter(None, (git_read.try_text(repo, "show", f"{rev}:{spec_dir}/{name}") for name in names)))
+    return "\n".join(filter(None, (git_read.try_text(repo, "show", f"{rev}:./{spec_dir}/{name}") for name in names)))
 
 
 def new_work(repo: str, base: str, new: list[str], spec_file: str) -> list[str]:
@@ -214,7 +214,7 @@ def new_work(repo: str, base: str, new: list[str], spec_file: str) -> list[str]:
         spec_dir = path.rpartition("/")[0]
         if matches(path, spec_file):
             found[spec_dir] = path
-        elif matches(path, light) and git_read.try_text(repo, "show", f"{base}:{spec_dir}/{name}") is None:
+        elif matches(path, light) and git_read.try_text(repo, "show", f"{base}:./{spec_dir}/{name}") is None:
             found.setdefault(spec_dir, path)
     return sorted(found.values())
 
@@ -301,7 +301,7 @@ def compute(repo: str, gate: dict, ref: str, issues: list[dict] | None = None, u
 
     triage, pending = None, 0
     if last:
-        text = git_read.text(repo, "show", f"{ref}:{last['report']}")
+        text = git_read.text(repo, "show", f"{ref}:./{last['report']}")
         present, pending = triage_section(text, gate["triageHeading"])
         triage = present and not pending
 
@@ -479,7 +479,7 @@ def check_pr(repo: str, gate: dict, base: str, head: str) -> tuple[bool, dict, l
         known = state["blockingIssuesUnknown"] is None
         open_numbers = {issue["number"] for issue in state["blockingIssues"]} if known else None
         for report in reports:
-            problems = triage_problems(git_read.text(repo, "show", f"{head}:{report}"), gate["triageHeading"], open_numbers,
+            problems = triage_problems(git_read.text(repo, "show", f"{head}:./{report}"), gate["triageHeading"], open_numbers,
                                        state["issueTracker"])
             passed = passed and not problems
             notes += [f"{report}: triage: {problem}" for problem in problems] or [f"{report}: triage check passed"]
@@ -511,7 +511,7 @@ def blocking_themes(repo: str, gate: dict, state: dict) -> list[str]:
     last = state["lastAudit"]
     if not last:
         return []
-    header, rows = triage_table(git_read.text(repo, "show", f"{state['ref']}:{last['report']}"), gate["triageHeading"])
+    header, rows = triage_table(git_read.text(repo, "show", f"{state['ref']}:./{last['report']}"), gate["triageHeading"])
     if "theme" not in header or "blocks" not in header:
         return []
     theme, blocks = header.index("theme"), header.index("blocks")
@@ -613,7 +613,7 @@ def triage_check(repo: str, gate: dict, ref: str, report: str | None) -> int:
         if not state["lastAudit"]:
             raise GateError(f"no audit report on {ref}")
         name = state["lastAudit"]["report"]
-        text = git_read.text(repo, "show", f"{ref}:{name}")
+        text = git_read.text(repo, "show", f"{ref}:./{name}")
     issues, unknown = blocking_issues(repo, gate)
     open_numbers = None if unknown else {issue["number"] for issue in issues}
     if unknown:

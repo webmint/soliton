@@ -91,6 +91,13 @@ STEP_FILES = {
     ],
     "_project-docs": [
         Departure("P4", "Forge gives this section,", "Soliton gives this section,"),
+        # 019-5, point f: what the code cannot show, asked by `/soliton:onboard`.
+        Departure("019-5", "`Not read: <files or symbols>`, and", "`Not read: <files or symbols>`, `Decided by the owner (<date>): …`, and"),
+        Departure("019-5", "- A section with nothing to say holds exactly `None found.`\n",
+                  "- `Decided by the owner (<date>): …` under Not here is the user's answer: a product question still open, a design "
+                  "rejected, a risk taken on purpose. Write it only when the project brief of your prompt gives it to your document, "
+                  "and keep each one that is there word for word: the code neither confirms nor refutes it.\n"
+                  "- A section with nothing to say holds exactly `None found.`\n"),
     ],
     "_fix-docs": [
         Departure("FX10", "Launch the **tech-writer** agent (not installed: a `general-purpose` agent) with this prompt:",

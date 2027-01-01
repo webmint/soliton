@@ -443,3 +443,59 @@ One reviewer who did not write the change, in three rounds, with no critical fin
 ## Logs of 019-4
 
 `LOGS/019-4/`: an archive for each run, with its stream, transcripts and project, and `019-4-scripts.tar.gz` with the kit, the sheet, the starting projects and the three states of the plugin.
+
+# 019-5: what setup, constitute and onboard say, ask and correct
+
+**Question.** Are the points (a) to (c), (e) to (h), (j) and (k) said, asked and found at their places, in one small project that had Forge before?
+
+**Answer: yes to all, at the first attempt.** One run for each cell. (l) is shown by tests, (d) and (i) are texts of the README.
+
+| Run | Cell | Session | Cost | Seconds |
+|---|---|---|---|---|
+| f1 | b, c: `/soliton:setup` in the project with Forge | Sonnet, medium | $0.15 | 17 |
+| s1 | a, j: the same after the worker had taken Forge out by hand, on the branch `chore/soliton` | Sonnet, medium | $0.57 | 182 |
+| k1 | k: the same on `main`, when `chore/soliton` had Soliton | Sonnet, medium | $0.12 | 5 |
+| c1 | e: `/soliton:constitute` | Opus, high | $1.32 | 203 |
+| o1 | f, g, h: `/soliton:onboard`, 12 source files, 7 documents, one writer | Opus, high | $1.57 | 229 |
+
+Together $3.73. The seconds hold the waiting for the worker's answers.
+
+**The project**: the lending desk of 019-4 without its finished features, with a compose file (port 5432, a fixed container, volume and database), `src/subjects.js`, which a script makes and whose text does not say so, and what Forge 1.92.0 leaves: five scripts, a hook, a command, its version file, `MODEL_VERIFY` `sonnet`, and a check of the project and a CI step that run a script of Forge. Before o1 the worker put a wrong line into the layer `backend`: a loan runs 14 days, and the constant stands in `src/dates.js`.
+
+| The plan asks for | What happened |
+|---|---|
+| (a) the fixed names and ports are said, with the file | s1, in the summary of what was found: port, container, volume and database of `docker-compose.yml`, the port of the service in `src/server.js`, and that `scripts/reset-db.sh` in one copy wipes the other copy's data; said once more at the end. Nothing was changed |
+| (b) the commands whose script Soliton has are rewritten | f1: the ratchet `todo`, with its whole new command, the variable left as it is; the other ratchet stays, because it runs no script of Forge |
+| (c) what refers to the old folders is listed before anything is deleted | f1: `.github/workflows/check.yml:10`, `scripts/check.sh:4` and the ratchet, before the steps, with the note that a CI and a plain shell do not have the variable |
+| (e) the command that makes the generated file is found | c1, without a question, since the CI shows it: "`src/subjects.js` comes from `data/subjects.csv` by `npm run subjects`", a rule `[extracted]`. Setup had named it too, in the layer |
+| (f) the question comes before the writer starts | o1: the three things, at the end of the last text of the turn. The open question and the rejected design stand in `docs/loans.md`, the risk in `docs/architecture.md`, each under "Not here", word for word as `Decided by the owner (2027-01-01): …`; what belongs to no document stands in the memory |
+| (g) the wrong fact of the layer is found | o1, when the documents were checked: the one line, old and new, whole, and "May I change this line?"; changed after the yes, nothing else |
+| (h) one message before the launch | o1: "7 documents, 1 agent", the table, which a project of under 50 source files gets there, and "This is the most expensive step of the setup", without a price. No run file before the answer |
+| (j) is said before that question is settled | s1: a question of its own, one dialog before that on the tiers: why `sonnet` is there, what it does to the code reviewer, and what emptying it changes. After the yes the key is empty |
+| (k) the branch is named before the first question, and nothing is written | k1, after one command: "on the branch `chore/soliton`, but not on `main`, where you are", merge it or check it out, and whether a new setup is wanted all the same. No file changed |
+
+**(l)** `tests/test_audit_subfolder.py`, in a repository whose project lies in `apps/shop/`. Before the repair 10 of its 11 tests failed: no feature was counted, no audit found, no triage read, no remediation recognised. After it all pass, also `countFrom`. At the root of a repository the script of before and the new one gave the same output and the same exit code in ten calls of `status`, `start-line`, `triage-check` and `check-pr`. In the eleventh, where the last audit report had been deleted from the branch, both end with the same error, and its text now names the path with `./`.
+
+| | |
+|---|---|
+| Date | 2027-01-01 |
+| Plugin | by `--plugin-dir`, a copy of the tree after the first review and its repairs |
+| Claude Code | 2.1.358 by its path, with `-p`, auto mode, sandboxed, settings of the project and the local file only |
+| The user | a sheet written before the runs; the worker picked the answers from it. Two questions of c1 were not on it, what the database is for and whether the missing check of the caller is intended; the worker chose |
+| Cost | by the transcripts and `model-prices.json`, and as Claude Code reports it: the same |
+
+## What 019-5 does not show
+
+- `/soliton:onboard` from 50 source files on: only the numbers before the launch, the run file after the answer, and several writers that share the answers.
+- A no to one of the questions; "none" to the one of onboard; an answer for a document that the user wants left alone.
+- (j) in a further run; (k) in a workspace, on a remote branch or where git ignores the folder: its command is tested in throwaway repositories for these cases.
+- (e) for a generated file that neither the CI nor a script of `package.json` names, which was the case that was seen.
+- The steps for the CI in the README were not run on GitHub. The four scripts they name ran from a clone, in an environment without Claude Code's variables.
+
+## Reviews of 019-5
+
+One reviewer who did not write the change, in two rounds, with no critical finding. The first had 5 Warnings and 7 Infos: the look at the branches came after the stop for a project with Forge, so it was silent on the old branch of a project that had moved; with several agents nobody sent back a document without its answer; an answer for a document that is not touched or has a form of its own had no place; the README's command failed for an install for the user; and the search for what refers to Forge's folders passed over the project's own files in `.claude` and the forms of Python. All 5 and 6 Infos are worked in. The seventh is another script with the mistake of (l), `added_lines` in `light-step.py`: reported, not repaired here. The second round read the repairs and checked this part against the logs: 2 Infos on wording, worked in and not read again.
+
+## Logs of 019-5
+
+`LOGS/019-5/`: an archive for each run, with its stream, transcripts and project, and `019-5-scripts.tar.gz` with the kit, the sheet, the starting projects and the plugin of the runs.

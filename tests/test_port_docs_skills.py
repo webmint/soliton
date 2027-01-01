@@ -27,6 +27,55 @@ def head(id, name):
     return Departure(id, "## Prerequisites\n", f"{stop}\n\n{SKILL_LINE}\n\n{RULES_LINE}\n\n## Prerequisites\n")
 
 
+# 019-5, points f and h: one message before the writers start. The question is an invention.
+OWNER_IS_ASKED = [
+    Departure("019-5 h", "the plan goes into its run file, after 1.3.", "the plan goes into its run file, after the answer in "
+              "PHASE 2."),
+    Departure("019-5 h", """\
+Show the user the document plan, each document with its place, and the number of agents. From 50 source files on, the message \
+that ends the launching turn does this, with the text in `_docs-run.md` → "The Launch". When there are documents already, say \
+that none has to be deleted for a fresh start: what still holds in them is carried over. Then launch""", """\
+**One message before the launch**, the last text of its turn. Launch nothing and write no run file before the answer. It holds:
+- the document plan, each document with its place, and the number of agents. From 50 source files on only the two numbers, of \
+documents and of agents: the message that ends the launching turn shows the plan, with the text in `_docs-run.md` → "The Launch";
+- when there are documents already, that none has to be deleted for a fresh start: what still holds in them is carried over;
+- that this is the most expensive step of the setup, without a price;
+- at its end the question: "Three things the code cannot show me. Which product questions are still open? Which designs were \
+considered and rejected, and why? Which risks do you take on purpose? What you name goes into the documents, and "none" is an \
+answer too. I start the agents after it."
+
+**The answers** go below the project brief, outside its 50 lines: one sentence each in the user's words, as `Decided by the owner \
+(<date>): …`, with the document of the plan it belongs to, `docs/architecture.md` when it concerns several areas. Its writer puts \
+it there (`_project-docs.md` → "Writing"). One goes into the memory (3.2) that belongs to no document, or to one that \
+is not touched or keeps its free form.
+
+Then launch"""),
+    Departure("019-5 f", "[Phase 1.1]\n", "[Phase 1.1, below it the user's answers]\n"),
+    Departure("019-5 f", "gets, for all agents, `## Project Brief` and `## Instructions` of the prompt above",
+              "gets, for all agents, `## Project Brief`, with the answers, and `## Instructions` of the prompt above"),
+    Departure("019-5 f", "what remains is named in the summary.\n\n### 3.2",
+              "what remains is named in the summary. With several agents too, look each of the user's answers up in its document "
+              "(`grep -n 'Decided by the owner' <the document>`): one that is not there goes back once to the document's writer.\n\n### 3.2"),
+    Departure("019-5 f", "Their writers have already compared it with the documents.\n",
+              "Their writers have already compared it with the documents.\n"
+              "- The user's answers that go into no document, as they stand, under \"Architecture Decisions\".\n"),
+]
+# 019-5, point g: setup wrote the facts of the layers before anybody had read the whole code. The form is constitute's.
+LAYERS_ARE_CORRECTED = [
+    Departure("019-5 g", "\n## PHASE 4: Summary\n", """
+### 3.4: Correct the Layers
+
+Setup wrote the layers (`.claude/soliton/agents/*.local.md`; none: leave this out) before anybody had read the whole code. Check \
+each statement about the project there (paths, names, numbers, which helper or library is used) against the documents, and what \
+they contradict or do not say against the code. The code decides. List each contradicted line with its file, old → new, both \
+whole, word for word; only what is contradicted changes, the rest stays, general advice too. The list is the last text of its \
+turn, with the question: "May I change these lines?" Change those with a yes, as listed. Nothing is contradicted: go on.
+
+## PHASE 4: Summary
+"""),
+    Departure("019-5 g", "2. Commit `docs/`, `.claude/quality-profile.json` and `.claude/memory/MEMORY.md`:",
+              "2. Commit `docs/`, `.claude/quality-profile.json`, `.claude/memory/MEMORY.md` and the layers that changed:"),
+]
 ONBOARD_DEPARTURES = [
     head("ON1", "onboard"),
     Departure("ON2", "`CLAUDE.md`, agents, settings, memory must exist", "`CLAUDE.md`, settings, memory must exist"),
@@ -40,6 +89,7 @@ ONBOARD_DEPARTURES = [
               "3. Before the first task all of this, with what setup and constitute wrote, has to be on [DEFAULT_BRANCH][wrapper "
               "mode:  of the workspace]: a task's branch starts there [on another branch now: merge it first]\n"
               "4. Start working: name your first task in a new session (`/soliton:light`)\n"),
+    *OWNER_IS_ASKED, *LAYERS_ARE_CORRECTED,
 ]
 REFRESH_DEPARTURES = [
     head("RD1", "refresh-docs"),

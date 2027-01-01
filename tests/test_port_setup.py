@@ -169,6 +169,8 @@ WHAT_IS_OLDER = (
     "baseline was measured where the work began. Otherwise it is only a warning to look. The command prints one `<file>:<line>` for each counted place, for example the tool of the "
     "ratchet's `countCommand` with its list as the output. Write only a command that the user gives or confirms;\n"
     + REVIEW_ALREADY_ANSWERED +
+    # 019-5, point j.
+    "- `MODEL_VERIFY` `sonnet` in `.claude/project-config.json`: the offer to empty it, as Question 7 describes it;\n"
     "- an `AGENTS.md` that no session reads (3.8.1);\n"
     "- a line of the project's own in `CLAUDE.md`, `.claude/rules/` or a layer that sends work the old way: every task to the "
     "full path (`/soliton:research`, `/soliton:conduct`), or a small change to `/soliton:fix`. A named task now goes to "
@@ -180,6 +182,37 @@ COUNT_FROM = r"""**From where the audit gate counts.** It counts every finished 
 
 On the first answer add `"countFrom": "<hash>"` to `auditGate`, and to a binding that was there nothing else; then `validate` again. `<hash>` is the whole hash that `git rev-parse <ref>` prints, with the `ref` of the status: the tip of the integration branch, not a commit that only the branch of this setup has, which a squash would lose. The last audit's triage is not done (`triage` is `false`): say with the question that this holds the gate shut all the same.
 """.replace("<ROOT>", ROOT)
+# 019-5, the points a to c, j and k (plans/019-roles-and-tickets.md): j and k are inventions, a to c correct the text.
+FORGE_IS_THERE = [
+    Departure("019-5 b, c", "2. There is no `.claude/template-version`. Otherwise: \"This project",
+              "3. There is no `.claude/template-version`. Otherwise run `git grep -lE --untracked 'scripts.{1,4}forge|hooks/forge|"
+              "commands/frg' -- . ':!scripts/forge' ':!.claude/hooks/forge' ':!.claude/commands/frg' ':!.claude/commands/_*' "
+              "':!specs'`, in an inner repository too, leave out of the hits what Forge itself installed, and look which scripts that "
+              "`.claude/quality-profile.json` runs are in `<ROOT>/scripts/` too. Then say: \"This project".replace("<ROOT>", ROOT)),
+    Departure("019-5 c", "To move it by hand, remove what Forge installed, `.claude/template-version` included,",
+              "Before you delete anything, settle what refers to Forge's folders, because a check, a test or a CI step of your own may "
+              "need a script there: [each file found, or: I found none]. Then, to move the project by hand, remove what Forge "
+              "installed, `scripts/forge/` and `.claude/template-version` included,"),
+    Departure("019-5 b", "(in it, remove every command that runs a script of Forge)",
+              "(in it, rewrite each ratchet's command whose script Soliton has too, as `python3 "
+              "\"$CLAUDE_PLUGIN_ROOT/scripts/<name>\" …`: [their names]; remove every other command that runs a script of Forge: "
+              "[their names, or none])"),
+]
+SOLITON_ON_ANOTHER_BRANCH = r"""2. No other branch has Soliton already. Look in this folder (in a workspace around another repository only the workspace's own branches count):
+   ```bash
+   [ -e .claude/soliton ] || git check-ignore -q .claude/soliton/setup-complete 2>/dev/null || git for-each-ref --sort=-committerdate --format='%(refname):./.claude/soliton %(refname:lstrip=2)' refs/heads refs/remotes 2>/dev/null | git cat-file --batch-check='%(objecttype) %(rest)' 2>/dev/null | sed -n -e '/\/HEAD$/d' -e 's/^tree //p'
+   ```
+   Nothing printed: say nothing. Otherwise `[branch]` is the default branch when it is among them, else the first: "Soliton is set up in this project already, on the branch `[branch]`, but not on `[the current one]`, where you are. A setup here would make a second one beside it. Merge `[branch]` into `[the current one]`, or check it out, and go on with the setup that is there. Nothing was changed. Or do you want a new setup here all the same?" End the turn with it. Go on only when the user wants the new one. Fetch, check out and merge nothing yourself.
+"""
+FIXED_NAMES_AND_PORTS = (
+    "**Local services with a fixed name or port** (compose files, scripts, committed settings, `.env.example`; never `.env`): a "
+    "database, a cache or a server on the developer's machine whose port, container, volume or database name stands there as a "
+    "constant. Another copy of the project on this machine, a clone or a worktree, then uses the same one, and a reset there wipes "
+    "this copy's data. Say so in the summary of STEP 2, with the file of each, and change nothing.\n")
+VERIFY_ON_SONNET = (
+    "`MODEL_VERIFY` `sonnet` is asked about by itself before this question: Forge writes it as its own default, and it also "
+    "keeps the code reviewer on Sonnet, which Soliton runs on Opus, since what it rates too low stays in the code. Offer to empty "
+    "the key (recommended): the other two agents of the tier stay on Sonnet, which is Soliton's own for them. A no keeps it.")
 PIECES = [
     Kept(1, 4,
          Departure("SW1", "for AIDevTeamForge.", "for Soliton."),
@@ -205,6 +238,11 @@ PIECES = [
         # V16: Forge's installer and `update.sh` call the script; a plugin has neither.
         Departure("V16", "\n## A Further Run\n", f"\nThen, on every run, `bash \"{ROOT}/scripts/claude-version.sh\"`. It prints a line when "
                   "Claude Code is older than Soliton supports: show it to the user and go on. No line: say nothing.\n\n## A Further Run\n"),
+        *FORGE_IS_THERE,
+        Departure("019-5 k", "3. There is no `.claude/template-version`.",
+                  f"{SOLITON_ON_ANOTHER_BRANCH}3. There is no `.claude/template-version`."),
+        Departure("019-5 k", "3. The session was started in the project's folder.",
+                  "4. The session was started in the project's folder."),
         # Inventions, approved by the maintainer.
         Departure("U9, V14", "A layer is never compared with its preset", f"{WHAT_IS_OLDER}A layer is never compared with its preset"),
         Departure("U3", "- a question of STEP 2 that no earlier run asked;\n",
@@ -213,6 +251,7 @@ PIECES = [
                   "it is answered;\n")]),
     Kept(5, 57, Departure("SW3", "When generating agents, use", "When writing layers, use")),
     Kept(58, 200,
+         Departure("019-5 a", "- `Cargo.toml` → Rust project\n", f"- `Cargo.toml` → Rust project\n\n{FIXED_NAMES_AND_PORTS}"),
          Departure("ST1", "(scan a few source files):", "(count over all source files):"),
          Departure("ST1", "→ Either/Result pattern (purify-ts, fp-ts, neverthrow)",
                    "→ Either/Result pattern. Follow the import: purify-ts, fp-ts or neverthrow only when it leads there; when "
@@ -232,6 +271,7 @@ PIECES = [
     Gone(201, 214, "the question on the tiers comes back in SW7 with MT1, for the agents that Soliton has and with the effort"),
     New("SW7", "\nSW7, for", departures=[
         Departure("MT1", WINDOW_OF_009, later("\nMT1, with")),
+        Departure("019-5 j", "offer first to keep those that are right. ", f"offer first to keep those that are right. {VERIFY_ON_SONNET} "),
         Departure("MT11", "| architect, security reviewer |", "| architect, security reviewer, API designer |"),
         Departure("MT11", "| engineer, runtime debugger, performance analyst |",
                   "| engineer, runtime debugger, performance analyst, design auditor |"),
@@ -773,6 +813,132 @@ class OlderTest(unittest.TestCase):
         self.assertEqual(sorted(added), sorted(settings["enabledMcpjsonServers"]))
         for name in added:
             self.assertIn(f"`{name}`", self.further)
+
+
+class FirstChecksTest(unittest.TestCase):
+    """019-5, points c and k: the two commands of the first checks, run as they stand in the skill."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.top = self.project = os.path.join(folder.name, "project")
+        self.repository(self.top)
+
+    def repository(self, path, branch="main"):
+        os.makedirs(path)
+        self.git("init", "-q", "-b", branch, at=path)
+
+    def git(self, *args, at=None):
+        subprocess.run(["git", "-C", at or self.top, "-c", "commit.gpgsign=false", "-c", "user.email=test@example.invalid",
+                        "-c", "user.name=test", *args], check=True, capture_output=True)
+
+    def write(self, path, text="x\n"):
+        path = os.path.join(self.project, path)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text)
+
+    def commit(self, at=None):
+        self.git("add", "-A", at=at)
+        self.git("commit", "-q", "--allow-empty", "-m", "x", at=at)
+
+    def run_command(self, pattern):
+        [command] = re.findall(pattern, read(os.path.join(PLUGIN, SKILL)))
+        done = subprocess.run(["bash", "-c", command], cwd=self.project, capture_output=True, text=True)
+        self.assertEqual(done.stderr, "")
+        return done.stdout.splitlines()
+
+    def branches(self):
+        return self.run_command(r"(\[ -e \.claude/soliton \] .*)\n")
+
+    def set_up_on(self, branch):
+        """Setup lies on `branch`; afterwards `main` is checked out, without it."""
+        self.commit()
+        self.git("checkout", "-q", "-b", branch)
+        self.write(".claude/soliton/setup-complete")
+        self.commit()
+        self.git("checkout", "-q", "main")
+
+    def test_a_branch_that_has_soliton_is_named(self):
+        self.set_up_on("chore/soliton")
+        self.git("branch", "other")
+        self.assertEqual(self.branches(), ["chore/soliton"])
+        self.git("checkout", "-q", "chore/soliton")
+        self.assertEqual(self.branches(), [], "the branch that is checked out has it")
+
+    def test_a_branch_that_is_only_on_the_remote(self):
+        self.set_up_on("chore/soliton")
+        self.project = os.path.join(os.path.dirname(self.top), "clone")
+        self.git("clone", "-q", self.top, self.project)
+        self.assertEqual(self.branches(), ["origin/chore/soliton"])
+        self.project = self.top
+        self.git("checkout", "-q", "chore/soliton")
+        self.project = os.path.join(os.path.dirname(self.top), "clone-of-it")
+        self.git("clone", "-q", self.top, self.project)
+        self.git("checkout", "-q", "-b", "main", "origin/main", at=self.project)
+        self.git("branch", "-q", "-D", "chore/soliton", at=self.project)
+        self.assertEqual(self.branches(), ["origin/chore/soliton"], "origin/HEAD is no branch")
+
+    def test_nothing_is_said_without_such_a_branch(self):
+        self.assertEqual(self.branches(), [], "no commit")
+        self.write("README.md")
+        self.commit()
+        self.git("branch", "other")
+        self.assertEqual(self.branches(), [])
+        self.write(".gitignore", ".claude/soliton/\n")
+        self.write(".claude/soliton/setup-complete")
+        self.commit()
+        self.assertEqual(self.branches(), [], "git ignores the folder, and it is here")
+        os.remove(os.path.join(self.project, ".claude/soliton/setup-complete"))
+        os.rmdir(os.path.join(self.project, ".claude/soliton"))
+        self.assertEqual(self.branches(), [], "git ignores the folder: no branch has it")
+
+    def test_nothing_is_said_where_git_ignores_the_folder_although_a_branch_has_it(self):
+        self.set_up_on("chore/soliton")
+        self.write(".gitignore", ".claude/soliton/\n")
+        self.assertEqual(self.branches(), [])
+
+    def test_the_look_comes_before_the_stop_for_a_project_of_forge(self):
+        """On the branch of a project that moved away from Forge elsewhere, both hold."""
+        text = read(os.path.join(PLUGIN, SKILL))
+        self.assertLess(text.index("2. No other branch has Soliton already."), text.index("3. There is no `.claude/template-version`."))
+
+    def test_outside_a_repository(self):
+        self.project = os.path.join(os.path.dirname(self.top), "plain")
+        os.makedirs(self.project)
+        self.assertEqual(self.branches(), [])
+
+    def test_a_workspace_is_asked_and_not_its_inner_repository(self):
+        inner = os.path.join(self.top, "app")
+        self.write(".gitignore", "app/\n")
+        self.repository(inner)
+        self.project = inner
+        self.write(".claude/soliton/setup-complete")
+        self.commit(at=inner)
+        self.project = self.top
+        self.commit()
+        self.assertEqual(self.branches(), [])
+        self.set_up_on("chore/soliton")
+        self.assertEqual(self.branches(), ["chore/soliton"])
+
+    def test_a_project_below_the_top_of_its_repository(self):
+        self.project = os.path.join(self.top, "part")
+        self.write("README.md")
+        self.set_up_on("chore/soliton")
+        self.assertEqual(self.branches(), ["chore/soliton"])
+        self.project = self.top
+        self.assertEqual(self.branches(), [], "it is the part that has it")
+
+    def test_what_refers_to_forges_folders_is_found_and_forges_own_folders_are_not(self):
+        for path in ("scripts/forge/gate.sh", ".claude/hooks/forge/a.py", ".claude/commands/frg/a.md", ".claude/commands/_a.md",
+                     "specs/001-a/spec.md", ".claude/agents/own.md", "tests/check.sh", ".github/ci.yml"):
+            self.write(path, "sh scripts/forge/gate.sh\n")
+        self.write("tests/a.py", 'os.path.join("scripts", "forge", "gate.sh")\n')
+        self.write("src/a.js")
+        self.commit()
+        self.write("tests/b.py", "from scripts.forge import gate\n")
+        found = self.run_command(r"run `(git grep [^`]+)`")
+        self.assertEqual(found, [".claude/agents/own.md", ".github/ci.yml", "tests/a.py", "tests/b.py", "tests/check.sh"])
 
 
 class AgentsMdTest(unittest.TestCase):

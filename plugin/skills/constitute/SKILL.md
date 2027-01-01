@@ -201,12 +201,12 @@ Check for existing code quality rules:
 
 Ask the user (AskUserQuestion) what a feature needs and the code cannot tell. Look in the README, `CONTRIBUTING.md`, the scripts and the CI first; ask only what stays open, with what you found as an option:
 - **New texts** (when there are translations): into every language at once, or who adds the others?
-- **Files edited by hand** although a script would write them: name each script that writes into tracked files
+- **Generated files**, also without a header that says so: for each kind, which command makes it. Search the scripts and the CI for what writes into tracked files before you ask; name each such script whose files are edited by hand all the same
 - **Commands never to run** on a developer's machine: deploy, release, migrate, seed
 - **Tests known to fail**, and suites that nobody runs
 - **Where the business rules stand** outside the code
 
-An answer becomes a `[convention]` rule (6.6), also where the business rules stand; a business rule itself goes where `${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Where a Rule Goes" says. No rule recommends a script that writes tracked files before its question is answered.
+An answer becomes a `[convention]` rule (6.6), also where the business rules stand, and a command that makes files, found in a script or the CI, an `[extracted]` one; a business rule itself goes where `${CLAUDE_PLUGIN_ROOT}/lib/storage-rules.md` → "Where a Rule Goes" says. No rule recommends a script that writes tracked files before its question is answered.
 
 ### E-PHASE 2: Draft Constitution
 

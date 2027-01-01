@@ -50,6 +50,14 @@ def no_history_yet('''),
     elif state.get("countFromUnknown"):
         where += f"; {state['countFromUnknown']}"
 '''),
+    # 019-5, point l: in a project in a subfolder Git names paths from the root of the repository.
+    Departure("019-5", '"--name-only", rev_range,', '"--name-only", "--relative", rev_range,'),
+    Departure("019-5", '"{rev}:{spec_dir}/{name}"', '"{rev}:./{spec_dir}/{name}"'),
+    Departure("019-5", '"{base}:{spec_dir}/{name}"', '"{base}:./{spec_dir}/{name}"'),
+    Departure("019-5", "{ref}:{last['report']}", "{ref}:./{last['report']}"),
+    Departure("019-5", '"{head}:{report}"', '"{head}:./{report}"'),
+    Departure("019-5", "{state['ref']}:{last['report']}", "{state['ref']}:./{last['report']}"),
+    Departure("019-5", '"{ref}:{name}"', '"{ref}:./{name}"'),
 ]
 
 # A2: the first item of an approval opens it (`_approval.md`, section 1), and a Context may have several lines.
