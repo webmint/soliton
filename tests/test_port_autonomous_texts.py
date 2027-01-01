@@ -40,6 +40,9 @@ AUTONOMOUS_MODE = [
     Departure("019-4", "| A new spec branch starts from `DEFAULT_BRANCH` |",
               "| A new spec branch starts from `DEFAULT_BRANCH`; one without Soliton: `blocked (Soliton is not on "
               "<start>)` |"),
+    # 019-11: in a project in a subfolder Git names paths from the root of the repository.
+    Departure("019-11", '/<branch>:<the body path>`',
+              '/<branch>:./<the body path>`'),
 ]
 
 REVIEW_AFTER_PR = [

@@ -38,7 +38,7 @@ Rules:
    X=(':(exclude)specs' ':(exclude).claude' ':(exclude)docs' ':(exclude)research' ':(exclude)bugs' ':(exclude)audits' ':(exclude)decompositions' ':(exclude)CLAUDE.md' ':(exclude)constitution.md')   # wrapper mode: X=(':(exclude)docs')
    D="$(git rev-parse --git-path soliton)"; mkdir -p "$D"; D="$(cd "$D" && pwd)"
    git status --porcelain --untracked-files=all -- . "${X[@]}" | grep '^??'
-   git diff <base> -- . "${X[@]}" > "$D/intent-check.diff"
+   git diff --relative <base> -- . "${X[@]}" > "$D/intent-check.diff"
    ```
    - Untracked files listed by the status line are not in the diff: say so in the report and to the user. Never `git add` them.
    - When the diff file is empty, stop the check: record the Warning `Intent check could not run: empty diff` in "Issues Found" (not blocking; an autonomous runner also lists it under `## For the register` in its run report) and write that line in the report.

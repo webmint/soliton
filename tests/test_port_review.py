@@ -40,6 +40,9 @@ REVIEW_DEPARTURES = [
               "missing, then run `/soliton:review` with the same arguments again.\"\n"),
     Departure("V13", "(`**Type**: change`, built by `/soliton:fix` before 1.82.0)",
               "(`**Type**: change`, built by an earlier `/soliton:fix`)"),
+    # 019-11: in a project in a subfolder Git names paths from the root of the repository.
+    Departure("019-11", "git diff --name-only <base> -- . ':(exclude)specs'",
+              "git diff --name-only --relative <base> -- . ':(exclude)specs'"),
 ]
 
 # RV2 to RV7 and P9: with 018-2 the phases stand in a step file, which the light path runs too.

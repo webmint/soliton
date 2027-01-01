@@ -102,6 +102,11 @@ REFRESH_DEPARTURES = [
               'Follow `_session-state.md` → "Commit Convention" and `CLAUDE.md` → "Attribution".'),
     Departure("RD5", "formed as `_source-repo.md` →", "formed as `${CLAUDE_PLUGIN_ROOT}/lib/_source-repo.md` →"),
     Departure("U2", "`model:` in `.claude/agents/tech-writer.md`", "`model:` in `${CLAUDE_PLUGIN_ROOT}/agents/tech-writer.md`"),
+    # 019-11: in a project in a subfolder Git names paths from the root of the repository.
+    Departure("019-11", '`git diff HEAD --name-only`',
+              '`git diff HEAD --name-only --relative`'),
+    Departure("019-11", "from `git status --porcelain -uall` (wrapper mode: also `git -C",
+              "from `git status --porcelain -uall` (it names them from the top of the repository: take off what `git rev-parse --show-prefix` prints; one beside the project may be the user's: name it to the user, never revert or commit it; wrapper mode: also `git -C"),
 ]
 DOCS_RUN = [
     Departure("U2", "' <PLUGIN>/lib/_docs-run.md >>", "' \"<PLUGIN>/lib/_docs-run.md\" >>"),

@@ -624,7 +624,7 @@ def beside(project: str, base: str) -> "set[str]":
 
 def added_lines(repo: str, base: str, names: "set[str]", root: str) -> int:
     count = 0
-    for line in git_read.text(repo, "-c", "core.quotepath=off", "diff", "--no-renames", "--numstat", base).splitlines():
+    for line in git_read.text(repo, "-c", "core.quotepath=off", "diff", "--no-renames", "--relative", "--numstat", base).splitlines():
         added, _, name = line.split("\t", 2)
         count += int(added) if in_source(name, root) in names and added.isdigit() else 0
     for name in git_read.untracked(repo):

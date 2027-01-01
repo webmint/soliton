@@ -117,6 +117,8 @@ STEP_FILES = {
         Departure("V13", "`size check` or (before 1.82.0) `small-change check`.",
                   "`size check` or, in an older record, `small-change check`."),
         Departure("V13", "- **A split** (before 1.82.0): the request", "- **An earlier split**: the request"),
+        # 019-11: in a project in a subfolder Git names paths from the root of the repository.
+        Departure("019-11", "git diff <base> -- .", "git diff --relative <base> -- ."),
     ],
     "_decompose-parts": [Departure("P4", "`decompose.md`", "`/soliton:decompose`", 2)],
     "_decompose-tracker": [

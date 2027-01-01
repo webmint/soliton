@@ -69,6 +69,12 @@ SKILL_DEPARTURES = [
               "### 3.6 — Before the findings (every mode)\n\n"
               f"Read `{ROOT}/skills/audit/report.md` whole now, before you read an agent's findings, and follow it: PHASE 4 "
               "checks and ranks them, PHASE 5 writes the report, PHASE 6 prints the summary.\n"),
+    # 019-11: in a project in a subfolder Git names paths from the root of the repository. `--relative` would leave out a search
+    # scope beside the project without a word.
+    Departure("019-11", "<integration ref> -- <search scopes>`)",
+              "<integration ref> -- <search scopes>`, which names them from the top of the repository: write each as seen from the Source Root)"),
+    Departure("019-11", "`git diff --cached --name-only` and the new ones",
+              "`git diff --cached --name-only` (both name them from the top of the repository: write each as seen from the Source Root) and the new ones"),
 ]
 
 REPORT_DEPARTURES = [
