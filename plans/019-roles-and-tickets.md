@@ -63,7 +63,7 @@ What the trial of setup, constitute and onboard showed stands with the rows 019-
 | 019-4 | A project with a history: from where the audit gate counts, and a branch that has Soliton on it | behaviour | 019-10 | claude-opus-5-6 / high | merged |
 | 019-5 | What setup, constitute and onboard say, ask and correct, and an audit count in a subfolder | behaviour | 019-4 | claude-opus-5-6 / high | merged |
 | 019-8 | What cuts a skill at a compaction: documents only, no hook (decision 31) | mechanical | 019-6 | claude-opus-5-6 / medium | merged |
-| 019-11 | The other places that read a wrong path in a project in a subfolder | mechanical | 019-5 | claude-opus-5-6 / medium | ready |
+| 019-11 | The other places that read a wrong path in a project in a subfolder | mechanical | 019-5 | claude-opus-5-6 / medium | merged |
 
 They run in the order of the table, one after another. 019-2 and 019-3 are dropped because 019-6 brings their subjects from F; 019-7 keeps what F has not. No row raises the plugin's version (section 6, decisions 15, 20 and 24).
 
@@ -260,6 +260,11 @@ Text of the skills is read by a reviewer who did not write it, against this plan
 - Shortening the skills that Claude Code cuts at a compaction with a small window, and a hook that names them (019-8).
 - A release of F after 1.92.0: the maintainer's to add (section 6). F 1.92.1 closes the same gap as 019-10 (a) in its own script, with two smaller repairs.
 - A mode of `/soliton:decompose` that rewrites an existing ticket: an unclear one is settled when it is taken up, by `/soliton:light`, which asks, has `ticket.md` approved and changes the issue only on a yes of its own.
+- What a project in a subfolder of its repository still meets after 019-11, all of it older than this plan and none of it at the root:
+  - `review`, `verify`, `finalize` and the intent check never see a changed file **beside** the project: their command ends in `-- .`. F 1.92.0 has it too. Closing it changes what is reviewed, so it would be a `behaviour` row.
+  - The lists of `_code-review.md` and `_implement-pipeline.md` ("Verify", item 1) name paths from the top of the repository and do not match the scope. `--relative` would hide a change outside the project there, which these two are to catch. `_source-repo.md` has the same where the Source Root is a folder inside its repository.
+  - `git status` names paths from the top in `security` and `_docs-run.md`; `wave-preflight.py` looks for its marker at the top.
+  - `review-pr` misses the file of a comment claim when the Source Root is a folder of the project's own repository; `audit --uncommitted` does not collect a new file in a scope beside the project.
 
 ## 6. Decisions of the maintainer
 
@@ -325,7 +330,7 @@ Text of the skills is read by a reviewer who did not write it, against this plan
 
 ## 7. Status
 
-`in progress`, 2026-12-31. Approved by the maintainer on that day, and the amendment for F 1.91.0 on the same day, with the decisions of section 6. 019-1, 019-6, 019-7, 019-9 and 019-10 are merged, and the version is raised to 0.4.0 after them (decision 24); 019-4, 019-5 and 019-8 are merged too; 019-11 is `ready`.
+`in progress`, 2026-12-31. Approved by the maintainer on that day, and the amendment for F 1.91.0 on the same day, with the decisions of section 6. 019-1, 019-6, 019-7, 019-9 and 019-10 are merged, and the version is raised to 0.4.0 after them (decision 24); 019-4, 019-5, 019-8 and 019-11 are merged too. The second raise of the version is left (decision 24).
 
 The first text was reviewed by an independent reviewer (4 Critical, 11 Warning, 3 Info) and read again by the same one: fit after five small repairs, which are worked in and have not been read again. The amendment was read by an independent reviewer (1 Critical, 9 Warning, 8 Info) and, after the repairs, once more: no must-fix point left; five small points of that second look are worked in and have not been read again.
 
