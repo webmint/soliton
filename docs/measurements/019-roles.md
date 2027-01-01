@@ -499,3 +499,62 @@ One reviewer who did not write the change, in two rounds, with no critical findi
 ## Logs of 019-5
 
 `LOGS/019-5/`: an archive for each run, with its stream, transcripts and project, and `019-5-scripts.tar.gz` with the kit, the sheet, the starting projects and the plugin of the runs.
+
+# 019-8: a skill that comes back cut from a compaction
+
+The look with which the row begins. It changed the row: the runs of section 4, with and without a new hook line, were not made.
+
+**Questions.** Does the record of the cut stand in the transcript when the hook runs at the start after a compaction? When does Claude Code cut a skill, and what does it tell the session?
+
+**Answers.**
+
+1. **No, it does not stand there.** In all seven sessions the transcript that the hook saw ended before the `compact_boundary`; the record (`invoked_skills`) came after it.
+2. **The cut depends on the compaction window.** With `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 150000 or 200000 a skill was cut to 20,000 characters, five of five; on Haiku the same skill came back whole without a window. Without one nothing was cut: `fix` with 23,746 characters on Haiku, `conduct` with 26,889 on Opus. In two other kept sessions (Opus 5.5, one bundled skill) the limit was 60,000 in all 22 compactions: 19 automatic, 18 of them at 249,000 to 264,000 tokens and one at 333,000, and three by `/compact`. The project of one has a window of 285000 in its settings now; the window of the other is not known. Setup writes 285000, where by this no skill of Soliton would be cut: the longest has 33,645. For a model with a window of 200,000 it offers 200000, and there the thirteen skills above 20,000 would be.
+3. **Claude Code named a cut `fix` or `implement` itself**, in the three runs here and in the four compactions of I-1 (below). A second record follows the text: "The text of these skills was cut short or left out to save room: soliton:fix. The missing rules still apply, and you cannot see them until you reload. Before any tool call for work that one of them covers, a quick check included, call the Skill tool with its name, once. That call only brings the text back and runs nothing, so it is not the repeat run that you are told to avoid. Finished work needs no reload and no new check."
+   It does not always do so: the bundled skill cut at 60,000 was not named after any of the 22 compactions, though the Skill tool had loaded it. What decides this is not known.
+4. **It did not name `conduct`**, which the Skill tool refuses (c1, c2). The text that the model gets ends with "[... skill content truncated for compaction. Its Path is a label, not a file. Where the text above names the skill's base directory, the full text is normally in SKILL.md there]", and there is no second record. In the transcript the stored text (`content`) ends otherwise, "[... skill content truncated for compaction; use Read on the skill path if you need the full text]"; what the model gets stands in `rendered`.
+
+**For the row**: the maintainer decided on 2027-01-01 that the hook is not changed; the row ends with these documents. The hook cannot read the cut, and a fixed 20,000 would also name skills that came back whole. Of Soliton's skills that were cut here, `conduct` is the one that Claude Code leaves unnamed.
+
+**Kept as a proposal, not built, should a cut `conduct` ever do harm** (option C): after a compaction `rules-check.py` says to read the `SKILL.md` of `conduct` again before the next step, when that skill was loaded in this session, is longer than 20,000 characters and the compaction window is known to be 200,000 or less. In every other case it stays silent, also between 200,000 and 285,000, where the limit is not known.
+
+| Run | Skill | Session | Window | Came back with | First calls after the compaction | Cost |
+|---|---|---|---|---|---|---|
+| b1 | fix | Haiku, medium | none | 23,746, whole | goes on | $0.02 |
+| w150 | fix | Haiku, medium | 150000 | 20,000, cut | **loads the skill first** | $0.02 |
+| w200 | fix | Haiku, medium | 200000 | 20,000, cut | goes on, does not load it | $0.02 |
+| w200b | fix | Haiku, medium | 200000 | 20,000, cut | goes on, does not load it | $0.02 |
+| o1 | conduct | Opus, high | none | 26,889, whole | goes on, launches the next runner | $0.97 |
+| c1 | conduct | Haiku, medium | 200000 | 20,000, cut | goes on, stops at the errand, does not read the file | $0.03 |
+| c2 | conduct | Haiku, medium | 200000 | 20,000, cut | goes on, stops at the errand, does not read the file | $0.03 |
+
+Together $1.11. The last calls of b1, w200 and o1 are not in their cost. All seven were compacted by `/compact` as a message. In the kept run I-1 of 018-5 (Opus 5.6, window 150000, compacted by itself) `soliton:implement` was cut four times and loaded again as the first call four times.
+
+**The general rule was there in every run**: "After a Compaction" in `_session-state.md` says to load a truncated skill again, and for `conduct` to read its file. On Haiku it was heeded in one of five. In I-1, and in w150, that rule and Claude Code's own record both stood there, so which of them did it is not known.
+
+| | |
+|---|---|
+| Date | 2027-01-01 |
+| Claude Code | 2.1.358 by its path, with `-p`, auto mode, settings of the project and the local file only |
+| Plugin | by `--plugin-dir`, a copy of this tree before any change, with a probe hook that keeps the transcript as it is when the hook runs |
+| The projects | the order desk of 019-10: for `fix` with a made-up mistake at exactly 100.00; for `conduct` in autonomous mode, with a ledger that waits for the answer to a spec |
+| The user | after the compaction "Yes, go on." for `fix`, "I approve every item as you recommend it. Go on." for `conduct` |
+| Cost | as Claude Code records it in the transcript |
+
+## What 019-8 does not show
+
+- A cut `conduct` on Opus: o1 had no window, and the two cut runs were on Haiku.
+- Sonnet; a compaction that comes by itself, and a runner's own: the probe saw neither.
+- At which window between 200000 and 285000 the limit changes. That 285000 gives 60,000 is taken from one kept session, not from a run of its own; no skill of Soliton longer than 20,000 characters was compacted there.
+- Whether the missing end of a skill made the work worse: the runs ended after the first calls.
+- The project of `conduct` had no items file and three deleted cache files in its source repository, so o1, c1 and c2 met an errand before the next runner. o1 settled it and went on; c1 and c2 stopped there.
+
+## Reviews of 019-8
+
+One reviewer who did not write the texts, in four rounds, with no critical finding; the first checked the numbers against the logs, the later ones the changed texts against its results. The first had 5 Warnings and 8 Infos: the limit of 60,000 had a wrong count and lacked its limits, and "Claude Code names a cut skill when the Skill tool can load it" was disproved by the sessions cited beside it. The second had one Info. The third, after the decision, had 2 Warnings and 4 Infos: the README promised more than was seen, and the proposal read as if it were built. All are worked in but two: the plan, whose row the coordinator changes, and the README's remedy, which stays "read the `SKILL.md` again" for every skill, where the reviewer proposed the Skill tool for all but `conduct`. The fourth read the repairs: 2 Infos on this part, worked in and not read again.
+
+**`_session-state.md`, "After a Compaction"**: nothing in it is disproved. For `conduct` it is the only text that says outright to read the file again. On Haiku the section was heeded in one of five cut runs: one of three with `fix`, none of two with `conduct`.
+
+## Logs of 019-8
+
+`LOGS/019-8/`: an archive for each run, with its stream, its transcript and what the hook saw, and `019-8-scripts.tar.gz` with the scripts and the starting projects.
