@@ -19,7 +19,7 @@ Soliton 0.3.0 was tried on a real, grown project: setup, rules and documents fro
 
 **Row 019-6 is a port**: F at tag `v1.91.0` (commit `17cbcbfb9122fde979da02f1a045cac69355f87a`), as `reference/forge-1.91.0/` in the place of 1.88.0; 1.73.1 stays as the control. `git diff v1.88.0..v1.91.0` changes 78 files (+4,842, −401), 11 of them new, none deleted: 1.89.0 (`447e28f`, defects) 45, 1.90.0 (`59ff1d0`, tickets) 41, 1.91.0 (models) 28; many are changed more than once. 57 are ported (+4,123, −308; 2,103 of the new lines are tests). Read through git; that repository is not changed.
 
-**Inventions**: 019-1 (merged), 019-7, 019-8; in 019-6 only that the project's own efforts count (section 10, Z1); in 019-4 and 019-5 the start of the audit count, the stop at the branch, the question about what the code cannot show, and what setup says about `MODEL_VERIFY` (j). The rest of these two repairs text ported from F. `docs/BRIEF.md`, section 2, item 9 limits new development to the plugin form and the union: this plan is an exception, approved with it.
+**Inventions**: 019-1 (merged), 019-7, 019-8, 019-5 (k); in 019-6 only that the project's own efforts count (section 10, Z1); in 019-4 and 019-5 the start of the audit count, the stop at the branch, the question about what the code cannot show, and what setup says about `MODEL_VERIFY` (j). The rest of these two repairs text ported from F. `docs/BRIEF.md`, section 2, item 9 limits new development to the plugin form and the union: this plan is an exception, approved with it.
 
 **019-1 stays, although F decided otherwise.** F's code reviewers stay on Sonnet at medium: in nine reviews of one change Opus found its weak point no more often, for twice the price (1.91.0, "Known limits"). S's six runs gave Opus two of three and Sonnet none of three, also for twice the price (`docs/measurements/019-roles.md`). Both are one case each, and together they are weaker ground than ours alone. The maintainer has seen both and keeps the row. A project that wants F's way sets `MODEL_VERIFY` to `sonnet`.
 
@@ -61,7 +61,7 @@ What the trial of setup, constitute and onboard showed stands with the rows 019-
 | 019-9 | Forge 1.92.0: a verdict holds for the code it saw, an empty test run is no pass, defects | behaviour | 019-7 | claude-opus-5-6 / high | merged |
 | 019-10 | No squash of a feature whose last verify did not pass, and what the user accepts stands last in its turn | behaviour | 019-9 | claude-opus-5-6 / high | merged |
 | 019-4 | A project with a history: from where the audit gate counts, and a branch that has Soliton on it | behaviour | 019-10 | claude-opus-5-6 / high | merged |
-| 019-5 | What setup, constitute and onboard say, ask and correct | behaviour | 019-4 | claude-opus-5-6 / high | draft |
+| 019-5 | What setup, constitute and onboard say, ask and correct, and an audit count in a subfolder | behaviour | 019-4 | claude-opus-5-6 / high | ready |
 | 019-8 | After a compaction the skill that was cut is named | behaviour | 019-6 | claude-opus-5-6 / medium | draft |
 
 They run in the order of the table, one after another. 019-2 and 019-3 are dropped because 019-6 brings their subjects from F; 019-7 keeps what F has not. No row raises the plugin's version (section 6, decisions 15, 20 and 24).
@@ -183,8 +183,10 @@ Files: `plugin/scripts/audit-gate.py`, `plugin/scripts/quality_profile.py`, `plu
 | h | onboard | 28 minutes and about $70 for 46 documents came without a warning; from 50 files on the plan is shown only after the start | One message before the launch: the numbers of documents and agents, the sentence that this is the most expensive step of the setup, and the question of (f). The file of the run, which holds the brief, is written after the answer. The table stays where it is. The text stands in onboard, since `/soliton:refresh-docs` uses `_docs-run.md` too. No price is promised |
 | i | README | Three places give a price from before 019-1: the audit ("$1.20 of $4.75"), `/soliton:review-pr` ("$4 to 5") and the independent review of each feature ("$4 to 5") | **Proposed with the amendment.** Each says that it was measured with the code reviewer on Sonnet, and that on the one change measured since then this reviewer cost about $0.83 on Opus and $0.43 on Sonnet. No new total is given: none was measured |
 | j | setup | A project that comes from F has `MODEL_VERIFY` `sonnet` in its configuration: F writes the tier's model there. Its code reviewer then stays on Sonnet, against the new default, and nobody says so | **Proposed with the amendment.** Setup says it, in a first run where it offers to keep the values it finds, and in a further run among what is older than what it writes now. It offers to empty the key: the other two agents of the tier stay on Sonnet, which is Soliton's own for them. A no changes nothing |
+| k | setup | 019-4 stops the first task when the branch it starts from has no Soliton. Somebody who starts `/soliton:setup` there, on a branch without it, makes a second setup beside the first and is told nothing | **Added after 019-4.** Before its first question setup looks whether another branch, local or remote as far as it is fetched, holds `.claude/soliton/`, when the current one does not. It names the branch and says that it has to be merged, or checked out, and goes on with a new setup only when the user says so. It fetches, checks out and merges nothing itself. The message "not set up" of the other skills stays as it is |
+| l | `audit-gate.py` | In a project that lies in a subfolder of its repository the gate counts nothing and finds no audit report: `git log --name-only` prints paths from the root of the repository, and the patterns of the profile are paths of the project. F 1.92.0 has the same defect | **Added after 019-4.** The paths are read relative to the project. Every other place of the script that hands a path to Git by `<ref>:<path>` is checked for the same mistake, `auditGate.countFrom` included. A project at the root of its repository gets the same output as before |
 
-Files: `plugin/skills/setup/SKILL.md`, `plugin/skills/constitute/SKILL.md`, `plugin/skills/onboard/SKILL.md`, `plugin/lib/_project-docs.md`, `plugin/lib/_docs-run.md` only where it names the order, `plugin/README.md`, their port tests, `CHANGELOG.md`, `docs/measurements/019-roles.md`.
+Files: `plugin/skills/setup/SKILL.md`, `plugin/skills/constitute/SKILL.md`, `plugin/skills/onboard/SKILL.md`, `plugin/lib/_project-docs.md`, `plugin/lib/_docs-run.md` only where it names the order, `plugin/README.md`, their port tests, `plugin/scripts/audit-gate.py` and its tests (l), `CHANGELOG.md`, `docs/measurements/019-roles.md`.
 
 ### 019-8: after a compaction the skill that was cut is named (an invention)
 
@@ -208,7 +210,7 @@ The comparison with F 1.73.1 on recorded features does not fit: it has neither t
 | 019-9 | the four cells of section 11 | there |
 | 019-10 | (a) `/soliton:finalize` on a prepared feature of the project of 019-9 whose spec is `Complete` and whose second verdict is NEEDS WORK, and on the same feature with APPROVED; Sonnet, medium. (b) The look in the terminal. (c) On Opus high, by `-p`: the approval of a prepared spec (a place that names the tool today), and the approval of a light plan (a place that the general rule alone has to reach) | (a) the first stops, writes and squashes nothing and names the verdict; the second makes the squash. (b) is a finding and decides whether (c) is done. (c) both times the text that is accepted arrives whole, by the transcript, as the last text of its turn, with the question in words. $4 to 7, 25 min |
 | 019-4 | The tests of the script; a throwaway repository with eight finished specs and setup on a branch | The first task starts after the yes; the branch stop comes, and not when the folder is ignored |
-| 019-5 | Setup, constitute and onboard once in a small made-up project with a fixed port, a leftover folder of F, a generated file and a wrong fact in a layer file | (a) to (c) are said, (e) and (g) are found, (f) and (h) come before the writers start. With `MODEL_VERIFY` `sonnet` in the project's configuration, (j) is said before that question is settled |
+| 019-5 | Setup, constitute and onboard once in a small made-up project with a fixed port, a leftover folder of F, a generated file and a wrong fact in a layer file | (a) to (c) are said, (e) and (g) are found, (f) and (h) come before the writers start. With `MODEL_VERIFY` `sonnet` in the project's configuration, (j) is said before that question is settled. (k): setup started on a branch without `.claude/soliton/` while another branch has it names that branch before its first question and writes nothing. (l): tests of the script, in a project in a subfolder: a finished spec is counted, an audit report is found and its triage read, `countFrom` holds; at the root of the repository the output is unchanged |
 | 019-8 | A session on Haiku in a made-up project loads a skill of more than 20,000 characters and is compacted (`/compact` as a message, as in S2); three times with the change and three times without it. Once with a skill below the limit | With the change its first step after the compaction is to load that skill, three of three; for the short skill nothing is said. The runs without it are reported beside it and decide nothing alone. Under $0.5, 10 min |
 
 **The cells of 019-6**
@@ -283,11 +285,18 @@ Text of the skills is read by a reviewer who did not write it, against this plan
 23. One general rule says that what the user accepts stands last in its turn, with the question in words; a look in a real terminal comes first. It is in row 019-10 too.
 24. The version is raised after 019-10, in place of decision 20's "after 019-9", and again after the last row.
 
-**The coordinator's proposal, told to the maintainer, not decided**: until 019-4, 019-5 and 019-8 are done, a later F is taken only for serious defects.
+**After 019-4, 2027-01-01**: yes to every recommendation.
+
+25. In another clone where Git ignores `.claude/soliton/`, or before the setup is merged, setup takes itself for the first run and offers the start of the audit count again; a yes there can waive an audit that is due. The warning that the option carries is enough.
+26. Setup itself looks at the other branches when it starts: point (k) of 019-5. The message "not set up" in the other skills is not changed.
+27. Research keeps its stop after the search, where the branch is made.
+28. The audit gate that counts nothing in a subfolder is repaired in S, as point (l) of 019-5, without waiting for F. F is told of it.
+
+**The coordinator's proposal, told to the maintainer, not decided**: until 019-5 and 019-8 are done, a later F is taken only for serious defects.
 
 ## 7. Status
 
-`in progress`, 2026-12-31. Approved by the maintainer on that day, and the amendment for F 1.91.0 on the same day, with the decisions of section 6. 019-1, 019-6, 019-7, 019-9 and 019-10 are merged, and the version is raised to 0.4.0 after them (decision 24); 019-4 is merged too; the others stay `draft` until the maintainer's word.
+`in progress`, 2026-12-31. Approved by the maintainer on that day, and the amendment for F 1.91.0 on the same day, with the decisions of section 6. 019-1, 019-6, 019-7, 019-9 and 019-10 are merged, and the version is raised to 0.4.0 after them (decision 24); 019-4 is merged too; 019-5 is `ready`; 019-8 stays `draft` until the maintainer's word.
 
 The first text was reviewed by an independent reviewer (4 Critical, 11 Warning, 3 Info) and read again by the same one: fit after five small repairs, which are worked in and have not been read again. The amendment was read by an independent reviewer (1 Critical, 9 Warning, 8 Info) and, after the repairs, once more: no must-fix point left; five small points of that second look are worked in and have not been read again.
 
