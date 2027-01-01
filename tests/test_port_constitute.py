@@ -29,6 +29,17 @@ def corrected(text, old, new):
     return text.replace(old, new)
 
 
+# 019-5, point e: a generated file is often not recognised, although a script of the repository makes it.
+GENERATED_FILES = [
+    Departure("019-5 e", "- **Files edited by hand** although a script would write them: name each script that writes into tracked "
+              "files\n",
+              "- **Generated files**, also without a header that says so: for each kind, which command makes it. Search the scripts "
+              "and the CI for what writes into tracked files before you ask; name each such script whose files are edited by hand "
+              "all the same\n"),
+    Departure("019-5 e", "An answer becomes a `[convention]` rule (6.6), also where the business rules stand;",
+              "An answer becomes a `[convention]` rule (6.6), also where the business rules stand, and a command that makes files, "
+              "found in a script or the CI, an `[extracted]` one;"),
+]
 CONSTITUTE = [
     Departure("CO1", "## Prerequisites\n", f"{NOT_SET_UP}\n\n{SKILL_LINE}\n\n## Prerequisites\n"),
     Departure("CO2", "- `.claude/agents/` must contain at least one agent that is not marked `# Forge-owned`\n", ""),
@@ -90,6 +101,7 @@ CONSTITUTE = [
               "in a greenfield one the first task, named in a new session. Last: before the first task all of this, with what "
               "setup wrote, has to be committed on `DEFAULT_BRANCH` (wrapper mode: of the workspace), merged there when it is on "
               "another branch now: a task's branch starts there\n"),
+    *GENERATED_FILES,
 ]
 
 

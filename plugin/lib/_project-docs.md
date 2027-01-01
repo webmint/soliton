@@ -47,7 +47,7 @@ Every document has this header and these seven sections, in this order.
 | Flow | the main path from entry to result, one step per line with its symbol, and where an error goes |
 | Extend and reuse | where a new variant goes (the files, the registration), which helpers and types already exist for it, and a real caller to copy a call from |
 | Pitfalls | what a change here breaks unexpectedly: hidden coupling, order dependence, copies that must stay equal, code that departs from `constitution.md` |
-| Not here | what a reader would look for and not find: behaviour the code does not have, `Not known: <what could not be established>`, `Not read: <files or symbols>`, and the document that has it when another one does |
+| Not here | what a reader would look for and not find: behaviour the code does not have, `Not known: <what could not be established>`, `Not read: <files or symbols>`, `Decided by the owner (<date>): …`, and the document that has it when another one does |
 
 After these a document may keep sections of its own: the canonical sources registry of `docs/architecture.md`, or a passage of a converted document that fits none of the seven. Add no others.
 
@@ -93,6 +93,7 @@ The documents of areas mirror the source tree, so whoever knows the code knows w
 - Write what the code does, read in the code. What you could not establish goes to Not here, never a guess; an abbreviation is spelled out only when the project spells it out.
 - A rule names the symbol that decides it. A default or fallback that each caller applies differently is written per caller, never as the callee's.
 - An earlier text of the area (a document you convert, prior notes) shows where to look, not what is true. Carry over each pitfall, reason and constraint whose code still exists, checked in the code. The reason for something in the code ("pinned, because …") stays while that thing is there. A claim the code refutes is dropped without a mention. One it neither confirms nor refutes, such as what a person or another system does, stands only in Not here, as `Not known: <the claim> (earlier document)`; for a decision, a procedure or a contact in a document you convert, see the last section.
+- `Decided by the owner (<date>): …` under Not here is the user's answer: a product question still open, a design rejected, a risk taken on purpose. Write it only when the project brief of your prompt gives it to your document, and keep each one that is there word for word: the code neither confirms nor refutes it.
 - A section with nothing to say holds exactly `None found.`
 - One fact per line, a table for a set of like things. A code block holds a signature, a payload or a diagram, never a copied body.
 - A fact is in one document, the others link to it. What `CLAUDE.md` or `constitution.md` says is not repeated. Only a business rule of the area that the constitution states stands in Rules too, unmarked, in the way the code does it now.
