@@ -19,7 +19,7 @@ Soliton 0.3.0 was tried on a real, grown project: setup, rules and documents fro
 
 **Row 019-6 is a port**: F at tag `v1.91.0` (commit `17cbcbfb9122fde979da02f1a045cac69355f87a`), as `reference/forge-1.91.0/` in the place of 1.88.0; 1.73.1 stays as the control. `git diff v1.88.0..v1.91.0` changes 78 files (+4,842, −401), 11 of them new, none deleted: 1.89.0 (`447e28f`, defects) 45, 1.90.0 (`59ff1d0`, tickets) 41, 1.91.0 (models) 28; many are changed more than once. 57 are ported (+4,123, −308; 2,103 of the new lines are tests). Read through git; that repository is not changed.
 
-**Inventions**: 019-1 (merged), 019-7, 019-8, 019-5 (k); in 019-6 only that the project's own efforts count (section 10, Z1); in 019-4 and 019-5 the start of the audit count, the stop at the branch, the question about what the code cannot show, and what setup says about `MODEL_VERIFY` (j). The rest of these two repairs text ported from F. `docs/BRIEF.md`, section 2, item 9 limits new development to the plugin form and the union: this plan is an exception, approved with it.
+**Inventions**: 019-1 (merged), 019-7, 019-5 (k); in 019-6 only that the project's own efforts count (section 10, Z1); in 019-4 and 019-5 the start of the audit count, the stop at the branch, the question about what the code cannot show, and what setup says about `MODEL_VERIFY` (j). The rest of these two repairs text ported from F. `docs/BRIEF.md`, section 2, item 9 limits new development to the plugin form and the union: this plan is an exception, approved with it.
 
 **019-1 stays, although F decided otherwise.** F's code reviewers stay on Sonnet at medium: in nine reviews of one change Opus found its weak point no more often, for twice the price (1.91.0, "Known limits"). S's six runs gave Opus two of three and Sonnet none of three, also for twice the price (`docs/measurements/019-roles.md`). Both are one case each, and together they are weaker ground than ours alone. The maintainer has seen both and keeps the row. A project that wants F's way sets `MODEL_VERIFY` to `sonnet`.
 
@@ -62,7 +62,7 @@ What the trial of setup, constitute and onboard showed stands with the rows 019-
 | 019-10 | No squash of a feature whose last verify did not pass, and what the user accepts stands last in its turn | behaviour | 019-9 | claude-opus-5-6 / high | merged |
 | 019-4 | A project with a history: from where the audit gate counts, and a branch that has Soliton on it | behaviour | 019-10 | claude-opus-5-6 / high | merged |
 | 019-5 | What setup, constitute and onboard say, ask and correct, and an audit count in a subfolder | behaviour | 019-4 | claude-opus-5-6 / high | merged |
-| 019-8 | After a compaction the skill that was cut is named | behaviour | 019-6 | claude-opus-5-6 / medium | ready |
+| 019-8 | What cuts a skill at a compaction: documents only, no hook (decision 31) | mechanical | 019-6 | claude-opus-5-6 / medium | merged |
 | 019-11 | The other places that read a wrong path in a project in a subfolder | mechanical | 019-5 | claude-opus-5-6 / medium | ready |
 
 They run in the order of the table, one after another. 019-2 and 019-3 are dropped because 019-6 brings their subjects from F; 019-7 keeps what F has not. No row raises the plugin's version (section 6, decisions 15, 20 and 24).
@@ -189,15 +189,19 @@ Files: `plugin/scripts/audit-gate.py`, `plugin/scripts/quality_profile.py`, `plu
 
 Files: `plugin/skills/setup/SKILL.md`, `plugin/skills/constitute/SKILL.md`, `plugin/skills/onboard/SKILL.md`, `plugin/lib/_project-docs.md`, `plugin/lib/_docs-run.md` only where it names the order, `plugin/README.md`, their port tests, `plugin/scripts/audit-gate.py` and its tests (l), `CHANGELOG.md`, `docs/measurements/019-roles.md`.
 
-### 019-8: after a compaction the skill that was cut is named (an invention)
+### 019-8: what cuts a skill at a compaction (changed by decision 31)
 
-**Seen.** `docs/spike/S2.md` found on Claude Code 2.1.356 that a skill comes back whole after a compaction. On 2.1.358 it does not: in a kept run of 018-5 `soliton:implement` came back after each of four compactions with exactly 20,000 characters, ending in Claude Code's note that the text was cut. The session loaded the skill again as its first step each time, as `_session-state.md` → "After a Compaction" says. So nothing was lost there; but it hangs on one line of the general rules, and what is missing is the end of a skill, which nobody notices.
+**The row as it was approved**: in a kept run `soliton:implement` came back from four compactions with exactly 20,000 characters, where `docs/spike/S2.md` had found that a skill comes back whole. So `rules-check.py` was to look into the transcript after a compaction, name the skill that was cut and say to load it again.
 
-Twelve skills are longer than that today: `setup`, `audit`, `finalize`, `conduct`, `constitute`, `implement`, `breakdown`, `verify`, `plan`, `fix`, `review-pr`, `refresh-docs`. With 019-6 `specify` became the thirteenth (20,572 characters; 19,600 before). Shortening them is not proposed.
+**What the look before the change found** (`docs/measurements/019-roles.md`, 019-8; Claude Code 2.1.358):
 
-**Change.** `rules-check.py`, which already tells a light task after a compaction to read its page again, also looks into the session's transcript, in a runner that has compacted itself into its own. Claude Code has cut a skill of S there: the message names it and says to load it again first, with the same arguments (`conduct` and `evaluate`: to read the file), if it is still running. Nothing cut: nothing is said. The row begins with a look at whether that record stands in the transcript when the hook runs; when not, the hook names the skills longer than the limit that were loaded. `docs/spike/S2.md` gets a dated note that its answer held for 2.1.356.
+- The record of the cut does not stand in the transcript when the hook runs. The hook could only guess.
+- The length depends on the compaction window: 20,000 characters with 150000 or 200000, nothing cut without a window. With the 285000 that setup writes the limit was 60,000, above our longest skill; that rests on two sessions with one skill that is not ours.
+- Claude Code named a cut `fix` or `implement` itself and told the session to load it, but not a cut `conduct`, and not another maker's skill.
 
-Files: `plugin/hooks/rules-check.py`, `plugin/hooks/run-hook.sh` (what is not checked when this hook fails), `docs/spike/S2.md`, `plugin/README.md`, `tests/test_rules_check.py`, the port tests of the two hooks, `CHANGELOG.md`, `docs/measurements/019-roles.md`.
+**Change.** No hook. A dated note in S2, the measurement, and two sentences in the README for a model with a window of 200,000 tokens, for which setup offers 200000 and where skills longer than 20,000 characters are cut. A line of the hook for `conduct` alone stands in the measurement as a proposal, should a cut `conduct` ever do harm.
+
+Files: `docs/spike/S2.md`, `docs/measurements/019-roles.md`, `plugin/README.md`, `CHANGELOG.md`.
 
 ### 019-11: a project in a subfolder, the other places
 
@@ -226,7 +230,7 @@ The comparison with F 1.73.1 on recorded features does not fit: it has neither t
 | 019-10 | (a) `/soliton:finalize` on a prepared feature of the project of 019-9 whose spec is `Complete` and whose second verdict is NEEDS WORK, and on the same feature with APPROVED; Sonnet, medium. (b) The look in the terminal. (c) On Opus high, by `-p`: the approval of a prepared spec (a place that names the tool today), and the approval of a light plan (a place that the general rule alone has to reach) | (a) the first stops, writes and squashes nothing and names the verdict; the second makes the squash. (b) is a finding and decides whether (c) is done. (c) both times the text that is accepted arrives whole, by the transcript, as the last text of its turn, with the question in words. $4 to 7, 25 min |
 | 019-4 | The tests of the script; a throwaway repository with eight finished specs and setup on a branch | The first task starts after the yes; the branch stop comes, and not when the folder is ignored |
 | 019-5 | Setup, constitute and onboard once in a small made-up project with a fixed port, a leftover folder of F, a generated file and a wrong fact in a layer file | (a) to (c) are said, (e) and (g) are found, (f) and (h) come before the writers start. With `MODEL_VERIFY` `sonnet` in the project's configuration, (j) is said before that question is settled. (k): setup started on a branch without `.claude/soliton/` while another branch has it names that branch before its first question and writes nothing. (l): tests of the script, in a project in a subfolder: a finished spec is counted, an audit report is found and its triage read, `countFrom` holds; at the root of the repository the output is unchanged |
-| 019-8 | A session on Haiku in a made-up project loads a skill of more than 20,000 characters and is compacted (`/compact` as a message, as in S2); three times with the change and three times without it. Once with a skill below the limit | With the change its first step after the compaction is to load that skill, three of three; for the short skill nothing is said. The runs without it are reported beside it and decide nothing alone. Under $0.5, 10 min |
+| 019-8 | The look with which the row began: seven short sessions, with and without a compaction window: four with `fix` and two with `conduct` on Haiku, one with `conduct` on Opus | None: it changed the row, and the runs with and without the hook's line were not made |
 | 019-11 | Tests only, no paid run | Each fails before the repair and passes after it; the tests of a project at the root are unchanged |
 
 **The cells of 019-6**
@@ -253,7 +257,7 @@ Text of the skills is read by a reviewer who did not write it, against this plan
 - Accessible names and test ids as rules of the frontend layer: to be measured in a task with a screen.
 - Database tests that need a reset after browser tests on the same base: a rule of that project.
 - The coordinator that ends its turn without an answer: in plan 020, row 020-2.
-- Shortening the skills that Claude Code cuts at a compaction (019-8).
+- Shortening the skills that Claude Code cuts at a compaction with a small window, and a hook that names them (019-8).
 - A release of F after 1.92.0: the maintainer's to add (section 6). F 1.92.1 closes the same gap as 019-10 (a) in its own script, with two smaller repairs.
 - A mode of `/soliton:decompose` that rewrites an existing ticket: an unclear one is settled when it is taken up, by `/soliton:light`, which asks, has `ticket.md` approved and changes the issue only on a yes of its own.
 
@@ -313,11 +317,15 @@ Text of the skills is read by a reviewer who did not write it, against this plan
 29. A project in a subfolder that is set up already counts all its finished features from now on. Setup does not offer the start of the count there; the changelog says how to write it by hand.
 30. The other places with the same mistake are repaired in a row of their own, 019-11, before the version is raised. It may run beside 019-8.
 
+**During 019-8, 2027-01-01**
+
+31. The hook is not changed. What cuts a skill is written down, and the README says it for a window of 200,000. The worker had recommended a line for `conduct` alone.
+
 **The coordinator's proposal, told to the maintainer, not decided**: until 019-8 and 019-11 are done, a later F is taken only for serious defects.
 
 ## 7. Status
 
-`in progress`, 2026-12-31. Approved by the maintainer on that day, and the amendment for F 1.91.0 on the same day, with the decisions of section 6. 019-1, 019-6, 019-7, 019-9 and 019-10 are merged, and the version is raised to 0.4.0 after them (decision 24); 019-4 and 019-5 are merged too; 019-8 and 019-11 are `ready`.
+`in progress`, 2026-12-31. Approved by the maintainer on that day, and the amendment for F 1.91.0 on the same day, with the decisions of section 6. 019-1, 019-6, 019-7, 019-9 and 019-10 are merged, and the version is raised to 0.4.0 after them (decision 24); 019-4, 019-5 and 019-8 are merged too; 019-11 is `ready`.
 
 The first text was reviewed by an independent reviewer (4 Critical, 11 Warning, 3 Info) and read again by the same one: fit after five small repairs, which are worked in and have not been read again. The amendment was read by an independent reviewer (1 Critical, 9 Warning, 8 Info) and, after the repairs, once more: no must-fix point left; five small points of that second look are worked in and have not been read again.
 
@@ -500,7 +508,7 @@ Entry ids as in section 8; the line on the template's version is left out.
 | a light plan of one step and at most two product files | is built where it was planned, without a question |
 | a diagnosis of `fix` in a session above the tier Do | names a new session as the second way and recommends none |
 | `PR_VIEW_COMMAND`, `PR_DIFF_COMMAND` | count in every session for a pull request that a ticket or a document links to |
-| a skill longer than 20,000 characters | comes back from a compaction cut. F says that it is not known when Claude Code does that; row 019-8 has the number, seen on 2.1.358. The rule now says that such a text is not the full one. 019-8 still comes: whether a session heeds the end of a text is not measured |
+| a skill longer than 20,000 characters | comes back from a compaction cut. F says that it is not known when Claude Code does that; row 019-8 has the number, seen on 2.1.358. The rule now says that such a text is not the full one. 019-8 has looked since: on Haiku the rule was heeded in one of five cut runs |
 
 **Plan 020** is not edited. Its copies of the scripts outside this repository are older still: `gate.sh`, `light-step.py` and `wip-commits.py` changed again, and the coordinator there gives also a small build to its worker, whatever `--handover` says.
 
