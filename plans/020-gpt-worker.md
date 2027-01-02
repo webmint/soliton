@@ -47,8 +47,8 @@ What exists:
 | 020-2 | The command, first version: `prepare` for a project, `work` for a branch with an approved plan. It builds, asks through a file, and hands back at the review. Beside it, outside the plugin, a guide for a project whose coordinator starts it through Orca | behaviour | 020-1 | claude-opus-5-6 / high | draft |
 | 020-3 | The first real ticket by **mixture A**, measured; the maintainer decides whether the plan goes on | mechanical | 020-2 | claude-opus-5-6 / high | draft |
 | 020-4 | Review of a finished change | behaviour | 020-3, exam | claude-opus-5-6 / medium | draft |
-| 020-5 | Forming the task with the user, and the plan. **Mixture B works** | behaviour | 020-4, exam | claude-opus-5-6 / medium | draft |
-| 020-6 | The close (documents, summary, one commit, the pull request), and `work` over all jobs. **GPT alone works** | behaviour | 020-5, exam | claude-opus-5-6 / high | draft |
+| 020-5 | Forming the task with the user, and the plan: two jobs, each to be called by itself. **Mixture B works** | behaviour | 020-4, 021-1, exam | claude-opus-5-6 / medium | draft |
+| 020-6 | The close (documents, summary, one commit, the pull request), and `work` over all jobs. **GPT alone works** | behaviour | 020-5, 021-1, exam | claude-opus-5-6 / high | draft |
 | 020-7 | Fixing a bug | behaviour | 020-6, exam | claude-opus-5-6 / medium | draft |
 
 - **The parts are written by `gpt-6.3-astra` / high, in the skeleton, before their row.** The coordinator writes the table and has it compared with our texts, the maintainer starts Codex there, the coordinator holds the exam. The model in the table above is that of the worker who moves the delivery into `plugin/codex/`, adds the tests of section 5 and opens the pull request.
@@ -63,7 +63,7 @@ What exists:
 | 020-1 | `plugin/.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `plugin/codex/build/` with its `RULES.md`, `plugin/codex/README.md`; `plugin/scripts/close-lacks.py` (from the skeleton, with its test: the contracts need its exit code); `tests/` (section 5); `scripts/dev/check.sh`; `plugin/README.md`, `README.md`, `CLAUDE.md` ("Layout"), `CHANGELOG.md` |
 | 020-2 | `plugin/codex/command/`, templates of the project files `.codex/config.toml` and `.codex/rules`, `plugin/codex/skills/work/SKILL.md`, which names the command to Codex (a door of a few lines, written here); its tests; `docs/orca.md` (a heading of its own, "GPT workers in a project that uses Soliton"); `.claude/harness/coordinator.md` (only the rule about a silent coordinator); `docs/measurements/020-gpt-worker.md`, `plugin/README.md`, `CHANGELOG.md` |
 | 020-3 | `docs/measurements/020-gpt-worker.md` |
-| 020-4, -5, -7 | `plugin/codex/<part>/`, its line in `plugin/codex/README.md`, `docs/measurements/020-gpt-worker.md`, `CHANGELOG.md` |
+| 020-4, -5, -7 | `plugin/codex/<part>/` (020-4 also `plugin/codex/common/` and test 1 of section 5), its line in `plugin/codex/README.md`, `docs/measurements/020-gpt-worker.md`, `CHANGELOG.md` |
 | 020-6 | as 020-4, and `plugin/codex/command/`, `docs/orca.md` |
 
 ### The command (020-2)
@@ -94,7 +94,7 @@ The plugin does not know Orca (`docs/BRIEF.md`, item 13): it holds a command tha
 
 ## 5. What the tests guard
 
-1. The commit that takes a delivery in changes files only under its part's folder. Everything else of the row is in commits of its own.
+1. The commit that takes a delivery in changes files only under its part's folder and, from 020-4 on, `plugin/codex/common/`. Everything else of the row is in commits of its own.
 2. No run of eight or more words from `plugin/` or `reference/` in the texts of `plugin/codex/`, formats and code apart.
 3. The scripts are **not** copied: Codex installs the whole folder `plugin/`, so a part calls `plugin/scripts/`. It finds them through the one setting the contract names (`HARNESS_SCRIPTS`), which the command sets, so a delivery is moved without an edit. A test runs each part's own tests against these and not against the skeleton's copies.
 4. Every number of a part's table is named in its `RULES.md`.
@@ -109,7 +109,7 @@ The plugin does not know Orca (`docs/BRIEF.md`, item 13): it holds a command tha
 | D2 | A job is given to a model, not a ticket to a maker. A worker takes the jobs it is given, one or all; the hand-over is the branch and the plan file, and the one who hands over has committed and left a clean tree | new; the maintainer, 2026-12-31 |
 | D3 | The jobs that write code, and the project's checks, run in Codex's sandbox. The driver around them commits, which the sandbox refuses | as the sketch, "the driver commits, outside the sandbox"; the checks are new |
 | D4 | The driver puts the project's rules into each job's input. No hook of Codex is needed, so the user has none to trust | as the sketch |
-| D5 | Setup, constitution, project documents from scratch and the full path stay with Claude | as the sketch |
+| D5 | Setup, constitution and project documents from scratch stay with Claude. *Until 2027-01-02 also the full path; plan 021 takes it out* | as the sketch |
 | D6 | Model and effort are always passed; no default. The driver takes them per job: Astra for task, plan and review, Sol for code; `work` takes one pair for thinking and one for code | as the sketch; the models by the maintainer, 2026-12-31 |
 | D7 | Astra works in the skeleton only and never in this repository. A worker moves the finished part, the coordinator holds the exam | the maintainer, 2026-12-30 |
 | D8 | A person reads and approves every ticket and every plan, whichever model wrote it. No GPT part sets `Approved` | the maintainer, 2026-12-31 |
@@ -137,3 +137,13 @@ The plugin does not know Orca (`docs/BRIEF.md`, item 13): it holds a command tha
 ## 9. Status
 
 `approved`, 2026-12-31, by the maintainer, with the decisions of section 8. Reviewed by an independent reviewer (5 Critical, 8 Warning, 2 Info) and read again by the same reviewer: fit after six more repairs (1 Critical, 5 Warning). All are worked in; the last six have not been read again. Plan 019 comes first and needs nothing from here. Every row stays `draft` until its delivery has passed the exam.
+
+## 10. Changed on 2027-01-02, with the approval of plan 021
+
+The maintainer approved five changes; the reasons stand in plan 021, section 10. No row that has begun is touched.
+
+1. **A shared folder**, `plugin/codex/common/`, for what every part needs: starting a job, the sandbox, the limit, questions, report, calls of the checks. The order of 020-4 asks for it; `build/` changes over when 021-1 replaces it.
+2. **The repairs after a review** (B-69 to B-74 of table 1) come with 021-1. So 021-1 follows 020-4, and 020-5 and 020-6 come after it.
+3. **020-5 is two jobs, each to be called by itself**: forming the task, which ends with the research report in its full form and the choice of the way; and the plan.
+4. **The tables of 020-4 and 020-6 say "the agreement" and where it stands**: on the light path the light plan, on the full path spec, plan, tasks and `history.md`. The reader of 020-4 can be called for a part of a change.
+5. **Before the table of 020-5 the skeleton's contracts and scripts are brought up to the plugin of that day**; they are those of 0.3.0.
