@@ -21,7 +21,7 @@ Nothing changes for a user who has only Claude Code, and no file that Claude rea
 
 ### When the full path is needed at all
 
-The maintainer should see this before approving, because it decides what each part buys. By Soliton's own scale (`plugin/lib/_door.md`, section 4) the light path takes a task of **up to 60 product files**. The full path is for more than that when the foundation exists, and for whoever asks for it; when the foundation is missing, Soliton divides the task.
+The maintainer should see this before approving, because it decides what each part buys. By Soliton's own scale (`plugin/lib/_door.md`, section 4) the light path takes a task that changes **up to 60 product files**, which is judged at the start by what the first reading of the code names: from 30 files named on, the task counts as very large. Then it takes the full path when its foundation exists, and is divided when the foundation is missing. Whoever asks for the full path gets it at any size.
 
 | | Several light tasks (`/soliton:decompose` by Claude, each ticket by plan 020) | The full path by GPT (this plan) |
 |---|---|---|
@@ -40,17 +40,18 @@ The scripts are shared, as in plan 020. Seen on 2027-01-02 in a throw-away repos
 
 ## 3. The boundaries
 
-A job changes hands only between two rows of this table, with everything committed, a clean tree, no `.claude/wip.md` and no open question. **Bold**: today's files do not carry enough.
+A job changes hands only between two rows of this table, with everything committed, a clean tree, no `.claude/wip.md`, no open question, and after a GPT run that ended in order (0, 10 or 75, not a crash). **Bold**: today's files do not carry enough.
 
 | Boundary | Files that carry it | What the taker must find | What is missing, and the answer |
 |---|---|---|---|
-| Task formed → spec | `research-report.md`, `ticket.md` if the request was unclear | `**Request (verbatim)**` with the request, questions, answers and `confirmed by the user`; `**Request**: clear`; Summary, Codebase Findings, Constitution Constraints; `**Investigated at**`, `**Scoped paths**` | **The contract of plan 020 names this report without its form.** The form goes into the contract (section 10, change 3) |
+| Task formed → spec | `research-report.md`, `ticket.md` if the request was unclear | `**Request (verbatim)**` with the request, questions, answers and `confirmed by the user`; `**Request**: clear`; Summary, Codebase Findings, Constitution Constraints, Open Points (the spec settles them one by one); `**Way**`; `**Investigated at**`, `**Scoped paths**` | **The contract of plan 020 names this report without its form.** The form goes into the contract (section 10, change 3) |
 | Spec approved → plan | `spec.md` (`**Format**: 2`), `history.md`, `gates/` | `Approved` with the line `Approved by user (<date>): <n> answers in history.md`; every `Q-<n>` and `DEC-<n>` | **After a run by hand Claude leaves spec, plan and breakdown uncommitted; `/soliton:implement` commits them.** The GPT driver does the same: what lies open under this `specs/<directory>/`, and only that, it commits first as `[WIP] Docs: <directory>` |
 | Plan approved → breakdown | `plan.md`, `data-model.md`, `contracts.md`, `research.md` | `Approved`; `**Spec hash**` equal to `spec_lint.py hash`; `## Build Order` | as above. A plan still `Draft` cannot change hands: `/soliton:plan` writes it anew |
 | Breakdown approved → build | `tasks/README.md`, `tasks/NNN-*.md` | `Approved`; "Waves"; each task's Agent with its layer, which Claude's side refuses to start without | as above. The layer's file is part of what the builder gets; the light path has no such file |
-| Between two tasks | the task file, its row in the index, `reviews/task-<NNN>.md`, one commit `[WIP] Task <N>: <title> — complete` | `Complete` in both places, filled Completion Notes, a last verdict other than BLOCK | **That the build and full tests of a wave are still due stands only in `.claude/session-state.md`, which Git ignores.** Each taker runs all checks before its first task (B-07 asks for it already), and the GPT driver runs them before every orderly stop. **A check the caller named as not possible here** has no `Next` line to stand in: it goes into the task's Notes and the run report |
-| In the middle of a task | nothing | – | **Nothing in Git says so.** No hand-over: the same side finishes the task or takes it back. GPT commits a task only once it is read and its checks passed, so a task cut short shows as a dirty tree, at which Claude's side stops; the GPT driver stops at a `.claude/wip.md` |
-| Build → review | all tasks `Complete`; the base is the merge base with the integration branch | the Completion Notes: Reuse checks, Suppressions, Not tested, Docs | nothing |
+| Between two tasks | the task file, its row in the index, `reviews/task-<NNN>.md`, one commit `[WIP] Task <N>: <title> — complete` | `Complete` in both places, filled Completion Notes, a last verdict other than BLOCK | **That the build and full tests of a wave are still due stands only in `.claude/session-state.md`, which Git ignores.** GPT as the taker runs all checks before its first task (B-07 asks for it already). Claude does not, and its texts stay as they are; so the GPT driver runs the build and all tests before every orderly stop between tasks, and nothing is due when Claude takes over. **A check the caller named as not possible here** has no `Next` line to stand in: it goes into the task's Notes and the run report |
+| The checks of a wave failed | the wave's tasks stand at `In Progress`, `Batch gate failed: <what>` in their Notes, committed | that the tasks are built and only the checks are repeated, after a repair | nothing, but both sides have to keep it: the GPT driver reads this state from Claude and writes the same when its own repairs are used up |
+| In the middle of a task | Claude: `.claude/wip.md`, ignored by Git, and commits `[checkpoint] Pre-task <N>` and `[WIP] Task <N>: …` without `— complete`, while the task still says `Pending`. GPT: a dirty tree | – | No hand-over: the same side finishes the task or takes it back. **Neither the tree nor the task file shows that Claude stopped there**, so the GPT driver stops at the marker and also at commits of a task that has no `— complete` among them. GPT commits a task only once it is read and its checks passed, so its half task is a dirty tree, at which Claude's side stops |
+| Build → review | all tasks `Complete`; the base is the merge base with the integration branch | the Completion Notes: files changed, Reuse checks, Suppressions, Not tested, Docs; in Notes each deviation with its reason, each Critical of the task's reader and its repair, each finding marked `ask` | nothing, when the Notes are complete: review and close read these things nowhere else |
 | Review → repair → verify | `review.md` (**Fix now**, **Ask**), `reviews/accepted.md`, answers in `history.md` | ids still on **Fix now** are open | **The light path notes an outcome in the plan's Findings; the full path has no such place**: a repaired id leaves the **Fix now** line, an untrue one also gets its line in `accepted.md` |
 | Verify → close | `verification.md`, `spec.md`; `bugs/NNN-*.md` for NEEDS WORK | the verdict; the `**Verified**` line of `code-state.py mark`, which the squash compares; the spec `Complete` | nothing; criteria that were only read in the code are named there |
 | Close → pull request | `summary.md`, `docs/`, one commit | as on the light path | nothing |
@@ -63,8 +64,8 @@ A job changes hands only between two rows of this table, with everything committ
 - **Context.** No job gets the feature. A builder gets its task file, the criteria and decisions that it cites, word for word, the Completion Notes of the tasks it depends on, its layer and the rules for its files. A review of a large change is cut: every changed file belongs to exactly one portion, and a last job reads the joints between them. The driver measures each input before the start; one that is too large ends the run with the name of the task, it is never shortened in silence.
 - **Borders of a task.** `light-step.py check` reads only a light plan, and a task may leave out its tests. So the driver holds the border itself: the task's Files, tests beside them, and what an extraction needs, with the reason in the Notes.
 - **Stopping and going on.** The task is the unit, as the step is in part 1: a task with its commit is never built again. After a stop the same call goes on.
-- **The limit.** Before each job the driver reads it, as 020-2 does, and ends with 75 between two jobs. A wave begins only if its checks still fit. A large task needs several windows (section 12); who calls again is the caller's business: no part waits.
-- **Questions.** They travel through `questions.md` in rounds, as in plan 020; only the place of the answers differs: `history.md`, as `### Q-<n> <question> (<source>, <date>)` and `A: <answer>`. The source is not free: `check-canonical-sources.py` and the intent check look for `/soliton:specify HARD GATE` and `/soliton:plan HARD GATE`, so GPT writes these words. A new feature stops at least four times: the task, the spec, the plan, the breakdown; further stops are open decisions, a new dependency for tests, a serious defect nobody decided (**Ask**), a place of the request that the change leaves out (the intent check).
+- **The limit.** Before each job the driver reads it, as 020-2 does, and ends with 75 between two jobs. A task is begun only when what the last tasks took on average, reading and one repair included, still fits below the limit, so that a run normally stops between tasks. A large task needs several windows (section 12); who calls again is the caller's business: no part waits.
+- **Questions.** They travel through `questions.md` in rounds, as in plan 020; only the place of the answers differs. Those that form the task go into the Request block of the report. Those to spec and plan go into `history.md`, as `### Q-<n> <question> (<source>, <date>)` and `A: <answer>`; the source is not free, since `check-canonical-sources.py` looks for `/soliton:plan HARD GATE` and the intent check leaves exactly these entries out of the request. The yes to a breakdown stands only in `tasks/README.md` (`Approved by user (<date>)`): in `history.md` it would pass for a part of the request. A new feature stops at least four times: the task, the spec, the plan, the breakdown; further stops are open decisions, a new dependency for tests, a serious defect nobody decided (**Ask**), a place of the request that the change leaves out (the intent check). The breakdown's **review checkpoints** are no stop: as under Claude's conductor the run goes on, and the run report names each.
 - **Gates with an independent reader.** The one who reads a spec, a plan, a breakdown or a task is always a new job that gets files and never the author's account; where the caller names a second pair of model and effort for reading, it gets the gates. Its report has the form that Claude's side and the close read (`gates/`). The program counts the findings and decides whether the gate is passed; an open Critical becomes a question to the person.
 - **States are results.** `Complete` of a task, the verdict of verify and `Complete` of the spec are computed from checks and readers' answers, never taken from a model's sentence.
 - **Without network and browser.** A GPT job has neither. A feature that needs a library or service the project does not know gets its research from Claude or a text that the caller hands over; the GPT part stops and says so. Criteria that need the running application are `MANUAL` or read in the code, and the summary names them.
@@ -73,12 +74,12 @@ A job changes hands only between two rows of this table, with everything committ
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 021-1 | Build of an approved breakdown: tasks in waves, a reader for each, going on after a stop, hand-over after every task; `work` knows a directory of the full path. **Mixture C works** | behaviour | 020-4, exam | claude-opus-5-6 / high | draft |
+| 021-1 | Build of an approved breakdown: tasks in waves, a reader for each, going on after a stop, hand-over after every task; the repairs after a review (B-69 to B-74), unless plan 020 has them by then; `work` knows a directory of the full path. **Mixture C works** | behaviour | 020-4, exam | claude-opus-5-6 / high | draft |
 | 021-2 | The first large feature by **mixture C**, measured; the maintainer decides whether and how far the plan goes on | mechanical | 021-1 | claude-opus-5-6 / high | draft |
-| 021-3 | Review of a large change, repairs of its findings, verify | behaviour | 021-2, the row of plan 020 that brings repairs (section 10, change 2), exam | claude-opus-5-6 / medium | draft |
+| 021-3 | Review of a large change, and verify | behaviour | 021-2, exam | claude-opus-5-6 / medium | draft |
 | 021-4 | The close of a feature. **Mixture D works** | behaviour | 021-3, 020-6, exam | claude-opus-5-6 / medium | draft |
 | 021-5 | The spec: from the formed task, with questions, independent reader and approval | behaviour | 021-2, 020-5, exam | claude-opus-5-6 / medium | draft |
-| 021-6 | Plan and breakdown. **Mixture E works** | behaviour | 021-5, 021-1, exam | claude-opus-5-6 / medium | draft |
+| 021-6 | Plan and breakdown. **Mixture E works** | behaviour | 021-5, exam | claude-opus-5-6 / medium | draft |
 | 021-7 | `work` over all jobs, and one large feature by **GPT alone** | behaviour | 021-4, 021-6 | claude-opus-5-6 / high | draft |
 
 - **The start.** No GPT work of this plan before 2027-01-13: until the 12th the Codex subscription is Plus, from the 13th the one for 100 dollars (the maintainer). And not before the maintainer has seen the first real ticket of plan 020 (020-3). 021-1 also needs 020-4: a task is read by the same lists as a finished change (TR and TL of the skeleton's table 2), and without 020-4 that reader would be built twice. 021-5 waits for 020-5, which forms the task and brings the rounds of questions, 021-4 for 020-6.
@@ -90,14 +91,14 @@ A job changes hands only between two rows of this table, with everything committ
 
 | Row | From plan 020 | New |
 |---|---|---|
-| 021-1 | part 1: jobs, sandbox, failing-first proof, checks through `gate.sh`, limit, report; the reader of 020-4, over one task | the task file as unit, Expects and Produces, the layer, Completion Notes, review record, waves and their gate; the program that names the next job |
-| 021-3 | the review and its report; the repairs | portions and joints; the verify: criteria one by one, the intent check by a reader who sees only request and diff, the joints between tasks, the verdict, bug files |
+| 021-1 | part 1: jobs, sandbox, failing-first proof, checks through `gate.sh`, limit, report; its rules for repairs, written and not built yet; the reader of 020-4, over one task | the task file as unit, Expects and Produces, the layer, Completion Notes, review record, waves and their gate; the program that names the next job |
+| 021-3 | the review and its report; the repairs of 021-1 | portions and joints; the verify: criteria one by one, the intent check by a reader who sees only request and diff, the joints between tasks, the verdict, bug files |
 | 021-4 | summary, documents, one commit, pull request | the verdict and task evidence asked first, the defects' origin (`escapes.md`) and what the project's checklists learn, ratchet baselines |
 | 021-5 | the formed task, its questions and report; rounds of questions | spec and `history.md`, the 27 items of its gate, reader's version and approval items |
 | 021-6 | the plan part's reading of code, facts, tests; the gate and approval of 021-5 | reuse map, build order, runtime, the 47 items of three lenses; the tasks with contracts and waves, the 14 items of their gate |
 | 021-7 | `work` of 020-6 | nothing but the joining |
 
-021-1 is a **new version of the part `build/`** that takes a light plan or a breakdown, not a second folder: about three quarters of its rules are those of table 1. So the light exam is held again for it. In the same way 021-3 and 021-4 are new versions of the review and the close.
+021-1 is a **new version of the part `build/`** that takes a light plan or a breakdown, not a second folder: about three quarters of its rules are those of table 1. In the same way 021-3 and 021-4 bring new versions of the review and the close. For each of the three the exam of the light path is held again, so that it cannot break unseen.
 
 ### What each row writes
 
@@ -122,7 +123,7 @@ Astra never sees Soliton's or Forge's texts. What it gets has to be written firs
 | 021-5 | spec: about 55 rules, and the 27 items of the gate | research report, `spec.md`, `history.md`, gate report, approval items, reader's version; about 20 kB | `verify_citations.py`, `spec_paths.py`, `decomposition.py` |
 | 021-6 | plan: about 60 rules and 47 items; breakdown: about 35 and 14 | `plan.md`, `data-model.md`, `contracts.md`; about 12 kB | – |
 
-Together about 250 rules, 88 items and 60 kB of contracts: roughly one and a half times what the skeleton holds today. More than half of it is for 021-5 and 021-6.
+Together about 250 rules, 88 items and 60 kB of contracts: roughly one and a half times what the skeleton holds today. About two thirds of it is for 021-5 and 021-6.
 
 ### How GPT is commanded
 
@@ -141,29 +142,33 @@ Where the full path is most exposed to shortening, and what catches it:
 | Plan | a criterion without a step, a search for existing code that was not made | the program: each `AC-<n>` under Serves, each file in a step; `check-canonical-sources.py --plan`; the three lenses |
 | Breakdown | names and values that the plan has and the task leaves out, steps drawn together | `check-breakdown.py` for criteria, order and waves; the program: each step of the Build Order and each row of the Reuse Map is in a task; the gate's reader for the content, since a builder sees only the task |
 | Code of a task | a case of a criterion, a Done When | the failing-first proof of part 1; the task's reader, with a result for each Done When, each Produces and each cited decision |
-| Review | it stops after the first findings, the last files are only skimmed | the program: every changed file is in one portion, every file and every item of the list has a result; the exam plants a defect in the last portion |
+| Review | it stops after the first findings, the last files are only skimmed | the program: every changed file is in one portion, every file and every item of the list has a result; the exam looks for it too |
 | Verify | a criterion called met without proof | the program: one row for each criterion, with a test or a place in the code that it looks up; a row without one is not PASS |
 
 ## 7. Measurement
 
-By the rules of plan 020, section 4: a hidden exam for each part, three runs with one version, no cap on the price. To keep it small, **one made-up project with one feature serves all exams**: six to eight tasks in three waves, one contract that two tasks share, one rule of the product that changes. Each exam starts from that feature in the state before its job. Plan 020's pass lines hold for what is taken over.
+By the rules of plan 020, section 4: a hidden exam for each part, three runs with one version, no cap on the price. To keep it small, **one made-up project with one feature serves all exams**; each starts from that feature in the state before its job. What is planted in it is kept outside this repository, as the sketch asks (section 10). Plan 020's pass lines hold for what is taken over.
 
-| Row | Pass, in each of the three runs |
-|---|---|
-| 021-1 | the hidden tests pass; `check-task-evidence.py` is silent; a planted wrong Expects stops the run with its name. Of the three, one is stopped in the middle of a task and goes on by the same call; in one Claude builds the second wave after GPT's first and GPT the third; from one Claude goes on with review, verify and close without a repair by hand. Three light exams of plan 020 again, for the new version |
-| 021-3 | the planted Criticals are found, also the one in the last portion and the one that shows only between two tasks; at most one untrue finding; a criterion that is not met and a place of the request that is left out never end in APPROVED. Claude's review and verify run once on the same change |
-| 021-4 | `check-task-evidence.py` and `wip-commits.py` accept the feature; one commit; the documents say what the code does |
-| 021-5 | `spec_lint.py` finds nothing that blocks; every planted open point is asked, nothing that the request settles; no sentence of a long request is lost; without an answer nothing is `Approved`; in one run `/soliton:plan` goes on from the spec |
-| 021-6 | `check-breakdown.py` has no FAIL, every criterion has a task with its proof, no name or value of the plan that a task needs is missing in it, the planted second copy is seen; in one run Claude builds the breakdown and the hidden tests pass |
+| Row | Pass, in each of the three runs | Seen once |
+|---|---|---|
+| 021-1 | the hidden tests pass; `check-task-evidence.py` is silent; a breakdown that does not fit the code stops the run with the reason | a run stopped in the middle of a task goes on by the same call; Claude builds a wave between two of GPT's; Claude goes on with review, verify and close without a repair by hand; findings of a review are repaired |
+| 021-3 | plan 020's line for the review; a criterion that is not met, or a place of the request that is left out, never ends in APPROVED | Claude's review and verify on the same change, beside |
+| 021-4 | `check-task-evidence.py` and `wip-commits.py` accept the feature; one commit; the documents say what the code does | – |
+| 021-5 | `spec_lint.py` finds nothing that blocks; each open point is asked, nothing that the request settles; no sentence of the request is lost; without an answer nothing is `Approved` | `/soliton:plan` goes on from the spec |
+| 021-6 | `check-breakdown.py` has no FAIL; every criterion has a task with its proof; no name or value that a task needs is missing in it | Claude builds the breakdown and the hidden tests pass |
+| 021-7 | – | `work` from the request to the pull request |
 
-**Real features**:
-- **Mixture C** (021-2): one real feature with a breakdown that Claude wrote and a person approved. Sol builds it whole; Claude's code model builds **its first wave** from the same commit. The same tests on both, a blind reading of that wave. Pass: no more than one point below, and the feature reaches its pull request. Building all of it twice would prove little more and cost several times as much.
-- **Spec and plan** (021-6): for the same request a spec and a plan by Opus; blind readers compare. Pass: no more than one point below.
-- **GPT alone** (021-7): one real feature, from the request to the pull request, over as many windows as it takes, without a repair of the harness by hand. Blind readers judge spec, plan and code by the scale of plan 020. Claude builds no twin.
+021-1, 021-3 and 021-4 also repeat the exam of the light path for their part.
+
+**Real features**: two, each used twice.
+- **First feature, mixture C** (021-2): a breakdown that Claude wrote and a person approved. Sol builds it whole; Claude's code model builds **its first wave** from the same commit. The same tests on both, a blind reading of that wave. Pass: no more than one point below, and the feature reaches its pull request. Building all of it twice would prove little more and cost several times as much.
+- **The same feature, mixture D** (021-4): GPT reviews, verifies and closes a copy of the branch as it was after the last task. Beside it stands what Claude made of it in 021-2. Pass: it reaches one commit without a repair by hand, and misses no Critical that Claude found and the maintainer confirmed. Findings that only one of the two had are counted.
+- **Second feature, mixture E** (021-6): spec, plan and breakdown by Astra, and for the same request a spec and a plan by Opus; blind readers compare them. Claude's code model builds the first wave from Astra's breakdown. Pass: no more than one point below, and the wave passes its checks.
+- **The same feature, GPT alone** (021-7): `work` builds all of it from Astra's approved breakdown and goes on to the pull request, over as many windows as it takes, without a repair of the harness by hand. Blind readers judge the code by the scale of plan 020. Claude builds no twin.
 
 No comparison with Forge 1.73.1, for the reason of plan 020 (section 8 there, item 4); section 11 asks for the yes.
 
-**What the tests guard**, beyond the six points of plan 020, section 5: a complete made-up feature, as the contracts describe it, passes the shared scripts of section 6, so contract and plugin cannot drift apart unseen; the program that names the next job has a test for every state of section 3; no code path writes `Approved` without an answer in `history.md`.
+**What the tests guard**, beyond the six points of plan 020, section 5: a complete made-up feature, as the contracts describe it, passes the shared scripts of section 6, so contract and plugin cannot drift apart unseen; the program that names the next job has a test for every state of section 3; no code path writes `Approved` without a person's answer to that round.
 
 ## 8. Decisions
 
@@ -171,8 +176,8 @@ No comparison with Forge 1.73.1, for the reason of plan 020 (section 8 there, it
 |---|---|
 | F1 | D1 to D10 of plan 020 hold here too, except that D5 loses the words "and the full path" |
 | F2 | A person approves every spec, every plan and every breakdown. No GPT part sets `Approved`: the driver writes that line only after a person's answer is recorded. Claude's conductor approves a breakdown itself; GPT does not |
-| F3 | Every finished task is a hand-over point, the middle of a task never |
-| F4 | One reader for each task, as Soliton has it. `check-task-evidence.py` stops the close without it. In the trial of the sketch four readings of single tasks found nothing new, so 021-2 counts what they find and cost; the maintainer may change it then |
+| F3 | Every finished task is a hand-over point, the middle of a task never. The sketch (section 4) had only the end of a wave; the checks before every orderly stop make the difference |
+| F4 | One reader for each task, as Soliton has it. `check-task-evidence.py` stops the close without it. In the trial of the sketch four readings of single tasks found nothing new, so 021-2 counts what they find and cost. If it is not worth it, one reader for a whole wave can write the record of each of its tasks: the script asks only for the record and its verdict |
 | F5 | The order of work is a program, a model gets single jobs. No part starts a second GPT worker |
 | F6 | The files and their forms are Soliton's, unchanged. What they do not carry (section 3) is settled by rules for the GPT side, not by new lines in files that Claude reads |
 | F7 | Only specs of the type `feature` are written by GPT. A breakdown of a `structural` one it may build |
@@ -197,14 +202,14 @@ No comparison with Forge 1.73.1, for the reason of plan 020 (section 8 there, it
 Plan 020 is not edited here. Its order of rows can stay; five things in its next orders would spare a rewrite:
 
 1. **With the order of 020-4: what every part needs moves into one shared folder** (`plugin/codex/common/`): starting a job, the sandbox, the limit, questions, report, calls of the checks. They lie in part 1's folder now, and eight more deliveries would each bring their own copy. Test 1 of its section 5 then allows the part's folder and that one.
-2. **020-4 or 020-6 names the repairs after the review** (rules B-69 to B-74 of table 1). The table lets the first version leave them out, the driver of version 1.3.0 has no such way in, and no row of plan 020 names them. GPT alone needs them there, 021-3 here. *Proposed: with 020-4.*
+2. **Plan 020 names where the repairs after a review come from** (rules B-69 to B-74 of table 1). The table lets the first version of `build/` leave them out, the driver of version 1.3.0 has no such way in, and no row names them, though GPT alone (020-6) needs them. They belong to `build/`, not to the review. *Proposed: they come with 021-1, which replaces `build/` anyway, and 020-6 depends on it.* If 021-1 comes after plan 020 (section 11, question 1), plan 020 needs a delivery of `build/` more, before 020-6.
 3. **020-5 is two jobs, each to be called by itself**: forming the task, which ends with the research report in its full form and the choice of the way, and the plan. Then a task that turns out very large goes on to the spec, and 021-5 does not form it again.
 4. **The tables of 020-4 and 020-6 say "the agreement" and where it stands** (on the light path the light plan; on the full path spec, plan, tasks and `history.md`), and the reader of 020-4 can be called for a part of a change. Written so from the start, the full path adds rows and changes none.
-5. **Before the table of 020-5 the skeleton is brought up to the plugin of that day.** Its contracts and scripts are those of 0.3.0; since then a light plan needs the line `**Request**` and an unclear request a `ticket.md`, and eleven shared scripts have changed.
+5. **Before the table of 020-5 the skeleton is brought up to the plugin of that day.** Its contracts and scripts are those of 0.3.0; since then a light plan needs the line `**Request**` and an unclear request a `ticket.md`, and four of the copied scripts have changed (`light-step.py`, `gate.sh`, `quality_profile.py`, `check-enforcement-map.py`).
 
 ## 11. For the maintainer to decide
 
-1. **When does 021-1 come?** (a) right after 020-4, before the other rows of plan 020 (*recommended*: the mixture "Claude plans, GPT builds" then works for large tasks too, and its first use tells whether the rest is worth it); (b) after all of plan 020: small tickets by GPT alone come sooner, large ones later.
+1. **When does 021-1 come?** (a) right after 020-4, before the other rows of plan 020 (*recommended*: the mixture "Claude plans, GPT builds" then works for large tasks too, its first use tells whether the rest is worth it, and `build/` is replaced once and not twice); (b) after all of plan 020: small tickets by GPT alone come sooner, large ones later.
 2. **How far is approved now?** (a) all rows, with a real stop after 021-2 (*recommended*); (b) only 021-1 and 021-2, the rest as a plan of its own.
 3. **The comparison in 021-2**: (a) Claude builds the first wave as well (*recommended*); (b) the whole feature: a surer judgement at several times the price; (c) no comparison, only the result is judged.
 4. **Without Forge 1.73.1**, as plan 020? *Recommended: yes*: Claude's side does not change and Forge has no such part.
@@ -225,20 +230,20 @@ All figures are rough, by a factor of two to three. A **window** is a five-hour 
 | **GPT alone** | **9 to 17**: between one and two and a half weeks of the limit of Plus |
 | **Mixture C** | **2 to 6** |
 
-So GPT alone on a large feature would hardly be possible on Plus; mixture C would. The building itself, one task after another at four to ten minutes each with its reading, is three to five hours of running time, spread over the windows.
+So GPT alone on a large feature would hardly be possible on Plus; mixture C would. The building itself, one task after another at four to ten minutes each with its reading, is two to five hours of running time, spread over the windows.
 
 **To build and measure the plan**:
 
 | Row | GPT, windows | Claude, runs of the measurement |
 |---|---|---|
-| 021-1 | 3 to 4 | $10 to 15 |
+| 021-1 | 3 to 5 | $10 to 15 |
 | 021-2 | 2 to 6 | $12 to 35 |
-| 021-3 | 3 to 4 | $5 to 10 |
-| 021-4 | 1 to 2 | $2 to 5 |
+| 021-3 | 4 to 5 | $5 to 10 |
+| 021-4, with the real feature | 5 to 8 | $3 to 8 |
 | 021-5 | 3 to 4 | $8 to 12 |
-| 021-6 | 5 to 7 | $15 to 25 |
-| 021-7 | 9 to 17 | $5 to 15 |
-| **Together** | **26 to 44** | **$57 to 117** |
+| 021-6, with the real feature | 7 to 10 | $25 to 50 |
+| 021-7 | 7 to 13 | $5 to 15 |
+| **Together** | **31 to 51** | **$68 to 145** |
 
 The dollars come from the kept runs on small projects (`docs/measurements/`: research and spec $3.50, plan $4.20, breakdown $2.20, a small build $5.30, review, verify and close $5.40). Not in them: the sessions that write tables, hold exams and move deliveries, for which no figure was ever kept (a guess: $15 to 40 a row), and the windows that Astra needs to write a part.
 
