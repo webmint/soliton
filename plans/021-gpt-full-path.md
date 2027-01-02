@@ -74,7 +74,7 @@ A job changes hands only between two rows of this table, with everything committ
 
 | Id | Item | Kind | Depends on | Model | State |
 |---|---|---|---|---|---|
-| 021-1 | Build of an approved breakdown: tasks in waves, a reader for each, going on after a stop, hand-over after every task; the repairs after a review (B-69 to B-74), unless plan 020 has them by then; `work` knows a directory of the full path. **Mixture C works** | behaviour | 020-4, exam | claude-opus-5-6 / high | draft |
+| 021-1 | Build of an approved breakdown: tasks in waves, a reader for each, going on after a stop, hand-over after every task; the repairs after a review (B-69 to B-74); `work` knows a directory of the full path. **Mixture C works** | behaviour | 020-4, exam | claude-opus-5-6 / high | draft |
 | 021-2 | The first large feature by **mixture C**, measured; the maintainer decides whether and how far the plan goes on | mechanical | 021-1 | claude-opus-5-6 / high | draft |
 | 021-3 | Review of a large change, and verify | behaviour | 021-2, exam | claude-opus-5-6 / medium | draft |
 | 021-4 | The close of a feature. **Mixture D works** | behaviour | 021-3, 020-6, exam | claude-opus-5-6 / medium | draft |
@@ -164,7 +164,7 @@ By the rules of plan 020, section 4: a hidden exam for each part, three runs wit
 - **Second feature, mixture E** (021-6): spec, plan and breakdown by Astra, and for the same request a spec and a plan by Opus; blind readers compare them. Claude's code model builds the first wave from Astra's breakdown. Pass: no more than one point below, and the wave passes its checks.
 - **The same feature, GPT alone** (021-7): `work` builds all of it from Astra's approved breakdown and goes on to the pull request, over as many windows as it takes, without a repair of the harness by hand. Blind readers judge the code by the scale of plan 020. Claude builds no twin.
 
-No comparison with Forge 1.73.1 (section 11, question 4).
+No comparison with Forge 1.73.1 (section 11, point 4).
 
 **What the tests guard**, beyond the six points of plan 020, section 5: a complete made-up feature, as the contracts describe it, passes the shared scripts of section 6, so contract and plugin cannot drift apart unseen; the program that names the next job has a test for every state of section 3; no code path writes `Approved` without a person's answer to that round.
 
@@ -194,23 +194,25 @@ No comparison with Forge 1.73.1 (section 11, question 4).
 | Checks in a browser | partly: a person or Claude does them |
 | Projects with a second repository inside | not needed for the path itself, but such projects stay out, as in plan 020. It touches every boundary of section 3 and would be a plan of its own |
 
-## 10. Changes proposed to plan 020
+## 10. Changes to plan 020
 
-Plan 020 is not edited here. Its order of rows can stay; five things in its next orders would spare a rewrite:
+Approved with this plan and written into plan 020 (its section 10) in the same pull request. The reasons:
 
 1. **With the order of 020-4: what every part needs goes into one shared folder** (`plugin/codex/common/`): starting a job, the sandbox, the limit, questions, report, calls of the checks. Today they lie in part 1's folder, and eight more deliveries would each bring their own copy. 020-4 creates the folder; `build/` stays untouched and changes over when it is next replaced (change 2), so until then there are two copies and not nine. Test 1 of its section 5 then allows the part's folder and that one.
-2. **Plan 020 names where the repairs after a review come from** (rules B-69 to B-74 of table 1). The table lets the first version of `build/` leave them out, the driver of version 1.3.0 has no such way in, and no row names them, though GPT alone (020-6) needs them. They belong to `build/`, not to the review. *Proposed: they come with 021-1, which replaces `build/` anyway, and 020-6 depends on it.* If 021-1 comes after plan 020 (section 11, question 1), plan 020 needs a delivery of `build/` more, before 020-6.
+2. **Plan 020 names where the repairs after a review come from** (rules B-69 to B-74 of table 1). The table lets the first version of `build/` leave them out, the driver of version 1.3.0 has no such way in, and no row names them, though GPT alone (020-6) needs them. They belong to `build/`, not to the review. They come with 021-1, which replaces `build/` anyway, and 020-6 depends on it.
 3. **020-5 is two jobs, each to be called by itself**: forming the task, which ends with the research report in its full form and the choice of the way, and the plan. Then a task that turns out very large goes on to the spec, and 021-5 does not form it again.
 4. **The tables of 020-4 and 020-6 say "the agreement" and where it stands** (on the light path the light plan; on the full path spec, plan, tasks and `history.md`), and the reader of 020-4 can be called for a part of a change. Written so from the start, the full path adds rows and changes none.
 5. **Before the table of 020-5 the skeleton is brought up to the plugin of that day.** Its contracts and scripts are those of 0.3.0; since then a light plan needs the line `**Request**` and an unclear request a `ticket.md`, and four of the copied scripts have changed (`light-step.py`, `gate.sh`, `quality_profile.py`, `check-enforcement-map.py`).
 
-## 11. For the maintainer to decide
+## 11. Decided by the maintainer's approval of this plan
 
-1. **When does 021-1 come?** (a) right after 020-4, before the other rows of plan 020 (*recommended*: the mixture "Claude plans, GPT builds" then works for large tasks too, its first use tells whether the rest is worth it, and `build/` is replaced once and not twice); (b) after all of plan 020: small tickets by GPT alone come sooner, large ones later.
-2. **How far is approved now?** (a) all rows, with a real stop after 021-2 (*recommended*); (b) only 021-1 and 021-2, the rest as a plan of its own.
-3. **The comparison in 021-2**: (a) Claude builds the first wave as well (*recommended*); (b) the whole feature: a surer judgement at several times the price; (c) no comparison, only the result is judged.
-4. **Without Forge 1.73.1**, as plan 020? *Recommended: yes*: Claude's side does not change and Forge has no such part.
-5. **The changes to plan 020** of section 10: all five (*recommended*), or which?
+Each as recommended, 2027-01-02:
+
+1. **021-1 comes right after 020-4**, before the other rows of plan 020: the mixture "Claude plans, GPT builds" then works for large tasks too, its first use tells whether the rest is worth it, and `build/` is replaced once and not twice. Not chosen: after all of plan 020, which would bring small tickets by GPT alone sooner.
+2. **All rows are approved, with a real stop after 021-2**: 021-3 and everything after it waits for the maintainer's decision on what 021-2 showed.
+3. **The comparison in 021-2**: Claude builds the first wave as well. Not chosen: the whole feature (surer, several times the price), or no comparison.
+4. **Without Forge 1.73.1**, as plan 020: Claude's side does not change and Forge has no such part.
+5. **All five changes to plan 020** of section 10.
 
 ## 12. Forecast
 
@@ -248,4 +250,4 @@ The dollars come from the kept runs on small projects (`docs/measurements/`: res
 
 ## 13. Status
 
-`draft`, 2027-01-02. Read twice by an independent reviewer (first 1 Critical, 11 Warning, 7 Info; then 0, 4, 5, "fit to approve" once the four are repaired). All are worked in; the last repairs have not been read again. Every row stays `draft` until its delivery has passed the exam; 021-2 until 021-1 is merged.
+`approved`, 2027-01-02, by the maintainer, with the decisions of section 11. Read twice by an independent reviewer (first 1 Critical, 11 Warning, 7 Info; then 0, 4, 5, "fit to approve" once the four are repaired). All are worked in; the last repairs have not been read again. Every row stays `draft` until its delivery has passed the exam; 021-2 until 021-1 is merged.
