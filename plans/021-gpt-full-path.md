@@ -81,7 +81,7 @@ A job changes hands only between two rows of this table, with everything committ
 | 021-6 | Plan and breakdown. **Mixture E works** | behaviour | 021-5, 021-1, exam | claude-opus-5-6 / medium | draft |
 | 021-7 | `work` over all jobs, and one large feature by **GPT alone** | behaviour | 021-4, 021-6 | claude-opus-5-6 / high | draft |
 
-- **The start.** Not before the maintainer has seen the first real ticket of plan 020 (020-3). 021-1 also needs 020-4: a task is read by the same lists as a finished change (TR and TL of the skeleton's table 2), and without 020-4 that reader would be built twice. 021-5 waits for 020-5, which forms the task and brings the rounds of questions, 021-4 for 020-6.
+- **The start.** No GPT work of this plan before 2027-01-13: until the 12th the Codex subscription is Plus, from the 13th the one for 100 dollars (the maintainer). And not before the maintainer has seen the first real ticket of plan 020 (020-3). 021-1 also needs 020-4: a task is read by the same lists as a finished change (TR and TL of the skeleton's table 2), and without 020-4 that reader would be built twice. 021-5 waits for 020-5, which forms the task and brings the rounds of questions, 021-4 for 020-6.
 - **The order** is the coordinator's, with two changes. Verify, review and close are two rows, and so are spec and plan with breakdown: as one delivery each would be larger than anything Astra has delivered. And the real feature stands right after the first part, not at the end, so that a "no" comes cheaply.
 - Rows of both plans with the kind `behaviour` run one at a time. 021-3/-4 and 021-5/-6 do not need each other; the maintainer may turn them round after 021-2.
 - As in plan 020: the table is written and compared with our texts before the delivery is ordered, the maintainer starts Codex in the skeleton, the coordinator holds the exam, a row moves the delivery, and nobody repairs one here.
@@ -122,7 +122,27 @@ Astra never sees Soliton's or Forge's texts. What it gets has to be written firs
 | 021-5 | spec: about 55 rules, and the 27 items of the gate | research report, `spec.md`, `history.md`, gate report, approval items, reader's version; about 20 kB | `verify_citations.py`, `spec_paths.py`, `decomposition.py` |
 | 021-6 | plan: about 60 rules and 47 items; breakdown: about 35 and 14 | `plan.md`, `data-model.md`, `contracts.md`; about 12 kB | – |
 
-Together about 250 rules, 88 items and 60 kB of contracts: roughly one and a half times what the skeleton holds today. Half of it is for 021-5 and 021-6.
+Together about 250 rules, 88 items and 60 kB of contracts: roughly one and a half times what the skeleton holds today. More than half of it is for 021-5 and 021-6.
+
+### How GPT is commanded
+
+By the maintainer's experience (2027-01-02) GPT likes to shorten, holds strongly to its own opinion, and takes instructions written for Claude badly. So, for the author and for the jobs of a run alike:
+
+- **Numbered rules, no prose**: each with the failure it prevents and how to check it, as tables 1 and 2 have it. Each order says apart **what is fixed** (rules, forms, exit codes, names) and **what the author chooses** (wording, the cut into jobs, the code).
+- **A delivery is compared with its table number by number**, by a reader who did not write it, in the driver and the instructions themselves. `RULES.md` only says where to look; the author's summary proves nothing. A number without its place is a fault and goes back as a number.
+- **A disagreement is said, not silently done.** The author writes it into the hand-over and builds the rule as it stands. In a run every answer form has a field for it: the driver makes a question of it, or a line in the task's Notes, and stops where the agreement would give way.
+- **Whoever skips something is caught by counting.** The program gives out a numbered list, the answer needs one entry for each number, with a place in the files that exists; a missing entry repeats the job, then ends the run. "Nothing found" stays a valid entry.
+
+Where the full path is most exposed to shortening, and what catches it:
+
+| Where | What goes missing | Caught by |
+|---|---|---|
+| Spec | a sentence of the request, an answer, the empty and failing cases | the program: each numbered sentence of the request and each `Q-<n>` is named by a criterion, a decision or Out of Scope; `spec_lint.py`; then the gate's reader, with a result for each of the 27 items |
+| Plan | a criterion without a step, a search for existing code that was not made | the program: each `AC-<n>` under Serves, each file in a step; `check-canonical-sources.py --plan`; the three lenses |
+| Breakdown | names and values that the plan has and the task leaves out, steps drawn together | `check-breakdown.py` for criteria, order and waves; the program: each step of the Build Order and each row of the Reuse Map is in a task; the gate's reader for the content, since a builder sees only the task |
+| Code of a task | a case of a criterion, a Done When | the failing-first proof of part 1; the task's reader, with a result for each Done When, each Produces and each cited decision |
+| Review | it stops after the first findings, the last files are only skimmed | the program: every changed file is in one portion, every file and every item of the list has a result; the exam plants a defect in the last portion |
+| Verify | a criterion called met without proof | the program: one row for each criterion, with a test or a place in the code that it looks up; a row without one is not PASS |
 
 ## 7. Measurement
 
@@ -131,10 +151,10 @@ By the rules of plan 020, section 4: a hidden exam for each part, three runs wit
 | Row | Pass, in each of the three runs |
 |---|---|
 | 021-1 | the hidden tests pass; `check-task-evidence.py` is silent; a planted wrong Expects stops the run with its name. Of the three, one is stopped in the middle of a task and goes on by the same call; in one Claude builds the second wave after GPT's first and GPT the third; from one Claude goes on with review, verify and close without a repair by hand. Three light exams of plan 020 again, for the new version |
-| 021-3 | the planted Criticals are found, also the one that shows only between two tasks; at most one untrue finding; a criterion that is not met and a place of the request that is left out never end in APPROVED. Claude's review and verify run once on the same change |
+| 021-3 | the planted Criticals are found, also the one in the last portion and the one that shows only between two tasks; at most one untrue finding; a criterion that is not met and a place of the request that is left out never end in APPROVED. Claude's review and verify run once on the same change |
 | 021-4 | `check-task-evidence.py` and `wip-commits.py` accept the feature; one commit; the documents say what the code does |
-| 021-5 | `spec_lint.py` finds nothing that blocks; every planted open point is asked, nothing that the request settles; without an answer nothing is `Approved`; in one run `/soliton:plan` goes on from the spec |
-| 021-6 | `check-breakdown.py` has no FAIL, every criterion has a task with its proof, the planted second copy is seen; in one run Claude builds the breakdown and the hidden tests pass |
+| 021-5 | `spec_lint.py` finds nothing that blocks; every planted open point is asked, nothing that the request settles; no sentence of a long request is lost; without an answer nothing is `Approved`; in one run `/soliton:plan` goes on from the spec |
+| 021-6 | `check-breakdown.py` has no FAIL, every criterion has a task with its proof, no name or value of the plan that a task needs is missing in it, the planted second copy is seen; in one run Claude builds the breakdown and the hidden tests pass |
 
 **Real features**:
 - **Mixture C** (021-2): one real feature with a breakdown that Claude wrote and a person approved. Sol builds it whole; Claude's code model builds **its first wave** from the same commit. The same tests on both, a blind reading of that wave. Pass: no more than one point below, and the feature reaches its pull request. Building all of it twice would prove little more and cost several times as much.
@@ -192,7 +212,7 @@ Plan 020 is not edited here. Its order of rows can stay; five things in its next
 
 ## 12. Forecast
 
-All figures are rough, by a factor of two to three. A **window** is a five-hour window of the present subscription, and a week holds about seven (plan 020). How much larger the new subscription is, is not known here; the numbers shrink by that factor.
+All figures are rough, by a factor of two to three. A **window** is a five-hour window of the subscription that plan 020 measured on (Plus), and a week holds about seven. The subscription from 2027-01-13 is larger by a factor that is not known here; the numbers shrink by it, and the first run of 021-1 shows it.
 
 **One large feature, about 30 tasks.** A build of three small steps took a tenth of a window. A task in a real project is taken as one to three such steps:
 
@@ -202,10 +222,10 @@ All figures are rough, by a factor of two to three. A **window** is a five-hour 
 | Code of 30 tasks | 1 to 3 |
 | Reading of 30 tasks, with repairs (taken as the code; not measured) | 1 to 3 |
 | Review of the whole, repairs, verify, close | 3 to 5 |
-| **GPT alone** | **9 to 17**: between one and two and a half weeks of the present limit |
+| **GPT alone** | **9 to 17**: between one and two and a half weeks of the limit of Plus |
 | **Mixture C** | **2 to 6** |
 
-So GPT alone on a large feature is hardly possible on the present subscription; mixture C is. The building itself, one task after another at four to ten minutes each with its reading, is three to five hours of running time, spread over the windows.
+So GPT alone on a large feature would hardly be possible on Plus; mixture C would. The building itself, one task after another at four to ten minutes each with its reading, is three to five hours of running time, spread over the windows.
 
 **To build and measure the plan**:
 
